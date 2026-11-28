@@ -12,10 +12,11 @@ python3 .claude/skills/fix-ocr/scripts/detect_confused_glyphs.py rows <STEM> > r
 python3 .claude/skills/shared/survey.py show --screen glyphs      # the worklist
 ```
 
-Six shapes with one cause: the OCR read a diacritic, a digit, a bracket or a
-dash as something else, and landed somewhere no spellcheck can follow. This is
-the `glyphs` row of `docs/screens.tsv`; it reads the Markdown alone, so it
-costs milliseconds and needs no render. **10,321 findings across 193 files**,
+Seven shapes with one cause: the OCR read a diacritic, a digit, a bracket, a
+dash or a letter as something else, and landed somewhere no spellcheck can
+follow. This is the `glyphs` row of `docs/screens.tsv`; it needs no render,
+and only `PUNCT` leaves the Markdown at all, to ask cspell about a reading.
+**8,927 findings across 192 files** as re-measured on 2026-11-25, 294 of them `PUNCT` (the figure was 10,321/193 before the ONS_16x-17x passes closed some out),
 and on ONS_162 — a file that had already been through a full fix-ocr pass —
 61 of its 67 `CAPITAL` hits were real defects that every other screen had
 walked past.
@@ -157,6 +158,61 @@ walked past.
   screen also reads the other direction: a line with an unclosed `(` and a
   token ending in `J`, `l`, `I` or `j` is a bracket read as a letter, which is
   how `(1920 - 1950J` turns back into `(1920 - 1950)`.
+
+- **`PUNCT`** — `PAREN`'s defect for the rest of the punctuation alphabet, and
+  the only label here that names the word it should be: `Khari]ite` is
+  `Kharijite`, `sei/ed` is `seized`, `ha^e` is `have`, `Antaki}a` is
+  `Antakiya`, `gi\en` is `given`, `\\otes` is `Notes`. In ONS_171 a single
+  character carries most of it — `/` is `z` twenty-odd times over
+  (`Khwari/m`, `Chingi/id`, `A/raqites`, `Khu/istan`, `Ha/arasp`, `U/gend`,
+  `Gha/i`). **294 findings across 52 files.**
+
+  This is the sharpest case of what the whole screen is for. The damage
+  destroys the token boundary itself, and every word screen in the repo splits
+  on non-letters, so cspell never sees the damaged word *as a word*: `Ya/id`
+  arrives as `Ya` plus `id`, `^vaz` as `vaz`, `38..E` as `E`, and each
+  fragment is either short or a real word. cspell reports 713 unknowns in
+  ONS_171 and not one of them is `Ya`, `Gha`, `vaz`, `onh`, `pei` or
+  `tratarasa`.
+
+  **The test is to join, not to split.** Drop the odd character, try each
+  letter in its slot, keep the readings that spellcheck — then *count* them,
+  because the count is the confidence. One or two readings is a defect
+  (`Khari]ite` offers only `Kharijite`); twenty-odd is a legitimate slash
+  between two whole words, since cspell splits camelCase and passes
+  `VenadTravancore` and `SeistanKandahar` alike. The limit is 3.
+
+  Splitting was tried first and does not work. `Gha`, `Khwari`, `Chingi` and
+  `sei` all spellcheck on their own — cspell ignores tokens under four letters
+  — so a both-fragments-unknown test found 1 of ONS_171's 20 slashes and
+  nothing else.
+
+  A bare `/` is not a `traces.tsv` row for the same reason: 5,035 of them
+  across 266 files, overwhelmingly `Elephant/Bull`, `AH/AD`, `N/A` and URLs.
+  The join is what makes the character reportable at all.
+
+  Three guards, each measured. `(` and `)` are left to `PAREN`, which reports
+  a bracket whether or not a reading spellchecks — a finding this label would
+  drop. A bracket the line balances is printed, which is this corpus's way of
+  marking a restored letter (`son of Arta[sa]`, `Vima Tak[to]`): 22 findings
+  across 3 files before that guard, every one of them a restoration. And a
+  short stop list holds the token shapes whose odd character is really there:
+  `tel/fax`, the slashed plural `coin/s`, the die-axis run
+  `top/right/bottom/left`.
+
+  `^`, `<` and `>` overlap `detect_marker_noise.py`'s rows on purpose. That
+  screen says a caret is *there*; this one says the word is `have`. One fix
+  retires both.
+
+  **It is the one label that shells out.** cspell is the project's spelling
+  oracle, dictionaries and all, so it is the oracle here. The whole run asks
+  it once rather than once per file, which keeps a corpus-wide scan at about
+  half a minute; `--skip PUNCT` gives a pass that touches nothing but the
+  Markdown. Note that cspell caps a single input at 10,000 reported problems
+  and truncates the rest **silently** — the first attempt at this asked about
+  106,001 readings and got 8,979 unknowns back instead of 79,346, which would
+  have passed 70,000 non-words as correctly spelled and emptied the label.
+  Keep any batch well under the cap.
 
 - **`VARIANT`** — one name spelled two ways in one file, differing in its
   diacritics. **Off by default; ask for it with `--only VARIANT`**, and it has

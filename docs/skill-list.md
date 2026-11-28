@@ -30,7 +30,17 @@ A fourth, `detect_word_disagreements.py` (the `words` row), is `detect_lost_boun
 - **restore-headings** — Recovers section headings that `pdfmd` folded into the body text (glued to the end of a paragraph, or missing their emphasis) and removes headings it invented where the scan has none. Its second screen, `detect_section_heads.py`, needs no PDF and works from a closed vocabulary: the newsletter's standing heads (`Lists Received`, `Other News`), admitted on head-casing, and the heads an *article* is built from (`References`, `Notes`, `Bibliography`, `Conclusion`, `Introduction`), admitted only when the match is a complete emphasis run with the delimiters its own — `...(Bartold 1968, 422). *References*`. That second door is what lets ordinary English words into a vocabulary screen safely, since a prose mention is lower-case and inside its sentence and is never a span of its own; the looser shape "any emphasis run ending a paragraph" returns 3019 hits corpus-wide and is useless, because this corpus italicises a mint formula at the end of a sentence over and over. It took the screen from 31 findings corpus-wide to 666.
 - **restore-lists** — Finds lists that do not render as lists — items `pdfmd` glued into one paragraph, labelled lines kramdown joins into prose (`i. ...<br>`, `a) ...`, `(1) ...`), and items whose labels the OCR dropped — by reading the scan for lines at one left edge whose labels count up. Restores them to Markdown lists, with `{: .labelled}` bullets for any label kramdown cannot number.
 - **restore-italics** — Restores italic passages — book and journal titles, foreign terms, run-in masthead labels — that the source PDF's text layer records but the Markdown lost, because `pdfmd` re-OCR'd the page image and never saw the fonts.
-- **transcribe-foreign-script** — Finds Arabic, Devanagari, or Chinese-character garble (or stale `<!-- OCR: ... -->` placeholders that never actually opened the PDF), renders the source page, and transcribes the legend by eye, inserting a corroborated reading as verified (`script-ok`), a plausible one for further checks (`script-guess`), or — when the script was legible in a `fix-ocr` tile but the page was never rendered — an unverified one as `script-unchecked`, which is the one marker that keeps a file off a clean screen until someone confirms it. Two of its four screens find legends that carry no foreign codepoints at all, because `pdfmd` read the script as Latin letters (`LATIN`) or as a heap of carets (`CARET`); a lone caret is a footnote marker about half the time, so `CARET` wants a cluster and leaves the singletons to fix-ocr's `markers` screen. Only applies to legends in running text; plates of facsimiles are artwork and are skipped.
+- **transcribe-foreign-script** — Finds Arabic, Devanagari, or Chinese-character garble (or stale `<!-- OCR: ... -->` placeholders that never actually opened the PDF), renders the source page, and transcribes the legend by eye, inserting a corroborated reading as verified (`script-ok`), a plausible one for further checks (`script-guess`), or — when the script was legible in a `fix-ocr` tile but the page was never rendered — an unverified one as `script-unchecked`, which is the one marker that keeps a file off a clean screen until someone confirms it. Four of its six screens find legends that carry no foreign codepoints at all, because `pdfmd` read the script as Latin letters.
+
+  `LATIN` and `CARET` were the first two, and both measure the *line*: a share of its tokens that are unpronounceable, or three carets inside 25 characters. `ONS_171` is what showed the cost of that denominator — it screened **0 `LATIN`, 0 `CARET`** with eight legends in it, every one of them printed *inside* a paragraph, where 2 to 6 garble tokens are diluted by 70 to 180 words of English (densities 0.039 to 0.111 against a 0.15 threshold). Lowering the threshold is not the remedy and line 1967 shows why: its longest noise run does reach 4, and the tokens making it up are `Ghazi"`, `"May`, `"Amir` — `LATIN_WORD_RE` allows one trailing mark but no leading quote, so ordinary English counts as noise and the ratio is noise measured against noise.
+
+  So `INLINE` scores a **span** instead, on characters inside a token rather than on pronounceability: a caret or backslash welded to letters (`^jJa`, `sj-^`), typographic debris (`»•>`), a vowel-less all-stroke token (`JL`, `JJ`), or a mid-token capital `J` or `L` (`UJa`, `jLuia`, `laJa`). Two anchors within 60 characters are a span; one is not, because the corpus has 2,084 lone anchors against 234 spans and a lone weld — 1,607 of them, in 101 files — is mostly `detect_marker_noise.py`'s footnote caret. Three exclusions got it from 2,685 spans to **234 in 39 files**, and each is another screen's property rather than a tuned number: kramdown's own `\[…\]` escapes, LaTeX `\Lambda` Greek macros, and the mid-token capital `T`/`I`/`Q` of `Mu'ayTd` and `FarwardTn`, which is `detect_confused_glyphs.py`'s `DIACRITIC` label and 15,180 findings. It is a lead and not a verdict, like `LATIN` and `CARET` and for the same reason, and it is noisier than both — around two in three is genuinely foreign script.
+
+  `SCRIPT`, the sixth, is the third screen to need a second encoding, and it asks it the one question the other two do not: not about words or letters but about **script** — where `$ONS_SECOND_DIR/<stem>/<stem>.ou.md` has foreign codepoints and we have none. 47 findings across the 18 files that have one, and like `boundaries` and `words` its `0` reads two ways, so the header prints `no second encoding` rather than a bare zero. It gets six of `ONS_171`'s eight, `INLINE` gets five, and together they get **7 of the 8 spans and 5 of the 6 lines**. Neither gets line 2723, because both OCR passes read that legend as Latin — the second one as the English word `said`.
+
+  `ONS_171` has since been worked off the two verdicts and screens clean at exit 0 (`RESOLVED 15`). What the pass is worth recording for: the renders found **three more legends than the screens did** — a فلس and a نصفية that are single anchors below `INLINE_MIN`, and the امیری of line 2723 — so a page read is still worth more than a clean screen, which is the `ONS_158` lesson again. And clearing the legends took the file's `markers` row from 30 caret findings to 21: nine of its thirty carets were never footnote markers at all, which is the sharpest evidence yet for this page's "script before markers" rule.
+
+  **The lesson worth carrying out of it is about routing, not recall.** `detect_confused_glyphs.py` already reported `jLuia`, `laJa` and `oLiak` one token at a time, and `detect_marker_noise.py` already reported five of the six lines as carets. The evidence was never missing; it was filed under the wrong defect, where the owning skill fixes letters and cannot transcribe a legend. A cluster of those tokens in one span is not several damaged words but one legend, and it changes owner. That is this page's blindness pattern running the other way: not a screen going blind, but a screen seeing and misrouting. `survey.py`'s `script` row measures the two span verdicts; the four older ones are already in the screen's exit status or have had their passes. Only applies to legends in running text; plates of facsimiles are artwork and are skipped.
 - **restructure-flattened-md** — The coordinating pass for everything else `pdfmd` flattened into prose: family trees, borderless tables, hand-drawn maps, plates, and underlined bibliography titles. It owns none of the other skills' jobs and defers each hard sub-problem to the skill that does it; use it when `detect-missing-tables screen` reports flattened lines but no missing bordered tables.
 
 ## Maintenance skills
@@ -59,7 +69,11 @@ outstanding screens in it.
    order first; nothing below is meaningful if the text is interleaved), then
    `detect-missing-tables` / `restructure-flattened-md`, `restore-headings`,
    `restore-lists`, `detect-missing-figures`.
-2. **Script** — `transcribe-foreign-script`.
+2. **Script** — `transcribe-foreign-script`. Its `rows` command is the
+   `script` row of `docs/screens.tsv` and covers the two span verdicts,
+   `INLINE` and `SCRIPT`; run `screen` for the other four. Like `boundaries`
+   and `words`, a `0` in the `script` row can mean "no second encoding" as
+   well as "clean" — the `screen` header says which.
 3. **Content** — `clean-ocr-formatting`, then `fix-ocr`: letters, then
    markers, then punctuation. Where the file has a `<stem>.ou.md`, run
    `detect_word_disagreements.py` with the letters: it proposes a reading for
@@ -124,3 +138,27 @@ them is any of those. The two screens added for it key on something a
 dictionary cannot destroy — `glyphs`/`PUNCT` on the odd character itself, with
 the dictionary consulted only afterwards to name the word, and `words` on a
 second OCR of the same pixels.
+
+### Its sibling: a screen that sees, and files it under the wrong defect
+
+`transcribe-foreign-script`'s `INLINE` is the other half of the lesson, and it
+is the cheaper failure to miss because nothing looks wrong. ONS_171's eight
+Latin-read Arabic legends were *reported* all along — five of the six lines by
+`markers` as stray carets, two by `glyphs` as diacritics read as capitals —
+and every report went to `fix-ocr`, which fixes letters and cannot transcribe
+a legend. Three features of the evidence make this happen:
+
+- **The owning screen measures the wrong unit.** `LATIN` and `CARET` ask what
+  share of *a line* is noise, which is meaningless when the legend is four
+  tokens inside a 180-word paragraph.
+- **The screens that do see it measure one token.** A damaged word and a
+  legend look identical one token at a time. Only the *cluster* says which.
+- **The noise counter is polluted by the thing it screens.** `LATIN` counted
+  `Ghazi"` and `"May` as noise, so its threshold was already being met by
+  English, and relaxing it would have surfaced the most-punctuated prose in
+  the corpus rather than any legend.
+
+So the question to ask of a screen is not only "can the damage eat what it
+keys on" but **"is anyone already reporting this, to the wrong skill?"** Where
+two screens disagree about what a finding *is*, the one that sees more of it
+at once is usually right about the owner.

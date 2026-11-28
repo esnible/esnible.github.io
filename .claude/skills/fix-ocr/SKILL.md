@@ -222,7 +222,8 @@ them report zero, four of these are pages you never pay for.
 | `detect_quote_pairs.py scan "<path>"` | one printed `"` read as two or three; a `''` that closes nothing and is a `?`; a quote run after a digit that is an ordinal or a footnote marker | [`references/quote-pairs.md`](references/quote-pairs.md) |
 | `detect_marker_noise.py scan <STEM>` | the characters pdfmd leaves standing where the scan printed something else — `^` for a superscript, `«`, `¬`, a `\>` for a letter | [`references/garble-traces.md`](references/garble-traces.md) |
 | `detect_dropped_punct.py scan <STEM>` | the 42 files whose text layer dropped nearly every sentence-ending period, and the 43 carrying an isolated handful | [`references/dropped-punctuation.md`](references/dropped-punctuation.md) |
-| `detect_confused_glyphs.py scan <STEM>` | the confusions that land *on a word* and so hide from cspell: a diacritic read as a capital (`MansQr`), a digit read as a letter (`K6ln`), a welded range (`AD 17191748`), a bracket for a letter (`t)pe`) | [`references/confused-glyphs.md`](references/confused-glyphs.md) |
+| `detect_confused_glyphs.py scan <STEM>` | the confusions that land *on a word* and so hide from cspell: a diacritic read as a capital (`MansQr`), a digit read as a letter (`K6ln`), a welded range (`AD 17191748`), a bracket for a letter (`t)pe`), punctuation standing in for a letter with the word it should be (`sei/ed` → `seized`) | [`references/confused-glyphs.md`](references/confused-glyphs.md) |
+| `detect_word_disagreements.py scan <STEM>` | the words a second OCR of the same PDF reads differently where ours is the damaged side — `Pconomically` for `Economically`, `thii d` for `third`, `/E` for `Æ`. Needs a `<stem>.ou.md` | — |
 
 Not one of the six is settled from the Markdown. Each reference says what its
 screen's findings mean and what evidence can settle them; the Hard constraints
@@ -291,21 +292,84 @@ python3 .claude/skills/fix-ocr/scripts/detect_confused_glyphs.py scan <STEM>
 python3 .claude/skills/shared/survey.py show --screen glyphs      # the worklist
 ```
 
-Six shapes with one cause: the OCR read a diacritic, a digit, a bracket or a
-dash as something else, and landed somewhere no spellcheck can follow —
-`al-JalTl` for `al-Jalīl`, `K6ln` for `Köln`, `1010-1 Oil` for `1010-1011`,
-`AD 17191748` for `AD 1719-1748`, `t)pe` for `type`. This is the `glyphs` row
-of `docs/screens.tsv`; it reads the Markdown alone, so it costs milliseconds
-and needs no render, and it exits non-zero while anything is outstanding,
-which is why Verification leans on it as the gate. **10,321 findings across
-193 files**, and on ONS_162 — a file that had already been through a full
-fix-ocr pass — 61 of its 67 `CAPITAL` hits were real defects every other
-screen had walked past.
+Seven shapes with one cause: the OCR read a diacritic, a digit, a bracket, a
+dash or a letter as something else, and landed somewhere no spellcheck can
+follow — `al-JalTl` for `al-Jalīl`, `K6ln` for `Köln`, `1010-1 Oil` for
+`1010-1011`, `AD 17191748` for `AD 1719-1748`, `t)pe` for `type`, `sei/ed` for
+`seized`. This is the `glyphs` row
+of `docs/screens.tsv`; it needs no render, and it exits non-zero while
+anything is outstanding, which is why Verification leans on it as the gate.
+**8,927 findings across 192 files** as re-measured on 2026-11-25, 294 of them `PUNCT` (the figure was 10,321/193 before the ONS_16x-17x passes closed some out), and on ONS_162 — a file that had already
+been through a full fix-ocr pass — 61 of its 67 `CAPITAL` hits were real
+defects every other screen had walked past.
 
-What each of the six labels means, which digit decodes to which letter, how to
-tell a systematic diacritic confusion from a few spots, and how to retire a
+What each of the seven labels means, which digit decodes to which letter, how
+to tell a systematic diacritic confusion from a few spots, and how to retire a
 finding the scan shows is really printed:
 [`references/confused-glyphs.md`](references/confused-glyphs.md).
+
+**`PUNCT` is the one label that proposes a word, and the one that shells out.**
+A letter whose ink survived but whose letterhood did not — `Khari]ite` for
+`Kharijite`, `ha^e` for `have`, `gi\en` for `given`, and in ONS_171 a `/` that
+is a `z` twenty-odd times (`Khwari/m`, `Chingi/id`, `A/raqites`). This is the
+sharpest case of the blindness the whole screen is about: every word screen in
+the repo splits on non-letters, so cspell never sees the damaged word *as a
+word* — it reads `Ya/id` as `Ya` plus `id`, `^vaz` as `vaz`. Measured on
+ONS_171, cspell reports 713 unknowns there and not one of them is `Ya`, `Gha`,
+`vaz`, `onh`, `pei` or `tratarasa`.
+
+The test is to **join, not split**: drop the odd character, try each letter in
+its slot, keep the readings that spellcheck — and count them, because the count
+is the confidence. One or two readings is a defect; twenty is a legitimate
+slash between two words, since cspell splits camelCase and passes
+`VenadTravancore`. Splitting instead was measured and fails: `Gha`, `Khwari`
+and `Chingi` all spellcheck alone, so a both-fragments-unknown test found 1 of
+ONS_171's 20 slashes. **294 findings across 52 files.** cspell is the oracle,
+so this label runs a subprocess; the whole run asks once rather than once per
+file, and `--skip PUNCT` gives a pass that touches nothing but the Markdown.
+
+### The words a second OCR of the same PDF reads differently
+
+```
+python3 .claude/skills/fix-ocr/scripts/detect_word_disagreements.py scan <STEM>
+python3 .claude/skills/shared/survey.py show --screen words      # the worklist
+```
+
+`clean-ocr-formatting`'s `detect_lost_boundaries.py` aligns our encoding
+against a second OCR of the same scan and says in as many words that it does
+*not* trust that second encoding about words, only about layout. This is the
+other half: trust it about words, in the one direction where the disagreement
+is informative. It finds the confusions whose evidence is not in the Markdown
+at all — a capital read as another capital, a stroke slip that leaves a
+plausible word standing:
+
+```
+Pconomically                    -> Economically            (E read as P)
+The thii d (Qunghi at) pei lod  -> The third (Qunghrat) period
+168 (m F-nglish)                -> 168 (in English)
+albumf§sonic net                -> album@sonic.net
+35. *IE* / 36. /E / 37. *K.*    -> Æ
+```
+
+A bare diff is useless — ONS_171 yields 3,211 token disagreements, because two
+engines reading a page of Russian bibliography disagree constantly and neither
+is right. What is informative is a disagreement where *our* side carries the
+mark of damage: an `ODD` tier where our span holds a character no English word
+has, a digit theirs lacks, or the `Æ` ligature theirs has; and a `SPELL` tier
+where ours is a cspell unknown and every word of theirs is not. ONS_171 comes
+to **ODD 150, SPELL 255**, against 713 unranked cspell unknowns.
+
+Two cautions, both in the script's docstring at length. A reading corroborated
+by a second encoding is still a candidate — *both* engines being wrong is
+ordinary, and ONS_171's `Accordind` comes back as `Accorded` when the page says
+`According`. And where our side is a plausible English misspelling
+(`beseiged`, `quarelled`, `certainely`) the second engine's language model has
+probably normalised what the typist actually wrote, which is the "spelling the
+engine normalised" trap below; the answer there is usually `source-typo`.
+
+This is the `words` row of `docs/screens.tsv`. Like `boundaries` it measures
+nothing on a file with no second encoding, and a `0` there
+means "never asked" rather than "clean"; `scan` says which.
 
 **A standalone `m` between two words is `in`.** It is the corpus's commonest
 real-word confusion after `modem`, and it hides from everything: cspell has
@@ -468,9 +532,12 @@ After all edits and dictionary updates:
 
    `detect_confused_glyphs.py` exits non-zero while anything is outstanding,
    so it doubles as the gate: a clean exit means no mid-word capital, no
-   letter-for-digit, no welded range and no bracket-for-a-letter is left
-   unsettled, either fixed or carrying a `glyph-ok` marker that says the scan
-   prints it. It is the one screen here that catches defects cspell cannot
+   letter-for-digit, no welded range, no bracket-for-a-letter and no
+   punctuation-for-a-letter is left unsettled, either fixed or carrying a
+   `glyph-ok` marker that says the scan prints it. Where the file has a
+   `<stem>.ou.md`, add `detect_word_disagreements.py scan <STEM>`: it is the
+   only screen that reports the confusions leaving no trace in the Markdown
+   at all, and it proposes the word. It is the one screen here that catches defects cspell cannot
    see *because they are words* — see `references/confused-glyphs.md`.
 
    `detect_quote_pairs.py` reports five kinds of hit and none is settled

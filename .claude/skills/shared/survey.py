@@ -79,6 +79,16 @@ SCREENS = {
         "rows": ["clean-ocr-formatting/scripts/detect_lost_boundaries.py",
                  "rows", "@stem"],
     },
+    # The other screen that needs a second encoding, and it reads the same 0
+    # two ways for the same reason -- `detect_word_disagreements.py scan
+    # <STEM>` says whether a 0 is "clean" or "never asked". Its own row rather
+    # than part of `glyphs` because the oracle is different: `glyphs` is the
+    # Markdown judged against a dictionary, this is the Markdown judged
+    # against a second pass over the same pixels.
+    "words": {
+        "rows": ["fix-ocr/scripts/detect_word_disagreements.py",
+                 "rows", "@stem"],
+    },
     # The two Markdown-only screens. They need no render, so they cost
     # milliseconds against the minutes the five above spend rasterising --
     # but they are measured here all the same, because a screen nobody
@@ -222,7 +232,7 @@ def cmd_run(args):
 # Content last, and punctuation last of all -- punct_candidates.py --apply is
 # a run-once pass, so the structure should be settled before it is spent.
 ORDER = ["boundaries", "tables", "lists", "headings", "figures",
-         "quotes", "markers", "punctuation"]
+         "quotes", "markers", "words", "punctuation"]
 PHASE = {
     # First of all, where it can run: it says a heading, a list item or a
     # byline is sitting inside a paragraph, and the three structure screens
@@ -234,6 +244,7 @@ PHASE = {
     "figures":     "structure",
     "quotes":      "content",
     "markers":     "content (after transcribe-foreign-script)",
+    "words":       "content -- needs a second encoding",
     "punctuation": "content -- run last, --apply is run-once",
 }
 

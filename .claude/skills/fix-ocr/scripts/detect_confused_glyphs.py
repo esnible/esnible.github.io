@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Find the glyph confusions that land on a word, and so hide from cspell.
+r"""Find the glyph confusions that land on a word, and so hide from cspell.
 
 Six shapes, one cause: `pdfmd` read a diacritic, a digit, a bracket or a
 dash as something else, and landed on a token the spellchecker has no
@@ -33,9 +33,51 @@ objection to -- or on a non-word whose *shape* says more than its letters do.
 - PAREN    a bracket standing in for a letter: `Shaha)T` for `Shāhajī`,
            `t)pe` for `type`, `b)een` for `been`; or a token whose bracket
            nothing on the line closes, `(1920 - 1950J` for `(1920 - 1950)`.
+- PUNCT    PAREN's defect for the rest of the punctuation alphabet, and the
+           one label here that names the word it should be. A letter whose
+           ink survived but whose letterhood did not: `Khari]ite` is
+           `Kharijite`, `sei/ed` is `seized`, `ha^e` is `have`, `Antaki}a` is
+           `Antakiya`, `gi\en` is `given`. In ONS_171 the `/` alone is `z`
+           twenty-odd times -- `Khwari/m`, `Chingi/id`, `A/raqites`,
+           `Khu/istan`, `Ha/arasp`, `U/gend`, `Gha/i`.
+
+           This is the sharpest case of the blindness the other labels here
+           describe, because the damage destroys the token boundary itself.
+           Every word screen in the repo splits on non-letters, so cspell
+           never sees the damaged word *as a word*: it reads `Ya/id` as `Ya`
+           plus `id`, `^vaz` as `vaz`, `38..E` as `E`, and every fragment is
+           either short or a real word. Measured on ONS_171: cspell reports
+           713 unknowns there and not one of them is `Ya`, `Gha`, `vaz`,
+           `onh`, `pei`, `lod` or `tratarasa`.
+
+           The test is to *join*, not to split. Drop the odd character, try
+           each letter in its slot, and keep the readings that spellcheck --
+           then **count them**, because the count is the confidence. A real
+           defect leaves one or two (`Khari]ite` -> Kharijite only;
+           `Chingi/id` -> Chingizid only), while a legitimate slash between
+           two words leaves twenty-odd, since cspell splits camelCase and
+           passes `VenadTravancore` and `SeistanKandahar` alike. Splitting
+           instead of joining was measured and does not work: `Gha`, `Khwari`
+           and `Chingi` all spellcheck on their own, so a both-fragments-
+           unknown test found 1 of ONS_171's 20 slashes.
+
+           A bare `/` is not a `traces.tsv` row for the same reason: 5,035
+           of them across 266 files, overwhelmingly `Elephant/Bull`, `AH/AD`
+           and URLs. It is the join that makes the character reportable --
+           6,280 interior odd characters in `jons/` come down to **294
+           findings across 52 files**, 23 of them in ONS_171.
+
+           `(` and `)` are left out of the odd set: PAREN already owns that
+           shape, and it reports a bracket whether or not a reading
+           spellchecks, which is a finding this label would drop. `^`, `<`
+           and `>` overlap `detect_marker_noise.py`'s rows on purpose -- that
+           screen says a caret is there, this one says the word is `have`,
+           and one fix retires both.
 
 Every verdict is a candidate, not evidence. Hard constraints still apply: a
-case fix, a punctuation fix and a digit fix each need the page. `rows` emits
+case fix, a punctuation fix and a digit fix each need the page. PUNCT is the
+one label that proposes a word, and a single proposal is still a candidate:
+`Gha/na` offers `Ghana` and `Ghazna`, and only the page says which. `rows` emits
 `crop_sheets.py` rows so a file's worth can be settled on two or three sheets
 instead of a render apiece.
 
@@ -47,6 +89,12 @@ marker settles every occurrence of the tokens it names on its own line.
     detect_confused_glyphs.py scan ONS_162
     detect_confused_glyphs.py scan jons/*.md --only CAPITAL --quiet
     detect_confused_glyphs.py rows ONS_162 > rows.tsv
+
+PUNCT is the one label that shells out -- cspell is the project's spelling
+oracle, dictionaries and all, so it is the oracle here too. The whole run asks
+it once rather than once per file, which keeps a corpus-wide scan at half a
+minute. `--skip PUNCT` is the way to a pass that touches nothing but the
+Markdown.
 """
 
 import argparse
@@ -54,13 +102,15 @@ import collections
 import glob
 import os
 import re
+import subprocess
 import sys
 import unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 
-LABELS = ("CAPITAL", "DIGIT", "NUMERIC", "RUN", "WELD", "PAREN", "VARIANT")
+LABELS = ("CAPITAL", "DIGIT", "NUMERIC", "RUN", "WELD", "PAREN", "PUNCT",
+          "VARIANT")
 
 # `VARIANT` is off by default, and the reason is the exit status. The other
 # six can all reach zero on a file -- every finding is either fixed or
@@ -69,7 +119,8 @@ LABELS = ("CAPITAL", "DIGIT", "NUMERIC", "RUN", "WELD", "PAREN", "VARIANT")
 # backlog, not a defect list, and folding it into the same gate would mean no
 # file ever screens clean again. Ask for it with `--only VARIANT`; it has its
 # own `variants` row in `docs/screens.tsv`.
-DEFAULT_LABELS = ("CAPITAL", "DIGIT", "NUMERIC", "RUN", "WELD", "PAREN")
+DEFAULT_LABELS = ("CAPITAL", "DIGIT", "NUMERIC", "RUN", "WELD", "PAREN",
+                  "PUNCT")
 
 # Letters this corpus's OCR swaps with digits. Kept deliberately tight: `T`,
 # `D` and `A` are each a plausible digit shape in the abstract, but including
@@ -340,6 +391,122 @@ def scan_text(text):
                         yield got
 
 
+# --- PUNCT ---------------------------------------------------------------
+
+# The odd characters, minus `(` and `)` which PAREN owns. A kramdown escape in
+# front of one (`Khari\]ite`) is part of the token, as it is in `traces.tsv`.
+ODD_CLASS = r"/|^§~\[\]{}<>\\"
+ODD_TOKEN = re.compile(
+    r"(?<![A-Za-z’'\\])([A-Za-z’']{1,24})(\\?[" + ODD_CLASS + r"])"
+    r"([A-Za-z’']{1,24})(?![A-Za-z’'])")
+HTML_TAG = re.compile(r"</?[a-zA-Z][^<>]*>")
+
+# A token whose odd character is printed. `tel/fax` is how this corpus heads a
+# dealer's two numbers, in four spellings across a dozen files, and the join
+# test likes it because `telefax` is a word. The contact line it sits on is not
+# skipped wholesale -- `albumf§sonic net` for `album@sonic.net` is on exactly
+# such a line -- so the stop is on the token, not the context.
+#
+# The other two are measured over the corpus: the slashed plural `coin/s`,
+# `word/s`, `mint/s` -- this corpus's other way of writing the `coin(s)` that
+# PAREN's own balance guard already clears -- and the slashed compass run
+# `top/right/bottom/left` in ONS_223's die-axis notation. Both are a slash
+# between two whole words, and both have a reading only because `coins` and
+# `topright` happen to spellcheck. A general "both sides are words" veto was
+# tried and rejected: cspell ignores tokens under four letters, so it passes
+# `Gha` and `na` and would have vetoed `Gha/na` -> `Ghazna` along with these.
+PUNCT_STOP = re.compile(
+    r"^(?:(?:tel|fax|phone)[/|](?:tel|fax|no)|[a-z]{3,}[/|]s|"
+    r"(?:top|bottom|left|right)[/|](?:top|bottom|left|right))$", re.I)
+
+# Bracket pairs. A bracket with its mate nearby is printed: this corpus marks a
+# damaged legend's restored letters that way -- `son of Arta[sa]`, `Vima
+# Tak[to]`, `*[Chatra]pasa-*` -- and the token only ever holds one half of the
+# pair, so the balance has to be read off the line. 22 findings across 3 files
+# before the guard, every one of them a restoration. The two spans mirror
+# PAREN's, which settles `mint(s)` and `Shan(TiVaRa)ma` the same way.
+BRACKET_MATE = {"[": "]", "]": "[", "{": "}", "}": "{", "<": ">", ">": "<"}
+
+# cspell caps one input at 10,000 reported problems and truncates the rest
+# *silently*: 106,001 candidate readings came back with 8,979 unknowns instead
+# of the true 79,346, which would have passed 70,000 non-words as spelled
+# correctly and buried every real finding. Stay well under the cap.
+CSPELL_CHUNK = 9000
+
+
+def _cspell_unknown(words):
+    """The subset of `words` cspell does not know, lowercased.
+
+    Lowercased because cspell splits a candidate at an interior capital and
+    reports the half it does not know rather than the whole: `Gha^I`'s reading
+    `GhazI` comes back as `Ghaz`. Comparing in lower case keeps the verdict on
+    the candidate the caller asked about.
+    """
+    unknown = set()
+    words = sorted(words)
+    for i in range(0, len(words), CSPELL_CHUNK):
+        try:
+            out = subprocess.run(
+                ["cspell", "--config", os.path.join(REPO, "cspell.config.yaml"),
+                 "--no-progress", "--no-summary", "--words-only", "--unique",
+                 "stdin"],
+                input="\n".join(words[i:i + CSPELL_CHUNK]),
+                capture_output=True, text=True, cwd=REPO).stdout
+        except FileNotFoundError:
+            sys.exit("cspell is not on PATH (needed for PUNCT; --skip PUNCT to go without)")
+        unknown.update(w.lower() for w in out.split())
+    return unknown
+
+
+def punct_candidates(text):
+    """(lineno, raw token, readings) for every interior odd character.
+
+    `readings` is every letter in the odd character's slot plus the slot
+    closed up, which is the whole hypothesis space for one lost letter.
+    """
+    out = []
+    for lineno, raw in enumerate(text.split("\n"), 1):
+        line = HTML_TAG.sub(" ", _strip_comments(raw))
+        # Tags go because `<sup>` and `</sup>` are our own markup and every
+        # one of them read as an angle bracket between two letters -- `EI<sup`
+        # was five findings in ONS_171 alone. Pipe-table rows go because a
+        # catalogue cell is mostly hijri/AD date pairs (`401/1010`), where a
+        # slash is notation rather than a letter; a mistake there lands in
+        # `detect-missing-tables`' lap rather than nobody's.
+        if not line.strip() or line.lstrip().startswith(("|", "![")):
+            continue
+        settled = _glyph_ok(raw)
+        for m in ODD_TOKEN.finditer(line):
+            tok, left, right = m.group(0), m.group(1), m.group(3)
+            if len(tok) < 5 or tok in settled or "PUNCT" in settled:
+                continue
+            if PUNCT_STOP.match(tok):
+                continue
+            odd = m.group(2)[-1]
+            if odd in BRACKET_MATE:
+                span = line[max(0, m.start() - 30):m.end() + 30]
+                if span.count(odd) == span.count(BRACKET_MATE[odd]):
+                    continue
+            readings = [left + c + right for c in "abcdefghijklmnopqrstuvwxyz"]
+            readings.append(left + right)
+            out.append((lineno, tok, readings, _ctx(line, m)))
+    return out
+
+
+def scan_punct(text, unknown, limit=3):
+    """Odd characters whose slot a small number of real words can fill.
+
+    `unknown` is what cspell did not know, gathered for every file at once.
+    `limit` is the confidence: above it the readings are a thesaurus rather
+    than a correction, and the odd character is almost always printed.
+    """
+    for lineno, tok, readings, ctx in punct_candidates(text):
+        good = sorted({r for r in readings if r.lower() not in unknown})
+        if not good or len(good) > limit:
+            continue
+        yield ("PUNCT", lineno, tok, "-> " + " | ".join(good), ctx)
+
+
 def _skeleton(word):
     """The word with every diacritic stripped, lowercased."""
     d = unicodedata.normalize("NFD", word)
@@ -418,17 +585,36 @@ def main():
     for a in args.files:
         paths.extend(sorted(glob.glob(a)) if any(c in a for c in "*?[") else [_resolve(a)])
 
-    total, found_any = {}, 0
+    want_all = set(args.only or [l for l in DEFAULT_LABELS if l not in args.skip])
+    texts = {}
     for path in paths:
         try:
-            text = open(path, encoding="utf-8").read()
+            texts[path] = open(path, encoding="utf-8").read()
         except OSError as e:
             print(f"{path}: {e}", file=sys.stderr)
+
+    # One cspell call for the whole run, not one per file. A corpus-wide scan
+    # asks about ~106,000 readings; at a subprocess apiece that is minutes of
+    # process startup, and the answers do not depend on which file asked.
+    unknown = set()
+    if "PUNCT" in want_all - set(args.skip):
+        readings = set()
+        for text in texts.values():
+            for _, _, rs, _ in punct_candidates(text):
+                readings.update(rs)
+        unknown = _cspell_unknown(readings)
+
+    total, found_any = {}, 0
+    for path in paths:
+        if path not in texts:
             continue
+        text = texts[path]
         stem = os.path.splitext(os.path.basename(path))[0]
         want = args.only or [l for l in DEFAULT_LABELS if l not in args.skip]
-        gen = scan_text(text) if set(want) - {"VARIANT"} else iter(())
+        gen = scan_text(text) if set(want) - {"VARIANT", "PUNCT"} else iter(())
         found = [f for f in gen if f[0] in want and f[0] not in args.skip]
+        if "PUNCT" in want:
+            found += list(scan_punct(text, unknown))
         if "VARIANT" in want:
             found += [f for f in scan_variants(text) if f[0] not in args.skip]
         found.sort(key=lambda f: (f[1], f[0]))

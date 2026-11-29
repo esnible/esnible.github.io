@@ -38,16 +38,24 @@ That same pass also invented visible structure the source doesn't have: an Engli
 python3 .claude/skills/transcribe-foreign-script/scripts/detect_script_garble.py screen IS_004 [IS_005 ...]
 ```
 
-Reports four kinds of finding, per file, and four marker states (`RESOLVED`, `GUESSED`, `UNCHECKED`, `DEFERRED`):
+Reports six kinds of finding, per file, and four marker states (`RESOLVED`, `GUESSED`, `UNCHECKED`, `DEFERRED`):
 
 - **`COMMENT`** — an existing `<!-- OCR: ... -->` placeholder whose text mentions script/legend/transliteration/mirror/glyph keywords. 68 of the corpus's ~148 `<!-- OCR: -->` comments currently match; each is a candidate for a second look now that rendering is on the table.
 - **`RAW`** — a run of Arabic, Hebrew, Devanagari, or CJK codepoints sitting outside any HTML comment, i.e. undocumented garble nobody has flagged yet (the `IS_004` line-92 case before it was fixed).
 - **`LATIN`** — a legend `pdfmd` read as Latin letters rather than as script, so no codepoint test can see it. A lead, not a verdict: see below.
 - **`CARET`** — a legend `pdfmd` read as a heap of carets, which `LATIN`'s consecutive-run test is blind to. Also a lead: see below.
+- **`INLINE`** — the same again, but printed *inside* a paragraph rather than on a line of its own, which defeats `LATIN` and `CARET` together because both measure the whole line. A lead: see below.
+- **`SCRIPT`** — a span where a second OCR of the same PDF kept the script and we did not. The only one of the six whose evidence is not in our own Markdown, and so the only one that reports nothing at all on a file with no second encoding. Also a lead: see below.
 
 A run under 2 characters is not reported — a single stray glyph in English prose is `fix-ocr`'s "delete as noise" case, not a transcription job.
 
-Exit status is `0` only when nothing is outstanding, so it scripts over the corpus the same way `detect-missing-tables screen` does. Pass `--no-raw` to judge only the comment backlog, `--no-latin` or `--no-caret` to drop either class of lead.
+Exit status is `0` only when nothing is outstanding, so it scripts over the corpus the same way `detect-missing-tables screen` does. Pass `--no-raw` to judge only the comment backlog, and `--no-latin`, `--no-caret`, `--no-inline` or `--no-script` to drop a class of lead.
+
+`rows` emits the `INLINE` and `SCRIPT` spans as `shared/crop_sheets.py` rows, and is what `survey.py`'s `script` row measures. The four older verdicts are deliberately not in it: `RAW` and `COMMENT` are already in this screen's exit status, and `LATIN` and `CARET` have had their passes. The span population is the part nothing was counting.
+
+```
+python3 .claude/skills/transcribe-foreign-script/scripts/detect_script_garble.py rows ONS_171
+```
 
 ### `LATIN` — the legends a codepoint test cannot see
 
@@ -159,6 +167,170 @@ reach, and a cluster with no gloss is the shape that lands as `script-guess`
 rather than `script-ok`. `CARET` keeps the corroborable ones for the same
 reason `LATIN` does.
 
+### `INLINE` — the legends that are not on a line of their own
+
+`LATIN` and `CARET` both measure *the line*. That is a reasonable thing to
+measure when the legend is printed on a line by itself, which is how
+`ONS_158` line 199 and `ONS_159` line 442 — the two cases that produced those
+tests — are set. It is the wrong denominator entirely when the legend is
+printed mid-paragraph, and then both tests fail together and not narrowly.
+`ONS_171` **carried eight such legends and screened 0 `LATIN`, 0 `CARET`** --
+the numbers below are that file as it stood before this verdict existed; it
+has since been worked and screens clean at exit 0, so re-running the screen
+will not reproduce them:
+
+| md line | tokens | noise | longest run | density | caret cluster |
+|---|---|---|---|---|---|
+| 320 | 102 | 4 | 2 | 0.039 | 0 |
+| 1967 | 157 | 11 | 4 | 0.071 | 2 |
+| 2700 | 90 | 7 | 2 | 0.080 | 1 |
+| 2705 | 72 | 6 | 3 | 0.083 | 1 |
+| 2715 | 37 | 4 | 2 | 0.111 | 2 |
+| 2723 | 179 | 10 | 2 | 0.056 | 2 |
+
+`LATIN_MIN_DENSITY` is 0.15 and `LATIN_MIN_RUN` is 4; `CARET_MIN` is 3.
+
+Line 1967 is the row to read twice, because it shows that **lowering the
+thresholds is not the fix.** Its longest run does reach 4 and its cluster does
+hold 2 carets, and neither number comes from the legend: its "noise" tokens
+are `Ghazi"`, `"May`, `"Amir`, `(JL`. `LATIN_WORD_RE` admits one *trailing*
+mark but no leading quote or paren, so ordinary English counts as noise and
+the density ratio is noise measured against noise. Relaxing it would surface
+the lines with the most punctuated English in them, not these six.
+
+So `INLINE` scores a **span**, and scores it on the characters inside a token
+rather than on how pronounceable the token is. Four anchor kinds, each a thing
+an English word cannot hold:
+
+| kind | what it is | ONS_171 |
+|---|---|---|
+| `WELD` | a caret or backslash welded to letters | `^jJa`, `p^j`, `sj-^` |
+| `DEBRIS` | typographic wreckage with no word in it | `»•>` |
+| `STROKE` | ≥2 letters, all from `jJlLiI1`, no vowel | `JL`, `JJ` |
+| `CASE` | a mid-token capital `J` or `L` | `UJa`, `jLuia`, `laJa`, `oLiak` |
+
+Two anchors within `INLINE_GAP` (60) characters are a span; one is not, and
+that requirement is doing most of the work. Lone anchors number 2,084 against
+the 234 spans — `WELD` 1,607 of them in 101 files, then `CASE` 214, `DEBRIS`
+199, `STROKE` 64 — and a lone `WELD` is mostly a footnote caret or a lost
+diacritic, which is `detect_marker_noise.py`'s singleton case and the same
+division of labour `CARET_MIN` already makes. There is **no gloss window**, unlike `LATIN`
+and `CARET`: `ONS_171` line 320 has no `Obv.`, no `legend` and no `(= `
+anywhere near it and is the clearest span in the file.
+
+That gives **234 findings in 39 files**. For scale as the corpus stands now --
+not as the counts above them were first measured, since both have had passes
+since -- `LATIN` currently reports 52 in 22 files and `CARET` 97 in 23. It is
+noisier than either: a
+sample runs around two in three genuinely foreign script, and the rest is
+other structural damage that the verdict describes wrongly but still points a
+reader at — a flattened figure of dot patterns (`ooo – ••• – ooo`), a
+letter-spaced advertisement (`K Ā RB Ā LL Ā TEA`), dead-cmap mojibake, and the
+deliberate mid-word capitals of a Brahmi transliteration
+(`RaJiio MaHaKSatrapasa`), which is real printed text. `ONS_171` line 1042 is
+the clean example of that last kind — `HaLeD or BaLaD or BiLudd` is the
+article discussing an ambiguous reading, and it retires with a marker rather
+than a rule change.
+
+`INLINE` also runs on lines `LATIN` and `CARET` skip for carrying an HTML
+comment. A figure marker's prose reads as noise to a whole-line test, which is
+why they skip it; but a paragraph with a `<!-- page-start -->` at the end is
+still a paragraph, and two of `ONS_171`'s legends are in one. Blanking the
+comment is enough here, because the test scores a span and not the line.
+
+**`INLINE` honours `fix-ocr`'s `glyph-ok`, and is the only verdict here that
+reads another skill's marker.** That follows from what the anchors are: three
+of the four are also shapes `detect_confused_glyphs.py` reports, so a `fix-ocr`
+pass that already took those tokens to the scan has already answered this
+screen's question. `ONS_171` line 1042 is the worked case — `HaLeD or BaLaD or
+BiLudd` is three `CASE` anchors in eleven characters, and an earlier pass had
+established on the page that the article really does set the initial of each
+consonant it is reading off the die as a capital. The tokens are dropped
+*before* the run is built, not after, so a **partly** settled legend still
+reports: `glyph-ok` is a claim about tokens, not about lines. Retiring a span
+this way needs no `script-ok` beside it, and double-marking it would be worse
+than leaving it — two markers saying the same thing, each of which a later pass
+has to re-derive.
+
+It retires exactly **one** span corpus-wide today, so this is not a recall
+story. Its value is forward: `glyph-ok` is the marker a `fix-ocr` pass
+writes whenever it settles one of these shapes on the scan, and without this
+every such settlement would come back as an `INLINE` lead on the next run.
+`ONS_171` is the file that made it visible because it has had the most
+`fix-ocr` passes.
+
+#### Three exclusions, each of them somebody else's property
+
+Getting from 2,685 spans to a usable number took three, and not one of them is
+a tuned threshold:
+
+| excluded | why | cost |
+|---|---|---|
+| kramdown's own escapes — `\[Nakhshab … Ages\]` | a bibliography translation; the backslash is our markup, not damage | −1,897 |
+| LaTeX macros — `\Lambda`, `\Sigma` | a Greek legend from a different pipeline: a different defect with a different remedy | −466 |
+| a mid-token capital `T`, `I` or `Q` — `Mu'ayTd`, `FarwardTn`, `'AlT` | a macron read as a capital: `detect_confused_glyphs.py`'s `DIACRITIC` label, 15,180 of them corpus-wide | restricts `CASE` to `J`/`L` |
+
+That last one is worth stating as a rule, because the overlap it leaves behind
+is deliberate. `detect_confused_glyphs.py` already reports `jLuia`, `jLiia`,
+`laJa`, `oLiak` and `jJa`, one token at a time; `detect_marker_noise.py`
+already reports five of `ONS_171`'s six lines, as carets. **The evidence was
+never missing. It was filed under the wrong defect**, where the owning skill
+fixes letters and cannot transcribe a legend. A cluster of those tokens in one
+span is not several damaged words — it is one legend, and it changes owner.
+That is the whole content of this verdict, and it is `docs/skill-list.md`'s
+blindness pattern running the other way: not a screen going blind, but a
+screen seeing and misrouting.
+
+### `SCRIPT` — asking a second OCR of the same pixels
+
+The other five verdicts read our own Markdown, and three of them are trying to
+recognise script from the shape of the Latin letters `pdfmd` left where it was.
+For the files that have one there is a better oracle: a second OCR at
+`$ONS_SECOND_DIR/<stem>/<stem>.ou.md` (default `~/personal/ocr-junk`), the same
+file `detect_lost_boundaries.py` and `detect_word_disagreements.py` align
+against. Those two disagree about whether to trust it about *words*. This one
+asks it about neither words nor letters, only about **script**: align the two,
+and report where it has foreign codepoints and we have none.
+
+`ONS_171`'s second encoding keeps the Arabic — as `$ \underline{\text{...}} $`,
+LaTeX-wrapped and itself garbled — at six of the eight spans, including line
+2705, which `INLINE` cannot see because `\\r\\` is indistinguishable from an
+escape. **It is not a complete answer either**, and the two it misses say why:
+the second encoding read line 1967's legend as the transliteration `(al-hahi)`
+and line 2723's as the English word `said`. Both passes can read a script as
+Latin, and when they both do there is no codepoint anywhere to find. `INLINE`
+catches 1967; nothing catches 2723, a one-token legend with no second anchor
+near it. Together the two verdicts see **7 of the 8 spans and 5 of the 6
+lines**; `detect_marker_noise.py` has the eighth, filed as a caret.
+
+Three things about reading its output:
+
+- **The cap that matters is on their side.** The run sits between two of their
+  words, and `SCRIPT_MAX_GAP` (12) bounds how far apart the bracketing matches
+  may be. Our side gets a loose cap (`SCRIPT_MAX_SPAN`, 800 characters) and no
+  more: where they print eight Arabic words we print six Latin ones *and* six
+  transliterations of them, so `ONS_171` line 320's span is 566 characters wide
+  and entirely genuine. A tight cap there rejected all 26 of the file's runs.
+- **The reported line is chosen, not computed.** A wide span covers several of
+  our lines, and the bracketing word is often the last word of the sentence
+  *before* the legend. The screen reports the first line of the span holding an
+  `INLINE` anchor, and falls back to the span's start when there is none.
+- **About two in five findings land on a line with no `INLINE` anchor at all**,
+  and that bucket is a mix. Some are the real prize — `ONS_168`'s catalogue of
+  `Tongha (liüia)`, `Tonga (Kih)`, `Tonga (lili)` is garble `INLINE`'s alphabet
+  cannot describe, since `liüia` carries a Latin-Extended `ü` and `Kih` has a
+  vowel. Others are a legend `pdfmd` dropped outright, where our span is clean
+  English and there is nothing on the page-side of the Markdown to anchor to.
+  Both want the render; neither is a defect in the span.
+
+That gives **47 findings in 18 files** — every file that has a second
+encoding, 0 to 12 each, out of 72 raw candidates before the other five
+verdicts' precedence takes its share.
+
+Reading the Markdown is not enough to settle a `SCRIPT` finding, because the
+second encoding's Arabic is garbled too — `مک` repeated six times where the
+page has a fraction. It is a lead like the other three, not a verdict.
+
 ### The token-and-gloss sweep, for what both of them still miss
 
 `LATIN` and `CARET` between them left **48 legends** in a file that screened
@@ -174,6 +346,12 @@ rest were letter-level garble in English words (`>ear`, `(\|ust`, `^H 531` for
 test, and it reaches what that test cannot: a Latin-read Arabic word is often
 a *single* short token sitting in ordinary English, which breaks the run
 requirement by construction.
+
+`INLINE` has since turned the two-or-more case of this into a measured screen,
+so the sweep's remaining value is the **singletons** it deliberately excludes
+(`INLINE_MIN` is 2) and the gloss window that makes a single token worth
+looking at. Run it on a file where `INLINE` reports nothing and you still
+doubt the verdict.
 
 Two of the twelve were the valuable negative kind, and they are the reason to
 render before transcribing every time: `^a/has` was not script at all but the
@@ -283,7 +461,10 @@ This is a **coarse bounding region for the whole deferred section**, not a tight
 
 ## Known limits
 
-- **A clean screen is weaker evidence than it looks.** `RAW` sees codepoints, and `LATIN` and `CARET` see one printed shape each — a noisy run, or a caret cluster, with a gloss beside it. None of them sees a legend `pdfmd` dropped entirely, a plate whose labels OCR'd as plausible English, or a Latin-rendered legend with no `Obv.`/`Rev.` or gloss anywhere near it. `ONS_158` is the standing warning: it screened clean, twice, with work in it. The token-and-gloss sweep above is the cheapest way to go past the screens; run it before calling a file done.
+- **A clean screen is weaker evidence than it looks.** `RAW` sees codepoints, and `LATIN` and `CARET` see one printed shape each — a noisy run, or a caret cluster, with a gloss beside it. None of them sees a legend `pdfmd` dropped entirely, a plate whose labels OCR'd as plausible English, or a Latin-rendered legend with no `Obv.`/`Rev.` or gloss anywhere near it. `ONS_158` is the standing warning: it screened clean, twice, with work in it. The token-and-gloss sweep above is the cheapest way to go past the screens; run it before calling a file done. `INLINE` and `SCRIPT` narrow this gap without closing it — `ONS_171` screened 0 `LATIN` / 0 `CARET` with eight legends in it, and the one they still both miss is a single garble token in a paragraph where the second encoding also read the script as English.
+- **`INLINE` is a one-token legend's blind spot by construction.** `INLINE_MIN` is 2, because a lone `WELD` anchor is 1,607 findings in 101 files and mostly a footnote caret. `ONS_171` line 2723's `*^syxj^\*` is the price: one anchor, no neighbour, and the second encoding read that legend as the word `said`, so `SCRIPT` cannot reach it either. `detect_marker_noise.py` reports it as a `WRECK caret` — correctly, by its own lights, and to the skill that cannot fix it. There is no screen-side remedy here that is worth 1,607 leads; the token-and-gloss sweep is the manual one.
+- **`SCRIPT` reads a `0` two ways**, like `boundaries` and `words`. Only the files with a `<stem>.ou.md` are asked at all, and the header says `no second encoding` rather than `0 script span(s)` so the two are never confused. 18 of the corpus's 266 files have one.
+- **`check-markers` is systematically wrong about an `INLINE` finding near a page boundary, and `locate` can be too.** Both rank pages by the words *around* the candidate, so when the legend sits in a paragraph that spans a page break, they score the page the paragraph *starts* on. `ONS_171`'s four page-72 legends are the worked case: `locate` ranked page 71 first for md line 2700, the file's own `page-start` marker reads `page=72 line=+1` (i.e. the next line), and `check-markers` reports `OFF-BY-1 ... page 72 scored 5, best page 71 scored 16` for the markers written there. All of it is wrong. Page 71 holds no Arabic at all and its text layer ends mid-sentence at "the standard of fineness of"; page 72's holds `given as`, `defined as`, `amiri` and `Ishankhanov`. Only the render settled it. Two cheap checks before believing either tool on one of these: read the two pages' text layers for a phrase that brackets the legend (`page.get_text()`, no render needed), and look at the `rect=` the read gives you — a y of 60 or 92 points is the *top* of a page, which is where a continued paragraph's legend lives. The same report's other two complaints were score noise, `page 72 scored 1, best page 32 scored 2`; the skill already says to check the runner-up when the top score looks weak, and 1-against-2 is as weak as it gets.
 - **`SCRIPT_BLOCKS` has no Tibetan, so the screen is blind in both directions.** `detect_script_garble.py` holds Arabic, Hebrew, Devanagari and CJK only. A Tibetan legend is never flagged `RAW`, and once transcribed it can never be counted `RESOLVED` or `GUESSED` either. One practical consequence: a `script-*` marker for Tibetan does not have to sit directly under the script line to make a screen resolve — nothing resolves — so put it after the paragraph and keep the printed paragraph intact. `ONS_051`'s forged 7.5 skar is the worked case: the word below the lion, ཕྱོར against ཕྱོག, OCR'd as the Latin junk `BX`/`BF`. cspell has no Tibetan dictionary either, so `spellcheck=pass` there means only that every word was ignored. This is the `ONS_158` lesson one level up — it is not only mojibake the screen misses, it is whole scripts.
 - **cspell needs both `@cspell/dict-ar` and `@cspell/dict-fa-ir` installed globally, and both wired into `cspell.config.yaml`'s `import:` and `dictionaries:` lists, to clear a correct transcription.** This corpus's legends are Mughal-era Perso-Arabic, not Modern Standard Arabic: `ar` alone recognized `عالم` but not `غازی`/`مبارک`/`اکبر` (Persian KEHEH `ک` and FARSI YEH `ی` letterforms instead of Arabic `ك`/`ي`) or `بادشاه` (a Persian word, absent from any Arabic dictionary regardless of letterform). Adding `fa-ir` closed the letterform gap; `بادشاه` itself still needed adding to `islamic-numismatics.txt` as corpus vocabulary, same as any other recurring proper term. Devanagari and CJK are not meaningfully spellcheckable by cspell at all — don't expect a dictionary fix there.
 - **A render cannot show more than the scan holds, and six files hold very

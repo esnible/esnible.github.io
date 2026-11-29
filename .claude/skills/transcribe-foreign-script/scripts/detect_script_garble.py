@@ -24,9 +24,20 @@ all reliably. Three failure shapes show up in this corpus:
      `Obverse in the field AJ Ay;, *^/o^^j* AUI/ÜI AJI ^/j`). That is the
      CARET verdict -- also a lead, also out of the exit status. 145 of them
      in 35 files, against LATIN's 79 in 31.
+  5. The same again, but printed *inside* a paragraph of English rather than
+     on a line of its own, which defeats LATIN and CARET together because
+     both of them measure the line (ONS_171 line 2715: `...with the legend
+     j JJ ^ p^j j "dirhem of the highest quality"...`). That is the INLINE
+     verdict -- a lead, out of the exit status. 322 spans in 43 files.
+  6. The same again, found not in our Markdown at all but by asking a second
+     OCR of the same PDF: where it has foreign codepoints and we have none,
+     pdfmd read the script as Latin and the other pass did not. That is the
+     SCRIPT verdict -- a lead, out of the exit status, and reported only for
+     the files that have a `<stem>.ou.md`.
 
 Usage:
     detect_script_garble.py screen IS_001 [IS_002 ...]     # Tier 0
+    detect_script_garble.py rows ONS_171                   # survey.py `script` row
     detect_script_garble.py locate IS_004 --line 92        # Tier 1a
     detect_script_garble.py render IS_004 --page 4                 # Tier 1b
     detect_script_garble.py spellcheck "اکبر شاه"           # Tier 2 helper
@@ -37,12 +48,15 @@ a vision-capable model, not this script) and, for `spellcheck`, `cspell` on
 PATH (npm install --global cspell -- see fix-ocr's own setup).
 """
 import argparse
+import bisect
+import difflib
 import os
 import pathlib
 import re
 import subprocess
 import sys
 import tempfile
+import unicodedata
 
 try:
     import pymupdf as fitz  # PyMuPDF >= 1.24.3
@@ -190,6 +204,325 @@ LATIN_GLOSS_WINDOW = 1  # content lines each side that may carry the gloss
 CARET_GAP = 25
 CARET_MIN = 3
 
+# --- the INLINE verdict ------------------------------------------------------
+# LATIN and CARET both measure *the line*. LATIN wants the noise to be 15% of
+# the line's tokens with four of them consecutive; CARET wants three carets
+# inside 25 characters. Both were calibrated on a legend printed on a line of
+# its own -- ONS_158 line 199, ONS_159 line 442 -- which is the only place
+# where a share of a line is a meaningful statistic.
+#
+# A legend set *inside* a paragraph defeats both at once, and not marginally:
+# it is diluted by 70 to 180 words of English. ONS_171 carries eight of them
+# and screens 0 LATIN, 0 CARET.
+#
+#     md line  tokens  noise  longest run  density  caret cluster
+#         320     102      4            2    0.039              0
+#        1967     157     11            4    0.071              2
+#        2700      90      7            2    0.080              1
+#        2705      72      6            3    0.083              1
+#        2715      37      4            2    0.111              2
+#        2723     179     10            2    0.056              2
+#
+# Line 1967 is the row to read twice. Its longest run does reach LATIN_MIN_RUN
+# and its cluster does hold two carets -- and neither number comes from the
+# legend. Its "noise" tokens are `Ghazi"`, `"May`, `"Amir`, `(JL`:
+# LATIN_WORD_RE allows one *trailing* mark but no leading quote or paren, so
+# ordinary English counts as noise and the density ratio is noise measured
+# against noise. Lowering LATIN_MIN_DENSITY would not surface these six lines.
+# It would surface the lines with the most punctuated English in them.
+#
+# So INLINE scores a *span* rather than a line, and scores it on the
+# characters inside a token rather than on how pronounceable the token is.
+# Four anchors, each a thing an English word cannot contain:
+#
+#   WELD    a caret or backslash welded to letters -- `^jJa`, `p^j`, `sj-^`
+#   DEBRIS  typographic wreckage with no word in it at all -- `»•>`, `^-^`
+#   STROKE  two or more letters, all from `jJlLiI1`, no vowel -- `JL`, `JJ`
+#   CASE    a mid-token capital `J` or `L` -- `UJa`, `jLuia`, `laJa`, `oLiak`
+#
+# Two anchors within INLINE_GAP characters are a span. One is not, and that is
+# doing most of the work: lone anchors number 2,088 against the 239 spans --
+# WELD 1,609 of them across 101 files, CASE 214, DEBRIS 199, STROKE 66 -- and a
+# lone WELD is mostly a footnote caret or a lost diacritic, which is
+# `fix-ocr/scripts/detect_marker_noise.py`'s singleton case and the same
+# division of labour CARET_MIN already makes.
+#
+# Three exclusions got this from 2,685 spans to 322, and each one is some
+# other screen's property rather than a tuned threshold:
+#
+#   * kramdown's own escapes. `\[Nakhshab ... Ages\]` is a bibliography
+#     translation, and the backslash is our markup, not damage (-1,897).
+#   * LaTeX macros. `\Lambda`, `\Sigma` are a Greek legend from a different
+#     pipeline, which is a different defect with a different remedy (-466).
+#   * a mid-token capital `T`, `I` or `Q`. `Mu'ayTd`, `FarwardTn`, `'AlT` are
+#     a macron read as a capital -- `detect_confused_glyphs.py`'s DIACRITIC
+#     label, 15,180 of them corpus-wide. Restricting CASE to `J` and `L`, the
+#     two Arabic-stroke capitals, keeps ONS_171 line 320 and drops every
+#     `al-Mashriq` in the corpus.
+#
+# That last exclusion is worth stating as a rule, because the overlap it
+# leaves is deliberate. `detect_confused_glyphs.py` already reports `jLuia`,
+# `jLiia`, `laJa`, `oLiak` and `jJa` one token at a time, and so does
+# `detect_marker_noise.py` for five of ONS_171's six lines -- as carets. The
+# evidence was never missing; it was filed under the wrong defect, where the
+# owning skill fixes letters and cannot transcribe a legend. **A cluster of
+# those tokens in one span is not several damaged words. It is one legend,
+# and it changes owner.** That is the whole content of this verdict.
+#
+# No gloss window, unlike LATIN and CARET: ONS_171 line 320 has no `Obv.`,
+# no `legend`, no `(= ` anywhere near it, and it is the clearest span in the
+# file.
+INLINE_GAP = 60
+INLINE_MIN = 2
+INLINE_STROKES = set("jJlLiI1")
+INLINE_VOWEL_RE = re.compile(r"[aeiouyAEIOUY]")
+# Our own emphasis, then LaTeX commands, then kramdown's escapes. Order
+# matters: the escape has to go before the trailing punctuation is stripped,
+# or `the\]` loses its `]` and the orphaned backslash reads as a weld.
+INLINE_MARKUP = str.maketrans("", "", "*_`")
+INLINE_TEX_RE = re.compile(r"\\[A-Za-z]{2,}")
+INLINE_ESCAPE_RE = re.compile(r"\\[\[\]*_`#+\-!.()<>{}|~\"'\\]")
+INLINE_TRIM = ".,;:!?()[]{}\"'\u2018\u2019\u201c\u201d "
+# A token carrying one of these is some other screen's: a digit (a date or a
+# weight), or a codepoint from a script whose own garble has its own remedy.
+INLINE_OTHER_RE = re.compile(r"[0-9\u00c0-\u024f\u0370-\u03ff\u0400-\u04ff]")
+INLINE_DEBRIS_RE = re.compile(r"[\u00ab\u00bb\u2022\u00b7\u00b0^|~]")
+
+
+def _inline_core(tok):
+    """A token with our own markup taken off, ready to judge on its characters."""
+    t = INLINE_TEX_RE.sub(" ", tok.translate(INLINE_MARKUP))
+    return INLINE_ESCAPE_RE.sub(" ", t).strip(INLINE_TRIM)
+
+
+def _inline_anchor(tok):
+    """The anchor kind this token is, or None if an English word could hold it."""
+    t = _inline_core(tok)
+    if len(t) < 2 or INLINE_OTHER_RE.search(t):
+        return None
+    if re.search(r"[A-Za-z]", t) and re.search(r"[\^\\]", t):
+        return "WELD"
+    if re.fullmatch(r"[^\w\s]{2,}", t) and INLINE_DEBRIS_RE.search(t):
+        return "DEBRIS"
+    letters = re.findall(r"[A-Za-z]", t)
+    if (len(letters) >= 2 and all(c in INLINE_STROKES for c in letters)
+            and not INLINE_VOWEL_RE.search(t)):
+        return "STROKE"
+    if re.search(r"[a-z][JL]", t) or re.fullmatch(r"[A-Z][JL][a-z].*", t):
+        return "CASE"
+    return None
+
+
+# `fix-ocr`'s own marker for "the scan shows this is really printed", named
+# token by token. Parsed exactly as `detect_word_disagreements.py` parses it,
+# so one `glyph-ok` settles a span here and a finding there.
+GLYPH_OK_RE = re.compile(r"glyph-ok\s+([^\s][^\n]*?)(?=\s+reason=|\s*-->|$)")
+
+
+def _glyph_ok(line):
+    settled = set()
+    for m in GLYPH_OK_RE.finditer(line):
+        for part in re.split(r"[,\s]+", m.group(1)):
+            if part:
+                settled.add(part.strip())
+    return settled
+
+
+def _inline_spans(stripped, settled=frozenset()):
+    """(start, end) of every run of >= INLINE_MIN anchors <= INLINE_GAP apart.
+
+    An anchor named in a `glyph-ok` on the line is dropped before the run is
+    built, not after. `ONS_171` line 1042 is why: a `fix-ocr` pass had already
+    taken `HaLeD or BaLaD or BiLudd` to the scan and found the article really
+    does set the initial of each consonant it is reading as a capital. All
+    three are `CASE` anchors and all three are printed, so this is one span
+    that should never have existed -- and dropping the tokens rather than the
+    finished span means a *partly* settled legend still reports, which is the
+    behaviour worth having: `glyph-ok` is a claim about tokens, not lines.
+    """
+    anchors = [m.start() for m in re.finditer(r"\S+", stripped)
+               if _inline_anchor(m.group(0))
+               and _inline_core(m.group(0)) not in settled
+               and m.group(0) not in settled]
+    spans, run = [], []
+    for off in anchors:
+        if run and off - run[-1] <= INLINE_GAP:
+            run.append(off)
+        else:
+            if len(run) >= INLINE_MIN:
+                spans.append((run[0], run[-1]))
+            run = [off]
+    if len(run) >= INLINE_MIN:
+        spans.append((run[0], run[-1]))
+    return spans
+
+
+# --- the SCRIPT verdict ------------------------------------------------------
+# The four verdicts above all read our own Markdown, and three of them are
+# trying to recognise script by the shape of the Latin letters pdfmd left
+# where it was. There is a better oracle for the files that have one: a second
+# OCR of the same PDF, at `$ONS_SECOND_DIR/<stem>/<stem>.ou.md`, the same file
+# `detect_lost_boundaries.py` and `detect_word_disagreements.py` align against.
+#
+# Those two screens disagree about whether to trust the second encoding about
+# *words*. This one asks it about neither words nor letters, only about
+# script: where it has foreign codepoints and we have none at the same place,
+# pdfmd read a legend as Latin and the other pass did not. ONS_171's second
+# encoding keeps the Arabic (as `$ \underline{\text{...}} $`, LaTeX-wrapped
+# and itself garbled) at six of the eight spans, including line 2705, which
+# INLINE misses because `\\r\\` is indistinguishable from an escape.
+#
+# It is not a complete answer either, and the two spans it misses say why: the
+# second encoding read ONS_171 line 1967's legend as the transliteration
+# `(al-hahi)` and line 2723's as the English word `said`. Both passes can read
+# a script as Latin, and when they both do there is no codepoint anywhere to
+# find. INLINE catches 1967; nothing here catches 2723, which is a one-token
+# legend with no second anchor near it. Together the two verdicts see 7 of the
+# 8, and 5 of the 6 lines.
+#
+# The reading still has to come off the page -- the second encoding's Arabic is
+# garbled too -- so SCRIPT is a lead like the other three, not a verdict.
+SECOND_DIR = pathlib.Path(
+    os.environ.get("ONS_SECOND_DIR", "~/personal/ocr-junk")).expanduser()
+# The word shape `detect_word_disagreements.py` aligns on, so the three
+# second-encoding screens agree about what a token is.
+SECOND_WORD_RE = re.compile(r"[0-9A-Za-z\u00c0-\u024f'\u2019]+")
+SECOND_COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
+SECOND_IMAGE_RE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
+SECOND_TAG_RE = re.compile(r"</?[a-zA-Z][^<>]*>")
+SECOND_ATTR_RE = re.compile(r"\{:?[^{}\n]*\}")
+# The second encoding wraps a legend in LaTeX math. The commands and the
+# delimiters have to go -- left in, `underline` and `text` are words on their
+# side and nowhere on ours, and every legend becomes a misalignment -- but the
+# *content* must stay, because the content is the Arabic this screen is for.
+SECOND_TEX_RE = re.compile(r"\\[A-Za-z]+|[${}]")
+# How far the alignment may be stretched to bracket a run. Past this the two
+# encodings have drifted over a table or a plate caption, and a span taken off
+# that is a guess about a region rather than about a legend -- the same reason
+# `detect_word_disagreements.py` caps its replace runs at MAX_RUN.
+#
+# The cap that matters is the one on *their* side, because that is the side the
+# run sits on and the side the two bracketing matches are adjacent on. Our side
+# gets a loose cap and no more: where they print eight Arabic words we print six
+# Latin ones and six transliterations of them, so ONS_171 line 320's span is
+# 566 characters wide and entirely genuine. A tight cap on our side rejected
+# all 26 of this file's runs.
+SCRIPT_MAX_GAP = 12     # their words between the two bracketing matches
+SCRIPT_MAX_SPAN = 800   # characters of ours between them
+
+
+def _blank(match):
+    """Spaces of the same length, newlines kept, so offsets and lines stay true."""
+    return re.sub(r"[^\n]", " ", match.group(0))
+
+
+def _flatten(text, tex=False):
+    # The LaTeX pass has to come *first* on the second encoding's side.
+    # `SECOND_ATTR_RE` is kramdown's `{: .labelled}`, and it matches the
+    # `{مک}` of `\underline{\text{مک}}` just as happily -- run in the other
+    # order it blanks the Arabic this screen exists to find, which cost
+    # ONS_171 19 of its 64 runs and every finding but one.
+    if tex:
+        text = SECOND_TEX_RE.sub(_blank, text)
+    for pattern in (SECOND_COMMENT_RE, SECOND_IMAGE_RE, SECOND_TAG_RE,
+                    SECOND_ATTR_RE):
+        text = pattern.sub(_blank, text)
+    return text
+
+
+def _fold(word):
+    """Lowercased and stripped of diacritics -- `Qunghrat` must match `Qunghrāt`."""
+    d = unicodedata.normalize("NFKD", word.lower())
+    return "".join(c for c in d if not unicodedata.combining(c))
+
+
+def second_encoding(stem):
+    path = SECOND_DIR / stem / f"{stem}.ou.md"
+    return path if path.exists() else None
+
+
+def script_candidates(stem, lines):
+    """Spans where the second encoding has script and we have none.
+
+    None -- not the empty list -- when there is no second encoding, so a
+    caller can tell "never asked" from "clean". `boundaries` and `words` read
+    their own zeroes the same way; see survey.py's note on both.
+    """
+    path = second_encoding(stem)
+    if path is None:
+        return None
+    ours = _flatten("\n".join(lines))
+    theirs = _flatten(path.read_text(encoding="utf-8"), tex=True)
+    ow = [(_fold(m.group(0)), m.start(), m.end())
+          for m in SECOND_WORD_RE.finditer(ours)]
+    tw = [(_fold(m.group(0)), m.start()) for m in SECOND_WORD_RE.finditer(theirs)]
+    if not ow or not tw:
+        return []
+    sm = difflib.SequenceMatcher(None, [w for w, _, _ in ow],
+                                 [w for w, _ in tw], autojunk=False)
+    pairs = [(b + k, a + k)
+             for a, b, n in sm.get_matching_blocks() for k in range(n)]
+    if not pairs:
+        return []
+    their_match = [t for t, _ in pairs]
+    their_off = [o for _, o in tw]
+    starts = [0] + [i + 1 for i, c in enumerate(ours) if c == "\n"]
+
+    def text_of(k):
+        return ours[starts[k]:
+                    starts[k + 1] if k + 1 < len(starts) else len(ours)]
+
+    out, seen = [], set()
+    for run in FOREIGN_RE.finditer(theirs):
+        if len(run.group(0)) < MIN_CHARS:
+            continue
+        # The run sits between their words j-1 and j; walk out to the nearest
+        # word on each side that we and they actually agree on, and read our
+        # own text off the pair.
+        j = bisect.bisect_left(their_off, run.start())
+        lo = bisect.bisect_right(their_match, j - 1) - 1
+        hi = bisect.bisect_left(their_match, j)
+        if lo < 0 or hi >= len(pairs):
+            continue
+        if their_match[hi] - their_match[lo] > SCRIPT_MAX_GAP:
+            continue
+        a, b = pairs[lo][1], pairs[hi][1]
+        if b < a:
+            continue
+        s, e = ow[a][1], ow[b][2]
+        # "We kept the script too" first, then the width cap. A legend we also
+        # hold in Arabic is RAW's finding whatever the span's width, and
+        # testing width first files it under the wrong rejection.
+        if FOREIGN_RE.search(ours[s:e]):
+            continue
+        if e - s > SCRIPT_MAX_SPAN:
+            continue
+        # A wide span may cover several of our lines, and the bracketing word
+        # is often the last word of the sentence *before* the legend. Report
+        # the line the legend is actually on: the first line of the span that
+        # holds an INLINE anchor, since whatever pdfmd put where the script
+        # was is the thing those anchors recognise. No anchor anywhere in the
+        # span still leaves a usable lead, so fall back to the span's start.
+        first = bisect.bisect_right(starts, s) - 1
+        last = bisect.bisect_right(starts, e - 1) - 1
+        i = first
+        for k in range(first, last + 1):
+            if any(_inline_anchor(t) for t in text_of(k).split()):
+                i = k
+                break
+        # The span is bracketed by the nearest words the two encodings agree
+        # on, and a legend printed right at the edge of that bracket can sit
+        # just outside it -- so the span can test clean while the line it
+        # resolves to is one RAW already owns. Test the line, which is the
+        # unit actually being reported.
+        if FOREIGN_RE.search(text_of(i)):
+            continue
+        if i in seen:
+            continue
+        seen.add(i)
+        out.append((i, " ".join(text_of(i).split())[:100]))
+    return out
+
 
 def _latin_token_kind(tok):
     t = tok.strip("*_`")
@@ -269,11 +602,13 @@ def _strip_fenced(lines):
 
 def find_candidates(lines):
     """Return (comment_candidates, raw_candidates, latin_candidates,
-    caret_candidates, resolved, deferred, guessed, unchecked) as lists/sets
-    of 0-based line indices, each with a reason string."""
+    caret_candidates, inline_candidates, resolved, deferred, guessed,
+    unchecked) as lists/sets of 0-based line indices, each with a reason
+    string."""
     comment_candidates, raw_candidates = [], []
     latin_pre = []   # noisy lines, before the gloss-window test below
     caret_pre = []   # caret clusters, likewise
+    inline_pre = []  # anchor spans, before the LATIN/CARET precedence below
     content = []     # (index, stripped) for every non-blank, non-marker line
     resolved, deferred, guessed, unchecked = set(), set(), set(), set()
     marker_bucket = {"ok": resolved, "deferred": deferred, "guess": guessed,
@@ -360,6 +695,18 @@ def find_candidates(lines):
             size, lo, hi = _caret_cluster(stripped)
             if size >= CARET_MIN:
                 caret_pre.append((i, _caret_snippet(stripped, lo, hi)))
+        # INLINE runs on every content line, including the ones `reportable`
+        # excludes. A line carrying an HTML comment is out of LATIN's and
+        # CARET's reach on purpose -- a figure marker's prose reads as noise
+        # to a whole-line test -- but a paragraph with a `<!-- page-start -->`
+        # at the end of it is still a paragraph, and two of ONS_171's six
+        # legends are in one. Blanking the comment is enough here, because
+        # this test scores a span and not the line around it. One line may
+        # carry two legends far apart, so it reports spans, not lines.
+        if not is_table_row and not stripped.startswith("{:"):
+            blanked = re.sub(r"<!--.*?-->", _blank, stripped)
+            for lo, hi in _inline_spans(blanked, _glyph_ok(stripped)):
+                inline_pre.append((i, _caret_snippet(blanked, lo, hi)))
 
         prev_content_idx = i
 
@@ -380,8 +727,15 @@ def find_candidates(lines):
                 out.append((i, why))
         return out
 
-    return (comment_candidates, raw_candidates, with_gloss(latin_pre),
-            with_gloss(caret_pre), resolved, deferred, guessed, unchecked)
+    latin_c, caret_c = with_gloss(latin_pre), with_gloss(caret_pre)
+    # Precedence against what LATIN and CARET actually *report*, not against
+    # what they considered. Both drop a line whose gloss window is empty, and
+    # suppressing INLINE on the strength of a finding that was itself dropped
+    # loses the span entirely -- which is how ONS_171 line 1042 went missing.
+    owned = {i for i, _ in raw_candidates + latin_c + caret_c}
+    inline_candidates = [(i, why) for i, why in inline_pre if i not in owned]
+    return (comment_candidates, raw_candidates, latin_c, caret_c,
+            inline_candidates, resolved, deferred, guessed, unchecked)
 
 
 def cmd_screen(args):
@@ -392,8 +746,17 @@ def cmd_screen(args):
             print(f"{stem}: no Markdown at {md_path}")
             continue
         lines = md_path.read_text(encoding="utf-8").splitlines()
-        (comment_c, raw_c, latin_c, caret_c,
+        (comment_c, raw_c, latin_c, caret_c, inline_c,
          resolved, deferred, guessed, unchecked) = find_candidates(lines)
+        script_raw = None if args.no_script else script_candidates(stem, lines)
+        has_second = script_raw is not None
+        # A line any Markdown-side verdict already owns is not a SCRIPT
+        # finding too. The second encoding is a different oracle, not a
+        # second opinion, and what makes it worth running is the lines no
+        # amount of staring at our own Latin can reach.
+        taken = {i for i, _ in raw_c + latin_c + caret_c + inline_c}
+        script_c = [(i, why) for i, why in (script_raw or [])
+                    if i not in taken]
         # An `unchecked` line carries real script, so it must not re-flag as
         # RAW -- but unlike the other three it is not settled, so it is added
         # back into the count below.
@@ -406,6 +769,8 @@ def cmd_screen(args):
         open_raw = [] if args.no_raw else open_items(raw_c)
         open_latin = [] if args.no_latin else open_items(latin_c)
         open_caret = [] if args.no_caret else open_items(caret_c)
+        open_inline = [] if args.no_inline else open_items(inline_c)
+        open_script = open_items(script_c)
         # LATIN and CARET are leads, not verdicts -- around one in five and
         # around one in eight respectively is something else -- so neither
         # ever counts towards "to review" or the exit status. A file whose
@@ -425,6 +790,14 @@ def cmd_screen(args):
             leads += f", {len(latin_c)} latin run(s)"
         if caret_c and not args.no_caret:
             leads += f", {len(caret_c)} caret cluster(s)"
+        if inline_c and not args.no_inline:
+            leads += f", {len(inline_c)} inline span(s)"
+        # "no second encoding" and "0 script span(s)" are different facts and
+        # are printed differently, the way `boundaries` and `words` do it: a
+        # bare 0 here would read as "clean" when it means "never asked".
+        if not args.no_script:
+            leads += (f", {len(script_c)} script span(s)" if has_second
+                      else ", no second encoding")
         print(
             f"{stem}: {len(comment_c)} flagged comment(s), {len(raw_c)} raw run(s){leads} | "
             f"RESOLVED {len(resolved)}  GUESSED {len(guessed)}  "
@@ -445,7 +818,47 @@ def cmd_screen(args):
             print(f"  LATIN    md line {i + 1}: {why!r}")
         for i, why in open_caret:
             print(f"  CARET    md line {i + 1}: {why!r}")
+        for i, why in open_inline:
+            print(f"  INLINE   md line {i + 1}: {why!r}")
+        for i, why in open_script:
+            print(f"  SCRIPT   md line {i + 1}: {why!r}")
     sys.exit(1 if needs_attention else 0)
+
+
+def cmd_rows(args):
+    """`file<TAB>label line N<TAB>anchor`, the form `shared/crop_sheets.py` takes.
+
+    The two new leads only. RAW and COMMENT are the screen's own worklist and
+    already counted in its exit status; LATIN and CARET have had their own
+    passes. What this row measures is the span population nothing was
+    counting -- see survey.py's `script` entry.
+
+    The third field is a line in the Markdown, not a page of the scan. Find
+    the page from the nearest `<!-- page-start -->` above it.
+    """
+    rows = []
+    for stem in args.stems:
+        _pdf, md_path = resolve(stem)
+        if not md_path.exists():
+            continue
+        lines = md_path.read_text(encoding="utf-8").splitlines()
+        (_c, raw_c, latin_c, caret_c, inline_c,
+         resolved, deferred, guessed, unchecked) = find_candidates(lines)
+        handled = resolved | deferred | guessed | unchecked
+        taken = {i for i, _ in raw_c + latin_c + caret_c + inline_c}
+        found = [("INLINE", i, why) for i, why in inline_c]
+        found += [("SCRIPT", i, why)
+                  for i, why in (script_candidates(stem, lines) or [])
+                  if i not in taken]
+        for label, i, why in sorted(found, key=lambda r: (r[1], r[0])):
+            if i in handled:
+                continue
+            # The screen's snippet is centred on the span and marks the trim
+            # with `...`. That is for a reader; `crop_sheets.py` searches the
+            # page for this string, and a leading ellipsis matches nothing.
+            rows.append(f"{stem}\t{label} line {i + 1}\t{why.strip('. ')}")
+    print("\n".join(rows))
+    sys.exit(1 if rows else 0)
 
 
 def _distinctive_words(lines, center, window=4, min_len=5):
@@ -632,7 +1045,15 @@ def main():
                    help="skip the LATIN leads (script pdfmd read as Latin gibberish)")
     p.add_argument("--no-caret", action="store_true",
                    help="skip the CARET leads (script pdfmd read as a heap of carets)")
+    p.add_argument("--no-inline", action="store_true",
+                   help="skip the INLINE leads (a legend printed inside a paragraph)")
+    p.add_argument("--no-script", action="store_true",
+                   help="skip the SCRIPT leads (script the second encoding kept and we lost)")
     p.set_defaults(func=cmd_screen)
+
+    p = sub.add_parser("rows", help="INLINE + SCRIPT spans as crop_sheets.py rows")
+    p.add_argument("stems", nargs="+")
+    p.set_defaults(func=cmd_rows)
 
     p = sub.add_parser("locate")
     p.add_argument("stem")

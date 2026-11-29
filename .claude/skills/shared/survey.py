@@ -79,6 +79,16 @@ SCREENS = {
         "rows": ["clean-ocr-formatting/scripts/detect_lost_boundaries.py",
                  "rows", "@stem"],
     },
+    # The other screen that needs a second encoding, and it reads the same 0
+    # two ways for the same reason -- `detect_word_disagreements.py scan
+    # <STEM>` says whether a 0 is "clean" or "never asked". Its own row rather
+    # than part of `glyphs` because the oracle is different: `glyphs` is the
+    # Markdown judged against a dictionary, this is the Markdown judged
+    # against a second pass over the same pixels.
+    "words": {
+        "rows": ["fix-ocr/scripts/detect_word_disagreements.py",
+                 "rows", "@stem"],
+    },
     # The two Markdown-only screens. They need no render, so they cost
     # milliseconds against the minutes the five above spend rasterising --
     # but they are measured here all the same, because a screen nobody
@@ -99,6 +109,18 @@ SCREENS = {
     "variants": {
         "rows": ["fix-ocr/scripts/detect_confused_glyphs.py", "rows", "@stem",
                  "--only", "VARIANT"],
+    },
+    # transcribe-foreign-script's two span verdicts, INLINE and SCRIPT: a
+    # legend pdfmd read as Latin and printed inside a paragraph, where the
+    # screen's older LATIN and CARET tests measure the whole line and are
+    # structurally blind. Only these two are measured here. RAW and COMMENT
+    # are already in that screen's own exit status, and LATIN and CARET have
+    # had their passes; what had nobody counting it is the span population.
+    # SCRIPT is the third screen needing a second encoding, and reads its 0
+    # the same two ways `boundaries` and `words` do.
+    "script": {
+        "rows": ["transcribe-foreign-script/scripts/detect_script_garble.py",
+                 "rows", "@stem"],
     },
 }
 
@@ -222,7 +244,7 @@ def cmd_run(args):
 # Content last, and punctuation last of all -- punct_candidates.py --apply is
 # a run-once pass, so the structure should be settled before it is spent.
 ORDER = ["boundaries", "tables", "lists", "headings", "figures",
-         "quotes", "markers", "punctuation"]
+         "script", "quotes", "markers", "words", "punctuation"]
 PHASE = {
     # First of all, where it can run: it says a heading, a list item or a
     # byline is sitting inside a paragraph, and the three structure screens
@@ -232,8 +254,14 @@ PHASE = {
     "lists":       "structure",
     "headings":    "structure",
     "figures":     "structure",
+    # Between structure and content, which is where docs/skill-list.md's
+    # order of operations puts it: script before markers, because a footnote
+    # marker inside an Arabic legend is invisible to a Markdown screen until
+    # the legend around it has been cleared.
+    "script":      "script -- before markers",
     "quotes":      "content",
     "markers":     "content (after transcribe-foreign-script)",
+    "words":       "content -- needs a second encoding",
     "punctuation": "content -- run last, --apply is run-once",
 }
 

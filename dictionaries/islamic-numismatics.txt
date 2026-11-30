@@ -11917,3 +11917,19 @@ Khwarizmians
 Siaset
 Sovetskaia
 mahr
+# ONS_171 — the Janid genealogical table (PDF page 37), read off the scan: the
+# chart is typeset where the prose around it is typed, so it prints macrons and
+# underdots the OCR's English model dropped; the prose keeps its plainer forms.
+# Note Faiḍ: cspell matches accent-insensitively, so this entry also stops the
+# undotted Faid being flagged (8 prose hits in ONS_171 alone). That form is what
+# the prose pages print, so accepting it is right here -- but the plain spelling
+# is now unflagged corpus-wide, which is the cost of every diacritic entry.
+Bākī
+Faiḍ
+Jānī
+Jānid
+Muqīm
+Mūsā
+Subḥān
+Walī
+Ṣiddiq

@@ -173,7 +173,20 @@ in a pass over the whole corpus. Second encodings are looked for at
 
 A finding the scan shows is really printed is retired inline with the marker
 the other fix-ocr screens use -- `<!-- glyph-ok Khwari reason=... -->` -- which
-settles every occurrence of the tokens it names on its own line.
+settles every occurrence of the tokens it names on its own line. Two limits on
+that, both measured:
+
+* A quote mark at a token's edge is punctuation, and `WORD_RE` cuts the token
+  for `'Farshi'` with the quotes attached, so `glyph-ok Farshi` did not match
+  its own finding. `edgeless()` strips the edges and never the inside, where
+  this corpus needs the mark (`al-Mada'in`).
+* **A marker naming a word does not settle a `GLUE` finding.** That tier is
+  the case where both encodings agree on the words and differ only on what
+  lies between them, so a verdict about a word cannot be a verdict about the
+  separator. ONS_171's line 656 carries `glyph-ok 'Bull` from a different
+  finding on the line and was retiring `Elephant/ Bull`; nine real defects
+  across two files were being closed this way, among them `eight~hundned` for
+  `eight-hundred` and `tanga=44` for `tanga--44`.
 """
 
 import argparse
@@ -364,6 +377,37 @@ def fold(word):
     """
     d = unicodedata.normalize("NFKD", word.lower())
     return "".join(c for c in d if not unicodedata.combining(c))
+
+
+QUOTE_KIND = str.maketrans({c: '"' for c in "'\u2019\u2018\"\u201c\u201d"})
+
+
+def unquoted(word):
+    """`word` with every kind of quote mark reduced to one.
+
+    Which mark an encoding picked for a quote is not a disagreement about the
+    letters, and `detect_quote_pairs.py` owns the mark itself. Ours prints
+    `"withdrawers"` where theirs prints `'withdrawers'`, and `Mu'awiya`
+    where theirs prints `Mu\u2019awiya`: spans that differ by nothing a reader
+    of this screen could act on, and the second of those shapes is all over a
+    corpus of transliterated Arabic. The *kind* is normalised and the
+    *presence* is not, so a dropped `ayn -- ours `Mut'` against their `Mut`
+    -- still reports.
+    """
+    return word.translate(QUOTE_KIND)
+
+
+def edgeless(word):
+    """`word` without the quote marks at either end.
+
+    `WORD_RE` admits `'` because this corpus's transliterations need it
+    inside a word (`al-Mada'in`, `Mut'`). At a token's edge the same
+    character is a quotation mark, so the token cut from `'Farshi'` is
+    `'Farshi'` with the quotes on it -- and `glyph-ok Farshi`, written from a
+    span that had none, then failed to settle its own finding. Only the
+    edges are touched, so a word's own apostrophe survives.
+    """
+    return word.strip("'\u2019\u2018\"\u201c\u201d")
 
 
 def tokenise(text):
@@ -571,7 +615,9 @@ def disagreements(ours, theirs):
     for i1, i2, j1, j2, kind in sorted(set(runs), key=lambda r: r[:4]):
         mine, pos = span_of(ours, ta, i1, i2)
         yours = span_of(theirs, tb, j1, j2)[0]
-        if not mine or fold(mine) == fold(yours) or "\n" in mine:
+        if (not mine or "\n" in mine
+                or fold(mine) == fold(yours)
+                or unquoted(fold(mine)) == unquoted(fold(yours))):
             continue
         # Their span may run over a block boundary -- that is the finding
         # `detect_lost_boundaries.py` owns, not this one, so it is only
@@ -665,7 +711,14 @@ def scan(stem, second, show_all=False):
                 continue
             tier = "OTHER"
         settled = glyph_ok(ours_raw[lineno - 1]) if lineno <= len(ours_raw) else set()
-        if settled & ({mine} | set(our_words)) or tier in settled:
+        # A `GLUE` finding is about the separator between two words both
+        # encodings agree on, so a marker naming one of those words says
+        # nothing about it. ONS_171's line 656 carries `glyph-ok 'Bull`
+        # from a different finding on the line, and it must not retire
+        # `Elephant/ Bull` -> `Elephant Bull`, which is about the slash.
+        keys = {mine} if tier == "GLUE" else {mine} | set(our_words)
+        keys |= {edgeless(k) for k in keys}
+        if keys & (settled | {edgeless(s) for s in settled}) or tier in settled:
             continue
         found.append((tier, lineno, mine, yours))
 

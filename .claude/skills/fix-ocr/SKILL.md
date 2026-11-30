@@ -359,18 +359,38 @@ length:
 
 | tier | our side | ONS_171 | 19 files |
 |---|---|---|---|
-| `ODD` | holds a character no English word has, a digit theirs lacks, or lacks the `Æ` theirs has | 153 | 2,282 |
-| `SPELL` | holds a cspell unknown where every word of theirs is known | 227 | 2,958 |
-| `SHAPE` | differs from theirs by one substitution out of the glyph-confusion table | 166 | 3,871 |
-| `GLUE` | agrees on the words and not on the separator between them | 26 | 284 |
-| `CAPS` | is not in capitals where theirs is | 1 | 58 |
+| `ODD` | holds a character no English word has, a digit theirs lacks, or lacks the `Æ` theirs has | 29 | 2,156 |
+| `SPELL` | holds a cspell unknown where every word of theirs is known | 8 | 2,729 |
+| `SHAPE` | differs from theirs by one substitution out of the glyph-confusion table | 27 | 3,732 |
+| `GLUE` | agrees on the words and not on the separator between them | 13 | 272 |
+| `CAPS` | is not in capitals where theirs is | 0 | 57 |
 
-Measured 2026-11-29 over the 19 files that have a `<stem>.ou.md`. `ODD` is up
-216 on the 18 of them the previous measurement covered and `SPELL` down 241:
-the first is `refine()` below handing back runs the alignment used to drop,
-the second is a fixed lookup — the unknown-word set was keyed on `.lower()`
-and every test against it on `fold()`, so an accented word was never found in
-it and `Gházr`, `Samā` and `Srr` all read as words cspell knew.
+Measured 2026-11-30 over the 19 files that have a `<stem>.ou.md`. The ONS_171
+column is now what is *left* on a file that has been worked: it reported
+153 + 227 + 166 + 26 + 1 = 573 before the pass. Of the corpus total,
+9,453 → 8,946, 496 are that pass and 11 are two fixes to how a finding is
+retired — both of them about `glyph-ok`, and they pull in opposite
+directions:
+
+**A quote mark of a different kind is not a disagreement.** The two encodings
+print `"withdrawers"` against `'withdrawers'`, `Mu’awiya` against `Mu'awiya`,
+`al-Mu‘tamid` against `al-Mu'tamid`; in a corpus of transliterated Arabic
+that shape is everywhere. `unquoted()` normalises the *kind* of every quote
+mark before the two spans are compared and leaves the *presence* alone, so a
+dropped `ayn — ours `Mut'` against their `Mut` — still reports. Ten findings
+across five files, every one of them noise.
+
+**A marker naming a word cannot settle a `GLUE` finding**, because a `GLUE`
+finding is one where both encodings agree on the words and differ only on
+what is between them. ONS_171's line 656 carries `glyph-ok 'Bull` from
+another finding on the same line, and it was retiring `Elephant/ Bull` — a
+question about the slash. Excluding the word names for that tier brought back
+**nine real defects** that markers had been quietly closing: `eight~hundned`
+for `eight-hundred`, `tanga=44` for `tanga—44`, `op.cit,. p.` for `cit., p.`,
+`"nine/tenths"` for `"nine tenths"`. The same pass also made `glyph-ok Farshi`
+match the token `'Farshi'` that `WORD_RE` cuts with its quotes attached —
+`edgeless()` strips a quote mark at a token's edge, where it is punctuation,
+and never inside a word, where this corpus needs it (`al-Mada'in`).
 
 **`SHAPE` is the tier for the damage every other screen in this repo is built
 to miss.** Every word screen here decides by looking a token up — in cspell,

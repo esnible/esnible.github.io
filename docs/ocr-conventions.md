@@ -187,6 +187,36 @@ list. See `ONS_046` and `IS_027`.
   ignores CJK entirely; Devanagari tokens (संवत, सरकार) do flag, and that is
   expected — don't dictionary-add them.
 
+## Where a marker goes
+
+A marker's *line* is what the screens read. `detect_marker_noise.py` and
+`detect_confused_glyphs.py` both match `glyph-ok` with a line-scoped regex, so
+a marker settles only the traces on the line it sits on. Where in that line it
+sits is free — **except on a pipe-table row**.
+
+**On a table row a `glyph-ok` marker goes inside the last cell, before the
+closing pipe.** Appended past the closing pipe, the way it is written on a
+prose line, kramdown reads it as one more cell and then pads every other row
+in the table to match, so the table renders with a blank extra column and a
+blank extra header:
+
+```
+| 29 | 63 | AU 1.53 | 12:00 | Milne (1930) | … above bust | <!-- glyph-ok … -->   ← 7 columns
+| 29 | 63 | AU 1.53 | 12:00 | Milne (1930) | … above bust <!-- glyph-ok … --> |   ← 6, correct
+```
+
+The comment itself is invisible in HTML, so the damage shows only as a band of
+empty space, and nothing in the toolchain reports it: `lint_structure.py`
+checks a table's separator row, the blank lines around it and the line it
+touches, but never that its rows agree on a column count. `ONS_171`'s
+`Table 1: The Collection` rendered seven columns under six headers this way,
+and its two Qarakhanid regnal tables five under four.
+
+`script-ok` and `script-guess` on a table are the other convention and stay
+that way: own line, immediately after the table, no blank line between (see
+Numbered specimen catalogues and Coin-description blocks above). Sitting
+outside the table, they add no cell.
+
 ## Figures
 
 When `pdfmd` emits no marker at all for a plate, the chosen form is a bare

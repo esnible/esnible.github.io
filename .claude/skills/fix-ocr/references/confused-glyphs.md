@@ -263,6 +263,11 @@ on purpose; confirmed on the scan beside the article's own gloss -->
 and a label (`glyph-ok WELD`) settles the whole class there. Name the token,
 not just the class, when only one word on the line is genuine.
 
+On a pipe-table row the marker goes **inside the last cell**, before the
+closing pipe; appended past it, as above on a prose line, kramdown turns it
+into an extra column across the whole table (`docs/ocr-conventions.md`,
+*Where a marker goes*).
+
 **Describe the readings in a marker; do not quote them.** cspell reads inside
 HTML comments, so a marker that lists the forms it rejected turns every one of
 them into a fresh unknown — ONS_162's first attempt at the note above added

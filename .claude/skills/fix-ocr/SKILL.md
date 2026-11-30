@@ -308,6 +308,18 @@ to tell a systematic diacritic confusion from a few spots, and how to retire a
 finding the scan shows is really printed:
 [`references/confused-glyphs.md`](references/confused-glyphs.md).
 
+**A marker on a table row goes inside the last cell, before the closing
+pipe.** On a prose line a `glyph-ok` comment is appended at the end, and that
+is correct; do the same on a pipe-table row and kramdown reads it as one more
+cell, then pads every other row in the table to match — the table renders with
+a blank extra column and a blank extra header, invisibly, because the comment
+produces no ink. No screen here reports it: `lint_structure.py` checks a
+table's separator row and its neighbours, not that its rows agree on a column
+count. Write `| … above bust <!-- glyph-ok … --> |`, not
+`| … above bust | <!-- glyph-ok … -->`. The marker stays on the same line
+either way, which is all the line-scoped marker regexes require. See
+`docs/ocr-conventions.md`, *Where a marker goes*.
+
 **`PUNCT` is the one label that proposes a word, and the one that shells out.**
 A letter whose ink survived but whose letterhood did not — `Khari]ite` for
 `Kharijite`, `ha^e` for `have`, `gi\en` for `given`, and in ONS_171 a `/` that
@@ -641,3 +653,4 @@ After all edits and dictionary updates:
 - Don't touch headings, image alt text, or front matter unless they contain obvious OCR garble.
 - Don't batch many unrelated edits into a single `Edit` call — one logical fix per call so the user can audit the diff. (`replace_all` on one recurring identical misreading is fine, and so is `apply_edits.py`, which keeps one line per fix and prints each one's diff.)
 - Don't add words to multiple dictionaries to be safe — pick the right one.
+- Don't append a `glyph-ok` marker past a table row's closing pipe — it becomes an extra column in every row of the table. Put it inside the last cell (see above).

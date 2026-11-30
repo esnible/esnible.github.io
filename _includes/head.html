@@ -1,0 +1,40 @@
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {%- seo -%}
+  <link rel="stylesheet" href="{{ "/assets/main.css" | relative_url }}">
+  {%- feed_meta -%}
+  {%- if jekyll.environment == 'production' and site.google_analytics -%}
+    {%- include google-analytics.html -%}
+  {%- endif -%}
+
+  {%- comment -%}
+    Mermaid. kramdown renders a ```mermaid fence as <pre><code
+    class="language-mermaid">, which mermaid does not recognise, so each one is
+    swapped for the <div class="mermaid"> it does. Reading .textContent is what
+    un-escapes the &lt;b&gt; and &lt;br/&gt; kramdown wrote, handing mermaid the
+    tags it needs for the bold names and line breaks in a genealogical table.
+
+    Loaded from a CDN because GitHub Pages builds this site in safe mode: a
+    Ruby plugin such as jekyll-mermaid would be ignored, so the work has to
+    happen in the browser. Pinned to an exact version on purpose -- an
+    unpinned tag would let a future mermaid release change or break every
+    diagram in the corpus without a commit here.
+  {%- endcomment -%}
+  <script type="module">
+    const blocks = document.querySelectorAll('pre > code.language-mermaid');
+    if (blocks.length) {
+      const { default: mermaid } =
+        await import('https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs');
+      mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'neutral' });
+      blocks.forEach((code) => {
+        const div = document.createElement('div');
+        div.className = 'mermaid';
+        div.textContent = code.textContent;
+        code.parentElement.replaceWith(div);
+      });
+      await mermaid.run({ querySelector: '.mermaid' });
+    }
+  </script>
+</head>

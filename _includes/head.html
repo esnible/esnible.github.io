@@ -18,16 +18,45 @@
 
     Loaded from a CDN because GitHub Pages builds this site in safe mode: a
     Ruby plugin such as jekyll-mermaid would be ignored, so the work has to
-    happen in the browser. Pinned to an exact version on purpose -- an
-    unpinned tag would let a future mermaid release change or break every
-    diagram in the corpus without a commit here.
+    happen in the browser. Pinned to exact versions on purpose -- an unpinned
+    tag would let a future release change or break every diagram in the corpus
+    without a commit here.
+
+    The corpus's diagrams are genealogical tables redrawn from ruled charts, so
+    they want the square routing of the originals, not mermaid's default
+    swooping curves. Three settings together get there, and each is load-bearing:
+
+      layout: 'elk'       ELK's layered algorithm routes edges orthogonally;
+                          mermaid's own dagre layout does not.
+      curve: 'linear'     without it the renderer smooths ELK's right-angle
+                          bend points straight back into curves.
+      mergeEdges: true    collapses a parent's separate routes into one stem
+                          meeting a horizontal bar that drops to each child --
+                          which is how the scanned charts are actually drawn.
+
+    No nodePlacementStrategy here: BRANDES_KOEPF is already the default, and
+    setting it explicitly rendered byte-identical output.
+
+    Arrowheads are not turned off here. They are absent because the diagrams
+    use undirected `---` links; descent is carried by the top-down layout, as
+    on the page. A diagram that wants arrows can still use `-->`.
   {%- endcomment -%}
   <script type="module">
     const blocks = document.querySelectorAll('pre > code.language-mermaid');
     if (blocks.length) {
-      const { default: mermaid } =
-        await import('https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs');
-      mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'neutral' });
+      const [{ default: mermaid }, { default: elkLayouts }] = await Promise.all([
+        import('https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs'),
+        import('https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.2.3/dist/mermaid-layout-elk.esm.min.mjs'),
+      ]);
+      mermaid.registerLayoutLoaders(elkLayouts);
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: 'strict',
+        theme: 'neutral',
+        layout: 'elk',
+        flowchart: { curve: 'linear' },
+        elk: { mergeEdges: true },
+      });
       blocks.forEach((code) => {
         const div = document.createElement('div');
         div.className = 'mermaid';

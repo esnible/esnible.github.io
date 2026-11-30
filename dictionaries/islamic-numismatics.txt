@@ -11903,3 +11903,17 @@ Zernov
 طنغان
 طغان
 khāʾ
+# ONS_171 — a town, a Soviet orientalist and a treasury official restored by the
+# words screen
+Jizakh
+Romodin
+Shafi
+# ONS_171 — Russian bibliography words and Arabic terms the repaired readings
+# restore
+Epokha
+Fudja'a
+Ibad
+Khwarizmians
+Siaset
+Sovetskaia
+mahr

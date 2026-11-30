@@ -10208,3 +10208,13 @@ Yashti
 
 # ONS_171 — a further bibliography surname from the Indian Coin Society list
 Chakrabarty
+# ONS_171 — Prakrit legend words and a ruler name restored by the words screen
+Damanmitra
+Jayadamaputrasa
+Jayadamnah
+Mahakshatrapasya
+trapasa
+# ONS_171 — Indo-Greek legends read off the scan, and a book author
+Anup
+ΑΔΕΛΦΟΥ
+ΑΡΣΑΚΟΥ

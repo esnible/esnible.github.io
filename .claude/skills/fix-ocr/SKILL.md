@@ -223,7 +223,7 @@ them report zero, four of these are pages you never pay for.
 | `detect_marker_noise.py scan <STEM>` | the characters pdfmd leaves standing where the scan printed something else — `^` for a superscript, `«`, `¬`, a `\>` for a letter | [`references/garble-traces.md`](references/garble-traces.md) |
 | `detect_dropped_punct.py scan <STEM>` | the 42 files whose text layer dropped nearly every sentence-ending period, and the 43 carrying an isolated handful | [`references/dropped-punctuation.md`](references/dropped-punctuation.md) |
 | `detect_confused_glyphs.py scan <STEM>` | the confusions that land *on a word* and so hide from cspell: a diacritic read as a capital (`MansQr`), a digit read as a letter (`K6ln`), a welded range (`AD 17191748`), a bracket for a letter (`t)pe`), punctuation standing in for a letter with the word it should be (`sei/ed` → `seized`) | [`references/confused-glyphs.md`](references/confused-glyphs.md) |
-| `detect_word_disagreements.py scan <STEM>` | the words a second OCR of the same PDF reads differently where ours is the damaged side — `Pconomically` for `Economically`, `thii d` for `third`, `/E` for `Æ`. Needs a `<stem>.ou.md` | — |
+| `detect_word_disagreements.py scan <STEM>` | the words a second OCR of the same PDF reads differently where ours is the damaged side — `Pconomically` for `Economically`, `thii d` for `third`, `/E` for `Æ`, and the shape confusions no word list has an opinion about: `m` for `in`, `ot` for `of`, `I he` for `The`, `38..E` for `38. Æ`. Needs a `<stem>.ou.md` | — |
 
 Not one of the six is settled from the Markdown. Each reference says what its
 screen's findings mean and what evidence can settle them; the Hard constraints
@@ -354,18 +354,57 @@ albumf§sonic net                -> album@sonic.net
 A bare diff is useless — ONS_171 yields 3,211 token disagreements, because two
 engines reading a page of Russian bibliography disagree constantly and neither
 is right. What is informative is a disagreement where *our* side carries the
-mark of damage: an `ODD` tier where our span holds a character no English word
-has, a digit theirs lacks, or the `Æ` ligature theirs has; and a `SPELL` tier
-where ours is a cspell unknown and every word of theirs is not. ONS_171 comes
-to **ODD 150, SPELL 255**, against 713 unranked cspell unknowns.
+mark of damage. Five tiers say so, and the script's docstring has each one at
+length:
 
-Two cautions, both in the script's docstring at length. A reading corroborated
-by a second encoding is still a candidate — *both* engines being wrong is
-ordinary, and ONS_171's `Accordind` comes back as `Accorded` when the page says
-`According`. And where our side is a plausible English misspelling
+| tier | our side | ONS_171 | 19 files |
+|---|---|---|---|
+| `ODD` | holds a character no English word has, a digit theirs lacks, or lacks the `Æ` theirs has | 153 | 2,282 |
+| `SPELL` | holds a cspell unknown where every word of theirs is known | 227 | 2,958 |
+| `SHAPE` | differs from theirs by one substitution out of the glyph-confusion table | 166 | 3,871 |
+| `GLUE` | agrees on the words and not on the separator between them | 26 | 284 |
+| `CAPS` | is not in capitals where theirs is | 1 | 58 |
+
+Measured 2026-11-29 over the 19 files that have a `<stem>.ou.md`. `ODD` is up
+216 on the 18 of them the previous measurement covered and `SPELL` down 241:
+the first is `refine()` below handing back runs the alignment used to drop,
+the second is a fixed lookup — the unknown-word set was keyed on `.lower()`
+and every test against it on `fold()`, so an accented word was never found in
+it and `Gházr`, `Samā` and `Srr` all read as words cspell knew.
+
+**`SHAPE` is the tier for the damage every other screen in this repo is built
+to miss.** Every word screen here decides by looking a token up — in cspell,
+in a dictionary, in a list of odd characters — and the confusions that survive
+a full pass are the ones no lookup can fail: `m` for `in`, `ot` for `of`, `bv`
+for `by`, `ihe` for `the`, `onh` for `only`, `I he` for `The`, `pei lod` for
+`period`. All of them spellcheck clean, on both sides. What they carry instead
+is a shape: one substitution out of `CONFUSIONS`, the glyph pairs OCR actually
+confuses (`e`/`f`, `t`/`i`, `r`/`i`, `a`/`4`, `rn`/`m`, `ri`/`n`, `in`/`m`,
+`ly`/`h`, …), each entry either from "Common OCR error patterns" above or
+measured on a file here. Two substitutions are allowed when the token counts
+differ, because an English word does not divide in two and the split is
+evidence of its own — that is how `Tl Ih` reaches `THE`. Only substitutions
+count: a free insertion or deletion does not, which is what keeps
+`tanga`/`tang` out and lets `m`/`in` in.
+
+`GLUE` and `CAPS` are small and narrow and worth running for what they reach.
+`GLUE` is the only screen in the repo that can see the shattered `Æ` of a coin
+catalogue where the shards left the tokens intact — `38..E of Azilises`
+tokenises exactly as their `38) E` does, so no word disagrees and the `38. Æ`
+the page prints leaves no trace in any token. `CAPS` reads the one thing both
+encodings take off the same ink and neither normalises.
+
+Three cautions, each in the script's docstring at length. A reading
+corroborated by a second encoding is still a candidate — *both* engines being
+wrong is ordinary, and ONS_171's `Accordind` comes back as `Accorded` when the
+page says `According`. Where our side is a plausible English misspelling
 (`beseiged`, `quarelled`, `certainely`) the second engine's language model has
 probably normalised what the typist actually wrote, which is the "spelling the
-engine normalised" trap below; the answer there is usually `source-typo`.
+engine normalised" trap below; the answer there is usually `source-typo`. And
+**a `SHAPE` finding on a token under four characters has had no direction
+test** — cspell has a four-character floor and never looked at `onh`, `Tl`,
+`bv` or `ot`, so nothing vetoes the case where *theirs* is the damaged side
+(ONS_171 offers `Prr` for our `Pir` five times, and ours is right each time).
 
 This is the `words` row of `docs/screens.tsv`. Like `boundaries` it measures
 nothing on a file with no second encoding, and a `0` there
@@ -377,6 +416,15 @@ no opinion on a one-letter token, and `rn`/`m` substitution never enters into
 it. 530 instances across 41 files. ONS_162 alone had 13 -- `a brief pause m
 the campaign`, `diamond mines m its territories`, `the name selim m the last
 line`.
+
+The grep above wants a lowercase letter before the `m`, so it does not see
+`168 (m F-nglish)` or `(m cartouche or without cartouche)`, where the `m`
+opens a parenthesis. Those are 17 more across the corpus and every one of them
+is `in`:
+
+```
+grep -nE '[([]m [[:alpha:]]{2,}' "<path>"
+```
 
 It stays in this grep list rather than going into `flagWords` because two of
 those 13 were genuine and a blanket rule would have destroyed both: `the

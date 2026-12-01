@@ -436,6 +436,18 @@ The user names a Markdown file, usually under `jons/`. If no path is given, ask 
    | no whitespace at the cut | our encoding runs two lost blocks together *with a space* — that is what losing the blank line looks like. No whitespace means the alignment is off by a token. This is what the tier test cannot see, because the markup that fooled it is blanked before tokenising: `p. 8f.<sup>2</sup>` had `2` read as a new block's first word and the cut landed inside the tag |
    | the cut falls inside an open emphasis run | it would leave the run unclosed and the rest of the file in bold. ONS_171's `*Sultans of Malwa .Muhammad Shah II (.AH 917-22)*` is one run holding a heading and the entry under it; splitting the run and re-closing both halves is a real repair, but it is a judgement about what the emphasis was for, so it goes to `restore-headings` |
 
+   **An escaped `\*` counts toward that run, and it should not.** The guard
+   tests the block's asterisk parity, and `pdfmd` escapes a literal
+   asterisk the page prints -- so a block that is perfectly balanced looks
+   open and the finding is refused. ONS_169's Tibetan bibliography marks
+   every entry taken from Gabrisch's earlier compilation with a leading
+   `*`, which reaches the Markdown as `\*1.27 **Bruce II,** ...`: 16 of
+   the file's 19 refusals are that one character, and each is a real
+   annotation block the second encoding sets on its own. Discounting
+   `\*` before counting would take them; until it does, read the refusal
+   list for blocks whose *net* parity is even and insert those by hand,
+   or leave them to whichever skill closes the run.
+
    **Verify the pass with counts, never with a diff dump.** A boundary pass is
    a whitespace-only change, and that is a property you can check exactly:
    the token multiset must be identical, the asterisk count must be
@@ -446,6 +458,22 @@ The user names a Markdown file, usually under `jons/`. If no path is given, ask 
    severed a paragraph is precisely what it reports, so its count must not
    rise either. On ONS_171 those checks caught two bugs a diff read had
    already passed over.
+
+   **Count the doubled blank lines too, and revert a bad cut by alignment,
+   not by line number.** `fix` can insert its blank where the block already
+   broke a physical line, leaving `\n\n\n` — one cut, two blank lines. The
+   severed screen then reports the *first* of the pair, so deleting "the
+   blank line the screen named" removes the spare and leaves the cut
+   standing, and every count above still balances: `re.split(r"\n\s*\n")`
+   collapses the pair, so the block count does not notice, and the token
+   multiset never would. On ONS_169 that cost a revert of a cut through
+   `...the five trade mission members was (sic)` / `scheduled to meet
+   President Truman`, which then sat in the file through a full clean sweep
+   of every screen. Two cheap checks close it: count `\n\s*\n\s*\n` (it
+   should be 0, as it is corpus-wide), and audit the boundaries by aligning
+   the two token streams with `difflib` and asserting that every block
+   boundary of the pre-pass file is still a boundary in the new one, except
+   the ones you removed on purpose. That audit is what found it.
 
    **It leaves kramdown work behind, and that has to be finished.** Numbered
    bibliography and footnote entries that were mid-paragraph are now at line

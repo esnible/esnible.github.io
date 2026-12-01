@@ -253,6 +253,97 @@ def block_starts(text, tokens):
     return starts
 
 
+# --- a finding read against the page and rejected ------------------------
+# The second encoding is wrong about a boundary often enough that `OPEN` is a
+# whole tier of it, and a `CLEAN` finding can be wrong too (see SENTENCE_END_RE
+# on `---`). Until this marker existed there was nowhere to put that verdict:
+# the screen holds no state, so a finding read on the page and rejected came
+# back on the next run, and `fix` re-cut it. ONS_169's
+# `...members was (sic) ---` / `scheduled to meet President Truman` was reverted
+# twice for that reason, the second time after a full sweep of every screen had
+# passed the file with the bad cut in it.
+#
+#     ...was (sic) --- <!-- boundary-ok sic|scheduled page=40 reason=... -->
+#
+# The two tokens either side of the junction identify it -- the same pair the
+# screen prints around its own `||` -- and the marker holds for the block it
+# sits in. Keyed on text and not on a line number, so it survives every later
+# pass that moves lines; scoped to its block, so the same token pair elsewhere
+# in the file is not silently settled too.
+#
+# **The marker must be one line, inline, on a line that has text on it.**
+# `load` blanks a comment to spaces of the same length and leaves its newlines
+# where they were, so a marker alone on its own line -- or one wrapped over two
+# -- becomes a blank line, which splits the very block it was scoping itself to.
+# That mistake is not silent: the marker then matches no finding and is
+# reported STALE, which is also what happens when a later edit changes the
+# junction and the verdict needs re-reading.
+#
+# There is deliberately no `boundary-deferred`. A finding nobody could settle
+# belongs on the report, which is where it already is.
+BOUNDARY_OK_RE = re.compile(
+    r"<!--\s*boundary-ok\s+(?P<before>[^\s|]+)\s*\|\s*(?P<after>[^\s|]+)"
+    r"(?P<rest>.*?)-->", re.S)
+
+
+def junction_key(before, after):
+    """The token pair that names a junction: last word before, first after.
+
+    Run through WORD_RE so that a marker written with the punctuation still
+    attached -- `(sic)|scheduled` -- keys the same as the bare pair, and so
+    that the key is folded the same way the alignment folds its tokens.
+    """
+    left = WORD_RE.findall(before.lower())
+    right = WORD_RE.findall(after.lower())
+    return (left[-1] if left else None, right[0] if right else None)
+
+
+def block_span(text, offset):
+    """(start, end) of the block the offset falls in.
+
+    Computed on the blanked text, so that a finding's block and a marker's
+    block are the same span -- the offsets are identical in both, because
+    `blank` preserves length.
+    """
+    start = 0
+    for m in BLANK_LINE_RE.finditer(text, 0, offset):
+        start = m.end()
+    end = BLANK_LINE_RE.search(text, offset)
+    return start, end.start() if end else len(text)
+
+
+def read_markers(raw, blanked):
+    """Every `boundary-ok` in the file, keyed and scoped to its block."""
+    return [{
+        "key": junction_key(m.group("before"), m.group("after")),
+        "span": block_span(blanked, m.start()),
+        "line": raw.count("\n", 0, m.start()) + 1,
+        "text": " ".join(m.group(0).split()),
+    } for m in BOUNDARY_OK_RE.finditer(raw)]
+
+
+def settle(findings, markers, blanked):
+    """Split findings into (outstanding, settled), and name the stale markers.
+
+    A marker settles a finding when both sit in the same block and the
+    finding's own junction pair is the one the marker names.
+    """
+    outstanding, settled, used = [], [], set()
+    for f in findings:
+        key = junction_key(f["before"], f["after"])
+        span = block_span(blanked, f["pos"])
+        hit = next((i for i, m in enumerate(markers)
+                    if m["key"] == key and m["span"] == span), None)
+        if hit is None:
+            outstanding.append(f)
+        else:
+            used.add(hit)
+            f["settled_by"] = markers[hit]
+            settled.append(f)
+    return outstanding, settled, [m for i, m in enumerate(markers)
+                                  if i not in used]
+
+
 # A hanging-indent entry's run-in label: a short capitalised phrase closed by a
 # stop, with the entry's first sentence running on after it. `Sultan Haji Khan
 # b. Ilbars. Came from Yangi Shahr...`, `Juchi. Was proclaimed Khan of Khiva...`
@@ -466,8 +557,16 @@ def find_second(stem, override=None):
 
 
 def scan(stem, second_path):
-    """Boundaries the second encoding has and ours lacks."""
-    ours = load(MD_DIR / f"{stem}.md")
+    """Boundaries the second encoding has and ours lacks.
+
+    Returns (outstanding, settled, stale) -- see `settle`. A finding carrying a
+    `boundary-ok` marker is not outstanding and `fix` never sees it, which is
+    the whole point: the screen holds no state of its own, so a rejection that
+    is not written into the file is a rejection that does not survive the run.
+    """
+    md_path = MD_DIR / f"{stem}.md"
+    raw = pathlib.Path(md_path).read_text(encoding="utf-8")
+    ours = load(md_path)
     theirs = load(second_path)
     ta, tb = tokenise(ours), tokenise(theirs)
     wa = [w for w, _, _ in ta]
@@ -534,7 +633,7 @@ def scan(stem, second_path):
             "before": " ".join(wa[max(0, i - 7):i]),
             "after": " ".join(wa[i:i + 7]),
         })
-    return promote_label_runs(findings)
+    return settle(promote_label_runs(findings), read_markers(raw, ours), ours)
 
 
 def main():
@@ -556,8 +655,16 @@ def main():
                   f"(looked in {SECOND_DIR}/{args.stem}/)")
         return 0
 
-    findings = scan(args.stem, second)
+    findings, settled, stale = scan(args.stem, second)
     shown = [f for f in findings if args.all or f["tier"] == "CLEAN"]
+
+    # A stale marker is printed in every mode, including `fix`, because it is
+    # the one failure this mechanism can have: it means the junction it names
+    # is no longer there, so whatever verdict it recorded is no longer
+    # protecting anything and wants re-reading against the page.
+    for m in stale:
+        print(f"  STALE   marker  L{m['line']:<5} names no finding in its "
+              f"block: {m['text']}")
 
     if args.mode == "fix":
         # `--all` widens what `scan` prints; it must not widen what `fix`
@@ -574,13 +681,15 @@ def main():
                 f"{sum(1 for f in applied if f['class'] in ('HEAD', 'BYLINE'))}"
                 f" HEAD/BYLINE and restore-lists for the "
                 f"{sum(1 for f in applied if f['class'] in ('LIST', 'BIBL'))}"
-                f" LIST/BIBL findings")
-        return 0
+                f" LIST/BIBL findings"
+              + (f"\n  {len(settled)} settled by boundary-ok, not re-cut"
+                 if settled else ""))
+        return 1 if stale else 0
 
     if args.mode == "rows":
         for f in shown:
             print(f"{args.stem}\t{f['class']}\t{f['line']}\t{f['after']}")
-        return 1 if shown else 0
+        return 1 if shown or stale else 0
 
     by_class = {}
     for f in shown:
@@ -596,8 +705,10 @@ def main():
     print(f"\n{args.stem}: {len(shown)} boundary/ies lost"
           + (f" -- {tally}" if tally else "")
           + (f"  ({hidden} OPEN, hidden; --all to see)" if hidden else "")
+          + (f"  [{len(settled)} settled by boundary-ok]" if settled else "")
+          + (f"  [{len(stale)} STALE marker(s)]" if stale else "")
           + f"\n  second encoding: {second}")
-    return 1 if shown else 0
+    return 1 if shown or stale else 0
 
 
 if __name__ == "__main__":

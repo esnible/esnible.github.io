@@ -374,8 +374,16 @@ def inside_open_run(text, cut):
     inside it turns two blocks into two broken ones. Splitting the run and
     re-closing both halves is a real repair, but it is a judgement about what
     the emphasis was for, so it is left to `restore-headings`.
+
+    Escapes are dropped before counting. `pdfmd` escapes a literal asterisk
+    or underscore the page prints, and an escaped one is not a delimiter --
+    counting it stood the guard down on blocks that were balanced all along.
+    Over the 20 files with a second encoding that one substitution takes the
+    refusals from 110 to 40, and the cuts it newly withholds are runs that
+    really were open.
     """
     block = text[text.rfind("\n\n", 0, cut) + 1:cut]
+    block = re.sub(r"\\.", "", block)   # an escaped \* or \_ is a literal, not a delimiter
     singles = block.count("*") - 2 * block.count("**")
     return bool(block.count("**") % 2 or singles % 2 or block.count("_") % 2)
 # An emphasis run's delimiters, taken from the end of the text before the cut.

@@ -245,6 +245,17 @@ words:
   - undenominated
   - untranscribed
   - Welin
+  # ONS_169 -- British spellings and ordinary English formations in the Beatrice
+  # Granberg obituary, the Trade Dollar article and the Tibetan bibliography.
+  - authorising
+  - delaminated
+  - finenesses
+  - keepership
+  - legendless
+  - modernised
+  - multicoloured
+  - palaeographical
+  - ringweights
 ignoreWords: []
 # Real-word OCR confusions: tokens that are valid English words on their own,
 # so the `words`/dictionary pass above never flags them, but that are never

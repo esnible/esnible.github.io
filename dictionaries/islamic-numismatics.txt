@@ -359,6 +359,7 @@ summarised
 characterised
 denarion
 drachme
+tempora
 
 # Latin legends on Byzantine-Arab transitional coins
 AFRIKA
@@ -760,6 +761,7 @@ Goldmünzen
 Hamerich
 Jungfleisch
 Katalog
+Marken
 Medaillen
 Münz
 Münzblätter

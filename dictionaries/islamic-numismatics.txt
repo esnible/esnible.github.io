@@ -12090,3 +12090,26 @@ Tūzūntegīn
 Būghra
 Shapūr
 Tūzun
+
+# ONS_169 round 5 -- diacritic forms from the five Qarakhanid succession tables on
+# pages 16-17, restored by detect-missing-tables. The tables are typeset with full
+# underdots and macrons where the surrounding prose is not (see the ONS_164 case in
+# docs/ocr-conventions.md), so these are the printed forms, not normalisations.
+# `Qarāhāqān` -- page 17's Table 4 prints Qarākhāqān without its k, once -- is
+# deliberately NOT added: it is a one-off and an entry would mask the same misread
+# elsewhere.
+Aḍud
+Bekṭughmish
+Benāket
+Dihqān
+Īlāq
+Īmād
+Ināltegin
+Irtāsh
+Sakhā
+Salār
+Shāhmalik
+Shamsalmulk
+Ṭabghāch
+Ṭoghrultegīn
+Ẓahīr

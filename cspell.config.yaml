@@ -278,6 +278,12 @@ flagWords:
   - vaned->varied
   - comer->corner
   - nagan->nagari
+  # `uas` for `was` (u/w): 3 occurrences in 2 files, every one of them `was`.
+  - uas->was
+  # `Baikh`/`BaIkh` for `Balkh` (l read as i or capital I): 10 occurrences in 6
+  # files, every one of them the Afghan city. flagWords is case-insensitive, so
+  # the one entry covers both misreadings.
+  - baikh->balkh
 import:
   - "@cspell/dict-ar/cspell-ext.json"
   - "@cspell/dict-fa-ir/cspell-ext.json"

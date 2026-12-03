@@ -12115,3 +12115,10 @@ Shamsalmulk
 Ṭabghāch
 Ṭoghrultegīn
 Ẓahīr
+# ONS_169 round 6 -- the Shāh Jahān nisar legend at md 1067 (printed page 25), read
+# deliberately at 900 dpi. The page is typeset and prints the marks the OCR's English
+# model stripped: ṣāḥib qirān ... dār al-khilāfa akbarābād. Only `dār` is new here --
+# ṣāḥib, qirān, jalūs, sānī, nisār, khilāfa and akbarābād were already entries, which
+# is itself corroboration that these are the corpus's forms. `sanah` and `zarb` print
+# bare on this page and keep no marks; `hijrī` is unchanged from before this pass.
+dār

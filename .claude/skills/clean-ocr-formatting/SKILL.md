@@ -407,6 +407,10 @@ The user names a Markdown file, usually under `jons/`. If no path is given, ask 
    | `CLEAN` | the prose before the boundary closes a sentence. Both encodings agree where the sentence ended; they disagree only about whether a blank line follows it | act on it |
    | `OPEN` | the prose before does not close a sentence. Usually the *second* encoding is at fault, having broken a block at a line break of its own. But a real head often follows a signature with no stop (`...By T.D. Yih` / `Introduction`), so it is reported under `--all` rather than dropped | settle on the page |
 
+   Either tier can be wrong, so either can be rejected, and a rejection has
+   to be written into the file or it does not survive the next run — that is
+   the `boundary-ok` marker, below.
+
    The class routes the repair; it does not make it. It is read off the second
    encoding's own markup, because that encoding already decided what the block
    was:
@@ -436,6 +440,30 @@ The user names a Markdown file, usually under `jons/`. If no path is given, ask 
    | no whitespace at the cut | our encoding runs two lost blocks together *with a space* — that is what losing the blank line looks like. No whitespace means the alignment is off by a token. This is what the tier test cannot see, because the markup that fooled it is blanked before tokenising: `p. 8f.<sup>2</sup>` had `2` read as a new block's first word and the cut landed inside the tag |
    | the cut falls inside an open emphasis run | it would leave the run unclosed and the rest of the file in bold. ONS_171's `*Sultans of Malwa .Muhammad Shah II (.AH 917-22)*` is one run holding a heading and the entry under it; splitting the run and re-closing both halves is a real repair, but it is a judgement about what the emphasis was for, so it goes to `restore-headings` |
 
+   **An escaped `\*` used to count toward that run, and should not have.**
+   The guard tests the block's asterisk parity, and `pdfmd` escapes a
+   literal asterisk the page prints -- so a block that was perfectly
+   balanced looked open and the finding was refused. ONS_169's Tibetan
+   bibliography marks every entry taken from Gabrisch's earlier compilation
+   with a leading `*`, which reaches the Markdown as `\*1.27 **Bruce II,**
+   ...`: 16 of that file's 19 refusals were that one character, and each is
+   a real annotation block the second encoding sets on its own.
+
+   `inside_open_run` now drops escapes before counting, which is the one
+   line `block = re.sub(r"\\.", "", block)`. Measured over the 20 files
+   that have a second encoding, in a sandbox against the unpatched script:
+   **refusals 110 -> 40, 73 cuts gained and 3 withheld.** Every one of the
+   73 is an escape and nothing else: 58 an escaped `\*`, and 15 an escaped
+   `\_`, which is the same bug one character over, since the guard tests
+   `block.count("_") % 2` too. The 3 withheld are the change earning its
+   keep in the other direction -- each
+   block holds a `\*` *and* an odd net count, so the run really is open and
+   the raw count was masking it (ONS_220's `\*Album auction 17 ...` twice,
+   ONS_164 once). Backstops across all 20: `detect_severed_paragraphs`
+   identical file for file, token multiset and asterisk count preserved
+   everywhere, doubled-blank count unmoved. ONS_197 alone goes 31 refusals
+   to 5.
+
    **Verify the pass with counts, never with a diff dump.** A boundary pass is
    a whitespace-only change, and that is a property you can check exactly:
    the token multiset must be identical, the asterisk count must be
@@ -446,6 +474,72 @@ The user names a Markdown file, usually under `jons/`. If no path is given, ask 
    severed a paragraph is precisely what it reports, so its count must not
    rise either. On ONS_171 those checks caught two bugs a diff read had
    already passed over.
+
+   **Count the doubled blank lines too, and revert a bad cut by alignment,
+   not by line number.** `fix` can insert its blank where the block already
+   broke a physical line, leaving `\n\n\n` — one cut, two blank lines. The
+   severed screen then reports the *first* of the pair, so deleting "the
+   blank line the screen named" removes the spare and leaves the cut
+   standing, and every count above still balances: `re.split(r"\n\s*\n")`
+   collapses the pair, so the block count does not notice, and the token
+   multiset never would. On ONS_169 that cost a revert of a cut through
+   `...the five trade mission members was (sic)` / `scheduled to meet
+   President Truman`, which then sat in the file through a full clean sweep
+   of every screen. (That site turned out to be two defects at once -- see
+   the next paragraph, which is about the other one.) Two cheap checks close
+   the doubling: count `\n\s*\n\s*\n` before and after and
+   require it not to rise -- **not** that it be 0, which it is not: 39 runs
+   in 24 files predate any of this -- and audit the boundaries by aligning
+   the two token streams with `difflib` and asserting that every block
+   boundary of the pre-pass file is still a boundary in the new one, except
+   the ones you removed on purpose. That audit is what found it.
+
+   **A revert does not settle a finding. Write the verdict into the file.**
+   ONS_169's Truman cut came back. Reverting it was the whole of the last
+   pass's response, and that was not enough, because the site is not only a
+   doubled blank line -- it is a `CLEAN` finding that is *wrong*, and this
+   screen holds no state of its own. The next pass's `fix` re-inserted it
+   immediately, which is how the second revert came to be needed.
+
+   Why it scores `CLEAN` is `SENTENCE_END_RE`, and the reason is a good one
+   almost everywhere: the prose before the cut ends `was (sic) ---`, and
+   `---` is admitted there as the horizontal rule `pdfmd` leaves where a page
+   break fell, which is a stronger block boundary than any full stop. Here
+   the page break fell *mid-sentence* -- the continuation carries the file's
+   own `<!-- page-start page=40 -->` -- so the sentence runs straight across
+   the rule and a blank line severs it. Nothing mechanical separates that
+   from the ordinary case; only the page does.
+
+   So record the reading, inline, naming the two tokens either side of the
+   junction -- the same pair the screen prints around its own `||`:
+
+   ```
+   ...trade mission members was (sic) --- <!-- boundary-ok sic|scheduled page=40 reason=the page break fell mid-sentence, so the rule is pdfmd's and not a block end -->
+   ```
+
+   `scan` then leaves that finding out and says so (`[1 settled by
+   boundary-ok]`), and `fix` never sees it, so the file can be left in a
+   state where running the pass again is safe -- which it could not be
+   before. The marker is keyed on text rather than on a line number, so it
+   survives every later pass that moves lines, and it is scoped to the block
+   it sits in, so the same token pair elsewhere in the file is not silently
+   settled with it.
+
+   Three things worth knowing before writing one:
+
+   - **It must be a single inline comment on a line that has text on it.**
+     `load` blanks a comment to spaces of the same length and leaves its
+     newlines where they were, so a marker alone on its own line, or wrapped
+     over two, becomes a blank line and splits the very block it was scoping
+     itself to.
+   - **A marker that matches nothing is reported `STALE`**, in every mode
+     including `fix`, and makes the exit status non-zero. That is the one
+     failure this mechanism can have, and it covers both mistakes: the
+     standalone-comment slip above, and a later edit that changes the
+     junction so the verdict needs re-reading.
+   - **There is no `boundary-deferred`.** A finding nobody could settle
+     belongs on the report, which is where it already is. The marker is for a
+     verdict, not for an attempt.
 
    **It leaves kramdown work behind, and that has to be finished.** Numbered
    bibliography and footnote entries that were mid-paragraph are now at line

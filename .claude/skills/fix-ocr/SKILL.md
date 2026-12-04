@@ -259,6 +259,7 @@ grep -nE ' amd | tbe | tne | arid | Mc\. [A-Z]| am [aeiou]| 1n | 0f ' "<path>"
 grep -nE '[a-z] m [a-z]{2,}' "<path>"
 grep -nE '\b(ot|ol|tor)\b' "<path>"
 grep -nE '(^|[^@.[:alnum:]])com([^.[:alnum:]/]|$)' "<path>"
+grep -nE '\bcorns\b' "<path>"
 ```
 
 (`arid` for `and`, `Mc.` for `Mr.` before a surname, `1n`/`0f` for `in`/`of`.)
@@ -273,6 +274,15 @@ fix-ocr pass without one of them surfacing. Every instance in that file was
 `com` belongs with them -- it is `coin` -- but only away from an address:
 ten of ONS_162's twenty were `.com` or `@...com`. Match it as
 `(?<![@.\w])\bcom\b(?![.\w/])`.
+
+**`corns` is `coins`** -- the same `i`-read-as-`r` slip one word longer, and
+cspell has `corns` too. 37 occurrences across 19 files, and all but two are
+`coins`: titles (`The Corns of the Sikhs`, `BMC Corns of Ancient India`) as
+well as prose. It stays in this grep list rather than going into `flagWords`
+because of those two -- `two Barley-Corns (Yavas)` and `three barley-corns one
+krishnala`, where the subject really is a grain of barley. Check the word
+either side: a weight standard or a measure is real, anything about struck
+metal is `coins`.
 
 **A digit inside a short word.** `f1g` for `fig`. cspell skips any token
 containing a digit, so a one-character substitution inside a word is silent

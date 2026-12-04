@@ -331,6 +331,100 @@ Reading the Markdown is not enough to settle a `SCRIPT` finding, because the
 second encoding's Arabic is garbled too — `مک` repeated six times where the
 page has a fraction. It is a lead like the other three, not a verdict.
 
+### What `SCRIPT_BLOCKS` costs, and why Greek belongs in it
+
+`SCRIPT_BLOCKS` is the one constant behind both codepoint verdicts:
+
+```python
+SCRIPT_BLOCKS = {"Arabic": ..., "Hebrew": ..., "Devanagari": ..., "CJK": ...}
+FOREIGN_RE = re.compile("[" + "".join(SCRIPT_BLOCKS.values()) + "]+")
+```
+
+Greek is not in it, and `ONS_169` is what showed the price. That file screened
+**exit 0, "nothing outstanding"**, with 25 legends in it across seven pages:
+two Arabic, one Kharoshthi, and **twenty Greek**. A grep found the Greek; no
+verdict did.
+
+The reason is worth stating exactly, because it is a different mechanism from
+the rest of this page. `pdfmd` reads Greek capitals as Latin lookalikes —
+Λ→A, Σ→Z/I/S, Ω→n/fi/Q, Φ→O, Δ→A, Π→n — and the result is *pronounceable*.
+`MENANAPOY` is ΜΕΝΑΝΔΡΟΥ, `ANTIOXOY` is ΑΝΤΙΟΧΟΥ, `HAIOKAEOYI` is
+ΗΛΙΟΚΛΕΟΥΣ. Every other blindness on this page is a screen missing a *shape*;
+this is damage that leaves a shape indistinguishable from clean English. It
+has no codepoint for `RAW`, no caret for `CARET`, a noise density of zero for
+`LATIN`, and none of `INLINE`'s four anchors — no weld, no debris, no
+vowel-less stroke run, no mid-token `J` or `L`.
+
+**So adding Greek to `SCRIPT_BLOCKS` does nothing for `RAW`, and everything
+for `SCRIPT`.** `RAW` reads only our own text, where there is no Greek left to
+find. `SCRIPT` asks the second encoding, which *did* keep it — 33 Greek runs
+in `ONS_169`, sitting on exactly the legends the screens missed. Measured
+across the 19 files that have a second encoding, the second OCR holds Greek
+where we hold none in ten of them:
+
+| file | their Greek runs | ours |
+|---|---:|---:|
+| ONS_197 | 59 | 0 |
+| ONS_176 | 45 | 0 |
+| ONS_172 | 26 | 0 |
+| ONS_175 | 22 | 0 |
+| ONS_177 | 13 | 0 |
+| ONS_174 | 10 | 0 |
+| ONS_163 | 5 | 0 |
+| ONS_160, ONS_166, ONS_173 | 1 each | 0 |
+
+**183 runs in ten files, all of it the `ONS_169` defect, none of it reported
+by anything.** One constant surfaces the lot.
+
+#### The costs and the benefits land on different verdicts
+
+Which is why "should we widen `SCRIPT_BLOCKS`" is the wrong question while the
+two verdicts share one list. Their economics are opposite:
+
+- **`RAW` presumes** any run of a listed script is garble until a marker says
+  otherwise, reading our text alone. It is already a backlog and not a gate:
+  **109 files carry outstanding `RAW` findings against 158 clean.** Adding
+  Greek there costs ~1,120 findings in 58 files, nearly all of it already
+  correct — `ONS_157`'s `Ζιρος`, `ONS_242`'s correct `BAΣIΛEΩΣ ΔIOΔOTOY`.
+- **`SCRIPT` compares**, and is immune to that by construction: it fires only
+  where they have script and we have none, so a Georgian or Russian
+  bibliography we carry correctly appears in both encodings and never fires.
+  Widening it is close to free.
+
+So the change to make is to **split the constant** — the set `RAW` presumes
+against (narrow: scripts this corpus letters on coins) from the set `SCRIPT`
+compares across (wide: anything). Then the rest of the corpus inventory
+answers itself:
+
+| script | in `jons/` | theirs > 0, ours = 0 | verdict |
+|---|---|---|---|
+| Greek | 1,218 runs / 58 files | **183 / 10 files** | add to both, accepting `RAW`'s backlog |
+| Cyrillic | 2,475 / 31 files, 0 marked | 106 / 3 files | `SCRIPT` only, **never** `RAW` |
+| Georgian | 1,985 / 16 files, 0 marked | 0 | not yet — see below |
+| Kharoshthi | 6 / 1 file | 0 | free, add |
+| Tibetan | 6 / 3 files | 0 | free, add |
+
+Cyrillic is the clearest case for the split: every sample is Russian
+bibliography (`Пахомов Е.А. Монеты Грузии`), so `RAW` would be pure noise —
+but in `SCRIPT` it earns its place anyway, because `ONS_197` has 104 Cyrillic
+runs against our zero, which is an entire Russian bibliography we dropped.
+Georgian is genuinely a coin-legend script here (`ONS_198`'s Asomtavruli
+table, `ONS_216`'s ქრისტე ადიდე?) but not one of its 16 files has a second
+encoding, so `SCRIPT` gains nothing from it today while `RAW` would cost
+~2,000 bibliography findings; revisit it if those files ever get one.
+
+#### A third defect class, which neither test can reach
+
+Counting tokens that mix the two alphabets turns up **508 mixed Latin+Greek
+tokens against 870 pure Greek** — `IΛEWC`, `ATTAMBHΛOV`, `TMΘ`, `δNI`. A
+run-based test fragments on those. Worse, **mixed is not automatically
+wrong**: `ONS_169` page 20 prints `BACIΛ` with a Latin B, A, C and I and a
+Greek lambda, deliberately, because the article is transcribing the coin's
+lunate letterforms and keeps that distinct from the expanded Greek word
+Βασιλεωσ two lines later. Partially-converted Greek and correct
+lunate-capital typesetting are the same shape, so nothing short of the page
+separates them — the `ONS_158` lesson once more.
+
 ### The token-and-gloss sweep, for what both of them still miss
 
 `LATIN` and `CARET` between them left **48 legends** in a file that screened
@@ -465,7 +559,21 @@ This is a **coarse bounding region for the whole deferred section**, not a tight
 - **`INLINE` is a one-token legend's blind spot by construction.** `INLINE_MIN` is 2, because a lone `WELD` anchor is 1,607 findings in 101 files and mostly a footnote caret. `ONS_171` line 2723's `*^syxj^\*` is the price: one anchor, no neighbour, and the second encoding read that legend as the word `said`, so `SCRIPT` cannot reach it either. `detect_marker_noise.py` reports it as a `WRECK caret` — correctly, by its own lights, and to the skill that cannot fix it. There is no screen-side remedy here that is worth 1,607 leads; the token-and-gloss sweep is the manual one.
 - **`SCRIPT` reads a `0` two ways**, like `boundaries` and `words`. Only the files with a `<stem>.ou.md` are asked at all, and the header says `no second encoding` rather than `0 script span(s)` so the two are never confused. 18 of the corpus's 266 files have one.
 - **`check-markers` is systematically wrong about an `INLINE` finding near a page boundary, and `locate` can be too.** Both rank pages by the words *around* the candidate, so when the legend sits in a paragraph that spans a page break, they score the page the paragraph *starts* on. `ONS_171`'s four page-72 legends are the worked case: `locate` ranked page 71 first for md line 2700, the file's own `page-start` marker reads `page=72 line=+1` (i.e. the next line), and `check-markers` reports `OFF-BY-1 ... page 72 scored 5, best page 71 scored 16` for the markers written there. All of it is wrong. Page 71 holds no Arabic at all and its text layer ends mid-sentence at "the standard of fineness of"; page 72's holds `given as`, `defined as`, `amiri` and `Ishankhanov`. Only the render settled it. Two cheap checks before believing either tool on one of these: read the two pages' text layers for a phrase that brackets the legend (`page.get_text()`, no render needed), and look at the `rect=` the read gives you — a y of 60 or 92 points is the *top* of a page, which is where a continued paragraph's legend lives. The same report's other two complaints were score noise, `page 72 scored 1, best page 32 scored 2`; the skill already says to check the runner-up when the top score looks weak, and 1-against-2 is as weak as it gets.
-- **`SCRIPT_BLOCKS` has no Tibetan, so the screen is blind in both directions.** `detect_script_garble.py` holds Arabic, Hebrew, Devanagari and CJK only. A Tibetan legend is never flagged `RAW`, and once transcribed it can never be counted `RESOLVED` or `GUESSED` either. One practical consequence: a `script-*` marker for Tibetan does not have to sit directly under the script line to make a screen resolve — nothing resolves — so put it after the paragraph and keep the printed paragraph intact. `ONS_051`'s forged 7.5 skar is the worked case: the word below the lion, ཕྱོར against ཕྱོག, OCR'd as the Latin junk `BX`/`BF`. cspell has no Tibetan dictionary either, so `spellcheck=pass` there means only that every word was ignored. This is the `ONS_158` lesson one level up — it is not only mojibake the screen misses, it is whole scripts.
+- **`SCRIPT_BLOCKS` holds four scripts, so the two codepoint verdicts are blind to every other one.**
+  `detect_script_garble.py` holds Arabic, Hebrew, Devanagari and CJK, so a Greek, Kharoshthi, Georgian or
+  Tibetan legend is never flagged `RAW` and never reported by `SCRIPT` — see *What `SCRIPT_BLOCKS` costs*
+  above for the measured cost and for which scripts are worth adding to which verdict. **It does not
+  affect the marker tally:** `RESOLVED`, `GUESSED`, `UNCHECKED` and `DEFERRED` are counted from
+  `marker_bucket` by scanning for the marker strings, with no reference to `FOREIGN_RE`, so a `script-ok`
+  on a Greek or Tibetan legend does count — `ONS_169` screens `RESOLVED 25` on 25 markers of which 23 are
+  in scripts the constant does not list. What those scripts cannot do is be *found*; the limit is recall,
+  not bookkeeping. One placement consequence survives regardless: since no finding is raised for an
+  unlisted script, a `script-*` marker for one does not have to sit directly under the script line to make
+  a screen resolve, so put it after the paragraph and keep the printed paragraph intact. `ONS_051`'s forged
+  7.5 skar is the worked case: the word below the lion, ཕྱོར against ཕྱོག, OCR'd as the Latin junk
+  `BX`/`BF`. cspell has no Tibetan dictionary either, so `spellcheck=pass` there means only that every word
+  was ignored. This is the `ONS_158` lesson one level up — it is not only mojibake the screen misses, it is
+  whole scripts.
 - **cspell needs both `@cspell/dict-ar` and `@cspell/dict-fa-ir` installed globally, and both wired into `cspell.config.yaml`'s `import:` and `dictionaries:` lists, to clear a correct transcription.** This corpus's legends are Mughal-era Perso-Arabic, not Modern Standard Arabic: `ar` alone recognized `عالم` but not `غازی`/`مبارک`/`اکبر` (Persian KEHEH `ک` and FARSI YEH `ی` letterforms instead of Arabic `ك`/`ي`) or `بادشاه` (a Persian word, absent from any Arabic dictionary regardless of letterform). Adding `fa-ir` closed the letterform gap; `بادشاه` itself still needed adding to `islamic-numismatics.txt` as corpus vocabulary, same as any other recurring proper term. Devanagari and CJK are not meaningfully spellcheckable by cspell at all — don't expect a dictionary fix there.
 - **A render cannot show more than the scan holds, and six files hold very
   little.** The page raster's own resolution is the ceiling: on ONS_159 it is

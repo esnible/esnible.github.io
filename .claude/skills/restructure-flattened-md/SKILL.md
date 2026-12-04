@@ -236,10 +236,10 @@ npx cspell lint jons/<STEM>.md
   It also flags an ordered list whose first item is not 1 (`16.  Sel. ...`):
   kramdown ignores every list number and counts from 1, so the list, and any
   note that follows an unindented paragraph, renders with the wrong number.
-  Run `scripts/fix_list_starts.rb --fix jons/<STEM>.md`: it asks kramdown
-  which items render wrong and puts `{: start="N"}` (after a blank line) before
-  each list or split point. A bare number that is not a list item is escaped:
-  `1898\.`.
+  Run `scripts/fix_list_starts.rb --fix jons/<STEM>.md` -- from the repo
+  root: it asks kramdown which items render wrong and puts `{: start="N"}`
+  (after a blank line) before each list or split point. A bare number that is
+  not a list item is escaped: `1898\.`.
 - `detect-missing-tables screen` should now read `FLATTENED 0`, exit `0`.
 - Note the cspell delta (before vs. after). Greek legend words, correct book
   titles, and deliberately source-faithful typos are expected to remain flagged;

@@ -10218,3 +10218,75 @@ trapasa
 Anup
 ΑΔΕΛΦΟΥ
 ΑΡΣΑΚΟΥ
+
+# ONS_169 — the Pandayale and Mir Zakah hoard notes and the Sabedana/Sarpadana
+# drachm (Bopearachchi), the Kosala and Bengal-sultanate notes, and the Jaya
+# Prakash Malla mohar: Indo-Greek rulers and Prakrit legend readings, Nepalese and
+# Bengali places and scholars, and the French and Italian bibliography of those
+# articles. Read off the scan at 150dpi by tile and crop sheet.
+Aṃtialikidasa
+Bactres
+Chithi
+Dinnara
+Diodote
+Diodotes
+Euthydème
+Euthydemids
+Foucher
+Giriraja
+Guthi
+Heliyakreyasa
+Helocles
+Hugli
+Kabodak
+Karunamaya
+Kuliab
+Lisiasa
+Lisikasa
+Lisiusa
+Mallar
+Menaṃdrasa
+Moroli
+Mudraharubare
+Murgha
+Naudia
+Nikiasa
+Pandayale
+parganah
+patimāna
+Polyxenus
+pratimāna
+Pubblicazioni
+Puraskar
+Rajasbir
+Ranajit
+Sabedana
+Sabedanasa
+Sajla
+Sanchol
+Sandol
+Sanjol
+Sarpadana
+sarpadanasa
+Swoyambulal
+Tamralipiti
+Teleas
+tradarasa
+triobol
+triśūla
+Triveni
+Varnasi
+Yauta
+Zhob
+
+# ONS_169 round 2 -- the residue after the tile and crop-sheet readings: Italian and
+# Latin bibliography words and two Indo-Greek series abbreviations.
+Briarcliff
+Collana
+Fennica
+Inder
+Indologica
+Letture
+MDAFAI
+Mythologia
+Phags

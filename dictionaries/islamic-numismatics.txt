@@ -359,6 +359,7 @@ summarised
 characterised
 denarion
 drachme
+tempora
 
 # Latin legends on Byzantine-Arab transitional coins
 AFRIKA
@@ -760,6 +761,7 @@ Goldmünzen
 Hamerich
 Jungfleisch
 Katalog
+Marken
 Medaillen
 Münz
 Münzblätter
@@ -11933,3 +11935,190 @@ Mūsā
 Subḥān
 Walī
 Ṣiddiq
+
+# ONS_169 — Fedorov on the Qarakhanid coins of Ilaq (and his transliterated Russian
+# bibliography), the Sasanian Corpus Sasanicus review, the Jena regional-meeting
+# abstracts, the 19th-century Yemeni kabir and the Arsah Sajla Mankhabad mint:
+# Qarakhanid titles and names, Sasanian mints, South Arabian denomination terms,
+# and the Russian and German apparatus. Read off the scan at 150dpi by tile and
+# crop sheet. The macron here marks a long vowel the OCR read as a capital T or Q;
+# the underdots and the macrons over a that the page also prints are NOT restored
+# in this file, which follows ONS_162, ONS_165 and ONS_168.
+Adīl
+Akdash
+Anushteginidy
+Arkheologicheskie
+Arsa
+Arslantegīn
+aspre
+atiq
+atributsii
+Bektughmish
+chekan
+chekankakh
+dars
+Dawābād
+Dede
+Dengi
+Dissertatsiia
+doctora
+dosovetskii
+Ekbatana
+epigraficheskie
+Garmkirman
+Gosud
+hadī
+Hadī
+Historiae
+Irtash
+Izbrannye
+Jaghrytegin
+Jaghrytegīn
+karakhanidskoi
+Khairābād
+Khytais
+Kirgizstana
+Ktesiphon
+kunias
+Mamlukensultans
+Mankhbād
+mavzoleia
+Mezhdousobnaia
+minīn
+minuvshikh
+Mu'ajīd
+Mü'minīn
+Mumakkin
+Mushayyad
+Narseh
+Naštēn
+Naukata
+Nĕmăvand
+Nūket
+Perper
+pervych
+Philippicae
+pokolenii
+Politicheskaiia
+politicheskoi
+polovine
+proizvedeniia
+Qavvam
+Qilych
+qiyye
+Samanidy
+Sasanidorum
+Schnädelbach
+Shahmalik
+Shu'aith
+soiskanie
+Sredsnei
+stepeni
+Stranitsy
+Subaerati
+subsubvassal
+sud'bakh
+thalath
+Tüzun
+uchenoi
+Valkash
+voina
+Vostochnykh
+Walīd
+Yarmak
+Yemīn
+Zahīr
+Zierikzee
+
+# ONS_169 round 2 -- the residue after the tile and crop-sheet readings: names and
+# title words from the same articles, plus the German medal and museum vocabulary
+# of the Jena report. Ilaka is the genitive in a Russian article title.
+Akademia
+Arṣah
+Beobachtungen
+Berichtigungen
+Bohemiae
+Büghra
+Bykow
+dawari
+dawaris
+dawariya
+dawaziya
+Fawzan
+Germanische
+Gowland
+Inal
+Jaghr
+Jaghry
+Jiri
+Kitaja
+Klasse
+Kunsthistorischen
+Linke
+Mankhabad
+Mankhabād
+Militky
+philosophisch
+Raaij
+Regni
+Sājlā
+Saulles
+Shamsud
+Shapür
+Soob
+Tibete
+Tigha
+wekach
+
+# ONS_169 round 3 -- the German medal inscriptions on the three Teutonia Club and
+# Artisans Society medals (Celil Ender, Jena report), a Pahlavi legend word, the
+# Ain-i-Akbari, a Baktrian ruler name and three Qarakhanid compound titles.
+Aini
+armn
+CONSTANTINOPEL
+DEUTSCHER
+ERINNERUNG
+GEGR
+HANDW
+Kesaros
+STIFTUNGSFEST
+Togantegīn
+Toghrultegīn
+TURNVEREIN
+Tūzūntegīn
+
+# ONS_169 round 4 -- three Qarakhanid names and a Sasanian one whose long vowel the
+# umlaut-to-macron pass restored.
+Būghra
+Shapūr
+Tūzun
+
+# ONS_169 round 5 -- diacritic forms from the five Qarakhanid succession tables on
+# pages 16-17, restored by detect-missing-tables. The tables are typeset with full
+# underdots and macrons where the surrounding prose is not (see the ONS_164 case in
+# docs/ocr-conventions.md), so these are the printed forms, not normalisations.
+# `Qarāhāqān` -- page 17's Table 4 prints Qarākhāqān without its k, once -- is
+# deliberately NOT added: it is a one-off and an entry would mask the same misread
+# elsewhere.
+Aḍud
+Bekṭughmish
+Benāket
+Dihqān
+Īlāq
+Īmād
+Ināltegin
+Irtāsh
+Sakhā
+Salār
+Shāhmalik
+Shamsalmulk
+Ṭabghāch
+Ṭoghrultegīn
+Ẓahīr
+# ONS_169 round 6 -- the Shāh Jahān nisar legend at md 1067 (printed page 25), read
+# deliberately at 900 dpi. The page is typeset and prints the marks the OCR's English
+# model stripped: ṣāḥib qirān ... dār al-khilāfa akbarābād. Only `dār` is new here --
+# ṣāḥib, qirān, jalūs, sānī, nisār, khilāfa and akbarābād were already entries, which
+# is itself corroboration that these are the corpus's forms. `sanah` and `zarb` print
+# bare on this page and keep no marks; `hijrī` is unchanged from before this pass.
+dār

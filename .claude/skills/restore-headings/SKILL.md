@@ -383,6 +383,58 @@ page of every file.
 `fixable` doubles as the dry run `fix` has never had (#279): it prints what
 `fix` would cut without cutting it.
 
+### Three defects that rehearsal found, and `fixable` would not have
+
+`fixable` lists the *sites*. It says nothing about whether the cut at each one
+comes out right, and all three of these were invisible until `fix` was run on a
+backed-up copy and the result measured. **Rehearse before trusting a batch**;
+this screen is one of the three whose `fix` cannot be pointed at a copy (#279),
+so the rehearsal is `cp`, run, measure, restore.
+
+**1. An article head in a run crashed `apply`.** `***Introduction.***` --
+a head in its own emphasis run with the sentence's stop inside the delimiters
+-- was classified `GLUED-RUNHEAD`, because `CLOSE_EMPH_RE` did not admit a
+`.` before the closing delimiter and so read the run as "opens with the head
+and carries on". `apply` then stripped the delimiters and re-matched with
+`head_matches`, which does not know the article heads at all, while
+`article_head_matches` only admits a head that *is* a complete emphasis run
+and so could never match text with its delimiters removed. `[0]` on the empty
+list raised `IndexError`.
+
+That hit **7 of the corpus's 8 `GLUED-RUNHEAD` findings, in 5 files**, and
+`apply` builds the whole file before `main` writes it -- so one crash discarded
+28 findings' worth of good repairs with it, and a multi-file run died at the
+first of the five. Fixed in three places: `CLOSE_EMPH_RE` admits `[.:]`, so
+these classify as `GLUED-END`/`GLUED-RUNIN`/`-OPEN` and never reach that
+branch; `apply` tries both matchers, with the delimiters put back for the
+second; and a finding it still cannot place is refused and re-screened rather
+than fatal, the way an unmatchable run already was.
+
+**2. The cut stranded the head's own closing delimiter.** `**Abstract.** This
+article offers...` cut to `## Abstract` over a body opening `.** This article
+offers...`. The delimiter-stripping beside it had always been there -- its
+comment names this exact rendering failure -- but it tested
+`body.startswith(delim)` and the stop sits in between. Same `[.:]` admission.
+
+**3. `prose_after` was ASCII-only, in a half-non-Latin corpus.**
+`re.sub(r"[^A-Za-z0-9]", "", after)` stripped Georgian, Cyrillic, Arabic and
+Chinese along with the punctuation, so a non-Latin continuation read as
+"nothing but markup follows the head" -- which is `GLUED-END`, and `GLUED-END`
+sweeps what follows into the heading. ONS_228's `**References** 1 Even the
+Odishi principality...` produced a heading with a whole Georgian bibliography
+entry inside it. `prose_of()` counts `str.isalnum()` instead, and changes
+exactly one verdict corpus-wide: that site, to the correct `GLUED-BOTH`.
+
+Measured after all three: **23 files rehearsed, 0 problems** -- no text lost,
+no unbalanced emphasis, no over-long heading. Before them the same 23 produced
+3 broken headings. Two of those 3 were not pre-existing: blanking the inline
+comments moved 17 findings from `GLUED-BOTH` to the correct `GLUED-END`, and
+defect 2 lived in that branch.
+
+One cosmetic residue is left and is not damage: `**Bibliography**: ...` cuts to
+`## Bibliography` over a body opening `: `. The colon is outside the head's
+delimiters, so it stays with the body.
+
 ### Recording a finding you read and rejected: `head-ok`
 
 Neither heading screen used to have anywhere to put a verdict of *no*. They

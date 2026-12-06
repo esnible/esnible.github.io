@@ -184,7 +184,15 @@ EMPH_RE = re.compile(r"^[*_]+|[*_]+$")
 # after it. `[*_]{1,3}` covers `*`, `**` and `***`, all three of which the
 # corpus uses on these run-in labels.
 OPEN_EMPH_RE = re.compile(r"([*_]{1,3})\s*$")
-CLOSE_EMPH_RE = re.compile(r"\s*[*_]{1,3}")
+# A delimiter closing the run immediately after the head -- **with the
+# sentence's own stop allowed inside it**. `***Introduction.***` closes right
+# after `Introduction`; the `.` is punctuation the typesetter put inside the
+# emphasis, not text the head runs on into. Without the `[.:]?` this read as
+# "the run opens with the head and carries on", which is `GLUED-RUNHEAD`, and
+# `apply` then crashed trying to split a run that has nothing to split (see
+# `apply`'s own note). `[.:]` and not a wider class because that is the pair
+# `classify_line`'s own `bare` already strips: `.strip().rstrip(".:")`.
+CLOSE_EMPH_RE = re.compile(r"\s*[.:]?\s*[*_]{1,3}")
 # A complete emphasis run: `**...**`, `*...*`, `***...***`. Used to find the
 # pair shape below, where the run's own boundaries say exactly where the
 # heads begin and end.
@@ -296,6 +304,20 @@ def head_cased(text):
         if not w[0].isupper():
             return False
     return True
+
+
+def prose_of(text):
+    """The letters and digits in `text`, in any script.
+
+    `[^A-Za-z0-9]` was stripping Georgian, Cyrillic, Arabic and Chinese along
+    with the punctuation, so a non-Latin continuation read as "no prose after
+    the head" and the head was cut as `GLUED-END` -- which means "nothing but
+    markup follows", and sweeps whatever followed into the heading. ONS_228's
+    `**References** 1 Even the Odishi principality...` produced a heading with
+    a whole Georgian bibliography entry inside it. This corpus is half
+    non-Latin; the test has to be about letters, not about ASCII.
+    """
+    return "".join(c for c in text if c.isalnum())
 
 
 def rejected(line, m):
@@ -532,7 +554,7 @@ def classify_line(line):
             # head, so the first one is not itself a finding.
             if m is matches[0]:
                 continue
-            prose_before = re.sub(r"[^A-Za-z0-9]", "", before)
+            prose_before = prose_of(before)
             # A heading is short. A flattened contents page carrying a `#` is
             # not, and a cut in the middle of one is meaningless:
             # `# CONTENTS OF JOURNAL 208 Page Obituaries for Nicholas Rhodes
@@ -558,8 +580,8 @@ def classify_line(line):
                 continue
             found.append(("GLUED-HEADING", m, base + m.start(), ""))
             continue
-        prose_before = re.sub(r"[^A-Za-z0-9]", "", before)
-        prose_after = re.sub(r"[^A-Za-z0-9]", "", after)
+        prose_before = prose_of(before)
+        prose_after = prose_of(after)
         # Is the head wearing emphasis of its own? Measured locally, from the
         # delimiters either side of the match, rather than by pairing every
         # `*` on the line: `**Lists Received** 5. Volume 28` and
@@ -997,12 +1019,35 @@ def apply(md_lines, found, marker, corroborated=()):
         lead, body = before.rstrip(), after
         if delim and lead.endswith(delim):
             lead = lead[: -len(delim)].rstrip()
-        if delim and body.lstrip().startswith(delim):
-            body = body.lstrip()[len(delim):]
+        # The closing delimiter, with the sentence's own stop allowed inside
+        # the run: `**Abstract.** This article offers...` closes right after
+        # `Abstract`, and the `.` belongs to the head, not to the body. Left
+        # unhandled, the cut produced `## Abstract` over a body opening
+        # `.** This article offers...` -- a stray delimiter that renders as
+        # literal asterisks and swallows what follows into bold. `[.:]` is
+        # the pair `classify_line`'s own `bare` strips, and `CLOSE_EMPH_RE`
+        # admits for the same reason.
+        probe = body.lstrip()
+        # `probe[:1] in ".:"` is True for the empty string, so the emptiness
+        # is tested first.
+        if delim and probe[:1] and probe[:1] in ".:":
+            probe = probe[1:].lstrip()
+        if delim and probe.startswith(delim):
+            body = probe[len(delim):]
         body = body.lstrip()
         if f["verdict"] == "GLUED-END":
             # Nothing but markup follows the head, so it joins the heading.
-            block = [lead, "", f"{marker} {(head_text + after).strip(' *_')}"]
+            # Built from `body`, which has had the head's own closing
+            # delimiter taken off, and not from the raw `after`: a trailing
+            # inline comment leaves `.strip(' *_')` nothing to bite on at the
+            # right-hand end, so the delimiter was stranded in the middle and
+            # `**Bibliography** <!-- page-start page=16 -->` came out as
+            # `## Bibliography** <!-- page-start page=16 -->`. That shape only
+            # reaches this branch at all because inline comments are now
+            # blanked before classification, which moved 17 findings from
+            # GLUED-BOTH to the correct GLUED-END.
+            tail = f" {body}" if body else ""
+            block = [lead, "", f"{marker} {(head_text + tail).strip(' *_')}"]
         elif f["verdict"] == "GLUED-RUNIN":
             block = [f"{marker} {head_text}", "", body]
         elif f["verdict"] == "GLUED-BOTH":
@@ -1026,9 +1071,33 @@ def apply(md_lines, found, marker, corroborated=()):
             if f["verdict"] == "GLUED-RUNHEAD-WHOLE":
                 parts = [lead_txt, f"{marker} {inner.strip()}", tail_txt]
             else:
-                hm = head_matches(inner)[0]
-                parts = [lead_txt, f"{marker} {inner[: hm.end()].strip()}",
-                         (f"{delim}{inner[hm.end():].strip()}{delim}"
+                # Where inside the run the head ends, re-derived here because
+                # the finding carries the run's column and not the head's.
+                # Both matchers, and the run's delimiters put back for the
+                # second: `article_head_matches` only admits a head that is a
+                # complete emphasis run, so stripped of the `**` it had been
+                # handed it could never match, and an article head reaching
+                # this branch raised IndexError on an empty list -- 7 of the
+                # corpus's 8 `GLUED-RUNHEAD` findings, aborting `apply` for
+                # the whole file and killing a multi-file run at the first of
+                # the 5 files it happens on.
+                hits, shift = head_matches(inner), 0
+                if not hits:
+                    # Matched against the run with its delimiters put back,
+                    # so the offsets come back shifted by one delimiter.
+                    hits = article_head_matches(f"{delim}{inner}{delim}")
+                    shift = len(delim)
+                if not hits:
+                    # Nothing to split on. Refused rather than guessed, the
+                    # same way a run this finding cannot be matched to is,
+                    # four lines above: the line is left alone and screened
+                    # again next run, against the text as it then stands.
+                    out.append(line)
+                    applied -= 1
+                    continue
+                end = hits[0].end() - shift
+                parts = [lead_txt, f"{marker} {inner[: end].strip()}",
+                         (f"{delim}{inner[end:].strip()}{delim}"
                           + (f" {tail_txt}" if tail_txt else ""))]
             block = []
             for part in parts:

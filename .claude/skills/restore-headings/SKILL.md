@@ -386,10 +386,23 @@ page of every file.
 ### Three defects that rehearsal found, and `fixable` would not have
 
 `fixable` lists the *sites*. It says nothing about whether the cut at each one
-comes out right, and all three of these were invisible until `fix` was run on a
-backed-up copy and the result measured. **Rehearse before trusting a batch**;
-this screen is one of the three whose `fix` cannot be pointed at a copy (#279),
-so the rehearsal is `cp`, run, measure, restore.
+comes out right, and all three of these were invisible until `fix` was run and
+the result measured. **Rehearse before trusting a batch:**
+
+```console
+$ mkdir -p /tmp/t/jons && cp jons/ONS_183.md /tmp/t/jons/ && cd /tmp/t
+$ .../detect_section_heads.py fix ONS_183
+  wrote jons/ONS_183.md (11 line(s) changed)      # the copy, not the corpus
+$ diff ~/.../jons/ONS_183.md jons/ONS_183.md
+```
+
+That `wrote` line used to name a path under the repo however you invoked it:
+this screen was one of three that rebuilt the Markdown path from `__file__`, so
+a `fix` rehearsed on a copy wrote `jons/` instead (#279, now fixed -- see
+`.claude/skills/shared/mdpath.py` for the rule, and the census of all nine
+scripts that write a `jons/` file -- #279 counted five).
+`--all` is read against the current directory too, which is what makes a
+whole-corpus rehearsal possible at all.
 
 **1. An article head in a run crashed `apply`.** `***Introduction.***` --
 a head in its own emphasis run with the sentence's stop inside the delimiters

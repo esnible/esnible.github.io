@@ -46,9 +46,12 @@ import pathlib
 import re
 import sys
 
-MD_DIR = pathlib.Path(__file__).resolve().parents[4] / "jons"
-
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "shared"))
+# Not wrapped in a try/except the way `exceptions` below is, and deliberately:
+# the table is optional, but where a `fix` writes is structural. If `shared/`
+# moves, this screen should fail loudly rather than quietly fall back to the
+# repo-anchored path that #279 is about.
+from mdpath import md_dir, resolve          # noqa: E402 -- after the path insert
 try:
     import exceptions as exceptions_tsv
 except ImportError:  # pragma: no cover -- keep the screen usable if shared/ moves
@@ -1196,10 +1199,17 @@ def main():
                                 "(default '##')")
     args = ap.parse_args()
 
-    stems = list(args.stems)
+    # (stem, path) pairs: the stem names the file in every report and keys
+    # `settle()`, the path says which bytes to read and -- for `fix` -- write.
+    # They came apart in #279: the argument was only ever read as a stem and
+    # the path was rebuilt from `__file__`, so `fix` run against a copy wrote
+    # the repo. `resolve()` honours an explicit path; `md_dir()` is
+    # cwd-relative, so `--all` can be rehearsed too, which matters most of
+    # all here because `fix --all` is the widest of these commands.
+    targets = [(p.stem, p) for p in map(resolve, args.stems)]
     if args.all:
-        stems += sorted(p.stem for p in MD_DIR.glob("*.md"))
-    if not stems:
+        targets += [(p.stem, p) for p in sorted(md_dir().glob("*.md"))]
+    if not targets:
         sys.exit("no files: name a stem or pass --all")
 
     corrob = {}
@@ -1215,8 +1225,7 @@ def main():
                 (int(parts[1]), parts[3].strip()))
 
     total = 0
-    for stem in stems:
-        md = MD_DIR / f"{stem}.md"
+    for stem, md in targets:
         if not md.exists():
             print(f"{stem}: no Markdown at {md}", file=sys.stderr)
             total += 1

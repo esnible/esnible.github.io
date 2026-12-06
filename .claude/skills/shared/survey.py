@@ -172,7 +172,14 @@ def run_screen(spec, stem):
     cmd.append(str(MD_DIR / f"{stem}.md") if spec[2] == "@md" else stem)
     cmd.extend(spec[3:])          # a screen may need flags, e.g. --only VARIANT
     try:
-        out = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
+        # `cwd=ROOT`, because a screen's bare-stem argument is resolved against
+        # the current directory: `detect_tables.py` and `detect_script_garble.py`
+        # have always done that, and #279 put `restore-headings`' two screens
+        # and `restore-italics` on the same rule. A survey run from anywhere
+        # but the repo root would otherwise have measured nothing for them and
+        # reported it as a measurement failure.
+        out = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True,
+                             timeout=900)
     except subprocess.TimeoutExpired:
         return None, 0
     if out.returncode not in (0, 1):

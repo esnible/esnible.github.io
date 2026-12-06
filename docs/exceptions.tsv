@@ -1,0 +1,53 @@
+# Findings already settled: verdicts a screen must stop re-asking.
+#
+# A screen holds no state, so a finding read against the page and *rejected*
+# comes back on every later run. Where the rejection is permanent, the file's
+# row in `screens.tsv` can never reach zero, and the next person to work the
+# file re-renders the page to re-derive a verdict somebody already reached.
+# That render is the budget this table exists to stop spending twice.
+#
+# Read by `.claude/skills/shared/exceptions.py`, which is generic and ships
+# with the skills; this table is ONS knowledge and stays on the `docs/` side,
+# resolved through ROOT exactly as `screens.tsv` is. Another corpus starts
+# with no table at all. Extend this file as verdicts are reached -- no code
+# change is needed.
+#
+# ## This is not the only place a rejection can live, and usually not the best
+#
+#   in-file marker   the verdict is about ONE SITE. `glyph-ok`, `boundary-ok`,
+#                    `script-ok`, `head-ok`, `source-typo`. Always preferred:
+#                    a marker cannot drift from the text it judges.
+#   this table       the verdict is about a CLASS -- 71 bibliography labels,
+#                    a whole section, a table's typesetting -- where a
+#                    line-scoped marker would mean scores of markers
+#                    recording one fact, or where no marker can be written
+#                    (a comment inside a pipe table row adds a column; see
+#                    docs/ocr-conventions.md, "Where a marker goes").
+#
+# The three Greek legends of ONS_169 are deliberately NOT here. They are a
+# class, but each already carries a `script-ok` marker naming the page region
+# it transcribes, and `detect_headings.py` now reads those. The marker won.
+#
+# ## Columns
+#
+# file     the stem the verdict was reached on, or `*` for every file. A `*`
+#          row is never reported STALE; a named one is.
+# screen   the `screens.tsv` screen name: words, headings, variants, ...
+# scope    `file`, or `page:N` for a verdict that holds on one page only
+#          (0-based, the number an in-file `page=` marker carries).
+# pattern  what the finding must look like, matched against the text the
+#          screen is complaining about -- the disagreeing token, the head the
+#          scan prints, the variant spelling. A literal matches as a
+#          substring; `a|b|c` is an alternation of literals; `re:` makes the
+#          rest a regular expression, as in `traces.tsv`. Case matters.
+# verdict  `ours`      our encoding is right and the finding's implied
+#                      correction is wrong.
+#          `unfixable` the finding is correct about the page and no repair
+#                      exists.
+#          `deferred`  blocked on something else; say what, in the note.
+# note     why, with the measurement and a commit or issue to chase. A row
+#          with no evidence in its note is an exception nobody can re-check.
+#
+# file	screen	scope	pattern	verdict	note
+ONS_169	words	file	re:^\\?\*?I\.\d+\.$	ours	Section I's Roman numeral, which the second encoding reads as the digit 1 (`I.14.` -> `1.14.`). 71 findings, ours right in all of them: the `## I Western Literature on Coins Struck in Tibet` head at md 1240 opens an unbroken `I.1.`-`I.103.` sequence of 103 labels with no gap, and the `## II` and `## III` sections that follow label their own entries `II.n.`/`III.n.`. Our side is the only reading that fits. #296
+ONS_164	variants	file	Khān|Mas'ūd|tegīn|Abū'l|Yaghān|Khusrūshāh|Sultān|Ibrāhīm|Mahmūd|Khāqān|Arslān	ours	The TIRMIDH/BALKH succession tables at md 523-540 are typeset with full macrons while the Fedorov prose around them uses a simplified `ü`-for-ū convention for the same rulers -- both are what the page prints, and one `fix-ocr` run that normalised the table to match the prose had to be reverted (docs/ocr-conventions.md, "One issue can legitimately mix two conventions"). 11 of ONS_164's 50 VARIANT findings. The macron forms only: a dropped macron in the prose would be a real defect, so `Mas'ud`/`Khan` stay reported. No in-file marker is possible here -- a comment inside a pipe table row adds a column (#290).

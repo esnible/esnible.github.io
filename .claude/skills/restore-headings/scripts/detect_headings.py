@@ -78,6 +78,12 @@ if not PDF_DIR.is_dir():
           "to the ons-website static/archive checkout", file=sys.stderr)
 MD_DIR = pathlib.Path(__file__).resolve().parents[4] / "jons"
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "shared"))
+try:
+    import exceptions as exceptions_tsv
+except ImportError:  # pragma: no cover -- keep the screen usable if shared/ moves
+    exceptions_tsv = None
+
 # --- tuned defaults -------------------------------------------------------
 # THRESH/SMEAR match detect_tables.py; these are the same scans.
 # GAP: multiples of the page's own median leading that must sit above AND below
@@ -463,6 +469,198 @@ ORDER = ("FOLDED", "FLAT", "OVERSET", "FOLDED-MIDWORD", "FOLDED-LOWER",
          "LOST", "UNMATCHED", "OK")
 REVIEW = ("UNMATCHED",)
 
+# --- a finding read against the page and rejected -------------------------
+# This screen held no state. A `LOST` read against the page and *rejected*
+# came back on every later run, and where the rejection is permanent the
+# file's `headings` row could never reach zero -- so the next person re-rendered
+# the page to re-derive a verdict already reached. `detect_lost_boundaries.py`
+# closed exactly this for its own screen in commit 77f0e4f; this is the same
+# mechanism, in the two shapes the heading verdicts need.
+#
+# ## 1. A transcribed legend is not a lost heading
+#
+# `pdfmd` reads Greek capitals as Latin lookalikes -- Λ as A, Σ as Z, Ω as Q,
+# Δ as A -- so an Indo-Greek coin legend reaches the text layer as `BAZIAEOZ`
+# where the Markdown correctly holds `ΒΑΣΙΛΕΩΣ`. The two never match, the
+# legend is genuinely capitalised, and `LOST` is "an underlined or capitalised
+# head with no counterpart in the Markdown": the finding is correct by its own
+# definition and unfixable at once, because nothing in the repair loop can
+# change what the text layer says.
+#
+# Somebody has already read those legends off the page, though, and written
+# the verdict down -- as the `script-ok` family of markers, each naming the
+# page region it transcribes. `detect_figures.py` has read them since it was
+# written, for the same reason in its own terms: a transcribed legend is not a
+# missing figure. This screen now reads them too. On ONS_169 that retires
+# `HAIOKAEOYI.` (md 816, `rect=353,125,524,173`, against the line at
+# 356,138-418,147) and `BAZIAEOZ / ZQTHPOZ / MENANAPOY` (md 873,
+# `rect=36,670,300,688`, line at 91,676-251,685).
+#
+# **A `rect=` is required.** `detect_figures.py` lets a rectless marker cover
+# its whole page, which is right for a screen looking for unmarked artwork and
+# wrong here: ONS_169's md 1186 carries a bare `script-ok page=29`, and
+# honouring that page-wide would blind this screen to every head on the page.
+# A page can hold a transcribed legend and a lost heading at once -- p19 holds
+# `HAIOKAEOYI.` and a second `LOST` that no marker speaks for.
+SCRIPT_RECT_RE = re.compile(
+    r"<!--\s*script-(?:ok|guess|unchecked|deferred|removed)\s+"
+    r"page=(\d+)\s+rect=([0-9.,+-]+)")
+# How far outside a marker's rect a line may sit and still count as inside it.
+# The rects are written by hand as whole points; the lines are measured to a
+# tenth. Both ONS_169 cases clear containment with no slack at all, so this is
+# for rounding and nothing more.
+RECT_PAD = 2.0
+
+# ## 2. head-ok, for the rejections that are not about script
+#
+#     <!-- head-ok BACIA page=20 reason=... -->
+#
+# The `FOLDED-*` and `LOST` tiers have false positives of their own that no
+# other marker speaks for. `boundary-ok` is the shape copied, including the
+# three choices that keep it from going quietly wrong:
+#
+# - **Keyed on text, not on a line number.** Every later pass moves lines; the
+#   `GLUED-BOTH-OPEN` pair this mechanism was written for had already moved
+#   from md 339 to md 341 between the issue being filed and the fix. A
+#   line-numbered rejection protects whatever drifts into its place.
+# - **`page=` is required, and is the 0-based PDF page index** -- the number
+#   every other in-file marker in this corpus carries
+#   (`shared/page_markers.py:anchors`). It does two jobs. It narrows the
+#   marker to one page, where a head repeats; and it is what tells this
+#   screen's markers from `detect_section_heads.py`'s, which share the
+#   `head-ok` name and the `headings` row of `screens.tsv` but not a
+#   namespace. Every finding here is anchored on a line of the *scan*, so it
+#   has a page; every finding there is anchored on a line of the *Markdown*
+#   and has none. So a `head-ok` with a page is for this screen, one without
+#   is for that one, and neither reports the other's markers STALE. Without
+#   that split each screen called the other's markers stale on sight.
+# - **A marker matching nothing is reported STALE**, in every mode including
+#   `fix`. That is the one failure this can have: the head it excused is no
+#   longer there, so the verdict is protecting nothing.
+#
+# The marker's text is the head *as this screen prints it* -- the scan's own
+# reading, `BACIA` and not `ΒΑΣΙΛ` -- because that is the text the finding is
+# about. Folded before comparing, so punctuation and case drift between marker
+# and scan do not break it, and matched against the **start** of the finding's
+# text rather than anywhere inside it: a finding here can be a whole
+# 2,000-character paragraph, and a marker reading `Notes` must not settle
+# every line on its page that happens to contain the word. A head is the
+# beginning of what the screen prints, so naming its beginning is enough.
+# `HEAD_OK_MIN` is the floor below which a marker is too short to mean
+# anything.
+HEAD_OK_RE = re.compile(
+    r"<!--\s*head-ok\s+(?P<text>[^\n]*?)"
+    r"(?=\s+page=|\s+reason=|\s*-->)(?P<rest>[^\n]*?)-->")
+HEAD_OK_PAGE_RE = re.compile(r"\bpage=(\d+)")
+HEAD_OK_MIN = 4
+
+
+def fold_head(text):
+    """A head reduced to what two readings of it can be expected to share.
+
+    Case, accents, spacing and punctuation all drift between the scan's text
+    layer and a marker typed from it; the letters do not.
+    """
+    import unicodedata
+    d = unicodedata.normalize("NFKD", text)
+    return "".join(c for c in d.lower()
+                   if c.isalnum() and not unicodedata.combining(c))
+
+
+def script_regions(md_text):
+    """{0-based page: [(x0, y0, x1, y1)]} from the script-* markers."""
+    out = {}
+    for m in SCRIPT_RECT_RE.finditer(md_text):
+        parts = [p for p in m.group(2).split(",") if p]
+        if len(parts) != 4:
+            continue
+        try:
+            rect = tuple(float(p) for p in parts)
+        except ValueError:
+            continue
+        out.setdefault(int(m.group(1)), []).append(rect)
+    return out
+
+
+def in_region(ln, regions, pad=RECT_PAD):
+    """Is this scan line inside a transcribed region of its own page?"""
+    for x0, y0, x1, y1 in regions.get(ln["page"] - 1, ()):
+        if (ln["x0"] >= x0 - pad and ln["y0"] >= y0 - pad
+                and ln["x1"] <= x1 + pad and ln["y1"] <= y1 + pad):
+            return (x0, y0, x1, y1)
+    return None
+
+
+def read_head_ok(md_text):
+    """Every `head-ok` in the file, folded and scoped to its page."""
+    out = []
+    for m in HEAD_OK_RE.finditer(md_text):
+        key = fold_head(m.group("text"))
+        if len(key) < HEAD_OK_MIN:
+            continue
+        page = HEAD_OK_PAGE_RE.search(m.group("rest") or "")
+        if page is None:
+            continue          # `detect_section_heads.py`'s; see above
+        out.append({"key": key,
+                    "page": int(page.group(1)),
+                    "line": md_text.count("\n", 0, m.start()) + 1,
+                    "text": " ".join(m.group(0).split())})
+    return out
+
+
+def subject(f, md_lines):
+    """The text a finding is complaining about: the scan's, or ours."""
+    ln = f["pdf"]
+    return (ln["text"] if ln else md_lines[f["row"]]).strip()
+
+
+def finding_page(f):
+    """The finding's 0-based PDF page, or None where it has no scan line."""
+    ln = f["pdf"]
+    return ln["page"] - 1 if ln else None
+
+
+def settle(found, md_text, md_lines, stem):
+    """(outstanding, settled, stale) -- see the two mechanisms above.
+
+    `settled` holds (finding, why) pairs and never reaches `rows` or `apply`:
+    a rejection that is still applied is not a rejection. Nothing is dropped
+    from the report, which is how the count keeps meaning something.
+    """
+    regions = script_regions(md_text)
+    markers = read_head_ok(md_text)
+    outstanding, settled, used = [], [], set()
+    for f in found:
+        ln = f["pdf"]
+        rect = in_region(ln, regions) if ln and f["verdict"] == "LOST" else None
+        if rect:
+            settled.append((f, f"script-* rect={','.join(f'{v:g}' for v in rect)}"
+                               f" on page={ln['page'] - 1}"))
+            continue
+        key, page = fold_head(subject(f, md_lines)), finding_page(f)
+        hit = next((i for i, m in enumerate(markers)
+                    if key.startswith(m["key"]) and m["page"] == page), None)
+        if hit is not None:
+            used.add(hit)
+            settled.append((f, f"head-ok at md {markers[hit]['line']}"))
+            continue
+        outstanding.append(f)
+
+    stale = [f"  STALE   marker  L{m['line']:<5} names no finding: {m['text']}"
+             for i, m in enumerate(markers) if i not in used]
+
+    # A verdict about a whole class, which no per-site marker can hold without
+    # being written scores of times, lives in `docs/exceptions.tsv` instead.
+    if exceptions_tsv is not None:
+        outstanding, excepted, rows_stale = exceptions_tsv.settle(
+            outstanding, lambda f: subject(f, md_lines), "headings", stem,
+            page=finding_page)
+        settled.extend((f, f"exceptions.tsv {r.verdict}: {r.pattern}")
+                       for f, r in excepted)
+        stale.extend(f"  STALE   exception {r.where} matches no finding: {r}"
+                     for r in rows_stale)
+    return outstanding, settled, stale
+
 
 def analyse(pdf_lines, md_lines, min_ratio=RATIO, underline=UNDERLINE,
             margin=MARGIN, bold=BOLD):
@@ -548,7 +746,7 @@ def analyse(pdf_lines, md_lines, min_ratio=RATIO, underline=UNDERLINE,
 
 # --- reporting and repair -------------------------------------------------
 
-def report(stem, md_lines, found, verbose):
+def report(stem, md_lines, found, verbose, settled=()):
     counts = {}
     for f in found:
         counts[f["verdict"]] = counts.get(f["verdict"], 0) + 1
@@ -556,7 +754,16 @@ def report(stem, md_lines, found, verbose):
     review_n = sum(n for v, n in counts.items() if v in REVIEW)
     tail = "  ".join(f"{v} {counts[v]}" for v in ORDER if v in counts)
     print(f"{stem}: {len(found) - review_n} set-apart line(s) | {tail or 'none'}"
-          f"  -- {open_n} to fix" + (f", {review_n} to review" if review_n else ""))
+          f"  -- {open_n} to fix" + (f", {review_n} to review" if review_n else "")
+          + (f"  [{len(settled)} settled]" if settled else ""))
+    # Reported, not subtracted and not hidden: the next person has to be able
+    # to see which findings were excused and on what grounds, or the verdict
+    # is no better than a deleted row.
+    for f, why in settled:
+        ln = f["pdf"]
+        where = f"p{ln['page']}" if ln else f"md line {f['row'] + 1}"
+        print(f"  {'SETTLED':12s} {where:<6s} {f['verdict']:<12s} "
+              f"{subject(f, md_lines)[:40]!r}  <- {why}")
     for f in found:
         if f["verdict"] == "OK" and not verbose:
             continue
@@ -669,7 +876,8 @@ def run(stem, args):
         return None, f"{stem}: no PDF at {pdf}"
     if not md.exists():
         return None, f"{stem}: no Markdown at {md}"
-    md_lines = md.read_text(encoding="utf-8").split("\n")
+    md_text = md.read_text(encoding="utf-8")
+    md_lines = md_text.split("\n")
     pdf_lines = []
     with fitz.open(pdf) as doc:
         for pno, page in enumerate(doc, start=1):
@@ -682,7 +890,8 @@ def run(stem, args):
             pdf_lines.extend(lines)
     found = analyse(pdf_lines, md_lines, args.min_ratio,
                     args.min_underline, args.min_margin, args.min_bold)
-    return (md, md_lines, found), None
+    found, settled, stale = settle(found, md_text, md_lines, stem)
+    return (md, md_lines, found, settled, stale), None
 
 
 def main():
@@ -755,12 +964,24 @@ def main():
             print(err, file=sys.stderr)
             total += 1
             continue
-        md, md_lines, found = data
+        md, md_lines, found, settled, stale = data
+        # A stale marker or exception is printed in every mode, `fix`
+        # included, because it is the one way this mechanism fails: the head
+        # it excused is no longer there, so the verdict guards nothing and
+        # wants re-reading against the page.
+        for line in stale:
+            print(line, file=sys.stderr)
+        total += len(stale)
         if args.cmd == "rows":
+            # `settled` never reaches here. A rejection that still buys a page
+            # crop is not a rejection, and the crop is the cost this exists to
+            # stop paying twice.
             print("\n".join(rows(stem, md_lines, found,
                                  args.include_unmatched)))
+            if settled:
+                print(f"# excepted {len(settled)} {stem}")
             continue
-        open_n = report(stem, md_lines, found, args.verbose)
+        open_n = report(stem, md_lines, found, args.verbose, settled)
         if args.cmd == "fix" and (open_n or args.include_plain):
             new, applied = apply(md_lines, found, args.marker,
                                  args.include_plain, args.include_shape)

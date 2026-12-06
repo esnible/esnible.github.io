@@ -90,6 +90,31 @@ of near-duplicate, all of it resident for every turn afterwards.
 Batch exploratory greps, and batch the verification screens, into single
 calls for the same reason.
 
+## Write down every verdict of *no*
+
+A render is the budget, and the cheapest render is the one nobody pays twice.
+Every screen holds no state, so a finding you read against the page and
+**reject** comes back on the next run looking exactly like work — and the next
+person crops the page again to reach the verdict you already reached. Before a
+pass is finished, each rejection has somewhere to go:
+
+- one site -> an in-file marker (`glyph-ok`, `boundary-ok`, `script-ok`,
+  `head-ok`, `source-typo`);
+- a whole class -> a row in `docs/exceptions.tsv`.
+
+`docs/ocr-conventions.md`, "Recording a finding you have read and rejected",
+has the table of which marker answers which screen. Two habits that go with it:
+
+- **`survey.py show --file <STEM>` before starting** prints what was already
+  settled on that file and why, which is the question a later pass could not
+  previously ask. Read it instead of re-deriving it.
+- **Watch for `STALE`.** A marker or row matching nothing means the text it
+  excused has gone, so the verdict guards nothing. It is printed on stderr in
+  every mode, `fix` included.
+
+The counts stay honest either way: `screens.tsv` carries an `excepted` column
+beside `rows`, so a row that fell by 71 can be told from 71 repairs.
+
 ## Group readers per article cluster, not per page range
 
 Every reader carries a fixed startup cost: its own system prompt, plus a

@@ -109,8 +109,21 @@ import unicodedata
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 
+sys.path.insert(0, os.path.join(HERE, "..", "..", "shared"))
+try:
+    import exceptions as exceptions_tsv
+except ImportError:  # pragma: no cover -- keep the screen usable if shared/ moves
+    exceptions_tsv = None
+
 LABELS = ("CAPITAL", "DIGIT", "NUMERIC", "RUN", "WELD", "PAREN", "PUNCT",
           "VARIANT")
+
+# Which `docs/exceptions.tsv` screen a label's findings are excepted under.
+# This script feeds two rows of `screens.tsv` and the two mean different
+# things, so they must not share an exceptions namespace: a verdict about a
+# name spelled two ways says nothing about a glyph the OCR confused.
+EXCEPT_SCREEN = {"VARIANT": "variants"}
+EXCEPT_DEFAULT = "glyphs"
 
 # `VARIANT` is off by default, and the reason is the exit status. The other
 # six can all reach zero on a file -- every finding is either fixed or
@@ -604,7 +617,7 @@ def main():
                 readings.update(rs)
         unknown = _cspell_unknown(readings)
 
-    total, found_any = {}, 0
+    total, found_any, stale_any = {}, 0, 0
     for path in paths:
         if path not in texts:
             continue
@@ -618,6 +631,28 @@ def main():
         if "VARIANT" in want:
             found += [f for f in scan_variants(text) if f[0] not in args.skip]
         found.sort(key=lambda f: (f[1], f[0]))
+
+        # Classes already settled in `docs/exceptions.tsv`. A per-site
+        # `glyph-ok` is preferred wherever it can be written and is read
+        # above; a row here is for the verdict a marker cannot hold --
+        # ONS_164's succession tables are typeset with macrons the prose
+        # around them does not use, and a comment inside a pipe table row
+        # would add a column to it (#290). The count is not reduced: the
+        # exceptions are reported beside it.
+        excepted, stale = [], []
+        if exceptions_tsv is not None:
+            keep = []
+            for screen in sorted({EXCEPT_SCREEN.get(f[0], EXCEPT_DEFAULT)
+                                  for f in found}):
+                group = [f for f in found
+                         if EXCEPT_SCREEN.get(f[0], EXCEPT_DEFAULT) == screen]
+                out, exc, st = exceptions_tsv.settle(
+                    group, lambda f: f[2], screen, stem)
+                keep.extend(out)
+                excepted.extend(exc)
+                stale.extend(st)
+            found = sorted(keep, key=lambda f: (f[1], f[0]))
+
         words = len(re.findall(r"\b\w+\b", text)) or 1
         counts = {}
         for label, lineno, tok, detail, ctx in found:
@@ -628,13 +663,22 @@ def main():
             elif not args.quiet:
                 print(f"{stem}:{lineno}  {label:7s} {tok:22s} {detail:34s} ...{ctx}...")
         found_any += len(found)
+        # Printed in every mode: a row matching nothing is an exception
+        # granted to text that is no longer there.
+        if args.cmd == "rows" and excepted:
+            print(f"# excepted {len(excepted)} {stem}")
+        if stale and exceptions_tsv is not None:
+            exceptions_tsv.report_stale(stale)
+            stale_any += len(stale)
         if args.cmd == "scan" and (len(paths) > 1 or args.quiet):
             summary = " ".join(f"{k} {v}" for k, v in sorted(counts.items())) or "clean"
-            print(f"{stem}: {summary}   ({1000.0 * len(found) / words:.2f} per 1000 words)")
+            print(f"{stem}: {summary}"
+                  + (exceptions_tsv.summary(excepted) if exceptions_tsv else "")
+                  + f"   ({1000.0 * len(found) / words:.2f} per 1000 words)")
 
     if args.cmd == "scan" and len(paths) > 1:
         print("\nTOTAL " + " ".join(f"{k} {v}" for k, v in sorted(total.items())))
-    return 1 if found_any else 0
+    return 1 if found_any or stale_any else 0
 
 
 if __name__ == "__main__":

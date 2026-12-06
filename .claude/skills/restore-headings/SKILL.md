@@ -361,6 +361,79 @@ A `BYLINE`'s own text is two to four characters, far too little for a fuzzy
 word match, so its anchor is the line above it -- the tail of the article the
 initials sign.
 
+### Recording a finding you read and rejected: `head-ok`
+
+Neither heading screen used to have anywhere to put a verdict of *no*. They
+hold no state, so a finding read against the page and rejected came back on
+every later run, and where the rejection is permanent the file's `headings`
+row could never reach zero -- so the next person re-rendered the page to
+re-derive it. `detect_lost_boundaries.py` closed exactly this for its own
+screen with `boundary-ok` (commit 77f0e4f); `head-ok` is the same mechanism
+here.
+
+```
+... a *Bibliography* a list of *Collections*.  <!-- head-ok Catalogue|Bibliography reason=... -->
+```
+
+- **Keyed on text, never on a line number.** Every later pass moves lines: the
+  ONS_169 pair this was written for had already moved from line 339 to 341
+  between the issue being filed and the fix landing.
+- **`detect_section_heads.py` owns the markers with no `page=`**, and
+  `detect_headings.py` those with one (0-based, as every `page=` in this
+  corpus). The two share the name and the `headings` row of `screens.tsv`, and
+  the page is how each tells its own markers from its sibling's. Before that
+  split, each reported the other's markers `STALE` on sight.
+- **A marker matching nothing is `STALE`**, printed on stderr in every mode
+  including `fix`. Not stdout: `rows` output is read by machine, and
+  `survey.py` counts every non-`#` line of it as a finding wanting a crop.
+- **Scoped to its own line** in `detect_section_heads.py`, which is
+  `glyph-ok`'s contract: the same head genuinely folded elsewhere in the file
+  is still reported.
+
+`detect_headings.py` additionally reads the `script-ok`/`script-guess`/
+`script-deferred` family, which `detect_figures.py` has always read for the
+same reason in its own terms -- a transcribed legend is not a missing figure,
+and it is not a lost heading either. A `rect=` is **required** here, unlike on
+the figures screen, where a rectless marker covers its whole page: a page can
+hold a transcribed legend and a lost head at once, and ONS_169's p19 does.
+
+What the markers cannot hold is a verdict about a whole *class*; that goes in
+`docs/exceptions.tsv` under the `headings` screen. See
+`docs/ocr-conventions.md`, "Recording a finding you have read and rejected".
+
+### Inline comments are blanked before a line is classified
+
+`detect_section_heads.py` replaces every `<!-- ... -->` with spaces of the same
+length before classifying -- blanked, not removed, so every column a finding
+carries still indexes the raw line that `apply` cuts.
+
+It has to, or `head-ok` defeats itself: a marker naming `Bibliography` contains
+the word `Bibliography`, and a screen reading the comment reports the
+retirement as a fresh finding. The same blindness is #280 in
+`lint_structure.py`, which treats a comment as something that only ever
+*starts* a line where this corpus writes them inline.
+
+Two measured consequences, both corrections:
+
+- **9 false positives gone.** `**Notes** <!-- page-start page=21 -->` was
+  reported `GLUED-RUNIN` because the page marker was being read as the prose
+  the head is glued to. 17 more were reclassified from a two-cut verdict
+  (`GLUED-BOTH*`) to the correct one-cut one (`GLUED-END*`), for the same
+  reason on the other side.
+- **37 genuine folded heads recovered**, by bounding the contents-entry rule to
+  `CONTENTS_ENTRY_LEN` characters. That rule rejects an entry ending in its
+  page number (`Obituary - Lance Dane (S. Bhandare) 1`), and over the corpus it
+  fires on 49 lines and is the only rule firing on 44 of them -- long prose
+  that merely ends in a footnote number, `p. 38` or `aged 64`. The three it is
+  really for are ONS_212's own contents page at 37, 46 and 53 characters; the
+  shortest it wrongly rejects alone is 92. Until the comments were blanked, a
+  trailing `<!-- page-start -->` had been shielding some of those lines from
+  the rule by accident.
+
+**These 37 are new findings on files whose `screens.tsv` row predates the
+change**, and the files were not edited, so `survey.py show --stale` will not
+flag them. The `headings` rows want a `survey.py run --refresh`.
+
 ### What the last two buckets turned out to be
 
 **`GLUED-END-OPEN` was right every time.** All 12 that survived the

@@ -921,6 +921,26 @@ def rows(stem, found, md_lines):
     return out
 
 
+def fixable(stem, found):
+    """`file<TAB>label<TAB>head` for each finding `fix` applies unaided.
+
+    The counterpart of `rows`. `rows` emits the findings that need a page --
+    the `*-OPEN` tiers, where cutting might sever a sentence, and the bylines
+    -- and this emits the ones that need nobody: a standing head set off in
+    its own emphasis run, which `fix` cuts out mechanically.
+
+    It exists because those two numbers have opposite economics and the
+    survey has a column for each. 518 findings that cost no render were
+    being counted nowhere at all, so neither `survey.py show` nor anything
+    reading `docs/screens.tsv` could see this screen's work -- the screen
+    had no row, and its prose total in `docs/skill-list.md` was the only
+    record. It doubles as the dry run `fix` has never had: what `fix` will
+    cut, without cutting it.
+    """
+    return [f"{stem}\tline {f['row'] + 1} {f['verdict']}\t{f['text']}"
+            for f in found if f["verdict"] in FIXABLE]
+
+
 def apply(md_lines, found, marker, corroborated=()):
     """Rewrite the Markdown. Returns (new lines, count applied).
 
@@ -1085,6 +1105,9 @@ def main():
     for name, help_text in (("scan", "report, change nothing"),
                             ("rows", "emit crop_sheets.py rows for the "
                                      "findings a render has to settle"),
+                            ("fixable", "list the findings `fix` applies "
+                                        "unaided -- what it would cut, "
+                                        "without cutting it"),
                             ("fix", "rewrite the Markdown in place")):
         p = sub.add_parser(name, help=help_text)
         p.add_argument("stems", nargs="*", metavar="ONS_152")
@@ -1142,11 +1165,14 @@ def main():
         for line in stale:
             print(line, file=sys.stderr)
         total += len(stale)
-        if args.cmd == "rows":
-            r = rows(stem, found, md_lines)
+        if args.cmd in ("rows", "fixable"):
+            r = (rows(stem, found, md_lines) if args.cmd == "rows"
+                 else fixable(stem, found))
             if r:
                 print("\n".join(r))
-            if settled:
+            # Counted once, under `rows`: the `excepted` column is per screen,
+            # and reporting it from both modes would double it.
+            if settled and args.cmd == "rows":
                 print(f"# excepted {len(settled)} {stem}")
             continue
         if not found and not settled and not args.verbose and len(stems) > 1:

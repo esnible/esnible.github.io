@@ -22,9 +22,16 @@ screens the table says have something on it.
     survey.py run --stale                # re-measure just those
 
 The table is `docs/screens.tsv`: one row per file and screen, with the count
-a render has to settle, the count a batch can write by itself, and the date
+a render has to settle, the count a batch can write by itself, the count
+already settled in `docs/exceptions.tsv` or by an in-file marker, and the date
 it was measured. A screen's findings move when a file is repaired, so a row
 is only as true as its date -- `--refresh` after working a file.
+
+Read the two counts apart. `render` is the budget: a page crop and somebody's
+eyes. `batch` is nearly free. The corpus-wide ratio is 29,260 to 526, so a
+file whose work is mostly `batch` is worth taking first whatever its total --
+and 518 of those 526 are `sections`, a screen that had no row here at all
+until one was added, and so appeared in no worklist.
 
 Which is easy to forget, and the table does not say so on its face. `--stale`
 compares each row's date against the newest commit touching that file, so the
@@ -61,6 +68,30 @@ SCREENS = {
     "headings": {
         "rows": ["restore-headings/scripts/detect_headings.py", "rows", "@stem"],
     },
+    # restore-headings' *second* screen, and its own row because it is a
+    # different question with different economics. `headings` above opens the
+    # PDF and costs minutes a file; this one never opens it, works from a
+    # closed vocabulary of the heads a newsletter and an article are built
+    # from, and costs milliseconds -- so it is nearly free to keep current.
+    #
+    # It had no row until now, and nothing else counted it either: 518
+    # findings that `fix` applies with no render at all were invisible to
+    # `survey.py show` and to anything reading this table, with a prose total
+    # in `docs/skill-list.md` as the only record. A screen nobody has a row
+    # for is a screen nobody runs, which is the reason the two cheap
+    # Markdown-only screens are measured here at all.
+    #
+    # The two columns carry the screen's own split, and it is the sharpest
+    # case of that split in the table: `rows` is the `*-OPEN` tiers and the
+    # bylines, where cutting may sever a sentence and the page has to say;
+    # `batch` is a standing head set off in its own emphasis run, which needs
+    # nobody. 160 against 518.
+    "sections": {
+        "rows": ["restore-headings/scripts/detect_section_heads.py",
+                 "rows", "@stem"],
+        "batch": ["restore-headings/scripts/detect_section_heads.py",
+                  "fixable", "@stem"],
+    },
     "tables": {
         "rows": ["detect-missing-tables/scripts/detect_tables.py", "rows", "@stem"],
     },
@@ -90,11 +121,11 @@ SCREENS = {
         "rows": ["fix-ocr/scripts/detect_word_disagreements.py",
                  "rows", "@stem"],
     },
-    # The two Markdown-only screens. They need no render, so they cost
-    # milliseconds against the minutes the five above spend rasterising --
-    # but they are measured here all the same, because a screen nobody
-    # has a row for is a screen nobody runs. Both report candidates for
-    # the rendering tools and write nothing themselves.
+    # Two more Markdown-only screens -- `sections` above is the third. They
+    # need no render, so they cost milliseconds against the minutes the
+    # rasterising five spend -- but they are measured here all the same,
+    # because a screen nobody has a row for is a screen nobody runs. Both
+    # report candidates for the rendering tools and write nothing themselves.
     "punctuation": {
         "rows": ["fix-ocr/scripts/detect_dropped_punct.py", "rows", "@md"],
     },
@@ -271,7 +302,7 @@ def cmd_run(args):
 # marker buried in foreign-script garble is invisible until the garble goes.
 # Content last, and punctuation last of all -- punct_candidates.py --apply is
 # a run-once pass, so the structure should be settled before it is spent.
-ORDER = ["boundaries", "tables", "lists", "headings", "figures",
+ORDER = ["boundaries", "tables", "lists", "headings", "sections", "figures",
          "script", "quotes", "markers", "words", "punctuation"]
 PHASE = {
     # First of all, where it can run: it says a heading, a list item or a
@@ -281,6 +312,10 @@ PHASE = {
     "tables":      "structure",
     "lists":       "structure",
     "headings":    "structure",
+    # After `headings`, which is the same skill's other screen: that one can
+    # move a head the scan proves is there, and this one reads the Markdown as
+    # it then stands.
+    "sections":    "structure -- no render; `batch` needs nobody",
     "figures":     "structure",
     # Between structure and content, which is where docs/skill-list.md's
     # order of operations puts it: script before markers, because a footnote

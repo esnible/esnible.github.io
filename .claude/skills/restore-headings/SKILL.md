@@ -361,6 +361,28 @@ A `BYLINE`'s own text is two to four characters, far too little for a fuzzy
 word match, so its anchor is the line above it -- the tail of the article the
 initials sign.
 
+### The two counts, and the `sections` row
+
+```
+detect_section_heads.py rows    ONS_185   # 9 findings that need a page
+detect_section_heads.py fixable ONS_185   # 8 that need nobody
+```
+
+Those are the screen's own two halves and their economics are opposite. `rows`
+is the `*-OPEN` tiers and the bylines, where cutting might sever a sentence and
+only the scan can say; `fixable` is a standing head set off in its own emphasis
+run, which `fix` cuts out mechanically. Corpus-wide it is **160 against 518**.
+
+`survey.py` measures both into the `sections` row of `docs/screens.tsv`, as
+`render` and `batch`. The screen had no row there until that was added, so
+those 518 appeared in no worklist and the corpus looked as though it held 8
+batchable findings in total. The screen never opens a PDF, so re-measuring all
+264 files costs about 30 seconds -- unlike `headings`, which rasterises every
+page of every file.
+
+`fixable` doubles as the dry run `fix` has never had (#279): it prints what
+`fix` would cut without cutting it.
+
 ### Recording a finding you read and rejected: `head-ok`
 
 Neither heading screen used to have anywhere to put a verdict of *no*. They

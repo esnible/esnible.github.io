@@ -919,9 +919,9 @@ def lint_file(path):
         # both directions and mid-line, not just under the IAL: this corpus
         # writes a numbered run one item per block, and pdfmd glues the odd
         # item into the middle of its neighbour (ONS_121's `... and 97. 6.
-        # Unvala records ...`). Searching forwards only reported IS_029's and
-        # ONS_029's entry 35, whose entry 34 is two blocks up, and ONS_121's
-        # note 7, whose note 6 is mid-line above.
+        # Unvala records ...`). Searching forwards only reported IS_029's
+        # entry 35, whose entry 34 is two blocks up, and ONS_121's note 7,
+        # whose note 6 is mid-line above.
         n = int(m.group(1))
         if sibling_ol(rows, kinds, nxt, n):
             continue

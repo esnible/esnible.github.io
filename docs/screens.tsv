@@ -153,6 +153,7 @@ IS_011	sections	0	0	0	2026-12-05
 IS_011	tables	0	0	0	2026-12-06
 IS_011	variants	0	0	0	2026-11-16
 IS_011	words	4	0	0	2026-12-06
+IS_012	boundaries	5	0	0	2026-12-06
 IS_012	figures	3	0	0	2026-12-06
 IS_012	glyphs	2	0	0	2026-11-25
 IS_012	headings	8	0	0	2026-12-06
@@ -161,9 +162,12 @@ IS_012	lists	0	0	0	2026-12-06
 IS_012	markers	0	0	0	2026-11-16
 IS_012	punctuation	0	0	0	2026-11-16
 IS_012	quotes	0	0	0	2026-11-16
+IS_012	script	4	0	0	2026-12-06
 IS_012	sections	0	0	0	2026-12-05
 IS_012	tables	0	0	0	2026-12-06
 IS_012	variants	0	0	0	2026-11-16
+IS_012	words	43	0	0	2026-12-06
+IS_013	boundaries	2	0	0	2026-12-06
 IS_013	figures	1	0	0	2026-12-06
 IS_013	glyphs	8	0	0	2026-11-25
 IS_013	headings	3	0	0	2026-12-06
@@ -172,9 +176,12 @@ IS_013	lists	0	0	0	2026-12-06
 IS_013	markers	0	0	0	2026-11-16
 IS_013	punctuation	0	0	0	2026-11-16
 IS_013	quotes	0	0	0	2026-11-16
+IS_013	script	0	0	0	2026-12-06
 IS_013	sections	0	0	0	2026-12-05
 IS_013	tables	0	0	0	2026-12-06
 IS_013	variants	0	0	0	2026-11-16
+IS_013	words	9	0	0	2026-12-06
+IS_014	boundaries	1	0	0	2026-12-06
 IS_014	figures	0	0	0	2026-12-06
 IS_014	glyphs	0	0	0	2026-11-25
 IS_014	headings	2	0	0	2026-12-06
@@ -183,9 +190,11 @@ IS_014	lists	0	0	0	2026-12-06
 IS_014	markers	0	0	0	2026-11-16
 IS_014	punctuation	0	0	0	2026-11-16
 IS_014	quotes	0	0	0	2026-11-16
+IS_014	script	0	0	0	2026-12-06
 IS_014	sections	0	0	0	2026-12-05
 IS_014	tables	0	0	0	2026-12-06
 IS_014	variants	0	0	0	2026-11-16
+IS_014	words	4	0	0	2026-12-06
 IS_015	figures	3	0	0	2026-12-06
 IS_015	glyphs	2	0	0	2026-11-25
 IS_015	headings	0	0	0	2026-12-06
@@ -351,11 +360,6 @@ IS_029	quotes	0	0	0	2026-11-16
 IS_029	sections	0	0	0	2026-12-05
 IS_029	tables	0	0	0	2026-12-06
 IS_029	variants	9	0	0	2026-11-16
-ONS_029	glyphs	11	0	0	2026-11-08
-ONS_029	markers	0	0	0	2026-10-22
-ONS_029	punctuation	0	0	0	2026-10-22
-ONS_029	quotes	0	0	0	2026-10-17
-ONS_029	variants	0	0	0	2026-11-08
 ONS_042	figures	1	0	0	2026-12-06
 ONS_042	glyphs	8	0	0	2026-11-25
 ONS_042	headings	9	0	0	2026-12-06

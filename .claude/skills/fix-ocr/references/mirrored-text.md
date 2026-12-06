@@ -42,9 +42,9 @@ script reports rather than rewrites. Two further things to expect:
   into prose changes the line count, so it falls outside this skill's
   line-break invariant -- it is a `restructure-flattened-md` repair that
   happens to be triggered here.
-- **Text next to the run may simply be missing.** Both ONS_029 and IS_029
-  lost their quotation's opening clause entirely, and ONS_053's fragment
-  lost its heading block. Restore from the render, and check the sentence
+- **Text next to the run may simply be missing.** IS_029 lost its
+  quotation's opening clause entirely, and ONS_053's fragment lost its
+  heading block. Restore from the render, and check the sentence
   actually starts somewhere.
 
 Mark the repair with an `<!-- OCR: ... -->` note saying the passage was

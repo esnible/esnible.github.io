@@ -776,14 +776,23 @@ def main():
     if stem.endswith(".md"):
         stem = pathlib.Path(stem).stem
     if not (MD_DIR / f"{stem}.md").is_file():
-        sys.exit(f"no such file: {MD_DIR / (stem + '.md')}")
+        # Exit 2, not `sys.exit(str)`'s 1: "could not reach my inputs" is a
+        # third thing beside "clean" (0) and "has findings" (1). #300.
+        print(f"no such file: {MD_DIR / (stem + '.md')}", file=sys.stderr)
+        return 2
 
     second = find_second(stem, args.second)
     if second is None:
-        if args.cmd == "scan":
-            print(f"{stem}: no second encoding "
-                  f"(looked in {SECOND_DIR / stem})")
-        return 0
+        # Exit 2, and said in every mode. The second encoding is this
+        # screen's only oracle: with none there is nothing to diff, so the run
+        # measured nothing. It used to exit 0 printing nothing in `rows` mode,
+        # which reads exactly like a file whose words all agree -- `survey.py`
+        # recorded `0` for both, which is why a 0 in the `words` row had to be
+        # read twice. #300.
+        print(f"{stem}: no second encoding "
+              f"(looked in {SECOND_DIR / stem})",
+              file=sys.stderr if args.cmd == "rows" else sys.stdout)
+        return 2
 
     found = scan(stem, second, args.all)
     # A class already settled in `docs/exceptions.tsv` is reported, not

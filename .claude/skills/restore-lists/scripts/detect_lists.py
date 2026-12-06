@@ -100,6 +100,11 @@ finally:
 PDF_DIR = pathlib.Path(
     os.environ.get("ONS_ARCHIVE_DIR", "~/personal/src/ons-website/static/archive")
 ).expanduser()
+# Without it, `screen` and `rows` exit 2 -- the code for "could not reach my
+# inputs" (#300). `lint` is Markdown-only and unaffected. 0 is a clean file
+# and 1 is a file with findings; both are measurements, and a screen that
+# never opened the scan is neither. Exiting 0 on an empty stdout is what let
+# `survey.py` record `0 lists` with the day's date across the corpus.
 MD_DIR = HERE.parents[4] / "jons"
 
 # --- tuned defaults -------------------------------------------------------
@@ -657,11 +662,14 @@ def describe(f):
 
 def cmd_screen(args):
     stems = stems_of(args)
-    status = 0
+    status, unreachable = 0, 0
     for stem in stems:
         md_path = pathlib.Path(args.md) if args.md else MD_DIR / f"{stem}.md"
         if not (PDF_DIR / f"{stem}.pdf").exists() or not md_path.exists():
-            print(f"{stem}: no PDF or no Markdown")
+            pdf = PDF_DIR / f"{stem}.pdf"
+            print(f"{stem}: " + (f"no PDF at {pdf}" if not pdf.exists()
+                                 else f"no Markdown at {md_path}"))
+            unreachable += 1
             continue
         found = screen_file(stem, md_path, args.loose)
         shown = REPORTED + (LOOSE if args.loose else ())
@@ -677,15 +685,23 @@ def cmd_screen(args):
             if f["verdict"] in shown or args.verbose:
                 print(describe(f))
         status |= bool(todo)
-    return status
+    # 2 before 1: a run that could not reach one of its files has not measured
+    # what it was asked about, whatever it found in the rest.
+    return 2 if unreachable else status
 
 
 def cmd_rows(args):
-    out = []
+    out, unreachable = [], 0
     for stem in args.stems:
         md_path = pathlib.Path(args.md) if args.md else MD_DIR / f"{stem}.md"
         if not (PDF_DIR / f"{stem}.pdf").exists() or not md_path.exists():
-            print(f"# {stem}: no PDF or no Markdown", file=sys.stderr)
+            # No `#` prefix: the prefix is a stdout convention for comment
+            # lines, and on stderr it only made the message look accounted for.
+            pdf = PDF_DIR / f"{stem}.pdf"
+            print(f"{stem}: " + (f"no PDF at {pdf}" if not pdf.exists()
+                                 else f"no Markdown at {md_path}"),
+                  file=sys.stderr)
+            unreachable += 1
             continue
         for f in screen_file(stem, md_path, args.loose):
             if f["verdict"] not in REPORTED + (LOOSE if args.loose else ()):
@@ -696,6 +712,8 @@ def cmd_rows(args):
             out.append(f"{stem}\t{where} {f['verdict']} {labs}".rstrip()
                        + f"\t{f['page']}\t@{x0 - 4:.0f},{y0 - 3:.0f},{x1 + 4:.0f},{y1 + 3:.0f}")
     print("\n".join(out))
+    if unreachable:
+        return 2
     return 1 if out else 0
 
 

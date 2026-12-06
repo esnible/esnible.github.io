@@ -140,6 +140,36 @@ has the table of which marker answers which screen. Two habits that go with it:
 The counts stay honest either way: `screens.tsv` carries an `excepted` column
 beside `rows`, so a row that fell by 71 can be told from 71 repairs.
 
+### A `0` is a measurement; a missing row is not
+
+Three states, and only two of them are in the table:
+
+| in `screens.tsv` | means |
+| --- | --- |
+| a count | the screen ran and found that many |
+| `0` | the screen ran and found nothing |
+| no row at all | nobody asked, or the screen could not reach its inputs |
+
+A screen that cannot reach its inputs -- no scan under `$ONS_ARCHIVE_DIR`, no
+second encoding under `$ONS_SECOND_DIR`, no Markdown where the stem said --
+exits **2**, and `survey.py` leaves whatever row was there untouched: same
+count, same old date. `0` and `1` are both measurements, 1 being a screen
+with findings, so neither could ever have carried this.
+
+Read the gaps with `survey.py show --unmeasured`, or per file at the foot of
+`survey.py show --file <STEM>`. It separates the permanent gaps -- `boundaries`,
+`words` and `script` on a file with no `<stem>.ou.md`, which is most of the
+corpus -- from the backlog.
+
+**This is why a pass sets `ONS_ARCHIVE_DIR` before it measures anything.**
+Issue #300 is what the alternative looked like: the four rendering screens
+used to report a missing archive by writing nothing to stdout, `survey.py`
+counted the empty output as zero findings, and the row went in as `0` with
+that day's date. 260 of 265 files read clean on `headings`, `tables`,
+`figures` and `lists` at once. ONS_183's four fresh zeroes were standing in
+for 44, 18, 17 and 8 -- and a current date is the one thing that stops anybody
+re-measuring. A stale row at least invites the trip.
+
 ## Group readers per article cluster, not per page range
 
 Every reader carries a fixed startup cost: its own system prompt, plus a

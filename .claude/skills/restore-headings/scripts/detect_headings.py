@@ -76,6 +76,10 @@ PDF_DIR = pathlib.Path(
 if not PDF_DIR.is_dir():
     print(f"warning: PDF archive {PDF_DIR} does not exist -- set ONS_ARCHIVE_DIR "
           "to the ons-website static/archive checkout", file=sys.stderr)
+# ... and every stem then reports `no PDF at ...` and this exits 2, the code
+# for "could not reach my inputs" (#300). 0 is a clean file, 1 is a file with
+# findings, and both are measurements; a screen that never opened the scan is
+# neither, and has to be able to say so to anything counting its output.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "shared"))
 # Not wrapped in a try/except the way `exceptions` below is, and deliberately:
 # the table is optional, but where a `fix` writes is structural. If `shared/`
@@ -964,7 +968,7 @@ def main():
                                 "paragraph break but no marker")
     args = ap.parse_args()
 
-    total = 0
+    total, unreachable = 0, 0
     for arg in args.stems:
         # The argument says which Markdown file; its stem says which PDF, and
         # names the file in every report. #279: these were the same thing, so
@@ -973,8 +977,13 @@ def main():
         stem = md.stem
         data, err = run(stem, md, args)
         if err:
+            # Not a finding and not a clean file: this screen did not run.
+            # It used to fold into `total` and exit 1, which is the same code
+            # a screen with findings exits with -- so `survey.py` recorded the
+            # empty stdout as a count of 0 and stamped it with the day's date.
+            # See #300, and `shared/survey.py`'s note on `run_screen`.
             print(err, file=sys.stderr)
-            total += 1
+            unreachable += 1
             continue
         md, md_lines, found, settled, stale = data
         # A stale marker or exception is printed in every mode, `fix`
@@ -1001,6 +1010,10 @@ def main():
                 md.write_text("\n".join(new), encoding="utf-8")
                 print(f"  wrote {md} ({applied} line(s) changed)")
         total += open_n
+    # 2 before 1: a run that could not reach one of its files has not measured
+    # the corpus it was asked about, whatever it found in the rest.
+    if unreachable:
+        return 2
     return 1 if total else 0
 
 

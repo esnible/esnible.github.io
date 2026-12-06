@@ -38,6 +38,11 @@ PDF_DIR = pathlib.Path(
 if not PDF_DIR.is_dir():
     print(f"warning: PDF archive {PDF_DIR} does not exist -- set ONS_ARCHIVE_DIR "
           "to the ons-website static/archive checkout", file=sys.stderr)
+# `screen` and `rows` then exit 2 -- the code for "could not reach my inputs"
+# (#300). 0 is a clean file and 1 is a file with findings; both are
+# measurements, and a screen that never opened the scan is neither. Exiting 0
+# with an empty stdout is what let `survey.py` write `0 tables` with the day's
+# date for 260 of 265 files.
 MD_DIR = pathlib.Path(__file__).resolve().parents[4] / "jons"
 
 # --- tuned defaults -------------------------------------------------------
@@ -626,11 +631,17 @@ def cmd_rows(args):
     and a person must look. PRESENT, RESOLVED and DEFERRED need no crop. The
     rect is the grid's own bounding box, in points.
     """
-    out = []
+    out, unreachable = [], 0
     for stem in args.stems:
         pdf_path, md_path = resolve(stem)
         if not pdf_path.exists() or not md_path.exists():
-            print(f"# {stem}: no PDF or no Markdown", file=sys.stderr)
+            # No `#` prefix: this is stderr, and the prefix was a stdout
+            # convention (`crop_sheets.py` and `survey.py` drop comment lines)
+            # that only made the message look as if it had been accounted for.
+            missing = "no PDF at " + str(pdf_path) if not pdf_path.exists() \
+                else "no Markdown at " + str(md_path)
+            print(f"{stem}: {missing}", file=sys.stderr)
+            unreachable += 1
             continue
         lines, ispipe = md_pipe_lines(md_path)
         doc = fitz.open(pdf_path)
@@ -642,6 +653,10 @@ def cmd_rows(args):
             out.append(f"{stem}\t{verdict} {t['cols']} cols\t{pno}\t"
                        f"@{x0:.0f},{y0:.0f},{x1:.0f},{y1:.0f}")
     print("\n".join(out))
+    # 2 before 1: a run that could not reach one of its files has not measured
+    # what it was asked about, whatever it found in the rest.
+    if unreachable:
+        return 2
     return 1 if out else 0
 
 
@@ -652,14 +667,16 @@ def cmd_screen(args):
     the screen has no opinion -- the table may well be there. Only MISSING is a
     positive finding.
     """
-    needs_attention = False
+    needs_attention, unreachable = False, 0
     for stem in args.stems:
         pdf_path, md_path = resolve(stem)
         if not pdf_path.exists():
             print(f"{stem}: no PDF at {pdf_path}")
+            unreachable += 1
             continue
         if not md_path.exists():
             print(f"{stem}: no Markdown at {md_path}")
+            unreachable += 1
             continue
         lines, ispipe = md_pipe_lines(md_path)
         markers = md_markers(lines)
@@ -700,6 +717,8 @@ def cmd_screen(args):
                   f"-> {loc} | {why}")
             if args.verbose:
                 print(f"      caption text: {text!r}")
+    if unreachable:
+        return 2
     return 1 if needs_attention else 0
 
 

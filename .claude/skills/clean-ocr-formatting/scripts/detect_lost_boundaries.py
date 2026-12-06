@@ -660,17 +660,26 @@ def main():
     # than raise `FileNotFoundError` out of `pathlib`. #279's closing note:
     # naming the path is what made the bug visible in the first place.
     if not md.exists():
-        sys.exit(f"{stem}: no Markdown at {md}")
+        # Exit 2, not `sys.exit(str)`'s 1: "could not reach my inputs" is a
+        # third thing beside "clean" (0) and "has findings" (1). #300.
+        print(f"{stem}: no Markdown at {md}", file=sys.stderr)
+        return 2
 
     second = find_second(stem, args.second)
     if second is None:
         if args.second:
             # An explicit path that is not there is a mistake, not an absence.
             sys.exit(f"no such file: {args.second}")
-        if args.mode == "scan":
-            print(f"{stem}: no second encoding "
-                  f"(looked in {SECOND_DIR}/{stem}/)")
-        return 0
+        # Exit 2, and said in every mode. This screen has one oracle and it
+        # is the second encoding: with none there is nothing to diff, so the
+        # run is not a measurement of anything. It used to exit 0 printing
+        # nothing in `rows` mode, which is indistinguishable from a file with
+        # no lost boundaries -- `survey.py` wrote `0` for both, and that is
+        # why most `boundaries` rows read 0 and meant "not asked". #300.
+        print(f"{stem}: no second encoding "
+              f"(looked in {SECOND_DIR}/{stem}/)",
+              file=sys.stderr if args.mode == "rows" else sys.stdout)
+        return 2
 
     findings, settled, stale = scan(stem, second, md)
     shown = [f for f in findings if args.all or f["tier"] == "CLEAN"]

@@ -831,25 +831,49 @@ def cmd_rows(args):
     The two new leads only. RAW and COMMENT are the screen's own worklist and
     already counted in its exit status; LATIN and CARET have had their own
     passes. What this row measures is the span population nothing was
-    counting -- see survey.py's `script` entry.
+    counting -- see survey.py's `inline` and `script` entries.
+
+    `--only` exists because the two have different oracles and so different
+    failure modes. INLINE reads our own Markdown and can be measured on any
+    file; SCRIPT needs a second encoding, and 35 of 267 files have one. Asked
+    together on a file with none, this command answers with the INLINE count
+    alone and no way to say that half the question went unasked -- which is
+    the shape of #300. Asked one at a time, `--only SCRIPT` can exit 2 ("could
+    not reach my inputs") where `--only INLINE` still answers.
 
     The third field is a line in the Markdown, not a page of the scan. Find
     the page from the nearest `<!-- page-start -->` above it.
     """
-    rows = []
+    only = getattr(args, "only", None)
+    rows, unreachable = [], 0
     for stem in args.stems:
         _pdf, md_path = resolve(stem)
         if not md_path.exists():
+            print(f"{stem}: no Markdown at {md_path}", file=sys.stderr)
+            unreachable += 1
             continue
         lines = md_path.read_text(encoding="utf-8").splitlines()
         (_c, raw_c, latin_c, caret_c, inline_c,
          resolved, deferred, guessed, unchecked) = find_candidates(lines)
         handled = resolved | deferred | guessed | unchecked
         taken = {i for i, _ in raw_c + latin_c + caret_c + inline_c}
-        found = [("INLINE", i, why) for i, why in inline_c]
-        found += [("SCRIPT", i, why)
-                  for i, why in (script_candidates(stem, lines) or [])
-                  if i not in taken]
+        found = []
+        if only in (None, "INLINE"):
+            found += [("INLINE", i, why) for i, why in inline_c]
+        if only in (None, "SCRIPT"):
+            spans = script_candidates(stem, lines)
+            if spans is None:
+                # `script_candidates` returns None, not [], for exactly this:
+                # no second encoding, so nothing was asked. The INLINE rows
+                # above are still printed -- they are a real measurement of a
+                # different population -- but the exit code says this run is
+                # not an answer about SCRIPT.
+                print(f"{stem}: no second encoding "
+                      f"(looked in {SECOND_DIR / stem})", file=sys.stderr)
+                unreachable += 1
+            else:
+                found += [("SCRIPT", i, why) for i, why in spans
+                          if i not in taken]
         for label, i, why in sorted(found, key=lambda r: (r[1], r[0])):
             if i in handled:
                 continue
@@ -858,7 +882,9 @@ def cmd_rows(args):
             # page for this string, and a leading ellipsis matches nothing.
             rows.append(f"{stem}\t{label} line {i + 1}\t{why.strip('. ')}")
     print("\n".join(rows))
-    sys.exit(1 if rows else 0)
+    # 2 before 1: a run that could not reach one of its oracles has not
+    # measured what it was asked about, whatever it found with the other.
+    sys.exit(2 if unreachable else (1 if rows else 0))
 
 
 def _distinctive_words(lines, center, window=4, min_len=5):
@@ -1053,6 +1079,12 @@ def main():
 
     p = sub.add_parser("rows", help="INLINE + SCRIPT spans as crop_sheets.py rows")
     p.add_argument("stems", nargs="+")
+    p.add_argument("--only", choices=("INLINE", "SCRIPT"),
+                   help="one verdict only. The two have different oracles: "
+                        "INLINE reads our Markdown, SCRIPT needs a second "
+                        "encoding and exits 2 without one. `survey.py` always "
+                        "passes this, so each population gets a row of its "
+                        "own and neither can hide the other's silence")
     p.set_defaults(func=cmd_rows)
 
     p = sub.add_parser("locate")

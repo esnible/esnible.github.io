@@ -217,6 +217,63 @@ that way: own line, immediately after the table, no blank line between (see
 Numbered specimen catalogues and Coin-description blocks above). Sitting
 outside the table, they add no cell.
 
+## Recording a finding you have read and rejected
+
+A screen holds no state. A finding read against the page and **rejected** comes
+back on the next run with nothing to say it was ever settled, so the file's row
+in `screens.tsv` never reaches zero and the next pass re-renders the page to
+re-derive a verdict somebody already reached. That render is the budget, so
+writing the verdict down is not bookkeeping — it is the saving.
+
+Write it in the file where the verdict is about **one site**:
+
+| marker | screen it answers |
+|---|---|
+| `glyph-ok`, `source-typo` | `detect_marker_noise.py`, `detect_confused_glyphs.py`, `detect_word_disagreements.py` |
+| `boundary-ok before\|after` | `detect_lost_boundaries.py` |
+| `script-ok`, `script-guess`, `script-deferred` | `detect_script_garble.py`, and `detect_figures.py` and `detect_headings.py` read them too |
+| `head-ok` | `detect_headings.py`, `detect_section_heads.py` |
+
+`head-ok` is the newest and splits by whether it carries a page:
+
+```
+... a *Bibliography* a list of *Collections*.  <!-- head-ok Catalogue|Bibliography reason=prose naming a CD-ROM's own sections, not folded heads -->
+... <!-- head-ok BACIA page=20 reason=a legend, already encoded as Greek at md 909 -->
+```
+
+**With `page=`** (0-based, as every other `page=` in this corpus) it answers
+`detect_headings.py`, whose findings are anchored on a line of the scan.
+**Without** it, it answers `detect_section_heads.py`, whose findings are
+anchored on a line of the Markdown. The two share the name and the `headings`
+row, and that is how each knows which markers are its own; several heads to one
+marker, separated by `|`. The text is the head **as the screen prints it** —
+the scan's `BACIA`, not our `ΒΑΣΙΛ` — because that is what the finding is about.
+
+A marker that matches no finding is reported `STALE`, on stderr, in every mode
+including `fix`. That is the one way this fails: the text it excused is gone, so
+the verdict guards nothing and wants re-reading.
+
+### When the verdict is about a class: `docs/exceptions.tsv`
+
+A marker is line-scoped, and some verdicts are not. `ONS_169`'s bibliography
+labels are 71 findings of a single fact — the second encoding reads section I's
+Roman numeral as the digit 1 — and 71 markers recording it would be worse than
+the one row that does. Some cannot be written at all: a comment inside a pipe
+table row adds a column (above), which is why `ONS_164`'s macron convention is
+a row and not a marker.
+
+So `docs/exceptions.tsv` holds the per-class verdicts, keyed by file and screen,
+with a verdict vocabulary (`ours`, `unfixable`, `deferred`) rather than a flat
+ignore-list. The loader is `.claude/skills/shared/exceptions.py` and is generic:
+the table is ONS knowledge and stays on the `docs/` side, so another corpus
+starts with none. Read the table's own header for the columns.
+
+Prefer a marker every time one will do — it cannot drift from the text it
+judges. And note what neither mechanism does: **the count is not reduced
+silently.** `screens.tsv` carries an `excepted` column beside `rows`, and
+`survey.py show --file <STEM>` prints each settled verdict with its reasoning,
+so a number that fell by 71 can be told from 71 repairs.
+
 ## Figures
 
 When `pdfmd` emits no marker at all for a plate, the chosen form is a bare

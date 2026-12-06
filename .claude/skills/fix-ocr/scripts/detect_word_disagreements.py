@@ -187,6 +187,14 @@ that, both measured:
   finding on the line and was retiring `Elephant/ Bull`; nine real defects
   across two files were being closed this way, among them `eight~hundned` for
   `eight-hundred` and `tanga=44` for `tanga--44`.
+
+A verdict about a *class* of findings goes in `docs/exceptions.tsv` under the
+`words` screen instead, because a marker is line-scoped and some classes run
+the length of a file: ONS_169's bibliography labels are 71 findings of one
+fact -- the second encoding reads section I's Roman numeral as the digit 1 --
+and 71 markers recording it would be worse than the row that does. The count
+here stays as measured either way; the excepted findings are reported beside
+it and never subtracted. See `shared/exceptions.py`.
 """
 
 import argparse
@@ -202,6 +210,12 @@ import unicodedata
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[3]
 MD_DIR = REPO / "jons"
+
+sys.path.insert(0, str(HERE.parents[1] / "shared"))
+try:
+    import exceptions as exceptions_tsv
+except ImportError:  # pragma: no cover -- keep the screen usable if shared/ moves
+    exceptions_tsv = None
 SECOND_DIR = pathlib.Path(
     os.environ.get("ONS_SECOND_DIR", "~/personal/ocr-junk")).expanduser()
 
@@ -772,6 +786,16 @@ def main():
         return 0
 
     found = scan(stem, second, args.all)
+    # A class already settled in `docs/exceptions.tsv` is reported, not
+    # re-asked: the row's whole purpose is to stop the next pass re-rendering
+    # a page to re-reach the same verdict. Nothing is subtracted from the
+    # count -- `excepted` is printed beside it, because a number that hid its
+    # own exceptions would buy a clean exit with the evidence for it.
+    excepted, stale = [], []
+    if exceptions_tsv is not None:
+        found, excepted, stale = exceptions_tsv.settle(
+            found, lambda f: f[2], "words", stem)
+
     counts = {}
     for tier, lineno, mine, yours in found:
         counts[tier] = counts.get(tier, 0) + 1
@@ -779,10 +803,21 @@ def main():
             print(f"{stem}\tline {lineno} {mine}\t-> {yours}")
         else:
             print(f"{stem}:{lineno}  {tier:6s} {mine[:40]:42s} -> {yours[:40]}")
+    # Printed in both modes: a row matching nothing is an exception granted to
+    # text that is no longer there, and wants re-reading against the page.
+    if args.cmd == "rows" and excepted:
+        # A `#` line: `crop_sheets.py` and `survey.py` both drop these, so the
+        # worklist stays valid and the count still has its exceptions on the
+        # record rather than silently missing from it.
+        print(f"# excepted {len(excepted)} {stem}")
+    if stale and exceptions_tsv is not None:
+        exceptions_tsv.report_stale(stale)
     if args.cmd == "scan":
         summary = " ".join(f"{k} {v}" for k, v in sorted(counts.items())) or "clean"
-        print(f"\n{stem}: {summary}   (second encoding: {second})")
-    return 1 if found else 0
+        print(f"\n{stem}: {summary}"
+              + (exceptions_tsv.summary(excepted) if exceptions_tsv else "")
+              + f"   (second encoding: {second})")
+    return 1 if found or stale else 0
 
 
 if __name__ == "__main__":

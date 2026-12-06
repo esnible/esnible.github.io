@@ -48,6 +48,12 @@ import sys
 
 MD_DIR = pathlib.Path(__file__).resolve().parents[4] / "jons"
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "shared"))
+try:
+    import exceptions as exceptions_tsv
+except ImportError:  # pragma: no cover -- keep the screen usable if shared/ moves
+    exceptions_tsv = None
+
 # --- the vocabulary -------------------------------------------------------
 # The newsletters' standing section heads, taken from the corpus's own heading
 # lines rather than invented: every entry here appears as a `#` heading
@@ -170,6 +176,8 @@ SIGLA_SECTION_RE = re.compile(r"abbreviation|siglum|sigla|\bkey\b", re.I)
 SHORT_HEAD_RE = re.compile(r"^#{1,6}\s+[^\n]{0,14}$")
 
 SKIP_LINE = ("|", "<!--", "> ", "```", "    ")
+# Longest a line may be and still read as a contents entry. See `rejected`.
+CONTENTS_ENTRY_LEN = 70
 MARKER_RE = re.compile(r"^(#{1,6})\s+")
 EMPH_RE = re.compile(r"^[*_]+|[*_]+$")
 # An emphasis delimiter closing the text before the head / opening the text
@@ -352,7 +360,22 @@ def rejected(line, m):
         return "contents-line"
     # A contents listing: the entry ends in its page number. `Obituary - Lance
     # Dane (S. Bhandare) 1`, `ONS News - meetings, members' news, ... etc 2`.
-    if re.search(r"[\s.,;)]\d{1,3}[\s.,]*$", line.rstrip()):
+    #
+    # Bounded by length, because "ends in a small number" describes a great
+    # deal of ordinary prose: a footnote number, `p. 38`, `Figure 5`, `aged
+    # 64`. Over the corpus the rule fires on 49 lines and is the only rule
+    # firing on 44 of them; the three it is actually for are ONS_212's own
+    # contents page at 37, 46 and 53 characters, and the shortest line it
+    # wrongly rejects alone is 92 (ONS_229:311, a real `Notes` head followed
+    # by its footnotes 1-3). 70 sits between the two with room either side.
+    #
+    # Until the inline comments were blanked out before classification, a
+    # trailing `<!-- page-start -->` was shielding some of these lines from
+    # the rule by accident -- ONS_186:130's `Other News Michael Bates retires
+    # from the ANS` and ONS_207:903's `***Conclusions***` were reported only
+    # because the comment, not the prose, ended the line.
+    if (len(line.rstrip()) <= CONTENTS_ENTRY_LEN
+            and re.search(r"[\s.,;)]\d{1,3}[\s.,]*$", line.rstrip())):
         return "contents"
     # Dot leaders, the other way a contents line is set. Four dots, not
     # three: three is how this OCR renders the ellipsis that elides a
@@ -693,8 +716,116 @@ def classify_bylines(md_lines):
 
 CONTENTS_HEAD_RE = re.compile(r"contents", re.IGNORECASE)
 
+# --- a finding read against the page and rejected -------------------------
+#
+#     ... a *Typology* reproducing ... <!-- head-ok Catalogue|Bibliography
+#         reason=prose naming a CD-ROM's own sections, not folded heads -->
+#
+# `boundary-ok`'s mechanism (commit 77f0e4f), in the shape this screen needs.
+# A `*-OPEN` or `GLUED-MID` finding read against the page and *rejected* came
+# back on every later run with nothing to say it had been settled, so the
+# file's `headings` row could never reach zero and the next pass re-read the
+# page. ONS_169's line 341 reports `Catalogue` and `Bibliography` as
+# `GLUED-BOTH-OPEN`; both are prose mentions of the sections of a CD-ROM, and
+# no threshold tells them from a real folded head.
+#
+# This screen's findings are line-scoped, so the marker is too -- it settles
+# the heads it names **on its own line**, which is `glyph-ok`'s contract and
+# stronger than keying across the file: the same head genuinely folded
+# elsewhere is still reported. Several heads per marker, separated by `|`.
+# A marker naming a head the line does not report is STALE.
+# A marker carrying `page=` is `detect_headings.py`'s, not this screen's: the
+# two share the `head-ok` name and the `headings` row of `screens.tsv`, and a
+# page is what tells them apart. Findings here are anchored on a line of the
+# Markdown and have no page; findings there are anchored on a line of the scan
+# and always have one. Each screen ignores the other's markers rather than
+# reporting them STALE, which is what both did until the split existed.
+HEAD_OK_RE = re.compile(r"<!--\s*head-ok\s+(?![^\n]*?\bpage=)([^\n]*?)"
+                        r"(?=\s+reason=|\s*-->)")
+COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
+
+
+def blank_comments(line):
+    """The line with every HTML comment replaced by spaces of equal length.
+
+    Blanked, not removed, so that every column a finding carries still points
+    at the same character -- `apply` cuts by column against the raw line.
+
+    It has to happen before the line is classified at all, or the marker
+    defeats itself: `head-ok Catalogue reason=...` contains the word
+    `Catalogue`, and a screen reading the comment would report the retirement
+    as a fresh finding. The same blindness is #280 in `lint_structure.py`,
+    which treats a comment as something that only ever *starts* a line, where
+    this corpus writes them inline.
+    """
+    return COMMENT_RE.sub(lambda m: " " * len(m.group(0)), line)
+
+
+def head_ok_keys(raw_line):
+    """The heads a `head-ok` on this line names, folded for comparison."""
+    keys = set()
+    for m in HEAD_OK_RE.finditer(raw_line):
+        for part in m.group(1).split("|"):
+            key = _fold_head(part)
+            if key:
+                keys.add(key)
+    return keys
+
+
+def _fold_head(text):
+    """A head reduced to its letters and digits, lowercased."""
+    return "".join(c for c in text.lower() if c.isalnum())
+
+
+def settle(found, md_lines, stem):
+    """(outstanding, settled, stale). See the two mechanisms above.
+
+    A settled finding never reaches `rows` or `apply`: a rejection that still
+    buys a page crop, or is still cut, is not a rejection. It stays in the
+    report, because a count that hid its own exceptions would buy a clean exit
+    with the evidence for it.
+    """
+    per_line = {}
+    for row, raw in enumerate(md_lines):
+        if "head-ok" in raw:
+            keys = head_ok_keys(raw)
+            if keys:
+                per_line[row] = keys
+    outstanding, settled, used = [], [], {}
+    for f in found:
+        keys = per_line.get(f["row"], ())
+        key = _fold_head(f["text"])
+        # sorted, so which key is credited is deterministic when two match
+        hit = next((k for k in sorted(keys) if k and k in key), None)
+        if hit is None:
+            outstanding.append(f)
+        else:
+            used.setdefault(f["row"], set()).add(hit)
+            settled.append((f, f"head-ok at line {f['row'] + 1}"))
+
+    stale = [f"  STALE   marker  L{row + 1:<5} head-ok names {k!r}, which "
+             f"this line reports no finding for"
+             for row, keys in sorted(per_line.items())
+             for k in sorted(keys - used.get(row, set()))]
+
+    # The class-wide verdict, for which no line-scoped marker is the right
+    # shape. Same `headings` screen name as `detect_headings.py`: the two are
+    # one row of `docs/screens.tsv` and one worklist.
+    if exceptions_tsv is not None:
+        outstanding, excepted, rows_stale = exceptions_tsv.settle(
+            outstanding, lambda f: f["text"], "headings", stem)
+        settled.extend((f, f"exceptions.tsv {r.verdict}: {r.pattern}")
+                       for f, r in excepted)
+        stale.extend(f"  STALE   exception {r.where} matches no finding: {r}"
+                     for r in rows_stale)
+    return outstanding, settled, stale
+
 
 def analyse(md_lines):
+    # Classified with the inline comments blanked out: a marker's own words
+    # are not the page's text. Lengths are preserved, so every column a
+    # finding carries still indexes the raw line `apply` cuts.
+    md_lines = [blank_comments(l) for l in md_lines]
     found = []
     # A contents listing sets the issue's section heads one after another as
     # ordinary text, and every one of them is a reference rather than the
@@ -736,7 +867,7 @@ def analyse(md_lines):
 
 # --- reporting and repair -------------------------------------------------
 
-def report(stem, found, verbose):
+def report(stem, found, verbose, settled=()):
     counts = {}
     for f in found:
         counts[f["verdict"]] = counts.get(f["verdict"], 0) + 1
@@ -747,7 +878,11 @@ def report(stem, found, verbose):
     rej = sum(n for v, n in counts.items() if v.startswith("reject:"))
     print(f"{stem}: {tail or 'none'}  -- {open_n} to fix"
           + (f", {review_n} to review" if review_n else "")
-          + (f" ({rej} rejected)" if rej and verbose else ""))
+          + (f" ({rej} rejected)" if rej and verbose else "")
+          + (f"  [{len(settled)} settled]" if settled else ""))
+    for f, why in settled:
+        print(f"  {'SETTLED':15s} line {f['row'] + 1:5d} {f['text']!r}  "
+              f"<- {why}")
     for f in found:
         if f["verdict"].startswith("reject:") and not verbose:
             continue
@@ -1000,15 +1135,23 @@ def main():
             print(f"{stem}: not UTF-8 ({exc})", file=sys.stderr)
             continue
         md_lines = text.split("\n")
-        found = analyse(md_lines)
+        found, settled, stale = settle(analyse(md_lines), md_lines, stem)
+        # Printed in every mode, `fix` included: a marker or row that matches
+        # nothing is an exception granted to text that is no longer there, so
+        # the verdict guards nothing and wants re-reading.
+        for line in stale:
+            print(line, file=sys.stderr)
+        total += len(stale)
         if args.cmd == "rows":
             r = rows(stem, found, md_lines)
             if r:
                 print("\n".join(r))
+            if settled:
+                print(f"# excepted {len(settled)} {stem}")
             continue
-        if not found and not args.verbose and len(stems) > 1:
+        if not found and not settled and not args.verbose and len(stems) > 1:
             continue
-        open_n = report(stem, found, args.verbose)
+        open_n = report(stem, found, args.verbose, settled)
         corroborated = corrob.get(stem, ()) if args.cmd == "fix" else ()
         if args.cmd == "fix" and (open_n or corroborated):
             new, applied = apply(md_lines, found, args.marker, corroborated)

@@ -37,6 +37,7 @@ to discover the same thing would cost the hours `--stale` exists to save.
 import argparse
 import csv
 import os
+import re
 import subprocess
 import sys
 import time
@@ -48,7 +49,7 @@ MD_DIR = ROOT / "jons"
 TABLE = ROOT / "docs" / "screens.tsv"
 PDF_DIR = Path(os.environ.get(
     "ONS_ARCHIVE_DIR", "~/personal/src/ons-website/static/archive")).expanduser()
-FIELDS = ("file", "screen", "rows", "batch", "measured")
+FIELDS = ("file", "screen", "rows", "batch", "excepted", "measured")
 
 # Each screen: the command that writes `crop_sheets.py` rows for it, and the
 # command (if any) that writes an `apply_edits.py` batch instead.
@@ -125,41 +126,68 @@ SCREENS = {
 }
 
 
+# `# excepted N <stem>`: a screen saying how many of its findings carry a
+# verdict already settled in `docs/exceptions.tsv`. Those findings are kept out
+# of the worklist -- an exception that still bought a page crop would buy
+# nothing -- but the number is not allowed to go missing with them, which is
+# what the `excepted` column is for. A count that quietly dropped by 71 would
+# be indistinguishable from 71 repairs.
+EXCEPTED_RE = re.compile(r"^#\s*excepted\s+(\d+)\b")
+
+
 def run_screen(spec, stem):
-    """Lines a screen emits, or None when it could not run."""
+    """(lines a screen emits, how many it excepted), or (None, 0) on failure."""
     cmd = [sys.executable, "-I", str(SKILLS / spec[0]), spec[1]]
     cmd.append(str(MD_DIR / f"{stem}.md") if spec[2] == "@md" else stem)
     cmd.extend(spec[3:])          # a screen may need flags, e.g. --only VARIANT
     try:
         out = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
     except subprocess.TimeoutExpired:
-        return None
+        return None, 0
     if out.returncode not in (0, 1):
-        return None
-    return [l for l in out.stdout.splitlines() if l.strip() and not l.startswith("#")]
+        return None, 0
+    lines, excepted = [], 0
+    for l in out.stdout.splitlines():
+        if not l.strip():
+            continue
+        if l.startswith("#"):
+            m = EXCEPTED_RE.match(l)
+            if m:
+                excepted += int(m.group(1))
+            continue
+        lines.append(l)
+    return lines, excepted
 
 
 def measure(stem, screens):
     for name in screens:
         spec = SCREENS[name]
-        rows = run_screen(spec["rows"], stem)
+        rows, excepted = run_screen(spec["rows"], stem)
         if rows is None:
             print(f"  {stem} {name}: screen failed", file=sys.stderr)
             continue
         batch = 0
         if "batch" in spec:
-            got = run_screen(spec["batch"], stem)
+            got, _ = run_screen(spec["batch"], stem)
             batch = len(got) if got else 0
         yield {"file": stem, "screen": name, "rows": len(rows),
-               "batch": batch, "measured": time.strftime("%Y-%m-%d")}
+               "batch": batch, "excepted": excepted,
+               "measured": time.strftime("%Y-%m-%d")}
 
 
 def load():
     if not TABLE.exists():
         return {}
     with TABLE.open(encoding="utf-8") as fh:
-        return {(r["file"], r["screen"]): r
-                for r in csv.DictReader(fh, delimiter="\t")}
+        table = {(r["file"], r["screen"]): r
+                 for r in csv.DictReader(fh, delimiter="\t")}
+    # A row measured before `excepted` existed has no value for it, which is
+    # not the same as zero -- nobody asked. It reads as 0 and the row is
+    # stale-by-schema until it is re-measured.
+    for r in table.values():
+        if not r.get("excepted"):
+            r["excepted"] = "0"
+    return table
 
 
 def save(table):
@@ -266,6 +294,27 @@ PHASE = {
 }
 
 
+EXCEPTIONS = ROOT / "docs" / "exceptions.tsv"
+
+
+def settled_here(stem):
+    """`docs/exceptions.tsv` rows that apply to one file, as report lines."""
+    if not EXCEPTIONS.exists():
+        return []
+    sys.path.insert(0, str(SKILLS / "shared"))
+    try:
+        import exceptions as exceptions_tsv
+    except ImportError:
+        return []
+    out = []
+    for screen in sorted(SCREENS):
+        for r in exceptions_tsv.load(screen, stem, table=EXCEPTIONS):
+            out.append(f"-- settled: {screen} {r.scope} {r.pattern} "
+                       f"[{r.verdict}] ({r.where})")
+            out.append(f"     {r.note}")
+    return out
+
+
 def cmd_show(args):
     table = load()
     if not table:
@@ -291,24 +340,34 @@ def cmd_show(args):
                                  else len(ORDER), r["file"]))
     else:
         rows.sort(key=lambda r: (-int(r["rows"]), -int(r["batch"]), r["file"]))
-    print(f"{'file':22} {'screen':9} {'render':>6} {'batch':>6}  measured")
+    print(f"{'file':22} {'screen':9} {'render':>6} {'batch':>6} {'exc':>4}"
+          f"  measured")
     for r in rows[:args.top]:
         note = f"  <- {PHASE[r['screen']]}" if args.file and not args.screen \
                and r["screen"] in PHASE else ""
         print(f"{r['file']:22} {r['screen']:9} {r['rows']:>6} {r['batch']:>6}"
-              f"  {r['measured']}{note}")
+              f" {r['excepted']:>4}  {r['measured']}{note}")
     if args.stale:
         files = sorted({r["file"] for r in rows})
         print(f"-- {len(rows)} stale row(s) across {len(files)} file(s); "
               f"their counts predate the edits and cannot be trusted")
         print("-- refresh them with: survey.py run --stale")
         return 0
+    exc = sum(int(r["excepted"]) for r in rows)
     print(f"-- {len(rows)} row(s) with work; "
           f"{sum(int(r['rows']) for r in rows)} need a render, "
-          f"{sum(int(r['batch']) for r in rows)} are batchable")
+          f"{sum(int(r['batch']) for r in rows)} are batchable"
+          + (f"; {exc} already settled and kept out of the counts -- by an "
+             f"in-file marker or an {EXCEPTIONS.name} row" if exc else ""))
     if args.file and not args.screen and rows:
         print("-- work top to bottom: structure, then script, then content "
               "(docs/skill-list.md, \"Order of operations\")")
+    # The question a later pass could not ask: what was already settled here,
+    # and on what grounds. Printed in full, because the point of recording a
+    # verdict is that the next person can weigh it instead of re-reaching it.
+    if args.file:
+        for line in settled_here(args.file):
+            print(line)
     return 0
 
 

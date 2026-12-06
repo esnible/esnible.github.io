@@ -72,6 +72,10 @@ PDF_DIR = pathlib.Path(
 if not PDF_DIR.is_dir():
     print(f"warning: PDF archive {PDF_DIR} does not exist -- set ONS_ARCHIVE_DIR "
           "to the ons-website static/archive checkout", file=sys.stderr)
+# `screen` and `rows` then exit 2 -- the code for "could not reach my inputs"
+# (#300). This screen reads the scan's own pixels and has no opinion at all
+# without it; exiting 0 with an empty stdout told `survey.py` the file had no
+# unmarked figures, which it recorded as a measurement with today's date.
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[4]
 MD_DIR = REPO_ROOT / "jons"
 
@@ -233,12 +237,14 @@ def uncovered(figs, rects):
 def screen(stem, verbose, md_override=None):
     pdf_path = PDF_DIR / f"{stem}.pdf"
     md_path = pathlib.Path(md_override) if md_override else MD_DIR / f"{stem}.md"
+    # `None`, not `False`: the caller has to tell "I did not run" from "I ran
+    # and found nothing unmarked", and `False` is the second. See #300.
     if not pdf_path.exists():
         print(f"{stem}: no PDF at {pdf_path}")
-        return False
+        return None
     if not md_path.exists():
         print(f"{stem}: no Markdown at {md_path}")
-        return False
+        return None
     md_text = md_path.read_text(encoding="utf-8")
     marked = marked_pages(md_text)
     flagged = {}
@@ -299,8 +305,13 @@ def rows(stem, md_override=None):
     pdf_path = PDF_DIR / f"{stem}.pdf"
     md_path = pathlib.Path(md_override) if md_override else MD_DIR / f"{stem}.md"
     if not pdf_path.exists() or not md_path.exists():
-        print(f"# {stem}: no PDF or no Markdown", file=sys.stderr)
-        return []
+        # `None`, not `[]`, for the same reason `screen` returns `None`; and
+        # no `#` prefix, which was a stdout convention for comment lines and
+        # on stderr only made the message look accounted for.
+        missing = f"no PDF at {pdf_path}" if not pdf_path.exists() \
+            else f"no Markdown at {md_path}"
+        print(f"{stem}: {missing}", file=sys.stderr)
+        return None
     marked = marked_pages(md_path.read_text(encoding="utf-8"))
     doc = fitz.open(pdf_path)
     out = []
@@ -351,14 +362,26 @@ def main():
         ap.error("give one or more stems, or --all")
     if args.md and len(stems) != 1:
         ap.error("--md takes exactly one stem")
+    # 2 before 1 in both modes: a run that could not reach one of its files
+    # has not measured what it was asked about, whatever it found in the rest.
     if args.cmd == "rows":
-        found = [r for stem in stems for r in rows(stem, args.md)]
+        found, unreachable = [], 0
+        for stem in stems:
+            got = rows(stem, args.md)
+            if got is None:
+                unreachable += 1
+                continue
+            found.extend(got)
         print("\n".join(found))
-        sys.exit(1 if found else 0)
-    missing = False
+        sys.exit(2 if unreachable else (1 if found else 0))
+    missing, unreachable = False, 0
     for stem in stems:
-        missing |= screen(stem, args.verbose, args.md)
-    sys.exit(1 if missing else 0)
+        got = screen(stem, args.verbose, args.md)
+        if got is None:
+            unreachable += 1
+            continue
+        missing |= got
+    sys.exit(2 if unreachable else (1 if missing else 0))
 
 
 if __name__ == "__main__":

@@ -49,7 +49,7 @@ fires, take its `--per-sheet` suggestion or crop the one band you need.
 | `UNCOVERED` | a region of a `COVERED` page that no marker's `rect=` overlaps — always shown, never counted into `MISSING` or the exit status |
 | `RULED` | unmarked, but the ink is mostly thin straight rules — a bordered table or frame, `detect-missing-tables`' job (shown with `-v`, not counted) |
 
-Each region prints a `rect=x0,y0,x1,y1` in PDF points, ready for `detect_script_garble.py render <STEM> --page N --clip x0 y0 x1 y1` (write the four numbers out; zsh does not split a variable). Exit status is 1 when anything is `MISSING`. Pages are 0-based, as in every `page=N` marker. The script needs PyMuPDF and numpy, and reads PDFs from `$ONS_ARCHIVE_DIR`. A full `--all` run takes about 2.5 minutes.
+Each region prints a `rect=x0,y0,x1,y1` in PDF points, ready for `detect_script_garble.py render <STEM> --page N --clip x0 y0 x1 y1` (write the four numbers out; zsh does not split a variable). Exit status is 1 when anything is `MISSING`, and **2** when the scan or the Markdown could not be reached -- a third thing beside 0 for a clean file, because this screen reads the scan's own pixels and has no opinion whatever without it. Exiting 0 on a missing `$ONS_ARCHIVE_DIR` is what let `survey.py` record `figures 0` with the day's date for 260 of 265 files (#300). Pages are 0-based, as in every `page=N` marker. The script needs PyMuPDF and numpy, and reads PDFs from `$ONS_ARCHIVE_DIR`. A full `--all` run takes about 2.5 minutes.
 
 ## Accuracy
 

@@ -38,7 +38,13 @@ byline promoted to a heading (`# GPH`). See "Three defects the set-apart
 question cannot reach", below. On a file whose text layer is broken it is the
 only screen that works at all.
 
-`scan` exits non-zero when there is something to fix.
+`scan` exits 1 when there is something to fix, and **2** when it could not
+reach the scan or the Markdown -- "could not reach my inputs", the third code
+beside 0 for a clean file. Both halves of `headings` and `sections` need it:
+a missing `$ONS_ARCHIVE_DIR` used to fold into the same exit 1 a file with
+findings gives, so `survey.py` read the empty stdout as a count of 0 and
+stamped it with the day's date (#300). `detect_section_heads.py` reads only
+the Markdown and so cannot hit it.
 
 `rows` writes `file<TAB>label<TAB>page<TAB>anchor` for the findings `fix`
 will not apply on its own -- the unsafe splits, the heads the scan has and
@@ -519,7 +525,9 @@ Two measured consequences, both corrections:
 
 **These 37 are new findings on files whose `screens.tsv` row predates the
 change**, and the files were not edited, so `survey.py show --stale` will not
-flag them. The `headings` rows want a `survey.py run --refresh`.
+flag them. The `headings` rows want a `survey.py run --refresh` -- **with
+`ONS_ARCHIVE_DIR` set**, or this screen reports that it could not reach the
+scan and the row is left exactly as it was (#300).
 
 ### What the last two buckets turned out to be
 

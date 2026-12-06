@@ -449,8 +449,11 @@ test** — cspell has a four-character floor and never looked at `onh`, `Tl`,
 (ONS_171 offers `Prr` for our `Pir` five times, and ours is right each time).
 
 This is the `words` row of `docs/screens.tsv`. Like `boundaries` it measures
-nothing on a file with no second encoding, and a `0` there
-means "never asked" rather than "clean"; `scan` says which.
+nothing on a file with no second encoding, and it says so with **exit 2** --
+the repo's code for "could not reach my inputs", beside 0 for a clean file
+and 1 for a file with findings. So a `0` in the `words` row is a measurement,
+and a file that could not be asked has no row at all (#300);
+`survey.py show --unmeasured` lists them.
 
 **A standalone `m` between two words is `in`.** It is the corpus's commonest
 real-word confusion after `modem`, and it hides from everything: cspell has

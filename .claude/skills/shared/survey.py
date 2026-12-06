@@ -20,6 +20,7 @@ screens the table says have something on it.
                                          #   order the skills go in
     survey.py show --stale               # rows their file has outrun
     survey.py run --stale                # re-measure just those
+    survey.py show --unmeasured          # file/screen pairs with no row
 
 The table is `docs/screens.tsv`: one row per file and screen, with the count
 a render has to settle, the count a batch can write by itself, the count
@@ -32,6 +33,18 @@ eyes. `batch` is nearly free. The corpus-wide ratio is 29,260 to 526, so a
 file whose work is mostly `batch` is worth taking first whatever its total --
 and 518 of those 526 are `sections`, a screen that had no row here at all
 until one was added, and so appeared in no worklist.
+
+A row is written only where a screen actually measured something. A screen
+that cannot reach its inputs -- no scan under `ONS_ARCHIVE_DIR`, no second
+encoding under `ONS_SECOND_DIR` -- exits 2, and this leaves whatever row was
+there alone rather than overwriting it. So `0` in this table means "measured,
+nothing found", and **no row means nobody asked**; `show --unmeasured` is how
+to read the second. It cost a bug to learn the difference: before #300 the
+four screens that open a PDF reported a missing archive by writing nothing to
+stdout, which counts as zero findings, so a run without `ONS_ARCHIVE_DIR` set
+stamped `0` and the day's date across `headings`, `tables`, `figures` and
+`lists` for every file it touched. 260 of 265 files read clean on all four.
+ONS_183's four fresh zeroes were hiding 44, 18, 17 and 8.
 
 Which is easy to forget, and the table does not say so on its face. `--stale`
 compares each row's date against the newest commit touching that file, so the
@@ -56,6 +69,13 @@ MD_DIR = ROOT / "jons"
 TABLE = ROOT / "docs" / "screens.tsv"
 PDF_DIR = Path(os.environ.get(
     "ONS_ARCHIVE_DIR", "~/personal/src/ons-website/static/archive")).expanduser()
+# The second OCR of the same scan, which `boundaries`, `words` and `script`
+# are diffs against. 35 of 267 files have one, so for those three screens most
+# of the table's gaps are permanent rather than a backlog, and
+# `show --unmeasured` has to be able to say which.
+SECOND_DIR = Path(os.environ.get(
+    "ONS_SECOND_DIR", "~/personal/ocr-junk")).expanduser()
+NEEDS_SECOND = ("boundaries", "words", "script")
 FIELDS = ("file", "screen", "rows", "batch", "excepted", "measured")
 
 # Each screen: the command that writes `crop_sheets.py` rows for it, and the
@@ -102,21 +122,22 @@ SCREENS = {
         "rows": ["restore-lists/scripts/detect_lists.py", "rows", "@stem"],
     },
     # Boundaries `pdfmd` lost between two blocks, found by diffing our encoding
-    # against a second OCR of the same PDF. Unlike every other screen here it
-    # measures nothing at all on a file with no second encoding -- it reports
-    # none and exits 0 -- so most rows read 0 and mean "not asked" rather than
-    # "clean". Read a 0 here against `detect_lost_boundaries.py scan <STEM>`,
-    # which says which of the two it is.
+    # against a second OCR of the same PDF. It measures nothing at all on a
+    # file with no second encoding, and since #300 it says so with exit 2
+    # rather than an empty stdout -- so a 0 in this row is a measurement, and
+    # a file with no `<stem>.ou.md` has no row here at all. It used to be the
+    # one screen whose 0 had to be read twice; `detect_lost_boundaries.py scan
+    # <STEM>` no longer has to be consulted to find out which it was.
     "boundaries": {
         "rows": ["clean-ocr-formatting/scripts/detect_lost_boundaries.py",
                  "rows", "@stem"],
     },
-    # The other screen that needs a second encoding, and it reads the same 0
-    # two ways for the same reason -- `detect_word_disagreements.py scan
-    # <STEM>` says whether a 0 is "clean" or "never asked". Its own row rather
-    # than part of `glyphs` because the oracle is different: `glyphs` is the
-    # Markdown judged against a dictionary, this is the Markdown judged
-    # against a second pass over the same pixels.
+    # The other screen that needs a second encoding, and like `boundaries` it
+    # now exits 2 without one rather than printing nothing, so its 0 means
+    # "clean" and nothing else. Its own row rather than part of `glyphs`
+    # because the oracle is different: `glyphs` is the Markdown judged against
+    # a dictionary, this is the Markdown judged against a second pass over the
+    # same pixels.
     "words": {
         "rows": ["fix-ocr/scripts/detect_word_disagreements.py",
                  "rows", "@stem"],
@@ -142,17 +163,32 @@ SCREENS = {
         "rows": ["fix-ocr/scripts/detect_confused_glyphs.py", "rows", "@stem",
                  "--only", "VARIANT"],
     },
-    # transcribe-foreign-script's two span verdicts, INLINE and SCRIPT: a
-    # legend pdfmd read as Latin and printed inside a paragraph, where the
-    # screen's older LATIN and CARET tests measure the whole line and are
-    # structurally blind. Only these two are measured here. RAW and COMMENT
-    # are already in that screen's own exit status, and LATIN and CARET have
-    # had their passes; what had nobody counting it is the span population.
-    # SCRIPT is the third screen needing a second encoding, and reads its 0
-    # the same two ways `boundaries` and `words` do.
+    # transcribe-foreign-script's two span verdicts: a legend pdfmd read as
+    # Latin and printed inside a paragraph, where the screen's older LATIN and
+    # CARET tests measure the whole line and are structurally blind. Only
+    # these two are measured here. RAW and COMMENT are already in that
+    # screen's own exit status, and LATIN and CARET have had their passes;
+    # what had nobody counting it is the span population.
+    #
+    # Two rows, not one, and #300 is why. They are a single `rows` command
+    # with two oracles behind it: INLINE reads our own Markdown and can be
+    # measured on every file, SCRIPT needs a second encoding and 35 of 267
+    # files have one. Counted together, a file with no `<stem>.ou.md` yielded
+    # a number that was right about INLINE and silent about SCRIPT -- the same
+    # partial count dressed as a total that this whole issue is about, and the
+    # reason exit 2 could not simply be bolted onto the joint command: 14
+    # files carry real INLINE findings with no second encoding to be had, 34
+    # of them on ONS_Supplement_197 alone, and they would have gone from
+    # half-counted to uncounted.
+    "inline": {
+        "rows": ["transcribe-foreign-script/scripts/detect_script_garble.py",
+                 "rows", "@stem", "--only", "INLINE"],
+    },
+    # The third screen needing a second encoding, with `boundaries` and
+    # `words`, and like them it exits 2 without one.
     "script": {
         "rows": ["transcribe-foreign-script/scripts/detect_script_garble.py",
-                 "rows", "@stem"],
+                 "rows", "@stem", "--only", "SCRIPT"],
     },
 }
 
@@ -167,7 +203,21 @@ EXCEPTED_RE = re.compile(r"^#\s*excepted\s+(\d+)\b")
 
 
 def run_screen(spec, stem):
-    """(lines a screen emits, how many it excepted), or (None, 0) on failure."""
+    """(lines, excepted, None), or (None, 0, why) when nothing was measured.
+
+    The three exit codes a screen may hand back, and why the third one has to
+    exist. `0` and `1` are both measurements: a screen exits 1 when it *has*
+    findings, so 1 cannot mean failure. `2` is a screen saying it could not
+    reach its inputs -- no scan under `ONS_ARCHIVE_DIR`, no second encoding
+    under `ONS_SECOND_DIR`, no Markdown where the stem said.
+
+    Until #300 there was no such code, and the four screens that open a PDF
+    reported a missing archive by writing nothing to stdout. A stdout line
+    count of 0 is what a clean file looks like, so the row went into the table
+    as `0` with the day's date on it -- and a current date invites nobody to
+    re-measure. 260 of 265 files read clean on all four rendering screens that
+    way; ONS_183 alone was hiding 1145 findings behind four fresh zeroes.
+    """
     cmd = [sys.executable, "-I", str(SKILLS / spec[0]), spec[1]]
     cmd.append(str(MD_DIR / f"{stem}.md") if spec[2] == "@md" else stem)
     cmd.extend(spec[3:])          # a screen may need flags, e.g. --only VARIANT
@@ -181,9 +231,14 @@ def run_screen(spec, stem):
         out = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True,
                              timeout=900)
     except subprocess.TimeoutExpired:
-        return None, 0
-    if out.returncode not in (0, 1):
-        return None, 0
+        return None, 0, "timed out after 900s"
+    if out.returncode != 0 and out.returncode != 1:
+        # Whatever the code, the run measured nothing, and the screen's own
+        # last word on stderr is the only thing that says what it wanted.
+        tail = [l for l in (out.stderr or "").splitlines() if l.strip()]
+        why = tail[-1].strip().lstrip("# ") if tail else "no reason given"
+        return None, 0, (why if out.returncode == 2
+                         else f"exit {out.returncode}: {why}")
     lines, excepted = [], 0
     for l in out.stdout.splitlines():
         if not l.strip():
@@ -194,19 +249,23 @@ def run_screen(spec, stem):
                 excepted += int(m.group(1))
             continue
         lines.append(l)
-    return lines, excepted
+    return lines, excepted, None
 
 
 def measure(stem, screens):
     for name in screens:
         spec = SCREENS[name]
-        rows, excepted = run_screen(spec["rows"], stem)
+        rows, excepted, why = run_screen(spec["rows"], stem)
         if rows is None:
-            print(f"  {stem} {name}: screen failed", file=sys.stderr)
+            # No row is written, and any row already there keeps its old count
+            # and its old date. That is the point: a stale row invites a
+            # re-measure, and the zero this used to write did the opposite.
+            print(f"  {stem} {name}: not measured -- {why}"
+                  f" (row left as it was)", file=sys.stderr)
             continue
         batch = 0
         if "batch" in spec:
-            got, _ = run_screen(spec["batch"], stem)
+            got, _, _ = run_screen(spec["batch"], stem)
             batch = len(got) if got else 0
         yield {"file": stem, "screen": name, "rows": len(rows),
                "batch": batch, "excepted": excepted,
@@ -272,9 +331,25 @@ def stale_rows(table):
 
 def cmd_run(args):
     stems = list(args.stems)
+    # Said once, up front, because the alternative is what #300 was: a run
+    # that cannot see the scans measuring the five screens that do not need
+    # them and reporting the other screens' silence as a count.
+    if not PDF_DIR.is_dir():
+        print(f"warning: PDF archive {PDF_DIR} does not exist -- set "
+              f"ONS_ARCHIVE_DIR to the ons-website static/archive checkout.\n"
+              f"         The screens that open a scan will report that they "
+              f"could not reach it, and their rows will be left as they are.",
+              file=sys.stderr)
     if args.all:
         stems = sorted(f.stem for f in MD_DIR.glob("*.md")
                        if (PDF_DIR / f"{f.stem}.pdf").exists())
+        if not stems:
+            # `--all` is "every file with a scan", so with no archive it is
+            # every file with a scan out of none -- which used to print
+            # `-- 0 file(s) measured` and exit 0.
+            sys.exit(f"--all found no scan for any of "
+                     f"{len(list(MD_DIR.glob('*.md')))} file(s) in {MD_DIR}: "
+                     f"looked in {PDF_DIR}. Set ONS_ARCHIVE_DIR.")
     if args.stale:
         stale = sorted({r["file"] for r in stale_rows(load())})
         stems = [s for s in stems if s in stale] if stems or args.all else stale
@@ -285,22 +360,66 @@ def cmd_run(args):
         print(f"-- {len(stems)} file(s) edited since they were measured")
     if not stems:
         sys.exit("give one or more stems, or --all, or --stale")
+    unknown = [s for s in (args.screens.split(",") if args.screens else [])
+               if s not in SCREENS]
+    if unknown:
+        sys.exit(f"no such screen: {', '.join(unknown)}. "
+                 f"Have: {', '.join(SCREENS)}")
     screens = args.screens.split(",") if args.screens else list(SCREENS)
     table = load()
-    done = 0
+    done, asked, measured, permanent = 0, 0, 0, 0
     for stem in stems:
         todo = [s for s in screens
                 if args.refresh or (stem, s) not in table]
         if not todo:
             continue
+        got = []
         for row in measure(stem, todo):
             table[(row["file"], row["screen"])] = row
+            got.append(row["screen"])
         save(table)                       # written as it goes: this is slow
-        done += 1
-        print(f"{stem}: " + "  ".join(
-            f"{s} {table[(stem, s)]['rows']}" for s in screens
-            if (stem, s) in table), flush=True)
-    print(f"-- {done} file(s) measured into {TABLE}")
+        asked += len(todo)
+        measured += len(got)
+        # A `boundaries`, `words` or `script` screen on a file with no
+        # `<stem>.ou.md` has no oracle and never will. It is not the same
+        # absence as a scan this machine cannot find, and the two must not
+        # share a diagnosis: on a re-run over a finished corpus these are the
+        # *only* screens still without a row, so a bare "nothing could be
+        # measured -- check ONS_ARCHIVE_DIR" would fire every time and be
+        # wrong every time.
+        has_second = (SECOND_DIR / stem / f"{stem}.ou.md").exists()
+        if not has_second:
+            permanent += sum(1 for sc in todo
+                             if sc not in got and sc in NEEDS_SECOND)
+        if got:
+            done += 1
+        # Only the screens this run actually measured. Printing the table's
+        # own numbers back was how the repro in #300 came to read like a
+        # measurement: four stale zeroes echoed under a line that said one
+        # file had been measured.
+        left = [s for s in todo if s not in got]
+        print(f"{stem}: " + ("  ".join(f"{s} {table[(stem, s)]['rows']}"
+                                       for s in screens if s in got)
+                             or "nothing measured")
+              + (f"  [{len(left)} not measured: {','.join(left)}]"
+                 if left else ""), flush=True)
+    print(f"-- {measured} of {asked} (file, screen) measurement(s) across "
+          f"{done} file(s) written to {TABLE}"
+          + (f"; {permanent} had no oracle to ask" if permanent else ""))
+    if asked and not measured:
+        if permanent == asked:
+            # Every gap is a file with no second encoding. Nothing is wrong
+            # and nothing is owed: say so and exit 0.
+            print(f"-- nothing left to measure: all {asked} are "
+                  f"{'/'.join(NEEDS_SECOND)} on files with no second "
+                  f"encoding under {SECOND_DIR}")
+            return 0
+        # Nothing reached its inputs, and not because the oracle does not
+        # exist. Exit nonzero so a scripted pass stops here rather than
+        # reporting a successful run that changed nothing.
+        print("-- nothing could be measured: check ONS_ARCHIVE_DIR and "
+              "ONS_SECOND_DIR", file=sys.stderr)
+        return 2
     return 0
 
 
@@ -310,12 +429,12 @@ def cmd_run(args):
 # Content last, and punctuation last of all -- punct_candidates.py --apply is
 # a run-once pass, so the structure should be settled before it is spent.
 ORDER = ["boundaries", "tables", "lists", "headings", "sections", "figures",
-         "script", "quotes", "markers", "words", "punctuation"]
+         "inline", "script", "quotes", "markers", "words", "punctuation"]
 PHASE = {
     # First of all, where it can run: it says a heading, a list item or a
     # byline is sitting inside a paragraph, and the three structure screens
     # below all key on those being blocks of their own.
-    "boundaries":  "structure -- needs a second encoding",
+    "boundaries":  "structure -- needs a second encoding (no row: not asked)",
     "tables":      "structure",
     "lists":       "structure",
     "headings":    "structure",
@@ -328,10 +447,12 @@ PHASE = {
     # order of operations puts it: script before markers, because a footnote
     # marker inside an Arabic legend is invisible to a Markdown screen until
     # the legend around it has been cleared.
-    "script":      "script -- before markers",
+    "inline":      "script -- before markers; no render",
+    "script":      "script -- before markers; needs a second encoding "
+                   "(no row: not asked)",
     "quotes":      "content",
     "markers":     "content (after transcribe-foreign-script)",
-    "words":       "content -- needs a second encoding",
+    "words":       "content -- needs a second encoding (no row: not asked)",
     "punctuation": "content -- run last, --apply is run-once",
 }
 
@@ -357,10 +478,49 @@ def settled_here(stem):
     return out
 
 
+def unmeasured(table, stem=None, screen=None):
+    """(file, screen) pairs the table has no row for.
+
+    A screen that cannot reach its inputs leaves no row, so "no row" is the
+    table's word for "never measured" and has to be readable -- otherwise the
+    fix for #300 only moves the ambiguity from a 0 to an absence. It was
+    already a state the table used: `boundaries` had rows for 2 of 264 files.
+    """
+    files = [stem] if stem else sorted(f.stem for f in MD_DIR.glob("*.md"))
+    screens = [screen] if screen else list(SCREENS)
+    return [(f, s) for f in files for s in screens if (f, s) not in table]
+
+
 def cmd_show(args):
     table = load()
     if not table:
         sys.exit(f"nothing measured yet: run `survey.py run --all` ({TABLE})")
+    if args.unmeasured:
+        gaps = unmeasured(table, args.file, args.screen)
+        by_screen = {}
+        for f, sc in gaps:
+            by_screen.setdefault(sc, []).append(f)
+        for sc in sorted(by_screen, key=lambda k: -len(by_screen[k])):
+            files = by_screen[sc]
+            shown = ", ".join(files[:args.top])
+            print(f"{sc:11} {len(files):>4} file(s)  {shown}"
+                  + (f", ... (+{len(files) - args.top})"
+                     if len(files) > args.top else ""))
+        # Split the gaps the way a reader has to: a `boundaries` row missing
+        # because the file has no `<stem>.ou.md` will never exist, and is not
+        # the same kind of absence as a screen nobody has run yet.
+        no_oracle = sum(1 for f, sc in gaps if sc in NEEDS_SECOND
+                        and not (SECOND_DIR / f / f"{f}.ou.md").exists())
+        print(f"-- {len(gaps)} (file, screen) pair(s) never measured. A gap "
+              f"is not a count of 0:\n"
+              f"-- a screen that could not reach its inputs leaves the row "
+              f"alone rather than\n"
+              f"-- writing a zero over it (#300).")
+        print(f"-- of those, {no_oracle} are {'/'.join(NEEDS_SECOND)} on a "
+              f"file with no second encoding\n"
+              f"-- under {SECOND_DIR}: nothing to measure, now or later. "
+              f"{len(gaps) - no_oracle} are a backlog.")
+        return 0
     if args.stale:
         # every stale row, including those measured as clean: a file edited
         # since it was measured may have acquired findings as well as lost
@@ -404,6 +564,28 @@ def cmd_show(args):
     if args.file and not args.screen and rows:
         print("-- work top to bottom: structure, then script, then content "
               "(docs/skill-list.md, \"Order of operations\")")
+    # Printed for one file whether or not it has work: a screen with no row
+    # here has not been run, which is a different thing from a screen that
+    # ran and found nothing, and the second is the only one this worklist can
+    # speak for.
+    if args.file and not args.stale:
+        f = args.file
+        gaps = [sc for _f, sc in unmeasured(table, f, args.screen)]
+        has_second = (SECOND_DIR / f / f"{f}.ou.md").exists()
+        # A `boundaries` gap on a file with no `<stem>.ou.md` is not a
+        # backlog entry, and telling somebody to run it would waste the trip.
+        runnable = [sc for sc in gaps
+                    if has_second or sc not in NEEDS_SECOND]
+        if gaps:
+            print(f"-- never measured here ({len(gaps)}, not 0): "
+                  + " ".join(sorted(gaps, key=lambda sc: (
+                      ORDER.index(sc) if sc in ORDER else len(ORDER), sc))))
+            if runnable:
+                print(f"-- run `survey.py run {f} --screens "
+                      + ",".join(sorted(runnable)) + "`")
+            if len(runnable) < len(gaps):
+                print(f"-- the rest need a second encoding and this file has "
+                      f"none under {SECOND_DIR}")
     # The question a later pass could not ask: what was already settled here,
     # and on what grounds. Printed in full, because the point of recording a
     # verdict is that the next person can weigh it instead of re-reaching it.
@@ -433,6 +615,9 @@ def main():
     s.add_argument("--file")
     s.add_argument("--stale", action="store_true",
                    help="only rows whose file was edited after measurement")
+    s.add_argument("--unmeasured", action="store_true",
+                   help="file/screen pairs with no row at all -- never "
+                        "measured, which is not the same as measured at 0")
     s.add_argument("--top", type=int, default=25)
     s.set_defaults(func=cmd_show)
     args = ap.parse_args()

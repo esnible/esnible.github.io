@@ -398,9 +398,16 @@ The user names a Markdown file, usually under `jons/`. If no path is given, ask 
    *words*. It is asked one question, about layout, that it answers from the
    same pixels and that our encoding does not answer at all.
 
-   `scan` prints `no second encoding` and exits 0 where there is no second
-   file, so it costs nothing in a corpus sweep. Where there is one it takes
-   about 15 seconds on a 500 KB file, and needs no PDF and no render.
+   `scan` prints `no second encoding` and exits **2** where there is no
+   second file, so it costs nothing in a corpus sweep and nothing mistakes
+   the silence for a clean file. 2 is the repo's code for "could not reach my
+   inputs": 0 is a clean file and 1 is a file with findings, both of them
+   measurements, and this screen has measured nothing at all without a second
+   encoding. It used to exit 0, so `survey.py` recorded `boundaries 0` for
+   every file that had no second encoding and the `0` had to be read twice
+   (#300). Now there is no row for those files; `survey.py show --unmeasured`
+   lists them. Where there *is* one, `scan` takes about 15 seconds on a 500 KB
+   file, and needs no PDF and no render.
 
    | Tier | What it means | What to do |
    |:--- |:--- |:--- |

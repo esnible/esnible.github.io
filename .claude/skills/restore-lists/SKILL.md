@@ -99,7 +99,10 @@ python3 .claude/skills/shared/crop_sheets.py sheets --rows rows.tsv --out ONS_13
 ```
 
 (`.claude/skills/restore-lists/scripts/detect_lists.py`; `screen` and `rows`
-read PDFs from `$ONS_ARCHIVE_DIR`.) Each exits 1 when it reports anything.
+read PDFs from `$ONS_ARCHIVE_DIR`.) Each exits 1 when it reports anything, and
+**2** when it could not reach the scan -- a third thing beside 0 for a clean
+file, so nothing counts a missing `$ONS_ARCHIVE_DIR` as "no lists missing"
+(#300). `lint` reads only the Markdown and is unaffected.
 
 ### `lint`: the Markdown alone
 

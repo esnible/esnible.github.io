@@ -240,7 +240,7 @@ Write a marker into the Markdown and the screen honours it:
 
 They are deliberately **not** the same count. A file that is genuinely finished must not be confusable with one that has merely been parked, and `DEFERRED` is the standing list of work someone could still pick up.
 
-Both suppress every finding on that page, so a page holding two tables needs one marker. The summary then ends with `-- nothing outstanding` or `-- N to review`, and the exit status is `0` only when no `MISSING` or `UNKNOWN` remains:
+Both suppress every finding on that page, so a page holding two tables needs one marker. The summary then ends with `-- nothing outstanding` or `-- N to review`, and the exit status is `0` only when no `MISSING` or `UNKNOWN` remains — with **2** reserved for "could not reach the scan or the Markdown", so a missing `$ONS_ARCHIVE_DIR` is never counted as a file with no missing tables (#300):
 
 ```
 IS_003: 9 bordered table(s) >= 3 cols | MISSING 0  UNKNOWN 0  PRESENT 1 | RESOLVED 3  DEFERRED 5  -- nothing outstanding

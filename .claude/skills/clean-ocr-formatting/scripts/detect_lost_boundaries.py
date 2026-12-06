@@ -113,7 +113,13 @@ import pathlib
 import re
 import sys
 
-MD_DIR = pathlib.Path(__file__).resolve().parents[4] / "jons"
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "shared"))
+# `fix` writes, so where it writes follows the argument rather than `__file__`;
+# otherwise it cannot be rehearsed on a copy (#279). `SECOND_DIR` below stays
+# anchored: like the PDF archive it is a fixed external location with its own
+# environment override, and a rehearsal wants the real second encoding read
+# against a copy of the Markdown.
+from mdpath import resolve                  # noqa: E402 -- after the path insert
 SECOND_DIR = pathlib.Path(
     os.environ.get("ONS_SECOND_DIR", "~/personal/ocr-junk")
 ).expanduser()
@@ -510,7 +516,7 @@ def insert_at(text, pos):
     return pos
 
 
-def apply(stem, findings):
+def apply(path, findings):
     """Insert a blank line at each finding. Returns (applied, refused).
 
     A blank line and nothing else. The class says a head or a list item is in
@@ -522,7 +528,6 @@ def apply(stem, findings):
     Applied back to front, so that an earlier cut's two characters do not move
     every later one.
     """
-    path = MD_DIR / f"{stem}.md"
     text = path.read_text(encoding="utf-8")
     applied, refused = [], []
     for finding in sorted(findings, key=lambda f: f["pos"], reverse=True):
@@ -556,7 +561,7 @@ def find_second(stem, override=None):
     return path if path.is_file() else None
 
 
-def scan(stem, second_path):
+def scan(stem, second_path, md_path):
     """Boundaries the second encoding has and ours lacks.
 
     Returns (outstanding, settled, stale) -- see `settle`. A finding carrying a
@@ -564,8 +569,7 @@ def scan(stem, second_path):
     the whole point: the screen holds no state of its own, so a rejection that
     is not written into the file is a rejection that does not survive the run.
     """
-    md_path = MD_DIR / f"{stem}.md"
-    raw = pathlib.Path(md_path).read_text(encoding="utf-8")
+    raw = md_path.read_text(encoding="utf-8")
     ours = load(md_path)
     theirs = load(second_path)
     ta, tb = tokenise(ours), tokenise(theirs)
@@ -645,17 +649,30 @@ def main():
                         help="report the OPEN tier too")
     args = parser.parse_args()
 
-    second = find_second(args.stem, args.second)
+    # The argument says which Markdown file; its stem names the file in every
+    # report and finds the second encoding. #279: these were the same thing,
+    # so `fix` rehearsed on a copy wrote the repo instead.
+    md = resolve(args.stem)
+    stem = md.stem
+    # `scan` reads the file without guarding it. That was unreachable while the
+    # path came from `__file__` and the stem came from the corpus; now that the
+    # argument chooses the file, a typo or a missing copy has to say so rather
+    # than raise `FileNotFoundError` out of `pathlib`. #279's closing note:
+    # naming the path is what made the bug visible in the first place.
+    if not md.exists():
+        sys.exit(f"{stem}: no Markdown at {md}")
+
+    second = find_second(stem, args.second)
     if second is None:
         if args.second:
             # An explicit path that is not there is a mistake, not an absence.
             sys.exit(f"no such file: {args.second}")
         if args.mode == "scan":
-            print(f"{args.stem}: no second encoding "
-                  f"(looked in {SECOND_DIR}/{args.stem}/)")
+            print(f"{stem}: no second encoding "
+                  f"(looked in {SECOND_DIR}/{stem}/)")
         return 0
 
-    findings, settled, stale = scan(args.stem, second)
+    findings, settled, stale = scan(stem, second, md)
     shown = [f for f in findings if args.all or f["tier"] == "CLEAN"]
 
     # A stale marker is printed in every mode, including `fix`, because it is
@@ -671,11 +688,11 @@ def main():
         # writes. An OPEN finding is one where the second encoding is the
         # likelier of the two to be wrong, and it is settled on the page.
         clean = [f for f in findings if f["tier"] == "CLEAN"]
-        applied, refused = apply(args.stem, clean)
+        applied, refused = apply(md, clean)
         for f, why in refused:
             print(f"  REFUSED {f['class']:<7} L{f['line']:<5} {why}\n"
                   f"          ...{f['before']}  ||  {f['after']}...")
-        print(f"{args.stem}: {len(applied)} blank line(s) inserted"
+        print(f"{stem}: {len(applied)} blank line(s) inserted"
               + (f", {len(refused)} refused" if refused else "")
               + f"\n  markers not written: run restore-headings for the "
                 f"{sum(1 for f in applied if f['class'] in ('HEAD', 'BYLINE'))}"
@@ -688,7 +705,7 @@ def main():
 
     if args.mode == "rows":
         for f in shown:
-            print(f"{args.stem}\t{f['class']}\t{f['line']}\t{f['after']}")
+            print(f"{stem}\t{f['class']}\t{f['line']}\t{f['after']}")
         return 1 if shown or stale else 0
 
     by_class = {}
@@ -702,7 +719,7 @@ def main():
                       for c in ("HEAD", "BYLINE", "LIST", "BIBL", "PROSE")
                       if c in by_class)
     hidden = len(findings) - len(shown)
-    print(f"\n{args.stem}: {len(shown)} boundary/ies lost"
+    print(f"\n{stem}: {len(shown)} boundary/ies lost"
           + (f" -- {tally}" if tally else "")
           + (f"  ({hidden} OPEN, hidden; --all to see)" if hidden else "")
           + (f"  [{len(settled)} settled by boundary-ok]" if settled else "")

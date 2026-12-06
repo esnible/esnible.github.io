@@ -53,6 +53,31 @@ Two readers on the same token is cheap and worth it for anything that changes
 a word corpus-wide or restores a source typo. That is what settled ONS_162's
 `Vosioka` and `[991AH]`.
 
+## Rehearse a mutating `fix` on a copy
+
+Nine scripts write a `jons/` Markdown file. Before letting one touch the
+corpus, run it somewhere else and measure what it did:
+
+```sh
+mkdir -p /tmp/t/jons && cp jons/ONS_183.md /tmp/t/jons/ && cd /tmp/t
+.../detect_section_heads.py fix ONS_183        # writes ./jons/ONS_183.md
+```
+
+All nine resolve their argument the same way: an explicit path is honoured, and
+a bare stem -- or `--all` -- is read against the current directory. Six of them
+did not until #279; they rebuilt the path from `__file__`, so a rehearsal in
+`/tmp` rewrote `jons/` and the "wrote ..." line named a path under the repo.
+The rule, the census, and why `PDF_DIR` and `ONS_SECOND_DIR` stay anchored to
+the script, are in `.claude/skills/shared/mdpath.py`.
+
+This is not belt-and-braces over `git checkout`. `scan` prints verdicts, not a
+diff, and the three defects in `detect_section_heads.py`'s cut (one of them a
+crash that discarded a whole file's repairs) showed up in none of them --
+only in the rehearsed output. Verify that output by the section below: counts
+and tallies, not a diff dump. The ones worth measuring on a `fix` that moves
+emphasis or structure are the word count, the emphasis balance per line, and
+the number of headings.
+
 ## Verify with counts, never with a diff dump
 
 A diff is the most expensive way to prove a change and among the weakest.

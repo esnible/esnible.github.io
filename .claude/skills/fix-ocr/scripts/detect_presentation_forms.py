@@ -76,7 +76,11 @@ import re
 import sys
 import unicodedata
 
-MD_DIR = pathlib.Path(__file__).resolve().parents[4] / "jons"
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "shared"))
+# `apply` writes, so where it writes has to follow the argument rather than
+# `__file__` -- otherwise it cannot be rehearsed on a copy (#279). Imported
+# outright: a quiet fallback would be the repo-anchored path the issue is about.
+from mdpath import md_dir, resolve          # noqa: E402 -- after the path insert
 BLOCKS = ((0xFB50, 0xFDFF), (0xFE70, 0xFEFF))
 COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
 LONG_MAPPING = 4          # a decomposition longer than this is printed in full
@@ -170,15 +174,18 @@ def main():
                     help="show sample tokens, and name the clean files")
     args = ap.parse_args()
 
-    stems = list(args.stems)
+    # (stem, path): the stem names the file in reports, the path says which
+    # bytes to read and write. `resolve()` honours an explicit path and reads
+    # a bare stem against the current directory, so `apply` can be rehearsed
+    # on a copy; `md_dir()` makes `--all` follow the same rule.
+    targets = [(p.stem, p) for p in map(resolve, args.stems)]
     if args.all:
-        stems += sorted(p.stem for p in MD_DIR.glob("*.md"))
-    if not stems:
+        targets += [(p.stem, p) for p in sorted(md_dir().glob("*.md"))]
+    if not targets:
         sys.exit("no files: name a stem or pass --all")
 
     total = 0
-    for stem in stems:
-        md = MD_DIR / f"{stem}.md"
+    for stem, md in targets:
         if not md.exists():
             print(f"{stem}: no Markdown at {md}", file=sys.stderr)
             continue

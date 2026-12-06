@@ -207,7 +207,13 @@ labels of the kind already checked on ONS_111.
   that is `clean-ocr-formatting`'s job, and `fix` refuses it for a reason.
 - Don't trust `fix` on a new file without reading the diff. The same
   discipline `restore-headings` learned the expensive way applies here: the
-  script proposes, the render decides.
+  script proposes, the render decides. Rehearse it on a copy first --
+  `mkdir -p /tmp/t/jons && cp jons/<STEM>.md /tmp/t/jons/ && cd /tmp/t`, then
+  `fix <STEM>` writes the copy and `diff` says what it did. That did not work
+  until #279: this script rebuilt the Markdown path from `__file__`, so a run
+  from a scratch directory rewrote `jons/` anyway. See
+  `.claude/skills/shared/mdpath.py` for the rule, and the census of all
+  nine scripts that write a `jons/` file.
 - Don't correct the OCR of the text it wraps -- not the title's spelling, not
   the author's. `fix-ocr` owns the words; this skill owns the markers only.
 - Don't resolve an `AMBIGUOUS` or `PARTIAL` by lowering `--margin` until it

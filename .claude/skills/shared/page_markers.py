@@ -92,7 +92,13 @@ except ImportError:  # pymupdf < 1.24 installed itself as `fitz`
 PDF_DIR = Path(os.environ.get(
     "ONS_ARCHIVE_DIR", "~/personal/src/ons-website/static/archive")).expanduser()
 REPO_ROOT = Path(__file__).resolve().parents[3]
-MD_DIR = REPO_ROOT / "jons"
+
+# Which Markdown file an argument names lives in `mdpath`, beside this file:
+# `apply --write` writes, so it has to follow the argument rather than
+# `__file__`, or it cannot be rehearsed on a copy (#279). `PDF_DIR` above stays
+# anchored -- the archive is a fixed external location with its own override.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from mdpath import md_dir, resolve          # noqa: E402 -- after the path insert
 
 # `line=` carries its sign both ways (`marker()` formats it `%+d`), so the
 # value class has to admit `+` as well as `-`: a regex that reads back only
@@ -174,14 +180,14 @@ def safe_line(lines, fences, want):
     return None
 
 
-def align(stem, slack):
+def align(stem, slack, md=None):
     """Where each page begins in the Markdown.
 
     Returns (findings, verdict, page count). A finding is
     (page, line, word offset in the line, note) with line None when the
     boundary could not be placed.
     """
-    md = MD_DIR / f"{stem}.md"
+    md = md or md_dir() / f"{stem}.md"
     pdf = PDF_DIR / f"{stem}.pdf"
     if not md.exists():
         return [], f"NO-MARKDOWN {md}", 0
@@ -329,16 +335,17 @@ def strip(text):
     return MARKER_RE.sub("", text)
 
 
-def page_of(stem, slack=40):
+def page_of(stem, slack=40, md=None):
     """Markdown line number -> page, from the markers if present."""
-    text = (MD_DIR / f"{stem}.md").read_text(encoding="utf-8")
+    md = md or md_dir() / f"{stem}.md"
+    text = md.read_text(encoding="utf-8")
     at = {}
     for n, line in enumerate(text.split("\n"), 1):
         m = MARKER_RE.search(line)
         if m:
             at[n] = int(m.group(1))
     if not at:
-        findings, verdict, _ = align(stem, slack)
+        findings, verdict, _ = align(stem, slack, md)
         if verdict not in ("SCAN", "OUT-OF-ORDER"):
             raise ValueError(f"{stem}: {verdict}")
         at = {b.line: b.page for b in findings if b.line}
@@ -349,13 +356,13 @@ def page_of(stem, slack=40):
     return out
 
 
-def report(stem, findings, verdict, npages, verbose):
+def report(stem, findings, verdict, npages, verbose, md=None):
     placed = [b for b in findings if b.line]
     skipped = [b for b in findings if not b.line]
     if verdict not in ("SCAN", "OUT-OF-ORDER"):
         print(f"{stem}: {verdict}")
         return 0
-    text = (MD_DIR / f"{stem}.md").read_text(encoding="utf-8")
+    text = (md or md_dir() / f"{stem}.md").read_text(encoding="utf-8")
     agree, bad, unknown = cross_check(text, findings)
     checked = (f"  anchors {agree} agree"
                + (f", {len(bad)} DISAGREE" if bad else "")
@@ -400,24 +407,27 @@ def main():
                     help="one line per boundary")
     args = ap.parse_args()
 
-    stems = list(args.stems)
+    # (stem, path): the stem names the file and finds its PDF, the path says
+    # which bytes to read and -- under `apply --write` -- to write. Threaded
+    # through `align` and `report` rather than rebuilt from `__file__` in each,
+    # so that a rehearsal on a copy reads and writes the same file (#279).
+    targets = [(p.stem, p) for p in map(resolve, args.stems)]
     if args.all:
-        stems += sorted(p.stem for p in MD_DIR.glob("*.md"))
-    if not stems:
+        targets += [(p.stem, p) for p in sorted(md_dir().glob("*.md"))]
+    if not targets:
         sys.exit("no files: name a stem or pass --all")
 
     outstanding = 0
-    for stem in stems:
-        findings, verdict, npages = align(stem, args.slack)
+    for stem, md in targets:
+        findings, verdict, npages = align(stem, args.slack, md)
         outstanding += report(stem, findings, verdict, npages,
-                              args.verbose or args.cmd == "apply")
+                              args.verbose or args.cmd == "apply", md)
         if args.cmd != "apply":
             continue
         if verdict != "SCAN":
             print(f"  refusing to mark: {verdict}")
             continue
 
-        md = MD_DIR / f"{stem}.md"
         before = md.read_text(encoding="utf-8")
         # Appending to a line that already carries a marker is not something
         # `safe_line` can rescue: it would move to the neighbouring line and

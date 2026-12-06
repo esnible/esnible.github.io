@@ -84,7 +84,14 @@ PDF_DIR = pathlib.Path(
 if not PDF_DIR.is_dir():
     print(f"warning: PDF archive {PDF_DIR} does not exist -- set ONS_ARCHIVE_DIR "
           "to the ons-website static/archive checkout", file=sys.stderr)
-MD_DIR = pathlib.Path(__file__).resolve().parents[4] / "jons"
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "shared"))
+# Imported outright, not behind a try/except: where a `fix` writes is
+# structural, and a quiet fallback would be the repo-anchored path #279 is
+# about. `PDF_DIR` above stays anchored to the script -- the archive really is
+# a fixed external location, `ONS_ARCHIVE_DIR` already overrides it, and a
+# rehearsal wants the real scans read against a copy of the Markdown. Only the
+# Markdown side moves.
+from mdpath import resolve                 # noqa: E402 -- after the path insert
 
 # --- tuned defaults -------------------------------------------------------
 # RATIO: how much of an italic run has to be found in a Markdown line before
@@ -942,8 +949,9 @@ def apply(md_lines, found):
     return out, applied
 
 
-def run_file(stem, args):
-    pdf, md = PDF_DIR / f"{stem}.pdf", MD_DIR / f"{stem}.md"
+def run_file(stem, md, args):
+    """`md` is the file to read and, under `fix`, to write: see `mdpath`."""
+    pdf = PDF_DIR / f"{stem}.pdf"
     if not pdf.exists():
         return None, f"{stem}: no PDF at {pdf}"
     if not md.exists():
@@ -1003,8 +1011,13 @@ def main():
     args = ap.parse_args()
 
     total = 0
-    for stem in args.stems:
-        data, err = run_file(stem, args)
+    for arg in args.stems:
+        # The argument says which Markdown file; its stem says which PDF, and
+        # names the file in every report. #279: these were the same thing, so
+        # `fix` rehearsed on a copy wrote the repo instead.
+        md = resolve(arg)
+        stem = md.stem
+        data, err = run_file(stem, md, args)
         if err:
             print(err, file=sys.stderr)
             total += 1

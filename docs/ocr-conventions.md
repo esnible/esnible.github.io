@@ -217,6 +217,19 @@ that way: own line, immediately after the table, no blank line between (see
 Numbered specimen catalogues and Coin-description blocks above). Sitting
 outside the table, they add no cell.
 
+**In prose, a `script-*` marker goes on the legend's own line, appended
+inline.** `detect_script_garble.py` resolves an inline marker against the line
+it sits on and a stand-alone one against the previous *content* line, so a
+marker one block below the script it documents resolves the wrong line. This
+was slack until #294 — Greek, Kharoshthi and Tibetan raised no `RAW` finding
+at all, so a marker for one of them could sit anywhere and resolve nothing
+without anybody noticing — and `ONS_169` is what it cost: six legends that
+were read, transcribed and marked in #297 came back as fresh findings the
+moment those scripts entered `RAW_BLOCKS`. Appending the marker to the
+legend's line keeps the printed paragraph intact just as well as putting it
+after the paragraph does, and it is the placement that survives a widening of
+the screen.
+
 ## Recording a finding you have read and rejected
 
 A screen holds no state. A finding read against the page and **rejected** comes

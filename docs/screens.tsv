@@ -120,7 +120,7 @@ IS_009	lists	1	0	0	2026-12-06
 IS_009	markers	0	0	0	2026-11-16
 IS_009	punctuation	0	0	0	2026-11-16
 IS_009	quotes	0	0	0	2026-11-16
-IS_009	script	0	0	0	2026-12-06
+IS_009	script	1	0	0	2026-12-06
 IS_009	sections	0	0	0	2026-12-05
 IS_009	tables	0	0	0	2026-12-06
 IS_009	variants	2	0	0	2026-11-16
@@ -203,6 +203,7 @@ IS_015	lists	0	0	0	2026-12-06
 IS_015	markers	0	0	0	2026-11-16
 IS_015	punctuation	0	0	0	2026-11-16
 IS_015	quotes	0	0	0	2026-11-16
+IS_015	script	2	0	0	2026-12-06
 IS_015	sections	0	0	0	2026-12-05
 IS_015	tables	0	0	0	2026-12-06
 IS_015	variants	0	0	0	2026-11-16
@@ -214,6 +215,7 @@ IS_016	lists	0	0	0	2026-12-06
 IS_016	markers	0	0	0	2026-11-16
 IS_016	punctuation	0	0	0	2026-11-16
 IS_016	quotes	0	0	0	2026-11-16
+IS_016	script	0	0	0	2026-12-06
 IS_016	sections	0	0	0	2026-12-05
 IS_016	tables	0	0	0	2026-12-06
 IS_016	variants	0	0	0	2026-11-16
@@ -225,6 +227,7 @@ IS_017	lists	0	0	0	2026-12-06
 IS_017	markers	0	0	0	2026-11-16
 IS_017	punctuation	0	0	0	2026-11-16
 IS_017	quotes	0	0	0	2026-11-16
+IS_017	script	0	0	0	2026-12-06
 IS_017	sections	0	0	0	2026-12-05
 IS_017	tables	0	0	0	2026-12-06
 IS_017	variants	0	0	0	2026-11-16
@@ -236,6 +239,7 @@ IS_018	lists	0	0	0	2026-12-06
 IS_018	markers	0	0	0	2026-11-16
 IS_018	punctuation	0	0	0	2026-11-16
 IS_018	quotes	0	0	0	2026-11-16
+IS_018	script	0	0	0	2026-12-06
 IS_018	sections	0	0	0	2026-12-05
 IS_018	tables	0	0	0	2026-12-06
 IS_018	variants	3	0	0	2026-11-16
@@ -247,6 +251,7 @@ IS_019	lists	0	0	0	2026-12-06
 IS_019	markers	1	0	0	2026-11-16
 IS_019	punctuation	0	0	0	2026-11-16
 IS_019	quotes	0	0	0	2026-11-16
+IS_019	script	0	0	0	2026-12-06
 IS_019	sections	0	0	0	2026-12-05
 IS_019	tables	0	0	0	2026-12-06
 IS_019	variants	0	0	0	2026-11-16
@@ -258,6 +263,7 @@ IS_020	lists	0	0	0	2026-12-06
 IS_020	markers	0	0	0	2026-11-16
 IS_020	punctuation	0	0	0	2026-11-16
 IS_020	quotes	0	0	0	2026-11-16
+IS_020	script	0	0	0	2026-12-06
 IS_020	sections	0	0	0	2026-12-05
 IS_020	tables	0	0	0	2026-12-06
 IS_020	variants	0	0	0	2026-11-16
@@ -1601,7 +1607,7 @@ ONS_160	lists	1	0	0	2026-12-06
 ONS_160	markers	78	0	0	2026-11-16
 ONS_160	punctuation	199	0	0	2026-11-16
 ONS_160	quotes	0	0	0	2026-11-16
-ONS_160	script	6	0	0	2026-12-06
+ONS_160	script	7	0	0	2026-12-06
 ONS_160	sections	2	1	0	2026-12-05
 ONS_160	tables	0	0	0	2026-12-06
 ONS_160	variants	12	0	0	2026-11-16
@@ -1643,7 +1649,7 @@ ONS_163	lists	3	0	0	2026-12-06
 ONS_163	markers	76	0	0	2026-11-16
 ONS_163	punctuation	137	0	0	2026-11-16
 ONS_163	quotes	0	0	0	2026-11-16
-ONS_163	script	4	0	0	2026-12-06
+ONS_163	script	6	0	0	2026-12-06
 ONS_163	sections	4	1	0	2026-12-05
 ONS_163	tables	0	0	0	2026-12-06
 ONS_163	variants	8	0	0	2026-11-16
@@ -1720,17 +1726,17 @@ ONS_168	variants	222	0	0	2026-11-16
 ONS_168	words	965	0	0	2026-12-06
 ONS_169	boundaries	2	0	0	2026-12-06
 ONS_169	figures	9	0	0	2026-12-06
-ONS_169	glyphs	0	0	0	2026-12-05
+ONS_169	glyphs	0	0	0	2026-12-06
 ONS_169	headings	14	0	3	2026-12-06
 ONS_169	inline	0	0	0	2026-12-06
 ONS_169	lists	0	0	0	2026-12-06
-ONS_169	markers	1	0	0	2026-12-05
-ONS_169	punctuation	0	0	0	2026-12-05
-ONS_169	quotes	0	0	0	2026-12-05
+ONS_169	markers	1	0	0	2026-12-06
+ONS_169	punctuation	0	0	0	2026-12-06
+ONS_169	quotes	0	0	0	2026-12-06
 ONS_169	script	0	0	0	2026-12-06
-ONS_169	sections	0	0	2	2026-12-05
+ONS_169	sections	0	0	2	2026-12-06
 ONS_169	tables	0	0	0	2026-12-06
-ONS_169	variants	166	0	0	2026-12-05
+ONS_169	variants	166	0	0	2026-12-06
 ONS_169	words	71	0	71	2026-12-06
 ONS_170	boundaries	56	0	0	2026-12-06
 ONS_170	figures	28	0	0	2026-12-06
@@ -1755,7 +1761,7 @@ ONS_171	lists	0	0	0	2026-12-06
 ONS_171	markers	1	0	0	2026-11-30
 ONS_171	punctuation	54	0	0	2026-11-30
 ONS_171	quotes	0	0	0	2026-11-30
-ONS_171	script	0	0	0	2026-12-06
+ONS_171	script	1	0	0	2026-12-06
 ONS_171	sections	0	0	0	2026-12-05
 ONS_171	tables	0	0	0	2026-12-06
 ONS_171	variants	136	0	0	2026-11-30
@@ -1769,7 +1775,7 @@ ONS_172	lists	6	0	0	2026-12-06
 ONS_172	markers	77	0	0	2026-11-16
 ONS_172	punctuation	152	0	0	2026-11-16
 ONS_172	quotes	0	0	0	2026-11-16
-ONS_172	script	1	0	0	2026-12-06
+ONS_172	script	11	0	0	2026-12-06
 ONS_172	sections	1	3	0	2026-12-05
 ONS_172	tables	15	0	0	2026-12-06
 ONS_172	variants	26	0	0	2026-11-16
@@ -1783,7 +1789,7 @@ ONS_173	lists	16	0	0	2026-12-06
 ONS_173	markers	41	0	0	2026-11-16
 ONS_173	punctuation	153	0	0	2026-11-16
 ONS_173	quotes	1	0	0	2026-11-16
-ONS_173	script	0	0	0	2026-12-06
+ONS_173	script	1	0	0	2026-12-06
 ONS_173	sections	1	1	0	2026-12-05
 ONS_173	tables	2	0	0	2026-12-06
 ONS_173	variants	16	0	0	2026-11-16
@@ -1797,7 +1803,7 @@ ONS_174	lists	9	0	0	2026-12-06
 ONS_174	markers	36	0	0	2026-11-16
 ONS_174	punctuation	192	0	0	2026-11-16
 ONS_174	quotes	0	0	0	2026-11-16
-ONS_174	script	0	0	0	2026-12-06
+ONS_174	script	4	0	0	2026-12-06
 ONS_174	sections	1	3	0	2026-12-05
 ONS_174	tables	3	0	0	2026-12-06
 ONS_174	variants	10	0	0	2026-11-16
@@ -1811,7 +1817,7 @@ ONS_175	lists	4	0	0	2026-12-06
 ONS_175	markers	59	0	0	2026-11-16
 ONS_175	punctuation	156	0	0	2026-11-16
 ONS_175	quotes	0	0	0	2026-11-16
-ONS_175	script	2	0	0	2026-12-06
+ONS_175	script	13	0	0	2026-12-06
 ONS_175	sections	1	4	0	2026-12-05
 ONS_175	tables	0	0	0	2026-12-06
 ONS_175	variants	41	0	0	2026-11-16
@@ -1825,7 +1831,7 @@ ONS_176	lists	0	0	0	2026-12-06
 ONS_176	markers	34	0	0	2026-11-16
 ONS_176	punctuation	83	0	0	2026-11-16
 ONS_176	quotes	0	0	0	2026-11-16
-ONS_176	script	5	0	0	2026-12-06
+ONS_176	script	22	0	0	2026-12-06
 ONS_176	sections	0	7	0	2026-12-05
 ONS_176	tables	1	0	0	2026-12-06
 ONS_176	variants	6	0	0	2026-11-16
@@ -1839,7 +1845,7 @@ ONS_177	lists	0	0	0	2026-12-06
 ONS_177	markers	2	0	0	2026-11-09
 ONS_177	punctuation	6	0	0	2026-11-09
 ONS_177	quotes	2	1	0	2026-11-09
-ONS_177	script	1	0	0	2026-12-06
+ONS_177	script	9	0	0	2026-12-06
 ONS_177	sections	0	0	0	2026-12-05
 ONS_177	tables	1	0	0	2026-12-06
 ONS_177	variants	2	0	0	2026-11-09
@@ -1853,7 +1859,7 @@ ONS_178	lists	6	0	0	2026-12-06
 ONS_178	markers	102	0	0	2026-11-16
 ONS_178	punctuation	337	0	0	2026-11-16
 ONS_178	quotes	0	0	0	2026-11-16
-ONS_178	script	4	0	0	2026-12-06
+ONS_178	script	22	0	0	2026-12-06
 ONS_178	sections	2	1	0	2026-12-05
 ONS_178	tables	1	0	0	2026-12-06
 ONS_178	variants	27	0	0	2026-11-16
@@ -1867,7 +1873,7 @@ ONS_179	lists	9	0	0	2026-12-06
 ONS_179	markers	172	0	0	2026-11-16
 ONS_179	punctuation	289	0	0	2026-11-16
 ONS_179	quotes	0	0	0	2026-11-16
-ONS_179	script	6	0	0	2026-12-06
+ONS_179	script	14	0	0	2026-12-06
 ONS_179	sections	1	3	0	2026-12-05
 ONS_179	tables	8	0	0	2026-12-06
 ONS_179	variants	27	0	0	2026-11-16
@@ -1881,7 +1887,7 @@ ONS_180	lists	6	0	0	2026-12-06
 ONS_180	markers	33	0	0	2026-11-16
 ONS_180	punctuation	152	0	0	2026-11-16
 ONS_180	quotes	0	0	0	2026-11-16
-ONS_180	script	0	0	0	2026-12-06
+ONS_180	script	1	0	0	2026-12-06
 ONS_180	sections	6	1	0	2026-12-05
 ONS_180	tables	11	0	0	2026-12-06
 ONS_180	variants	23	0	0	2026-11-16
@@ -1895,7 +1901,7 @@ ONS_181	lists	8	0	0	2026-12-06
 ONS_181	markers	54	0	0	2026-11-16
 ONS_181	punctuation	140	0	0	2026-11-16
 ONS_181	quotes	0	0	0	2026-11-16
-ONS_181	script	0	0	0	2026-12-06
+ONS_181	script	2	0	0	2026-12-06
 ONS_181	sections	4	5	0	2026-12-05
 ONS_181	tables	5	0	0	2026-12-06
 ONS_181	variants	41	0	0	2026-11-16
@@ -1909,7 +1915,7 @@ ONS_182	lists	1	0	0	2026-12-06
 ONS_182	markers	163	0	0	2026-11-16
 ONS_182	punctuation	142	0	0	2026-11-16
 ONS_182	quotes	0	0	0	2026-11-16
-ONS_182	script	0	0	0	2026-12-06
+ONS_182	script	2	0	0	2026-12-06
 ONS_182	sections	3	2	0	2026-12-05
 ONS_182	tables	2	0	0	2026-12-06
 ONS_182	variants	8	0	0	2026-11-16
@@ -1923,7 +1929,7 @@ ONS_183	lists	8	0	0	2026-12-06
 ONS_183	markers	161	0	0	2026-11-16
 ONS_183	punctuation	253	0	0	2026-11-16
 ONS_183	quotes	0	0	0	2026-11-16
-ONS_183	script	0	0	0	2026-12-06
+ONS_183	script	2	0	0	2026-12-06
 ONS_183	sections	3	11	0	2026-12-05
 ONS_183	tables	18	0	0	2026-12-06
 ONS_183	variants	5	0	0	2026-11-16
@@ -1951,7 +1957,7 @@ ONS_185	lists	1	0	0	2026-12-06
 ONS_185	markers	109	0	0	2026-11-16
 ONS_185	punctuation	111	0	0	2026-11-16
 ONS_185	quotes	0	0	0	2026-11-16
-ONS_185	script	10	0	0	2026-12-06
+ONS_185	script	12	0	0	2026-12-06
 ONS_185	sections	9	8	0	2026-12-05
 ONS_185	tables	1	0	0	2026-12-06
 ONS_185	variants	10	0	0	2026-11-16
@@ -1979,7 +1985,7 @@ ONS_187	lists	10	0	0	2026-12-06
 ONS_187	markers	0	0	0	2026-11-16
 ONS_187	punctuation	10	0	0	2026-11-16
 ONS_187	quotes	11	0	0	2026-11-16
-ONS_187	script	0	0	0	2026-12-06
+ONS_187	script	1	0	0	2026-12-06
 ONS_187	sections	1	4	0	2026-12-05
 ONS_187	tables	2	0	0	2026-12-06
 ONS_187	variants	24	0	0	2026-11-16
@@ -2148,7 +2154,7 @@ ONS_201	lists	13	0	0	2026-12-06
 ONS_201	markers	182	0	0	2026-11-16
 ONS_201	punctuation	141	0	0	2026-11-16
 ONS_201	quotes	1	0	0	2026-11-16
-ONS_201	script	28	0	0	2026-12-06
+ONS_201	script	33	0	0	2026-12-06
 ONS_201	sections	6	10	0	2026-12-05
 ONS_201	tables	5	0	0	2026-12-06
 ONS_201	variants	51	0	0	2026-11-16
@@ -2162,7 +2168,7 @@ ONS_202	lists	1	0	0	2026-12-06
 ONS_202	markers	335	0	0	2026-11-16
 ONS_202	punctuation	268	0	0	2026-11-16
 ONS_202	quotes	1	0	0	2026-11-16
-ONS_202	script	23	0	0	2026-12-06
+ONS_202	script	27	0	0	2026-12-06
 ONS_202	sections	6	5	0	2026-12-05
 ONS_202	tables	2	0	0	2026-12-06
 ONS_202	variants	38	0	0	2026-11-16

@@ -53,7 +53,7 @@ Exit status is `0` only when nothing is outstanding, so it scripts over the corp
 
 `rows` emits the `INLINE` and `SCRIPT` spans as `shared/crop_sheets.py` rows. The four older verdicts are deliberately not in it: `RAW` and `COMMENT` are already in this screen's exit status, and `LATIN` and `CARET` have had their passes. The span population is the part nothing was counting.
 
-**`--only INLINE` / `--only SCRIPT`, and why `survey.py` always passes one.** The two verdicts have different oracles. `INLINE` reads our own Markdown, so it can be asked of any file; `SCRIPT` needs `$ONS_SECOND_DIR/<stem>/<stem>.ou.md`, and 35 of 267 files have one. Asked together, this command answers a file with no second encoding with the `INLINE` count alone and no way to say that half the question went unasked — a partial count dressed as a total, which is #300's shape. So the table carries **two rows**, `inline` and `script`, each run with `--only`: `--only SCRIPT` exits 2 ("could not reach my inputs") where there is no second encoding, while `--only INLINE` still answers. It matters by more than tidiness — 14 files carry real `INLINE` findings with no second encoding to be had, 34 of them on `ONS_Supplement_197` alone, and folding exit 2 into the joint command would have taken them from half-counted to uncounted.
+**`--only INLINE` / `--only SCRIPT`, and why `survey.py` always passes one.** The two verdicts have different oracles. `INLINE` reads our own Markdown, so it can be asked of any file; `SCRIPT` needs `$ONS_SECOND_DIR/<stem>/<stem>.ou.md`, and 55 of 266 files have one. Asked together, this command answers a file with no second encoding with the `INLINE` count alone and no way to say that half the question went unasked — a partial count dressed as a total, which is #300's shape. So the table carries **two rows**, `inline` and `script`, each run with `--only`: `--only SCRIPT` exits 2 ("could not reach my inputs") where there is no second encoding, while `--only INLINE` still answers. It matters by more than tidiness — 14 files carry real `INLINE` findings with no second encoding to be had, 34 of them on `ONS_Supplement_197` alone, and folding exit 2 into the joint command would have taken them from half-counted to uncounted.
 
 ```
 python3 .claude/skills/transcribe-foreign-script/scripts/detect_script_garble.py rows ONS_171
@@ -334,19 +334,21 @@ Reading the Markdown is not enough to settle a `SCRIPT` finding, because the
 second encoding's Arabic is garbled too — `مک` repeated six times where the
 page has a fraction. It is a lead like the other three, not a verdict.
 
-### What `SCRIPT_BLOCKS` costs, and why Greek belongs in it
+### Two block sets, and what one list cost
 
-`SCRIPT_BLOCKS` is the one constant behind both codepoint verdicts:
+`detect_script_garble.py` carries two codepoint constants, not one:
 
 ```python
-SCRIPT_BLOCKS = {"Arabic": ..., "Hebrew": ..., "Devanagari": ..., "CJK": ...}
-FOREIGN_RE = re.compile("[" + "".join(SCRIPT_BLOCKS.values()) + "]+")
+RAW_BLOCKS    = {Arabic, Hebrew, Devanagari, CJK, Greek, Kharoshthi, Tibetan}
+SCRIPT_BLOCKS = {**RAW_BLOCKS, Cyrillic}
+RAW_RE     = ...   # what `RAW` presumes against -- our own text, no second opinion
+FOREIGN_RE = ...   # what `SCRIPT` compares across, and what suppresses a span
 ```
 
-Greek is not in it, and `ONS_169` is what showed the price. That file screened
-**exit 0, "nothing outstanding"**, with 25 legends in it across seven pages:
-two Arabic, one Kharoshthi, and **twenty Greek**. A grep found the Greek; no
-verdict did.
+Until #294 one list of four scripts stood behind both verdicts, and `ONS_169`
+is what showed the price. That file screened **exit 0, "nothing
+outstanding"**, with 25 legends in it across seven pages: two Arabic, one
+Kharoshthi, and **twenty Greek**. A grep found the Greek; no verdict did.
 
 The reason is worth stating exactly, because it is a different mechanism from
 the rest of this page. `pdfmd` reads Greek capitals as Latin lookalikes —
@@ -355,66 +357,113 @@ the rest of this page. `pdfmd` reads Greek capitals as Latin lookalikes —
 ΗΛΙΟΚΛΕΟΥΣ. Every other blindness on this page is a screen missing a *shape*;
 this is damage that leaves a shape indistinguishable from clean English. It
 has no codepoint for `RAW`, no caret for `CARET`, a noise density of zero for
-`LATIN`, and none of `INLINE`'s four anchors — no weld, no debris, no
-vowel-less stroke run, no mid-token `J` or `L`.
+`LATIN`, and none of `INLINE`'s four anchors.
 
-**So adding Greek to `SCRIPT_BLOCKS` does nothing for `RAW`, and everything
-for `SCRIPT`.** `RAW` reads only our own text, where there is no Greek left to
-find. `SCRIPT` asks the second encoding, which *did* keep it — 33 Greek runs
-in `ONS_169`, sitting on exactly the legends the screens missed. Measured
-across the 19 files that have a second encoding, the second OCR holds Greek
-where we hold none in ten of them:
+#### Why the one list could not simply be widened
 
-| file | their Greek runs | ours |
-|---|---:|---:|
-| ONS_197 | 59 | 0 |
-| ONS_176 | 45 | 0 |
-| ONS_172 | 26 | 0 |
-| ONS_175 | 22 | 0 |
-| ONS_177 | 13 | 0 |
-| ONS_174 | 10 | 0 |
-| ONS_163 | 5 | 0 |
-| ONS_160, ONS_166, ONS_173 | 1 each | 0 |
+The two verdicts' economics are opposite, which is what made "should we add
+Greek" unanswerable while they shared a constant:
 
-**183 runs in ten files, all of it the `ONS_169` defect, none of it reported
-by anything.** One constant surfaces the lot.
+- **`RAW` presumes.** Any run of a listed script in our own text is garble
+  until a marker says otherwise. A script this corpus letters on coins
+  belongs there; one it only quotes in a bibliography does not, because then
+  the presumption is wrong every time.
+- **`SCRIPT` compares.** It fires only where the second encoding has script
+  and we have none, so script we carry correctly is script on both sides and
+  is dropped by the "we kept it too" test. Width is close to free.
 
-#### The costs and the benefits land on different verdicts
+Cyrillic is the pair that proves it, and the reason the split exists rather
+than a wider list. Every sample in the corpus is Russian bibliography — 2,477
+runs in 32 files, which in `RAW` would be pure noise — but `ONS_197` holds 104
+Cyrillic runs against our zero, an entire Russian bibliography we dropped, so
+in `SCRIPT` it earns its place. No single list holds both answers.
 
-Which is why "should we widen `SCRIPT_BLOCKS`" is the wrong question while the
-two verdicts share one list. Their economics are opposite:
+#### Where each script landed
 
-- **`RAW` presumes** any run of a listed script is garble until a marker says
-  otherwise, reading our text alone. It is already a backlog and not a gate:
-  **109 files carry outstanding `RAW` findings against 158 clean.** Adding
-  Greek there costs ~1,120 findings in 58 files, nearly all of it already
-  correct — `ONS_157`'s `Ζιρος`, `ONS_242`'s correct `BAΣIΛEΩΣ ΔIOΔOTOY`.
-- **`SCRIPT` compares**, and is immune to that by construction: it fires only
-  where they have script and we have none, so a Georgian or Russian
-  bibliography we carry correctly appears in both encodings and never fires.
-  Widening it is close to free.
+| script | `RAW` | `SCRIPT` | in `jons/` | why |
+|---|:-:|:-:|---|---|
+| Arabic, Hebrew, Devanagari, CJK | ✓ | ✓ | — | unchanged |
+| Greek + Greek Extended | ✓ | ✓ | 1,247 runs / 59 files | the `ONS_169` defect; coin legends throughout |
+| Kharoshthi | ✓ | ✓ | 7 / 1 | free |
+| Tibetan | ✓ | ✓ | 7 / 3 | free |
+| Cyrillic + Supplement | — | ✓ | 2,477 / 32 | bibliography in our text, dropped bibliography in theirs |
+| Georgian | — | — | 1,985 / 16 | genuinely a legend script here (`ONS_198`'s Asomtavruli table), but not one of its 16 files has a second encoding, so `SCRIPT` gains nothing today while `RAW` would cost ~2,000 bibliography findings. Revisit when one gets a `.ou.md` |
 
-So the change to make is to **split the constant** — the set `RAW` presumes
-against (narrow: scripts this corpus letters on coins) from the set `SCRIPT`
-compares across (wide: anything). Then the rest of the corpus inventory
-answers itself:
+"Wide" was measured rather than argued. Putting Georgian, Myanmar, Tamil,
+Telugu, Kannada, Thai, Kana and Hangul into `SCRIPT_BLOCKS` as well — eight
+scripts, every one of them measured as present in one encoding or the other —
+moves `SCRIPT` by **+3 findings**, in two files, and nothing else by
+anything. Georgian contributes none of the three, which is the inventory's
+claim confirmed: no Georgian file has a second encoding to disagree with.
+Of the three, `ONS_185` has 7 Tamil characters and 6 Hangul and `ONS_201` has
+2 Hangul, and Hangul in an ONS newsletter is the second OCR's own noise
+rather than anything the page printed. So the wide set is wide on principle
+and short in practice: a script goes in when something will ask it a
+question, and a block that no encoding holds is not free, it is just quiet.
 
-| script | in `jons/` | theirs > 0, ours = 0 | verdict |
+#### What it measured, corpus-wide
+
+| verdict | before | after | |
 |---|---|---|---|
-| Greek | 1,218 runs / 58 files | **183 / 10 files** | add to both, accepting `RAW`'s backlog |
-| Cyrillic | 2,475 / 31 files, 0 marked | 106 / 3 files | `SCRIPT` only, **never** `RAW` |
-| Georgian | 1,985 / 16 files, 0 marked | 0 | not yet — see below |
-| Kharoshthi | 6 / 1 file | 0 | free, add |
-| Tibetan | 6 / 3 files | 0 | free, add |
+| `RAW` | 2,156 in 99 files | **2,523 in 120** | +367, the accepted backlog |
+| `SCRIPT` | 273 in 28 files | **374 in 37** | +101, the payoff |
+| `LATIN` | 52 in 22 files | **48 in 19** | −4, false positives retired |
+| `CARET` | 94 in 22 files | 94 in 22 | unchanged |
+| `INLINE` | 234 in 39 files | 234 in 39 | unchanged |
+| files at exit 1 | 108 | 126 | |
 
-Cyrillic is the clearest case for the split: every sample is Russian
-bibliography (`Пахомов Е.А. Монеты Грузии`), so `RAW` would be pure noise —
-but in `SCRIPT` it earns its place anyway, because `ONS_197` has 104 Cyrillic
-runs against our zero, which is an entire Russian bibliography we dropped.
-Georgian is genuinely a coin-legend script here (`ONS_198`'s Asomtavruli
-table, `ONS_216`'s ქრისტე ადიდე?) but not one of its 16 files has a second
-encoding, so `SCRIPT` gains nothing from it today while `RAW` would cost
-~2,000 bibliography findings; revisit it if those files ever get one.
+Two of those rows are worth reading twice.
+
+**`LATIN` fell, which was not the point of the change.** `_latin_token_kind`
+consults the wide set to decide a token is *not* Latin gibberish, and Greek
+was not in any set, so a short Greek token — `Ζιρος`, five letters — fell
+through to the length test at the bottom and counted as **noise**. A
+correctly transcribed Greek legend was pushing its own line towards a `LATIN`
+finding. Four findings in three files were that.
+
+**`SCRIPT` gained less than the inventory promised, and that is the screen
+working.** The second encodings hold 489 Greek runs in 19 files where we hold
+none, against +101 findings. The difference is every suppression in
+`script_candidates`: one finding per *line* rather than per run, spans the two
+encodings do not bracket on agreed words, spans wider than `SCRIPT_MAX_SPAN`,
+and lines a Markdown-side verdict already owns. 101 is what survives all of
+it. Count runs to size a defect; count findings to size a worklist.
+
+**Not one of the +367 is raised by Cyrillic, which is the split's whole
+claim.** Attributing every newly-visible `RAW` finding to the script in it:
+363 Greek, 2 Tibetan, and 2 on a line that holds both Greek and Cyrillic and
+is raised by the Greek. Zero from a Cyrillic run, in a corpus holding 2,477
+of them. That is the test to re-run if either set is ever touched again.
+
+#### The marker-placement rule this reverses
+
+Known Limits used to say that because no finding is ever raised for an
+unlisted script, a `script-*` marker for one did not have to sit on the
+script's own line to make a screen resolve — "put it after the paragraph and
+keep the printed paragraph intact". **That is now wrong for Greek, Kharoshthi
+and Tibetan,** and `ONS_169` is where it showed. The file had been worked
+clean in #297 with its markers written one block below the legends they
+documented, and the split raised six fresh `RAW` findings on readings that
+were already correct and already verified. Five were repaired by moving the
+marker inline onto the legend's own line; the sixth, `ΒΑΣΙΛΕΩΣ /
+ΕΥΘΥΔΗΜΟΥ` at md 1019, had been transcribed in that pass with no marker at
+all, and needed page 22 opened again to record evidence for a reading nobody
+disputed.
+
+A marker resolves **the line it sits on** when it is inline, and the previous
+content line when it is on a line of its own. For any script in `RAW_BLOCKS`
+that is load-bearing: put the marker where the script is.
+
+#### What the backlog actually looks like
+
+The +367 is the cost the split was designed to let us accept, not a list of
+errors. `ONS_157` is the representative file: ten new findings, every one
+of them **correctly encoded Greek** — `Ολυμποι`, the heading `ΔΗΜΟΓΕΡΟΝΤΙΑ
+ΤΟΥ ΧΩΡΙΟΥ ΖΙΡΟΣ`, a Greek-language bibliography entry. `RAW` is a backlog
+and not a gate, so this blocks nothing, but retiring a file's worth of correct
+Greek one `script-ok` at a time is a poor use of the marker. Whether a
+whole-file verdict belongs in `docs/exceptions.tsv` instead is open; `RAW` has
+no `screens.tsv` row today, which is what that mechanism keys on.
 
 #### A third defect class, which neither test can reach
 
@@ -427,6 +476,13 @@ lunate letterforms and keeps that distinct from the expanded Greek word
 Βασιλεωσ two lines later. Partially-converted Greek and correct
 lunate-capital typesetting are the same shape, so nothing short of the page
 separates them — the `ONS_158` lesson once more.
+
+Part 2 of #294 is the other thing neither set reaches: Greek that *neither*
+encoding kept, still standing as its Latin lookalikes. A token of four or more
+characters drawn only from `AEHIKMNOPTXYZ`, with a pair within 60 characters
+or a Greek `-OY`/`-OC`/`-OZ`/`-HC` suffix, measured 147 lines in 55 files at
+6-true-in-8 on a sample. It is a new verdict with thresholds of its own and
+is not in this change.
 
 ### The token-and-gloss sweep, for what both of them still miss
 
@@ -560,23 +616,27 @@ This is a **coarse bounding region for the whole deferred section**, not a tight
 
 - **A clean screen is weaker evidence than it looks.** `RAW` sees codepoints, and `LATIN` and `CARET` see one printed shape each — a noisy run, or a caret cluster, with a gloss beside it. None of them sees a legend `pdfmd` dropped entirely, a plate whose labels OCR'd as plausible English, or a Latin-rendered legend with no `Obv.`/`Rev.` or gloss anywhere near it. `ONS_158` is the standing warning: it screened clean, twice, with work in it. The token-and-gloss sweep above is the cheapest way to go past the screens; run it before calling a file done. `INLINE` and `SCRIPT` narrow this gap without closing it — `ONS_171` screened 0 `LATIN` / 0 `CARET` with eight legends in it, and the one they still both miss is a single garble token in a paragraph where the second encoding also read the script as English.
 - **`INLINE` is a one-token legend's blind spot by construction.** `INLINE_MIN` is 2, because a lone `WELD` anchor is 1,607 findings in 101 files and mostly a footnote caret. `ONS_171` line 2723's `*^syxj^\*` is the price: one anchor, no neighbour, and the second encoding read that legend as the word `said`, so `SCRIPT` cannot reach it either. `detect_marker_noise.py` reports it as a `WRECK caret` — correctly, by its own lights, and to the skill that cannot fix it. There is no screen-side remedy here that is worth 1,607 leads; the token-and-gloss sweep is the manual one.
-- **`SCRIPT` is only asked where there is a second encoding.** 35 of the corpus's 267 files have a `<stem>.ou.md`. Its `0` used to read two ways; it no longer does — `rows --only SCRIPT` exits **2** without one, so `survey.py` writes no `script` row for those files rather than a zero, and `survey.py show --unmeasured` names them. The `screen` header still prints `no second encoding` rather than `0 script span(s)`. Same convention as `boundaries` and `words` (#300).
+- **`SCRIPT` is only asked where there is a second encoding.** 55 of the corpus's 266 files have a `<stem>.ou.md`. Its `0` used to read two ways; it no longer does — `rows --only SCRIPT` exits **2** without one, so `survey.py` writes no `script` row for those files rather than a zero, and `survey.py show --unmeasured` names them. The `screen` header still prints `no second encoding` rather than `0 script span(s)`. Same convention as `boundaries` and `words` (#300).
 - **`check-markers` is systematically wrong about an `INLINE` finding near a page boundary, and `locate` can be too.** Both rank pages by the words *around* the candidate, so when the legend sits in a paragraph that spans a page break, they score the page the paragraph *starts* on. `ONS_171`'s four page-72 legends are the worked case: `locate` ranked page 71 first for md line 2700, the file's own `page-start` marker reads `page=72 line=+1` (i.e. the next line), and `check-markers` reports `OFF-BY-1 ... page 72 scored 5, best page 71 scored 16` for the markers written there. All of it is wrong. Page 71 holds no Arabic at all and its text layer ends mid-sentence at "the standard of fineness of"; page 72's holds `given as`, `defined as`, `amiri` and `Ishankhanov`. Only the render settled it. Two cheap checks before believing either tool on one of these: read the two pages' text layers for a phrase that brackets the legend (`page.get_text()`, no render needed), and look at the `rect=` the read gives you — a y of 60 or 92 points is the *top* of a page, which is where a continued paragraph's legend lives. The same report's other two complaints were score noise, `page 72 scored 1, best page 32 scored 2`; the skill already says to check the runner-up when the top score looks weak, and 1-against-2 is as weak as it gets.
-- **`SCRIPT_BLOCKS` holds four scripts, so the two codepoint verdicts are blind to every other one.**
-  `detect_script_garble.py` holds Arabic, Hebrew, Devanagari and CJK, so a Greek, Kharoshthi, Georgian or
-  Tibetan legend is never flagged `RAW` and never reported by `SCRIPT` — see *What `SCRIPT_BLOCKS` costs*
-  above for the measured cost and for which scripts are worth adding to which verdict. **It does not
-  affect the marker tally:** `RESOLVED`, `GUESSED`, `UNCHECKED` and `DEFERRED` are counted from
-  `marker_bucket` by scanning for the marker strings, with no reference to `FOREIGN_RE`, so a `script-ok`
-  on a Greek or Tibetan legend does count — `ONS_169` screens `RESOLVED 25` on 25 markers of which 23 are
-  in scripts the constant does not list. What those scripts cannot do is be *found*; the limit is recall,
-  not bookkeeping. One placement consequence survives regardless: since no finding is raised for an
-  unlisted script, a `script-*` marker for one does not have to sit directly under the script line to make
-  a screen resolve, so put it after the paragraph and keep the printed paragraph intact. `ONS_051`'s forged
-  7.5 skar is the worked case: the word below the lion, ཕྱོར against ཕྱོག, OCR'd as the Latin junk
-  `BX`/`BF`. cspell has no Tibetan dictionary either, so `spellcheck=pass` there means only that every word
-  was ignored. This is the `ONS_158` lesson one level up — it is not only mojibake the screen misses, it is
-  whole scripts.
+- **The two block sets still leave Georgian, and every script in neither, out of reach.**
+  `RAW_BLOCKS` holds Arabic, Hebrew, Devanagari, CJK, Greek, Kharoshthi and Tibetan; `SCRIPT_BLOCKS`
+  adds Cyrillic. A Georgian legend is flagged by neither verdict, and so is any script that turns up in
+  this corpus for the first time — see *Two block sets, and what one list cost* above for where each one
+  landed and why. **It does not affect the marker tally:** `RESOLVED`, `GUESSED`, `UNCHECKED` and
+  `DEFERRED` are counted from `marker_bucket` by scanning for the marker strings, with no reference to
+  either regex, so a `script-ok` on a Georgian legend does count. What an unlisted script cannot do is be
+  *found*; the limit is recall, not bookkeeping. `ONS_051`'s forged 7.5 skar is the worked case: the word
+  below the lion, ཕྱོར against ཕྱོག, OCR'd as the Latin junk `BX`/`BF` — Tibetan is in both sets since
+  #294, but cspell has no Tibetan dictionary either, so `spellcheck=pass` there means only that every
+  word was ignored. This is the `ONS_158` lesson one level up — it is not only mojibake the screen
+  misses, it is whole scripts.
+- **A `script-*` marker for a script in `RAW_BLOCKS` must sit where the script is.** Inline, it resolves
+  its own line; on a line of its own, the previous content line. Before #294 this was slack for Greek,
+  Kharoshthi and Tibetan — no finding was raised for them, so a marker placed a block below the legend
+  resolved nothing and cost nothing — and this page used to say so. It is now load-bearing, and `ONS_169`
+  paid for the correction: six readings that were right, verified and marked still screened as fresh
+  `RAW` findings because their markers sat one block too low. Keeping the printed paragraph intact is
+  still right; append the marker to the legend's own line to do it.
 - **cspell needs both `@cspell/dict-ar` and `@cspell/dict-fa-ir` installed globally, and both wired into `cspell.config.yaml`'s `import:` and `dictionaries:` lists, to clear a correct transcription.** This corpus's legends are Mughal-era Perso-Arabic, not Modern Standard Arabic: `ar` alone recognized `عالم` but not `غازی`/`مبارک`/`اکبر` (Persian KEHEH `ک` and FARSI YEH `ی` letterforms instead of Arabic `ك`/`ي`) or `بادشاه` (a Persian word, absent from any Arabic dictionary regardless of letterform). Adding `fa-ir` closed the letterform gap; `بادشاه` itself still needed adding to `islamic-numismatics.txt` as corpus vocabulary, same as any other recurring proper term. Devanagari and CJK are not meaningfully spellcheckable by cspell at all — don't expect a dictionary fix there.
 - **A render cannot show more than the scan holds, and six files hold very
   little.** The page raster's own resolution is the ceiling: on ONS_159 it is

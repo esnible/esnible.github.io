@@ -90,16 +90,53 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parents[4]
 MD_DIR = REPO_ROOT / "jons"
 CSPELL_CONFIG = REPO_ROOT / "cspell.config.yaml"
 
-# Unicode blocks for scripts that actually show up in this corpus (Arabic /
-# Perso-Arabic legends, Devanagari numerals and legends, Chinese characters).
-# Hebrew is included because it shares blocks with Arabic in some OCR fonts'
-# confusion tables, not because the corpus discusses Hebrew coins.
-SCRIPT_BLOCKS = {
-    "Arabic": "؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿",
-    "Hebrew": "֐-׿",
-    "Devanagari": "ऀ-ॿ",
-    "CJK": "一-鿿㐀-䶿",
+# Unicode blocks, in two sets, because the two codepoint verdicts have
+# opposite economics and used to share one list (#294). Which set a script
+# belongs in is not a question about the script but about which verdict can
+# afford to be wrong about it.
+#
+# RAW_BLOCKS -- what `RAW` *presumes* against, reading our own text alone: a
+# run of one of these is garble until a marker says otherwise. A script this
+# corpus letters on coins belongs here; a script it merely quotes in a
+# bibliography does not, because there the presumption is wrong every time.
+# Hebrew is in it not because the corpus discusses Hebrew coins but because it
+# shares blocks with Arabic in some OCR fonts' confusion tables.
+#
+# SCRIPT_BLOCKS -- what the `SCRIPT` verdict *compares* across. It fires only
+# where the second encoding has script and we have none, so script we carry
+# correctly appears in both encodings and never fires; a Russian bibliography
+# cannot cost it anything, and width is close to free. It is a superset of
+# RAW_BLOCKS and the two must never be swapped at a call site: see the note
+# above each use.
+#
+# Cyrillic is the pair that forced the split. Every sample in the corpus is
+# Russian bibliography, so in `RAW` it would be 2,477 runs of pure noise
+# -- but `ONS_197` holds 104 Cyrillic runs against our zero, an entire Russian
+# bibliography we dropped, so in `SCRIPT` it earns its place. Georgian is in
+# neither yet: it is genuinely a coin-legend script here (`ONS_198`'s
+# Asomtavruli table) but not one of its 16 files has a second encoding, so
+# `SCRIPT` gains nothing from it today while `RAW` would cost ~2,000
+# bibliography findings. Revisit if those files ever get one.
+RAW_BLOCKS = {
+    # Arabic + Supplement + Extended-A, and the presentation forms pdfmd
+    # emits where the scan printed a ligature.
+    "Arabic": "\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufeff",
+    "Hebrew": "\u0590-\u05ff",
+    "Devanagari": "\u0900-\u097f",
+    "CJK": "\u4e00-\u9fff\u3400-\u4dbf",        # Unified + Extension A
+    # Greek + Greek Extended. The capitals pdfmd reads as Latin lookalikes
+    # are this screen's worst blindness, and Greek Extended carries the
+    # polytonic forms the corpus quotes. See SKILL.md, "Two block sets, and
+    # what one list cost".
+    "Greek": "\u0370-\u03ff\u1f00-\u1fff",
+    "Kharoshthi": "\U00010a00-\U00010a5f",
+    "Tibetan": "\u0f00-\u0fff",
 }
+SCRIPT_BLOCKS = {
+    **RAW_BLOCKS,
+    "Cyrillic": "\u0400-\u052f",                # Cyrillic + Supplement
+}
+RAW_RE = re.compile("[" + "".join(RAW_BLOCKS.values()) + "]+")
 FOREIGN_RE = re.compile("[" + "".join(SCRIPT_BLOCKS.values()) + "]+")
 
 # Comments already left by a previous pass that are worth a second look now
@@ -493,6 +530,12 @@ def script_candidates(stem, lines):
         # "We kept the script too" first, then the width cap. A legend we also
         # hold in Arabic is RAW's finding whatever the span's width, and
         # testing width first files it under the wrong rejection.
+        #
+        # FOREIGN_RE, the wide set, is what makes widening `SCRIPT` free: a
+        # Greek legend or a Russian bibliography we carry correctly is script
+        # on both sides and is suppressed right here. Narrowing this to
+        # RAW_BLOCKS would report every correctly-encoded Cyrillic run in the
+        # corpus as a lost one.
         if FOREIGN_RE.search(ours[s:e]):
             continue
         if e - s > SCRIPT_MAX_SPAN:
@@ -513,8 +556,12 @@ def script_candidates(stem, lines):
         # The span is bracketed by the nearest words the two encodings agree
         # on, and a legend printed right at the edge of that bracket can sit
         # just outside it -- so the span can test clean while the line it
-        # resolves to is one RAW already owns. Test the line, which is the
-        # unit actually being reported.
+        # resolves to holds the script after all. Test the line, which is the
+        # unit actually being reported. The wide set again, and for the same
+        # reason as the span test above: the question is whether we kept the
+        # script, not who owns the repair. For a script in RAW_BLOCKS the
+        # answer also hands the line to RAW; for one outside it -- Cyrillic --
+        # it means the two encodings simply do not disagree here.
         if FOREIGN_RE.search(text_of(i)):
             continue
         if i in seen:
@@ -528,6 +575,11 @@ def _latin_token_kind(tok):
     t = tok.strip("*_`")
     if not t or LATIN_PUNCT_RE.match(t):
         return "skip"  # a `/` between a legend's lines must not break the run
+    # The wide set: a token of any real script is not Latin gibberish,
+    # whoever owns the repair. Before #294 a short Greek token fell through to
+    # the length test at the bottom and counted as *noise*, so a correctly
+    # transcribed legend of 5-letter Greek words pushed its own line towards a
+    # LATIN finding.
     if LATIN_OTHER_RE.search(t) or FOREIGN_RE.search(t):
         return "clean"
     if any(c in LATIN_NOISE_CHARS for c in t):
@@ -672,9 +724,14 @@ def find_candidates(lines):
         # Foreign-script runs *outside* any HTML comment on the line -- an
         # OCR comment already documents the ones inside comments; a run
         # sitting bare in rendered prose is the undocumented case.
+        #
+        # RAW_RE, the narrow set: this is the presuming verdict, and it reads
+        # our own text with no second opinion to check it against. A script
+        # the corpus only quotes -- Cyrillic bibliography -- would be
+        # thousands of findings here and is deliberately out of reach.
         visible = re.sub(r"<!--.*?-->", "", line)
         has_foreign = False
-        for run in FOREIGN_RE.findall(visible):
+        for run in RAW_RE.findall(visible):
             if len(run) >= MIN_CHARS:
                 raw_candidates.append((i, stripped[:100]))
                 has_foreign = True

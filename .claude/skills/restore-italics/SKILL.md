@@ -109,7 +109,7 @@ where the embedded layer reads Arabic as Latin mojibake and `pdfmd` does not.
 | `PARTIAL` | emphasis already overlaps part of the span, or an emphasis run is open across it. |
 | `AMBIGUOUS` | two lines match about as well, or one line repeats the run's own words. `song-pei` occurs 14 times in ONS_111 line 187 and the span cannot say which one is italic. |
 | `UNSAFE` | located, but the span cannot be wrapped -- it lands inside a comment, a table cell, or an existing marker. |
-| `OVERLONG` | a run the length of a paragraph. What this corpus italicises is a title or a phrase, so a run this long means a page mis-tagged below the noise gate -- ONS_064 p4's quotation in French is the honest kind, and it is still not written. |
+| `OVERLONG` | a run the length of a paragraph. What this corpus italicises is a title or a phrase, so a run this long means a page mis-tagged below the noise gate -- ONS_064 p3's quotation in French is the honest kind, and it is still not written. |
 | `LOST` | no match in the Markdown. Usually the passage is garbled past matching; occasionally `pdfmd` dropped it. |
 | `NOISE` | the run is not words. Counted, never matched. |
 
@@ -132,7 +132,7 @@ the evidence for each number.
   margin test. Both files are the same publication in the same order, so when
   the counts agree exactly this pairs them off in document order: on ONS_134
   it turns 4 of the 10 review items into fixes, correctly (`Numismatic Digest`
-  p6/p8 to lines 292/364, `Xinjiang Tuzhi` twice on p8 to lines 383/396). Off
+  p5/p7 to lines 292/364, `Xinjiang Tuzhi` twice on p7 to lines 383/396). Off
   by default, because the counts agreeing is evidence and not proof -- one bad
   match, or one citation the Markdown lost, shifts the whole assignment by one
   and writes every marker in the wrong place.
@@ -140,8 +140,8 @@ the evidence for each number.
   italic before the page is dropped whole, the gate `detect_headings.py`
   applies to bold. Across the 5206 pages of the archive that carry text, 4005
   score under 0.1 and 17 over 0.9, and that high end holds two different
-  things the share cannot separate: OP_001 p1 is an upright letter-spaced
-  typescript ABBYY tagged italic to the last character, ONS_191 p23 is a plate
+  things the share cannot separate: OP_001 p0 is an upright letter-spaced
+  typescript ABBYY tagged italic to the last character, ONS_191 p22 is a plate
   whose captions genuinely are all italic. The default catches the first and
   accepts losing the second.
 - `DENSITY` (0.80, in the script) -- the matched letters over the span of
@@ -168,7 +168,7 @@ more than a clean foreign-script scan does.
 page actually sets italic rather than wrapping both.
 
 **The boundary, by a word.** ABBYY sometimes runs an italic span one word past
-where the italics stop on the page. ONS_111 p7 reads `In his *Siamese
+where the italics stop on the page. ONS_111 p6 reads `In his *Siamese
 porcelain and other tokens*, Ramsden names...` and the text layer gives the
 run as `Siamese porcelain and other tokens. Ramsden`, so `fix` italicises the
 author's name along with the title. This cannot be screened out by rule: a

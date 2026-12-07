@@ -217,7 +217,7 @@ VISNUVARMAN	cleared		an Indic ruler, dynasty or place name
 VISVASENA	cleared		an Indic ruler, dynasty or place name
 VSNL	cleared		a piece of an e-mail address the extraction split into words
 WIRZ	cleared		a scholar's surname in a bibliography
-WTHP	garble	ΩΤΗΡ	inside a legend our own Markdown already carries in Greek -- (Σ)WTHP beside (EV)EPΓE(TOV) -- so the page prints Greek and this is the half that was never converted
+WTHP	printed	ΩΤΗΡ	the page prints this, and the surviving Greek is what proves it rather than disproving it. ONS_137 pdf page 5, a 300dpi scan, read from a magnified crop of the legend line: it is set `(B)AC(IΛEWC)/ ATTAMBHΛOV)/ (Σ)WTHP/ (KAI) (EV)EPΓE(TOV)`, and the W is a four-stroke Latin W, not an Ω, as the V is a V and not an Υ. The author reached for a Greek sort only at Λ, Σ and Γ -- the three shapes with no Latin twin -- exactly as `AZOY`'s split reason describes. The Markdown reproduces the line character for character, so it is faithful and there is nothing to convert. Latin C for lunate sigma and W for omega is this corpus's epigraphic convention; `BACILEWC` is the same legend's first word, kept `printed`. One occurrence, ONS_137:267
 WYHC	cleared		a Sasanian mint signature, cited beside its neighbours; 26 occurrences, always with a regnal year beside it
 XPONIKA	stale	ΧΡΟΝΙΚΑ	no occurrence left; the other half of that journal title
 YASODAMAN	cleared		an Indic ruler, dynasty or place name

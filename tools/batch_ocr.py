@@ -19,17 +19,36 @@ All output is written inside DIR itself, beside the page PNGs -- there is no sep
 output directory. DIR is looked for under --root, which defaults to ~/personal/ocr-junk,
 so a volume can be named on its own from any working directory.
 
-Generation uses a sliding-window no-repeat n-gram guard, like Baidu's SGLang client
-(ngram_size=35, window 1024 for multi-page batches, 128 for a single page). If the model
-still derails on a page (it loops, then stops early, so later pages are never read), the
-pages before it are kept, that page is redone on its own, and a new request continues
-from the page after it. Requests stuck in a loop are abandoned after --loop-limit blocks.
+Three mechanisms watch for the model derailing into a loop (see issue #309):
+
+  * A cycle detector ends the block. It watches the tail of the generated tokens for a
+    period-p repetition (p <= --cycle-period-max) sustained over --cycle-min cycles and
+    forces a newline, so the block stops there and the model starts a new <BLOCK>. It is
+    disarmed inside table blocks, where an empty row genuinely is a short repeating unit
+    (`</td><td>` eighteen times over) and truncating it would destroy the table.
+  * A sliding-window no-repeat n-gram guard, as before, like Baidu's SGLang client
+    (ngram_size=35, window 1024 for multi-page batches, 128 for a single page). It is a
+    backstop only: it cannot act until 35 generated tokens are in the window, and it
+    bans the token that *completes* the match, which forces a different token in its
+    place -- so what it leaves behind is falsified rather than truncated. The cycle
+    detector exists because that is the wrong trade for scanned prose.
+  * A scan of the finished text, per <BLOCK> rather than per page. Any non-table block
+    whose body contains a unit repeated --repeat-min times or more is a derail the other
+    two let through; the page is redone, and a batch that still has one when the retries
+    run out is recorded in DIR/DIR.<n>.suspect instead of being reported clean.
+
+A page that derails is redone on its own, up to --attempts times, each attempt sampling
+differently from the last (see RETRY_TEMPERATURES) -- a deterministic retry of a
+deterministic failure is a no-op. The pages before it are kept and a new request
+continues from the page after it. Requests are abandoned once the n-gram guard has
+blocked --loop-limit times or the cycle detector has fired --cycle-limit times.
 
 Usage:
     uv run tools/batch_ocr.py                 # every volume under --root
     uv run tools/batch_ocr.py ONS_197 12      # only these volumes, under --root
     uv run tools/batch_ocr.py ../elsewhere/ONS_197   # an explicit path, used as given
     uv run tools/batch_ocr.py --root /some/dir
+    uv run tools/batch_ocr.py --cycle-min 6 ONS_137   # stop a cycle sooner
 
 Dependencies are declared in the PEP 723 header above, so uv builds the environment on
 the first run. Nothing needs installing by hand, and no virtualenv is created inside the
@@ -57,7 +76,8 @@ import argparse
 import os
 import re
 import sys
-from collections import defaultdict
+from bisect import bisect_right
+from collections import Counter, defaultdict, namedtuple
 from pathlib import Path
 
 # The model is already in the Hugging Face cache; don't contact the Hub to re-check it.
@@ -72,7 +92,28 @@ DEFAULT_ROOT = "~/personal/ocr-junk"  # where the page PNGs live, and where outp
 MODEL = "mlx-community/Unlimited-OCR-2-8bit"
 PROMPT = "Multi page parsing."
 PAGE_RE = re.compile(r"^page_(\d{4})\.png$")
-NGRAM_SIZE = 35
+NGRAM_SIZE = 35  # a backstop; --cycle-min is what acts in time to matter
+
+# Repetition inside a table block is an empty row, not a derail, so the cycle detector
+# is disarmed there and the finished-text scan ignores it.
+TABLE_LABELS = frozenset({"table", "append_table", "cross_table"})
+
+# A row of these is a printed device -- an ellipsis for letters the die lost, a rule of
+# asterisks between entries -- so it is repeated on purpose and needs a far higher count
+# before it reads as a derail. `MO .ARG .PRO .CON ......` and `* * * * * * * *` are the
+# page, not the model; `. ` x36 and ` *` x36 are the model.
+DEVICE_CHARS = frozenset(". *-_\u00b7\u2026\t\n")
+BLOCK_HEAD_RE = re.compile(
+    r"<BLOCK>([a-zA-Z_]+)(?:<LEVEL\d*>)?(?:\[([^\]]*)\])?(?:<LEVEL\d*>)?<FORK>")
+BLOCK_LABEL_RE = re.compile(r"<BLOCK>([a-zA-Z_]+)")
+
+# Each attempt at a page samples differently from the last; the first is greedy, as
+# every run of this script has been.
+RETRY_TEMPERATURES = (0.0, 0.3, 0.6)
+SEED = 20260309  # recorded in the log, so a retry is different but still reproducible
+
+Finding = namedtuple("Finding", "page label bbox unit cycles")
+Run = namedtuple("Run", "text got tokens prompt_tokens finish banned_at stops looped seed temperature")
 
 
 class NoRepeatNGram:
@@ -88,6 +129,7 @@ class NoRepeatNGram:
         self.window = window
         self.prompt_len = None
         self.banned_steps = 0
+        self.banned_at = []  # generated-token offset of each ban, so a warning can name the page
 
     def clone(self):
         return NoRepeatNGram(self.n, self.window)
@@ -110,9 +152,103 @@ class NoRepeatNGram:
         if not banned:
             return logits
         self.banned_steps += 1
+        self.banned_at.append(total - self.prompt_len)
         mask = mx.zeros((logits.shape[-1],), dtype=mx.bool_)
         mask[mx.array(sorted(banned))] = True
         return mx.where(mask, mx.array(-mx.inf, dtype=logits.dtype), logits)
+
+
+def tail_period(seq, period_max, min_cycles):
+    """The shortest p <= period_max such that seq ends in min_cycles repeats of its last p
+    tokens, or None. Called once per generated token, so it stays O(period_max * min_cycles)."""
+    for p in range(1, period_max + 1):
+        span = p * min_cycles
+        if len(seq) < span:
+            return None  # longer periods need even more tokens; none can match
+        if all(seq[-i] == seq[-i - p] for i in range(1, span - p + 1)):
+            return p
+    return None
+
+
+class CycleStop:
+    """End the block as soon as the model starts cycling on a short unit.
+
+    The n-gram guard cannot act until NGRAM_SIZE generated tokens exist, and it acts by
+    banning the token that completes the repeat -- which forces a *different* token out,
+    so the damage it leaves is a silently rewritten word rather than a short block. For a
+    2-token unit that is ~18 cycles of junk before anything happens (issue #309).
+
+    This processor watches the tail of the generated tokens instead, and when it finds a
+    period-p repetition over min_cycles cycles it forces the newline token: the block ends
+    there, the model opens a fresh <BLOCK>, and no token is replaced by a wrong one. A
+    truncated block is recoverable and, at min_cycles >= the finished-text scan's
+    threshold, always visible to it -- so a stop can never pass as clean.
+
+    `armed` is set from the label of the block being generated: inside a table an empty
+    row really is a short repeating unit, and truncating it would destroy the table.
+    """
+
+    def __init__(self, newline_id, period_max, min_cycles):
+        self.newline_id = newline_id
+        self.period_max = period_max
+        self.min_cycles = min_cycles
+        self.prompt_len = None
+        self.armed = True
+        self.stops = []  # (generated-token offset, period) of each stop
+
+    def clone(self):
+        return CycleStop(self.newline_id, self.period_max, self.min_cycles)
+
+    def __call__(self, tokens, logits):
+        total = tokens.size
+        if self.prompt_len is None:
+            self.prompt_len = total
+            return logits
+        if not self.armed or self.newline_id is None:
+            return logits
+        # Hand over as much of the tail as the longest period could need and let
+        # tail_period decide. Demanding period_max * min_cycles tokens up front would
+        # rebuild the very warm-up window that makes the n-gram guard useless here: a
+        # period-2 loop is already eighteen cycles old by then.
+        start = max(self.prompt_len, total - self.period_max * self.min_cycles)
+        if total - start < self.min_cycles:  # too early for even a period-1 cycle
+            return logits
+        period = tail_period(tokens[start:].tolist(), self.period_max, self.min_cycles)
+        if period is None:
+            return logits
+        self.stops.append((total - self.prompt_len, period))
+        # Force the newline outright rather than masking around the other processor: if
+        # the n-gram guard has banned the newline itself, masking would leave nothing.
+        forced = mx.full(logits.shape, -float("inf"), dtype=logits.dtype)
+        forced[..., self.newline_id] = 0.0
+        return forced
+
+
+def degenerate_blocks(text, repeat_min, device_min):
+    """Blocks of finished output whose body is a degenerate repeat: the derails that leave
+    no trace in any of the signals ocr_pages used to check (issue #309).
+
+    Scans per <BLOCK>, not per page, so the block's own label does the work a whitelist of
+    repeating units would otherwise have to: in the corpus as measured, 295 of 315 repeat
+    runs sit inside table blocks and are empty cells, and the rest sit in prose. A unit of
+    nothing but DEVICE_CHARS has to clear device_min instead of repeat_min, because a short
+    row of dots or asterisks is typography rather than damage.
+    """
+    repeat_re = re.compile(r"(.{1,12}?)\1{%d,}" % (min(repeat_min, device_min) - 1), re.S)
+    heads = list(BLOCK_HEAD_RE.finditer(text))
+    out = []
+    for i, m in enumerate(heads):
+        if m.group(1) in TABLE_LABELS:
+            continue
+        body = text[m.end():heads[i + 1].start() if i + 1 < len(heads) else len(text)]
+        page = text.count("<PAGE>", 0, m.start())
+        for r in repeat_re.finditer(body):
+            unit = r.group(1)
+            cycles = len(r.group(0)) // len(unit)
+            if cycles < (device_min if set(unit) <= DEVICE_CHARS else repeat_min):
+                continue
+            out.append(Finding(page, m.group(1), m.group(2) or "", unit, cycles))
+    return out
 
 
 def batches(doc_dir):
@@ -126,46 +262,132 @@ def batches(doc_dir):
 
 
 class OCR:
-    def __init__(self, max_tokens, loop_limit):
+    def __init__(self, max_tokens, loop_limit, cycle_limit, period_max, cycle_min,
+                 repeat_min, device_min, attempts):
         self.max_tokens = max_tokens
         self.loop_limit = loop_limit
-        self.model = self.processor = None
+        self.cycle_limit = cycle_limit
+        self.period_max = period_max
+        self.cycle_min = cycle_min
+        self.repeat_min = repeat_min
+        self.device_min = device_min
+        self.attempts = attempts
+        self.model = self.processor = self.newline_id = None
 
-    def run(self, pages):
-        """OCR pages in one request. Returns (text, last GenerationResult, guard, looped).
+    def findings(self, text):
+        return degenerate_blocks(text, self.repeat_min, self.device_min)
 
-        Generation is abandoned as soon as the n-gram guard has had to block a repeat more
-        than loop_limit times: by then the model is stuck in a loop it is only varying.
+    def _find_newline(self):
+        """The id of the lone token that decodes to a newline, or None if there isn't one.
+
+        CycleStop ends a block by forcing this token. Without it the detector cannot act,
+        which is worth saying out loud rather than silently falling back to the n-gram
+        guard's 18 cycles of junk.
+        """
+        tokenizer = getattr(self.processor, "tokenizer", self.processor)
+        try:
+            ids = tokenizer.encode("\n", add_special_tokens=False)
+        except TypeError:
+            ids = tokenizer.encode("\n")
+        ids = [i for i in ids if tokenizer.decode([i]) == "\n"]
+        if len(ids) != 1:
+            print("WARNING: no single newline token; the cycle detector is off",
+                  file=sys.stderr, flush=True)
+            return None
+        return ids[0]
+
+    def run(self, pages, attempt=0):
+        """OCR pages in one request, sampling differently on each later attempt.
+
+        Generation is abandoned once the n-gram guard has blocked more than loop_limit
+        times, or the cycle detector has ended more than cycle_limit blocks: by then the
+        model is stuck in a loop it is only varying.
         """
         if self.model is None:  # load lazily, so a run with nothing to do starts instantly
             print(f"Loading {MODEL} ...", flush=True)
             self.model, self.processor = load(MODEL)
-        guard = NoRepeatNGram(NGRAM_SIZE, 1024 if len(pages) > 1 else 128)
+            self.newline_id = self._find_newline()
+        ngram = NoRepeatNGram(NGRAM_SIZE, 1024 if len(pages) > 1 else 128)
+        cycle = CycleStop(self.newline_id, self.period_max, self.cycle_min)
+        temperature = RETRY_TEMPERATURES[min(attempt, len(RETRY_TEMPERATURES) - 1)]
+        seed = SEED + attempt
+        mx.random.seed(seed)  # so a retry differs from the attempt before but still repeats
         prompt = apply_chat_template(self.processor, self.model.config, PROMPT, num_images=len(pages))
         tokenizer = getattr(self.processor, "tokenizer", self.processor)
         tokenizer.stopping_criteria.reset(self.model.config.eos_token_id)  # as generate() does
 
-        text, last, looped = "", None, False
+        text, last, looped, pending, page_at = "", None, False, "", []
         for response in stream_generate(
             self.model,
             self.processor,
             prompt,
             image=[str(p) for p in pages],
             max_tokens=self.max_tokens,
-            temperature=0.0,
-            logits_processors=[guard],
+            temperature=temperature,
+            logits_processors=[ngram, cycle],
         ):
             if response.is_draft:
                 continue
             text += response.text
             last = response
-            if guard.banned_steps > self.loop_limit:
+            # Whether the cycle detector may fire depends on the block being written, so
+            # track the last <BLOCK> label as the text streams. A small overlap carries
+            # across chunks, since a label can straddle two of them.
+            window = pending + response.text
+            labels = BLOCK_LABEL_RE.findall(window)
+            if labels:
+                cycle.armed = labels[-1] not in TABLE_LABELS
+            for _ in range(window.count("<PAGE>") - pending.count("<PAGE>")):
+                page_at.append(response.generation_tokens)
+            pending = window[-32:]
+            if ngram.banned_steps > self.loop_limit or len(cycle.stops) > self.cycle_limit:
                 looped = True
                 break
         clean_output = getattr(self.processor, "clean_output", None)
         if callable(clean_output):
             text = clean_output(text)
-        return text, last, guard, looped
+        return Run(
+            text=text,
+            got=split_pages(text),
+            tokens=last.generation_tokens if last else 0,
+            prompt_tokens=last.prompt_tokens if last else 0,
+            finish=last.finish_reason if last else None,
+            banned_at=[(o, page_of(o, page_at)) for o in ngram.banned_at],
+            stops=[(o, p, page_of(o, page_at)) for o, p in cycle.stops],
+            looped=looped,
+            seed=seed,
+            temperature=temperature,
+        )
+
+
+def page_of(offset, page_at):
+    """Which page a generated-token offset fell on, 1-based; 0 before the first <PAGE>."""
+    return bisect_right(page_at, offset)
+
+
+def tally(pages):
+    """'p6 x3, p11 x1' -- where something happened, not merely how often (issue #309 fix 3)."""
+    return ", ".join(f"p{p} x{n}" for p, n in sorted(Counter(pages).items()))
+
+
+def describe(run, span, n_pages):
+    bits = [f"request {span} ({n_pages} page{'' if n_pages == 1 else 's'}): "
+            f"{len(run.got)} of {n_pages} returned",
+            f"prompt {run.prompt_tokens} / generated {run.tokens} tokens",
+            f"temp {run.temperature} seed {run.seed}",
+            f"guard blocked {len(run.banned_at)}"
+            + (f" ({tally(pg for _, pg in run.banned_at)})" if run.banned_at else "")]
+    if run.stops:
+        where = ", ".join(f"p{pg} period {per}" for _, per, pg in run.stops)
+        bits.append(f"cycle stops {len(run.stops)} ({where})")
+    bits.append("abandoned as a loop" if run.looped else f"finish {run.finish}")
+    return ", ".join(bits)
+
+
+def note_findings(log, findings, indent):
+    for f in findings:
+        log.append(f"{indent}degenerate page {f.page} {f.label}[{f.bbox}]: "
+                   f"{f.unit!r} x{f.cycles}")
 
 
 def split_pages(text):
@@ -177,75 +399,117 @@ def split_pages(text):
     return pages
 
 
+def ocr_one(ocr, page, log, done=None):
+    """OCR one page alone, resampling until it comes back clean or the attempts run out.
+
+    `ok` deliberately does not consult the guard's ban count: 18 bans on a page can be an
+    empty table row, and in the corpus as measured `banned_steps > 0` misfires on 107 of
+    275 clean parts. What it consults is the finished text (issue #309 fix 5).
+
+    Each attempt samples differently from the last, because a deterministic retry of a
+    deterministic failure returns the same bytes (fix 4). `done` carries in a result the
+    caller already has, so attempt 0 is not repeated. Returns (text, surviving findings).
+    """
+    attempts = ocr.attempts
+    best, start = None, 0
+    if done is not None:
+        run, findings = done
+        best, start = (run.text, findings), 1
+    for attempt in range(start, attempts):
+        run = ocr.run([page], attempt)
+        findings = ocr.findings(run.text)
+        ok = (len(run.got) == 1 and not run.looped
+              and run.tokens < ocr.max_tokens and not findings)
+        log.append("  " + describe(run, page.name, 1) + f" -> {'ok' if ok else 'FAILED'}")
+        note_findings(log, findings, "    ")
+        if ok:
+            return run.text, []
+        if best is None or len(findings) < len(best[1]):
+            best = (run.text, findings)
+    if best[1]:
+        log.append(f"  WARNING: {page.name} still has {len(best[1])} degenerate block(s) "
+                   f"after {attempts} attempt(s); kept the least damaged, check it by hand")
+    else:
+        log.append(f"  WARNING: {page.name} failed on its own; kept anyway, check it by hand")
+    return best
+
+
 def ocr_pages(ocr, pages, log):
     """OCR pages in as few requests as possible, recovering from pages that derail the model.
 
-    When a request returns fewer pages than it was given (the model looped and then stopped,
-    or the loop was cut off), the pages before the failure are kept, the failed page is
-    redone on its own, and a new request starts at the page after it.
-    Returns (text, number of pages flagged as bad).
+    A request is accepted only if it returned every page, was not abandoned, did not hit the
+    token cap, and has no degenerate block in its finished text. Otherwise the pages before
+    the bad one are kept, that page is redone on its own, and a new request starts after it.
+    Returns (text, pages flagged as bad, findings that survived every retry).
     """
-    out, bad, i = [], 0, 0
+    out, bad, residual, i = [], 0, [], 0
     while i < len(pages):
         chunk = pages[i:]
-        text, last, guard, looped = ocr.run(chunk)
-        got = split_pages(text)
         span = f"{chunk[0].name} .. {chunk[-1].name}" if len(chunk) > 1 else chunk[0].name
-        tokens = last.generation_tokens if last else 0
-        log.append(
-            f"request {span} ({len(chunk)} pages): {len(got)} pages returned, "
-            f"prompt {last.prompt_tokens if last else 0} / generated {tokens} tokens, "
-            f"guard blocked {guard.banned_steps}, "
-            + ("abandoned as a loop" if looped else f"finish {last.finish_reason if last else None}")
-        )
-        hit_max = tokens >= ocr.max_tokens
-        if len(got) >= len(chunk) and not looped and not hit_max:
-            out.extend(got)
+        run = ocr.run(chunk)
+        findings = ocr.findings(run.text)
+        hit_max = run.tokens >= ocr.max_tokens
+        log.append(describe(run, span, len(chunk)))
+        note_findings(log, findings, "  ")
+        if len(run.got) >= len(chunk) and not run.looped and not hit_max and not findings:
+            out.extend(run.got)
             break
 
         if len(chunk) == 1:
-            # The page already ran on its own; keep what there is and flag it.
-            out.extend(got or [text])
-            bad += 1
-            reason = "looped" if looped else "hit max tokens" if hit_max else "no <PAGE> marker"
-            log.append(f"  WARNING: {chunk[0].name} {reason} on its own; kept anyway, check it by hand")
+            text, left = ocr_one(ocr, chunk[0], log, done=(run, findings))
+            out.extend(split_pages(text) or [text])
+            if left:
+                bad += 1
+                residual.extend(left)
             i += 1
             continue
 
-        # The last page returned is where things went wrong (or never started), so drop it.
-        good = max(len(got) - 1, 0)
-        out.extend(got[:good])
-        failed = i + good
-        log.append(f"  kept {good} pages, redoing {pages[failed].name} on its own")
-        text, last, guard, looped = ocr.run([pages[failed]])
-        got = split_pages(text)
-        tokens = last.generation_tokens if last else 0
-        ok = len(got) == 1 and not looped and tokens < ocr.max_tokens
-        log.append(
-            f"request {pages[failed].name} (1 page): {'ok' if ok else 'FAILED'}, "
-            f"generated {tokens} tokens, guard blocked {guard.banned_steps}"
-        )
-        if not ok:
+        # Where it went wrong: the page a degenerate block sits on, else the last page
+        # returned -- that is where the model looped and stopped, or was cut off.
+        if findings:
+            failed_rel = min(max(f.page - 1, 0) for f in findings)
+        else:
+            failed_rel = max(len(run.got) - 1, 0)
+        failed_rel = min(failed_rel, len(chunk) - 1)
+
+        out.extend(run.got[:failed_rel])
+        failed = i + failed_rel
+        log.append(f"  kept {failed_rel} pages, redoing {pages[failed].name} on its own")
+        text, left = ocr_one(ocr, pages[failed], log)
+        out.extend(split_pages(text) or [text])
+        if left:
             bad += 1
-            log.append(f"  WARNING: {pages[failed].name} also failed on its own; kept anyway, check it by hand")
-        out.extend(got or [text])
+            residual.extend(left)
         i = failed + 1
-    return "".join(out), bad
+    return "".join(out), bad, residual
 
 
 def run_batch(ocr, doc_dir, n, pages):
     name = doc_dir.name
     part = doc_dir / f"{name}.{n}.part"
+    suspect = doc_dir / f"{name}.{n}.suspect"
     if part.exists() and part.stat().st_size > 0:
         print(f"  {part.name}: exists, skipping", flush=True)
         return
 
     print(f"  {part.name}: OCR {pages[0].name} .. {pages[-1].name} ({len(pages)} pages)", flush=True)
     log = [f"pages: {pages[0].name} .. {pages[-1].name} ({len(pages)})"]
-    text, bad = ocr_pages(ocr, pages, log)
+    text, bad, residual = ocr_pages(ocr, pages, log)
     found = text.count("<PAGE>")
     if found != len(pages):
         log.append(f"WARNING: {found} <PAGE> markers for {len(pages)} pages")
+
+    # The pages that did come back are worth keeping, so the .part is still written -- but
+    # a batch with a surviving derail says so in a file, not only in a line of a log nobody
+    # reads. `ls */*.suspect` is then the whole corpus's answer.
+    if residual:
+        suspect.write_text("".join(
+            f"{name}.{n}\t{f.page}\t{f.label}[{f.bbox}]\t{f.unit!r}\tx{f.cycles}\n"
+            for f in residual))
+        log.append(f"WARNING: {len(residual)} degenerate block(s) survived every retry; "
+                   f"recorded in {suspect.name}")
+    elif suspect.exists():
+        suspect.unlink()
     (doc_dir / f"{name}.{n}.log").write_text("\n".join(log) + "\n")
     for line in log:
         if "WARNING" in line or line.startswith("  kept"):
@@ -278,7 +542,25 @@ def main():
     ap.add_argument("--max-tokens", type=int, default=32768, help="output token cap per request (default: 32768)")
     ap.add_argument("--loop-limit", type=int, default=50,
                     help="abandon a request once the n-gram guard has blocked this many repeats (default: 50)")
+    ap.add_argument("--cycle-min", type=int, default=8,
+                    help="cycles of a short repeating unit that end the block (default: 8); "
+                         "the n-gram guard alone allows about 18")
+    ap.add_argument("--cycle-period-max", type=int, default=6,
+                    help="longest repeating unit the cycle detector looks for, in tokens (default: 6)")
+    ap.add_argument("--cycle-limit", type=int, default=3,
+                    help="abandon a request once the cycle detector has ended this many blocks (default: 3)")
+    ap.add_argument("--repeat-min", type=int, default=6,
+                    help="repeats of a unit in a finished non-table block that count as a derail "
+                         "(default: 6)")
+    ap.add_argument("--device-min", type=int, default=20,
+                    help="repeats of a unit made only of dots, asterisks, dashes or spaces "
+                         "that count as a derail; a short row of them is printed typography "
+                         "(default: 20)")
+    ap.add_argument("--attempts", type=int, default=3,
+                    help="attempts at a page that derails, each sampling differently (default: 3)")
     args = ap.parse_args()
+    if args.attempts < 1:
+        sys.exit("--attempts must be at least 1")
 
     root = Path(args.root).expanduser()
     if args.dirs:
@@ -294,7 +576,8 @@ def main():
         if not dirs:
             sys.exit(f"No subdirectories with page_0001.png in {root}")
 
-    ocr = OCR(args.max_tokens, args.loop_limit)
+    ocr = OCR(args.max_tokens, args.loop_limit, args.cycle_limit, args.cycle_period_max,
+              args.cycle_min, args.repeat_min, args.device_min, args.attempts)
     for d in dirs:
         process_dir(ocr, d)
 

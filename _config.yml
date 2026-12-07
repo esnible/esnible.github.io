@@ -2,3 +2,29 @@ title: Oriental Numismatic Society
 description: Experimental content for the Oriental Numismatic Society
 theme: minima
 header_pages: []
+
+# Only the Markdown content is published: index.md and the jons/ corpus. Everything
+# below is working apparatus that Jekyll would otherwise copy verbatim into _site/
+# (as it has been doing for scripts/).
+#
+# Jekyll REPLACES this list rather than appending to it, so the defaults it ships with
+# (Jekyll 3.10 configuration.rb:21) have to be repeated here -- drop them and
+# node_modules/ lands on the website.
+exclude:
+  # Jekyll's own defaults, restated.
+  - Gemfile
+  - Gemfile.lock
+  - node_modules
+  - vendor/bundle/
+  - vendor/cache/
+  - vendor/gems/
+  - vendor/ruby/
+  # This repository's apparatus.
+  - tools/            # batch_ocr.py and its lock
+  - scripts/          # build.sh and the detection scripts
+  - dictionaries/     # cspell word lists
+  - cspell.config.yaml
+  - scratchpad/
+  - docs/             # how the OCR passes are run, and their measurement tables
+  - CLAUDE.md
+  - README.md

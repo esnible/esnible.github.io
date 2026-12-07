@@ -51,9 +51,9 @@ A run under 2 characters is not reported — a single stray glyph in English pro
 
 Exit status is `0` only when nothing is outstanding, so it scripts over the corpus the same way `detect-missing-tables screen` does. Pass `--no-raw` to judge only the comment backlog, and `--no-latin`, `--no-caret`, `--no-inline` or `--no-script` to drop a class of lead.
 
-`rows` emits the `INLINE` and `SCRIPT` spans as `shared/crop_sheets.py` rows. The four older verdicts are deliberately not in it: `RAW` and `COMMENT` are already in this screen's exit status, and `LATIN` and `CARET` have had their passes. The span population is the part nothing was counting.
+`rows` emits three populations as `shared/crop_sheets.py` rows, one per `--only`: the screen's own worklist (`LEGENDS` = `RAW` + `COMMENT` + `UNCHECKED`) and the two span leads (`INLINE`, `SCRIPT`). Bare, it emits the span pair, which is what a crop sheet is usually built from. `LATIN` and `CARET` stay out: both have had their passes, and neither is in the exit status.
 
-**`--only INLINE` / `--only SCRIPT`, and why `survey.py` always passes one.** The two verdicts have different oracles. `INLINE` reads our own Markdown, so it can be asked of any file; `SCRIPT` needs `$ONS_SECOND_DIR/<stem>/<stem>.ou.md`, and 55 of 266 files have one. Asked together, this command answers a file with no second encoding with the `INLINE` count alone and no way to say that half the question went unasked — a partial count dressed as a total, which is #300's shape. So the table carries **two rows**, `inline` and `script`, each run with `--only`: `--only SCRIPT` exits 2 ("could not reach my inputs") where there is no second encoding, while `--only INLINE` still answers. It matters by more than tidiness — 14 files carry real `INLINE` findings with no second encoding to be had, 34 of them on `ONS_Supplement_197` alone, and folding exit 2 into the joint command would have taken them from half-counted to uncounted.
+**`--only LEGENDS` / `INLINE` / `SCRIPT`, and why `survey.py` always passes one.** `LEGENDS` is the screen's own worklist — `RAW`, `COMMENT` and `UNCHECKED`, the three verdicts in its exit status, 2,654 findings in 125 files. It was left out of the table for as long as the exit status was taken for enough, which it is not: one boolean per file says *whether* a file has script work and never *how much*, while the table is what a pass sorts to pick the file. `ONS_222` is the case that settled it — the table showed 217 findings across four rows, this screen reported 176 raw runs on the same file, and the table's own footer told the reader to do script work next. It is the `sections` row again (#299), and cheap for the same reason: no render, no second encoding, 43 seconds corpus-wide. Findings a marker has already answered come back as `excepted` rather than vanishing, on the two heading screens' model — 1,196 of them. The other two verdicts have different oracles. `INLINE` reads our own Markdown, so it can be asked of any file; `SCRIPT` needs `$ONS_SECOND_DIR/<stem>/<stem>.ou.md`, and 55 of 266 files have one. Asked together, this command answers a file with no second encoding with the `INLINE` count alone and no way to say that half the question went unasked — a partial count dressed as a total, which is #300's shape. So the table carries **three rows**, `legends`, `inline` and `script`, each run with `--only`: `--only SCRIPT` exits 2 ("could not reach my inputs") where there is no second encoding, while `--only INLINE` still answers. It matters by more than tidiness — 14 files carry real `INLINE` findings with no second encoding to be had, 34 of them on `ONS_Supplement_197` alone, and folding exit 2 into the joint command would have taken them from half-counted to uncounted.
 
 ```
 python3 .claude/skills/transcribe-foreign-script/scripts/detect_script_garble.py rows ONS_171
@@ -462,8 +462,10 @@ of them **correctly encoded Greek** — `Ολυμποι`, the heading `ΔΗΜΟ�
 ΤΟΥ ΧΩΡΙΟΥ ΖΙΡΟΣ`, a Greek-language bibliography entry. `RAW` is a backlog
 and not a gate, so this blocks nothing, but retiring a file's worth of correct
 Greek one `script-ok` at a time is a poor use of the marker. Whether a
-whole-file verdict belongs in `docs/exceptions.tsv` instead is open; `RAW` has
-no `screens.tsv` row today, which is what that mechanism keys on.
+whole-file verdict belongs in `docs/exceptions.tsv` instead is still open —
+but the obstacle named here is gone: `RAW` now has a `screens.tsv` row, as
+part of `legends`, so the `excepted` column can hold the answer when there is
+one. 1,196 findings are already excepted there by in-file markers.
 
 #### A third defect class, which neither test can reach
 

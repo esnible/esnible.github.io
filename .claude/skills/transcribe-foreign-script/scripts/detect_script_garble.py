@@ -34,6 +34,14 @@ all reliably. Three failure shapes show up in this corpus:
      pdfmd read the script as Latin and the other pass did not. That is the
      SCRIPT verdict -- a lead, out of the exit status, and reported only for
      the files that have a `<stem>.ou.md`.
+  7. Greek read as its *Latin lookalikes* -- A for Lambda and Delta, Z for
+     Sigma, n for Omega and Pi -- which every verdict above misses at once
+     because the result is pronounceable and looks like clean English
+     (ONS_169 screened exit 0 with twenty of them in it; `MENANAPOY` is
+     MENANDROU). The signal is a token drawn only from `AEHIKMNOPTXYZ`
+     with a Greek case ending on it or a second such token beside it. That
+     is the GREEK verdict -- a lead, out of the exit status. 109 spans in
+     36 files, 70 of them not reported by any other verdict.
 
 Usage:
     detect_script_garble.py screen IS_001 [IS_002 ...]     # Tier 0
@@ -41,11 +49,12 @@ Usage:
     detect_script_garble.py locate IS_004 --line 92        # Tier 1a
     detect_script_garble.py render IS_004 --page 4                 # Tier 1b
     detect_script_garble.py spellcheck "اکبر شاه"           # Tier 2 helper
+    detect_script_garble.py stoplist                       # regenerate GREEK_KNOWN
     detect_script_garble.py check-markers [ONS_140 ...]     # verify figure/script page=N markers
 
 Requires PyMuPDF (no OCR/vision libraries -- reading the render is a job for
-a vision-capable model, not this script) and, for `spellcheck`, `cspell` on
-PATH (npm install --global cspell -- see fix-ocr's own setup).
+a vision-capable model, not this script) and, for `spellcheck` and
+`stoplist`, `cspell` on PATH (npm install --global cspell -- see fix-ocr's own setup).
 """
 import argparse
 import bisect
@@ -56,6 +65,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import textwrap
 import unicodedata
 
 try:
@@ -394,6 +404,171 @@ def _inline_spans(stripped, settled=frozenset()):
     return spans
 
 
+# --- the GREEK verdict -------------------------------------------------------
+# The five verdicts above and the one below are all blind to the same thing at
+# once, and `ONS_169` is what showed it: exit 0, "nothing outstanding", with
+# twenty Greek legends in it. `pdfmd` reads Greek capitals as their Latin
+# lookalikes -- A for Λ and Δ, Z/I/S for Σ, n/fi/Q for Ω, O for Φ, n for Π --
+# and the result is *pronounceable*. `MENANAPOY` is ΜΕΝΑΝΔΡΟΥ, `ANTIOXOY` is
+# ΑΝΤΙΟΧΟΥ, `HAIOKAEOYI` is ΗΛΙΟΚΛΕΟΥΣ.
+#
+# That is a different mechanism from every other blindness on this page. The
+# others are a screen missing a *shape*; this is damage whose shape is
+# indistinguishable from clean English, so each verdict misses it for its own
+# reason: `RAW` and `SCRIPT` find no foreign codepoints on our side, `LATIN`
+# measures noise density 0 because the tokens are pronounceable, `CARET` finds
+# no carets, `INLINE` finds none of its four anchors, and `COMMENT` needs
+# somebody to have flagged it.
+#
+# #294 part 1 reached this defect in the 55 files that have a second encoding,
+# by putting Greek in `SCRIPT_BLOCKS` so the comparison could see it: the
+# other OCR pass kept the Greek that `pdfmd` flattened, and `SCRIPT` rose by
+# 101 findings in 9 new files. This verdict is part 2 -- the same defect in
+# the files with nothing to compare against, where the signal has to come out
+# of our own text.
+#
+# The signal is the one the hand-grep used to find `ONS_169`'s twenty: a token
+# of GREEK_MIN_LEN or more characters drawn *only* from `AEHIKMNOPTXYZ`, the
+# Latin capitals that double as Greek capital shapes. Naively that is
+# unusable -- 545 lines in 138 files, most of them `KHAN`, `MINT`, `TONY
+# GOODWIN`, `ZENO`, `XXII` -- so a token qualifies a line two ways, and the
+# two branches have to be measured apart because their precision is not
+# remotely the same:
+#
+#   SUFFIX  a token ending `-OY`, `-OC`, `-OZ` or `-HC`: the genitive -ΟΥ and
+#           the nominative -ΟΣ, which is morphology and not a threshold.
+#           100 lines / 32 files. `ANTIOXOY`, `EYKPATIAOY`, `ANIKHTOY`,
+#           `AIOAOTOY`, `KOPPANOY`, `NIKATOPOZ`.
+#   PAIR    two such tokens within GREEK_GAP characters, `INLINE`'s own
+#           reasoning: one is a word, two together are a legend.
+#
+# Two exclusions, and each is somebody else's property rather than a tuned
+# number:
+#
+#   * Roman numerals. `XXII`, `XIII`, `MPXXXXII` are drawn from this set by
+#     construction, and the corpus is full of plate and volume numbers.
+#   * `cspell.config.yaml`, against the PAIR branch only. Ungated, PAIR is
+#     74 lines of which the great majority are `MINT MINT`, `TYPE TYPE`,
+#     `NANA NANA`, `POONA POONA`, `ZENO ZENO`, `KHANATE KHANATE`, `TIAN
+#     ZHAO`. Requiring *both* tokens of a pair to be unknown to the corpus's
+#     own spelling config takes it to 24 lines; 22 of the 48 dropped lines
+#     were read and all 22 were false positives. This replaces the
+#     hand-written stop-list #294 proposed, on the same grounds `INLINE`
+#     gives for its three exclusions: a list the repo already maintains for
+#     another purpose beats six words chosen here.
+#
+# **The gate is on PAIR and never on SUFFIX, because the dictionaries are
+# contaminated in exactly the direction that would blind this verdict.**
+# Earlier `fix-ocr` passes wrote seven lookalike-garble tokens into the
+# project word lists -- `ANTIOXOY`, `AIOAOTOY`, `AZOY`, `NTOY`, `YIOY`,
+# `AZZOI` in `dictionaries/indian-numismatics.txt` and `HPAK` in
+# `islamic-numismatics.txt` -- and `ANTIOXOY` is the most frequent candidate
+# token in the whole corpus, 38 occurrences. cspell accepts all seven. Six
+# end in `-OY`, so an ungated SUFFIX branch keeps them whatever the
+# dictionary says. That is `clean-dictionary`'s defect to retire and not
+# this change's: deleting `ANTIOXOY` raises 38 fresh `fix-ocr` findings.
+#
+# A third exclusion #294 proposed is deliberately *not* here. Dropping a line
+# whose alphabetic content is mostly uppercase was meant to remove two
+# all-caps display lines (`ONS_162`'s bold heading, `ONS_161`'s `POONA ...
+# TREASURY OFFICE`). Measured, at a 0.6 uppercase share it drops two lines of
+# the 147 -- and one of them is `ONS_195` line 92, `| BACIΛIYC | PHPATOY
+# APΣAKOY |`, which #294's own text names as a true positive. It is all cost.
+# The ATX-heading skip takes `ONS_162` and the cspell gate takes `ONS_161`
+# (`POONA` is a known word and the line has no Greek suffix on it), so the
+# exclusion it was aimed at is already done by two rules that cost nothing.
+#
+# Composite: 109 lines in 36 files, of which **70 in 31 files** are new after
+# precedence against the five Markdown-side verdicts and the `script-*`
+# markers. The other 39 are lines `RAW` already owns since part 1 -- the
+# half-converted `BAΣIΛEΩΣ ANTIOXOY` shape, where the Greek that survived
+# raises the line and the Latin that did not sits beside it. All 70 were read
+# -- from the Markdown line, not from the scan -- and **69 are genuine
+# lookalike legends**: `BAZIAEQS ANHTOY`, `MEFAAOY EYKPATIAOY`, `EN TOYTO
+# NIKA`, `KOPPANOY`, `NIKH®OPOY`, `AZZOY`. The one that is not is
+# `ONS_212` line 1926, where `XPYP` twice is a Sung coin-type code and not
+# Greek at all. Against `INLINE`'s two in three.
+#
+# A lead and not a verdict, like `LATIN`, `CARET` and `INLINE`: it reads our
+# own text with no second opinion, and a file whose only findings are GREEK
+# still screens clean. It is the most precise of the three leads and that is
+# not a reason to promote it: precision here is measured against "is this a
+# Greek legend", while the exit status would be claiming "this needs work",
+# and a legend somebody has already transcribed correctly satisfies the first
+# and not the second.
+GREEK_SET = "AEHIKMNOPTXYZ"
+GREEK_MIN_LEN = 4
+# `INLINE_GAP`'s value, and for `INLINE_GAP`'s reason -- two anchors of the
+# same legend, printed inside a paragraph, are rarely further apart than this.
+GREEK_GAP = 60
+GREEK_TOKEN_RE = re.compile(r"\b[" + GREEK_SET + r"]{%d,}\b" % GREEK_MIN_LEN)
+GREEK_SUFFIX_RE = re.compile(r"(OY|OC|OZ|HC)$")
+GREEK_ROMAN_RE = re.compile(
+    r"^M*(CM|CD|D?C{0,4})(XC|XL|L?X{0,4})(IX|IV|V?I{0,4})$")
+# Every candidate token in the corpus that `cspell.config.yaml` already
+# accepts -- English, the ar/fa-ir/ru-ru/he dictionaries, and the three
+# project word lists. Regenerate with `detect_script_garble.py stoplist`,
+# which is one batched cspell call over the corpus's ~270 candidate tokens;
+# this is a baked snapshot because the live call is ~3s per process and
+# `survey.py` runs the screen once per file, which would take the `legends`
+# row's fifteen seconds corpus-wide to thirteen minutes.
+#
+# A stale snapshot is cheap and fails safe: a word *deleted* from the
+# dictionaries later stays in here and keeps suppressing its PAIR, while the
+# SUFFIX branch -- which is where the contaminated entries all are -- does not
+# consult this list at all.
+GREEK_KNOWN = frozenset("""
+    AHATA AIOAOTOY AKKI AMIN AMIT AMMAN ANAHIT ANNA ANNAM ANNEX ANNO
+    ANTIOXOY ANTONIO ANZANI ATTEMPT AZAM AZIZ AZOY AZZAMAH AZZOI EMINENT
+    EPITOME EXAMINE HAKIM HAMPI HANA HANNA HAPPY HATAZ HEATON HINZ HOTZ
+    HPAK IAPN IATA IIIII IMAM IMAMAT IMAMATE IMITATION INION INTO ITEM
+    KAKHETI KAMA KAMAN KANA KANTHA KATE KATO KEPT KHAN KHANATE KOHA
+    KONKAN KOTA KOTAH KOTHAI MAATEN MAHA MAIMANAT MAIN MAMOO MANA MATH
+    MEAN MEKYI MENT MENTE META MHMT MIAO MIEN MINE MINT MINTEX MINTNAME
+    MIYIKA MOKA MONETA MONEY MONK MONO MONON MYTH NAHAPANA NAMAK NAME
+    NANA NANAK NIKE NIKM NIKO NIMAK NOMINA NOMINE NONE NOTE NTOY OHPO
+    OMNI OOOO OPEN OTTOMAN PANA PANIPAT PANNA PATAN PATI PATIKA PATNA
+    PHITHI PHOTO PINT POONA POTIN PYNE TAKKA TAKPO TAKTO TANKA TATTA
+    TAYAKAN TAZA TENTH TEXT TEZEEN TIAN TIME TOKEN TONK TONY TOPO TOZAI
+    TYPE XIAN XIAO XXXXXX YEMEN YIOY YZIT ZAMAN ZENO ZHAO ZOZNO
+""".split())
+
+
+def _greek_hits(stripped):
+    """(offset, token) for every lookalike-set token on the line.
+
+    Roman numerals are out by construction, not by precision: `XXII` and
+    `MPXXXXII` are drawn from this very set, and a plate number is never a
+    legend.
+    """
+    return [(m.start(), m.group(0)) for m in GREEK_TOKEN_RE.finditer(stripped)
+            if not GREEK_ROMAN_RE.match(m.group(0))]
+
+
+def _greek_spans(stripped):
+    """(start, end) of every lookalike legend on the line, SUFFIX then PAIR.
+
+    One span per line at most, bracketing the first qualifying token and the
+    last hit, because a Greek legend read as Latin is a run of words and not
+    the scattered anchors `INLINE` tracks -- `BASIAEQS ANTIOXOY NIKATOPOS` is
+    one finding, not three.
+    """
+    hits = _greek_hits(stripped)
+    if not hits:
+        return []
+    starts = [off for off, tok in hits if GREEK_SUFFIX_RE.search(tok)]
+    # PAIR: both tokens unknown to the corpus's spelling config. One known
+    # word beside one garble token is an English line with a coincidence in
+    # it; `TYPE ANTIOXOY` qualifies on the suffix anyway.
+    starts += [hits[k][0] for k in range(len(hits) - 1)
+               if hits[k + 1][0] - hits[k][0] <= GREEK_GAP
+               and hits[k][1] not in GREEK_KNOWN
+               and hits[k + 1][1] not in GREEK_KNOWN]
+    if not starts:
+        return []
+    return [(min(starts), hits[-1][0] + len(hits[-1][1]) - 1)]
+
+
 # --- the SCRIPT verdict ------------------------------------------------------
 # The four verdicts above all read our own Markdown, and three of them are
 # trying to recognise script by the shape of the Latin letters pdfmd left
@@ -654,13 +829,14 @@ def _strip_fenced(lines):
 
 def find_candidates(lines):
     """Return (comment_candidates, raw_candidates, latin_candidates,
-    caret_candidates, inline_candidates, resolved, deferred, guessed,
-    unchecked) as lists/sets of 0-based line indices, each with a reason
-    string."""
+    caret_candidates, inline_candidates, greek_candidates, resolved,
+    deferred, guessed, unchecked) as lists/sets of 0-based line indices, each
+    with a reason string."""
     comment_candidates, raw_candidates = [], []
     latin_pre = []   # noisy lines, before the gloss-window test below
     caret_pre = []   # caret clusters, likewise
     inline_pre = []  # anchor spans, before the LATIN/CARET precedence below
+    greek_pre = []   # lookalike spans, before the precedence below
     content = []     # (index, stripped) for every non-blank, non-marker line
     resolved, deferred, guessed, unchecked = set(), set(), set(), set()
     marker_bucket = {"ok": resolved, "deferred": deferred, "guess": guessed,
@@ -765,6 +941,17 @@ def find_candidates(lines):
             for lo, hi in _inline_spans(blanked, _glyph_ok(stripped)):
                 inline_pre.append((i, _caret_snippet(blanked, lo, hi)))
 
+            # GREEK, on the same blanked line and with the same table-row
+            # and IAL skips, plus one of its own: an ATX heading. A
+            # capitalised English title is drawn from this set as readily as
+            # a legend is -- `ONS_162`'s `A DIE FOR IMITATION OF UMAYYAD
+            # DINARS FOUND IN INDIA` was one of #294's two measured false
+            # positives -- and a heading is `restore-headings`' property
+            # anyway.
+            if not stripped.startswith("#"):
+                for lo, hi in _greek_spans(blanked):
+                    greek_pre.append((i, _caret_snippet(blanked, lo, hi)))
+
         prev_content_idx = i
 
     # The gloss may be on the legend's own line (`Obv. ... Rev. ...`) or in the
@@ -791,8 +978,22 @@ def find_candidates(lines):
     # loses the span entirely -- which is how ONS_171 line 1042 went missing.
     owned = {i for i, _ in raw_candidates + latin_c + caret_c}
     inline_candidates = [(i, why) for i, why in inline_pre if i not in owned]
+    # GREEK yields to every Markdown-side verdict that reports, INLINE and
+    # COMMENT included, where INLINE yields only to the three above it. The
+    # asymmetry is the populations, not politeness: INLINE's lines are visibly
+    # damaged and worth reporting twice under two labels, while GREEK's whole
+    # population is lines that read as clean English. If any other verdict
+    # already names such a line, the legend on it is already on somebody's
+    # worklist, and a second label on it only inflates the count. 39 of the
+    # 109 lines this test finds are `RAW`'s since #294 part 1 -- the
+    # half-converted `BAΣIΛEΩΣ ANTIOXOY` shape, where the Greek that survived
+    # raises the line and the lookalikes beside it are the same legend.
+    greek_owned = owned | {i for i, _ in inline_candidates + comment_candidates}
+    greek_candidates = [(i, why) for i, why in greek_pre
+                        if i not in greek_owned]
     return (comment_candidates, raw_candidates, latin_c, caret_c,
-            inline_candidates, resolved, deferred, guessed, unchecked)
+            inline_candidates, greek_candidates, resolved, deferred, guessed,
+            unchecked)
 
 
 def cmd_screen(args):
@@ -803,7 +1004,7 @@ def cmd_screen(args):
             print(f"{stem}: no Markdown at {md_path}")
             continue
         lines = md_path.read_text(encoding="utf-8").splitlines()
-        (comment_c, raw_c, latin_c, caret_c, inline_c,
+        (comment_c, raw_c, latin_c, caret_c, inline_c, greek_c,
          resolved, deferred, guessed, unchecked) = find_candidates(lines)
         script_raw = None if args.no_script else script_candidates(stem, lines)
         has_second = script_raw is not None
@@ -811,6 +1012,18 @@ def cmd_screen(args):
         # finding too. The second encoding is a different oracle, not a
         # second opinion, and what makes it worth running is the lines no
         # amount of staring at our own Latin can reach.
+        #
+        # GREEK is deliberately *not* in this set, and it is the one
+        # Markdown-side verdict that is not. The rule above was written when
+        # every verdict on our own text was weaker evidence than the
+        # comparison -- a guess about a shape, against a fact about two
+        # encodings. GREEK makes the same claim as SCRIPT, from one oracle
+        # where SCRIPT has two, and the second oracle is what makes the
+        # reading recoverable by alignment instead of by opening the page.
+        # Suppressing SCRIPT on the strength of it would throw the better
+        # evidence away. 17 lines in 7 files are in both, and a line in both
+        # is better evidenced rather than twice the work -- the same
+        # deliberate overlap INLINE keeps with `detect_confused_glyphs.py`.
         taken = {i for i, _ in raw_c + latin_c + caret_c + inline_c}
         script_c = [(i, why) for i, why in (script_raw or [])
                     if i not in taken]
@@ -827,11 +1040,15 @@ def cmd_screen(args):
         open_latin = [] if args.no_latin else open_items(latin_c)
         open_caret = [] if args.no_caret else open_items(caret_c)
         open_inline = [] if args.no_inline else open_items(inline_c)
+        open_greek = [] if args.no_greek else open_items(greek_c)
         open_script = open_items(script_c)
         # LATIN and CARET are leads, not verdicts -- around one in five and
         # around one in eight respectively is something else -- so neither
         # ever counts towards "to review" or the exit status. A file whose
-        # only findings are leads still screens clean.
+        # only findings are leads still screens clean. INLINE and GREEK are
+        # leads for the same reason: both read our own Markdown with no
+        # second opinion to check them against, at around two in three and
+        # nineteen in twenty respectively.
         # UNCHECKED counts. A `script-guess` has been through Tier 2 -- the
         # page was rendered, the strokes read, cspell run -- so it is a
         # finished reading somebody may yet revise. A `script-unchecked` has
@@ -849,6 +1066,8 @@ def cmd_screen(args):
             leads += f", {len(caret_c)} caret cluster(s)"
         if inline_c and not args.no_inline:
             leads += f", {len(inline_c)} inline span(s)"
+        if greek_c and not args.no_greek:
+            leads += f", {len(greek_c)} greek lookalike(s)"
         # "no second encoding" and "0 script span(s)" are different facts and
         # are printed differently, the way `boundaries` and `words` do it: a
         # bare 0 here would read as "clean" when it means "never asked".
@@ -877,6 +1096,8 @@ def cmd_screen(args):
             print(f"  CARET    md line {i + 1}: {why!r}")
         for i, why in open_inline:
             print(f"  INLINE   md line {i + 1}: {why!r}")
+        for i, why in open_greek:
+            print(f"  GREEK    md line {i + 1}: {why!r}")
         for i, why in open_script:
             print(f"  SCRIPT   md line {i + 1}: {why!r}")
     sys.exit(1 if needs_attention else 0)
@@ -923,9 +1144,10 @@ def cmd_rows(args):
             unreachable += 1
             continue
         lines = md_path.read_text(encoding="utf-8").splitlines()
-        (comment_c, raw_c, latin_c, caret_c, inline_c,
+        (comment_c, raw_c, latin_c, caret_c, inline_c, greek_c,
          resolved, deferred, guessed, unchecked) = find_candidates(lines)
         handled = resolved | deferred | guessed | unchecked
+        # GREEK is out of this set on purpose; see the note in `cmd_screen`.
         taken = {i for i, _ in raw_c + latin_c + caret_c + inline_c}
         found = []
         if only == "LEGENDS":
@@ -953,6 +1175,12 @@ def cmd_rows(args):
             continue
         if only in (None, "INLINE"):
             found += [("INLINE", i, why) for i, why in inline_c]
+        # GREEK reads our own Markdown, so like INLINE it is measurable on
+        # every file and never exits 2. It is not in the `None` default: that
+        # default is the crop-sheet pair, and a lookalike legend needs the
+        # page read rather than a word crop.
+        if only == "GREEK":
+            found += [("GREEK", i, why) for i, why in greek_c]
         if only in (None, "SCRIPT"):
             spans = script_candidates(stem, lines)
             if spans is None:
@@ -1077,6 +1305,53 @@ def cmd_check_markers(args):
     sys.exit(1 if flagged else 0)
 
 
+def cmd_stoplist(args):
+    """Reprint `GREEK_KNOWN`: every candidate token in the corpus that
+    `cspell.config.yaml` already accepts.
+
+    One batched call over the ~270 candidate tokens corpus-wide, not one call
+    per file -- cspell costs about three seconds a process, and the PAIR gate
+    is wanted inside a screen that `survey.py` runs 266 times. Paste the
+    output over the constant and say in the commit what moved.
+    """
+    tokens = set()
+    for md in sorted(MD_DIR.glob("*.md")):
+        for line in md.read_text(encoding="utf-8").splitlines():
+            tokens.update(t for _, t in _greek_hits(line))
+    if not tokens:
+        sys.exit(f"no candidate tokens under {MD_DIR} -- nothing to measure")
+    # Same scratch-file dance as `cmd_spellcheck`, and for the same reason:
+    # cspell reports "0 files checked" for a path outside the repo.
+    fd, tmp_path = tempfile.mkstemp(suffix=".md", dir=str(MD_DIR),
+                                    prefix=".stoplist_scratch_")
+    with open(fd, "w", encoding="utf-8") as f:
+        f.write("\n".join(sorted(tokens)))
+    try:
+        result = subprocess.run(
+            ["cspell", "--config", str(CSPELL_CONFIG), "--no-progress",
+             "--words-only", "--unique", tmp_path],
+            capture_output=True, text=True,
+        )
+    except FileNotFoundError:
+        # #300's exit 2: a screen that could not reach its inputs says so.
+        print("cspell not found on PATH -- npm install --global cspell "
+              "(see fix-ocr's own setup)", file=sys.stderr)
+        sys.exit(2)
+    finally:
+        pathlib.Path(tmp_path).unlink(missing_ok=True)
+    unknown = {w.strip().upper() for w in result.stdout.splitlines() if w.strip()}
+    known = sorted(t for t in tokens if t not in unknown)
+    print(textwrap.fill(" ".join(known), 72,
+                        initial_indent="    ", subsequent_indent="    "))
+    print(f"# {len(known)} known of {len(tokens)} candidate tokens",
+          file=sys.stderr)
+    was = sorted(GREEK_KNOWN)
+    if known != was:
+        print(f"# GREEK_KNOWN is stale: "
+              f"{len(set(known) - set(was))} to add, "
+              f"{len(set(was) - set(known))} to drop", file=sys.stderr)
+
+
 def cmd_spellcheck(args):
     """Check a guessed reading against the corpus's cspell config (ar/fa-ir
     dictionaries + islamic/chinese/indian-numismatics word lists). Used to
@@ -1166,13 +1441,16 @@ def main():
                    help="skip the CARET leads (script pdfmd read as a heap of carets)")
     p.add_argument("--no-inline", action="store_true",
                    help="skip the INLINE leads (a legend printed inside a paragraph)")
+    p.add_argument("--no-greek", action="store_true",
+                   help="skip the GREEK leads (Greek capitals pdfmd read as "
+                        "their Latin lookalikes)")
     p.add_argument("--no-script", action="store_true",
                    help="skip the SCRIPT leads (script the second encoding kept and we lost)")
     p.set_defaults(func=cmd_screen)
 
     p = sub.add_parser("rows", help="INLINE + SCRIPT spans as crop_sheets.py rows")
     p.add_argument("stems", nargs="+")
-    p.add_argument("--only", choices=("LEGENDS", "INLINE", "SCRIPT"),
+    p.add_argument("--only", choices=("LEGENDS", "INLINE", "GREEK", "SCRIPT"),
                    help="one population only. LEGENDS is the screen's own "
                         "worklist -- RAW, COMMENT and UNCHECKED, what the "
                         "exit status counts. The two span leads have "
@@ -1180,7 +1458,8 @@ def main():
                         "SCRIPT needs a second encoding and exits 2 without "
                         "one. `survey.py` always passes this, so each "
                         "population gets a row of its own and none can hide "
-                        "another's silence. Without it: INLINE and SCRIPT, "
+                        "another's silence. GREEK reads our Markdown too and "
+                        "never exits 2. Without it: INLINE and SCRIPT, "
                         "the crop-sheet pair, unchanged")
     p.set_defaults(func=cmd_rows)
 
@@ -1197,6 +1476,10 @@ def main():
     p.add_argument("--min-hits", type=int, default=2, help="best page needs this many hits to judge")
     p.add_argument("-v", "--verbose", action="store_true", help="also list weak (unjudgeable) markers")
     p.set_defaults(func=cmd_check_markers)
+
+    p = sub.add_parser("stoplist",
+                       help="regenerate GREEK_KNOWN from cspell.config.yaml")
+    p.set_defaults(func=cmd_stoplist)
 
     p = sub.add_parser("spellcheck")
     p.add_argument("text", nargs="*", help="the guessed reading (or pipe it via stdin)")

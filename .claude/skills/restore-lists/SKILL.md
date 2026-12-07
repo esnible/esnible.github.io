@@ -113,14 +113,38 @@ file, so nothing counts a missing `$ONS_ARCHIVE_DIR` as "no lists missing"
 | `IAL` | a `{: .labelled}` with no blank line above it, with no bullet item under it, or over an item with no label (its bullet is hidden, so nothing marks it) |
 | `FALSE-OL` | a one-item `{: start="N"}` list, `N` not 1, under a paragraph that stops on a comma or a number cut at its dash -- **not a list**, but a severed citation whose continuation opens on a page or a year. A pointer only: `clean-ocr-formatting` owns the repair |
 
-Corpus-wide: **87 `LINED`, 3 `UNMARKED`, 1 `IAL`, 57 `FALSE-OL` in 27
-files**. Every `LINED` read
+Corpus-wide: **84 `LINED`, 3 `UNMARKED`, 2 `IAL`, 39 `FALSE-OL` --
+128 findings in 64 files**, re-measured 2026-12-07 (the earlier count, 87 /
+3 / 1 / 57, predates the passes that have since restored lists and rejoined
+severed citations). Every `LINED` read
 was a real list, including all the known `<br>` lists. `LINED` cannot see
 the glued case: a Markdown-only check for labels counting up *inside* a line
 was tried and dropped, because the corpus is full of enumerations the page
 itself prints run in -- `Legends: (a) ... (b) ...`, `(1) ... (5)` inside a
 bibliography entry -- and it reported 552 of them. Only the scan can tell
 those from a flattened list, which is what `screen` is for.
+
+**Both `IAL` findings in the corpus are items whose label the page prints and
+`parse_label` will not read, so neither is a defect.** `LABEL_RE` ends
+`(?=\s+\S)` -- whitespace is required after the label's closing punctuation --
+and `REST_RE` then demands the next character be word-ish. Two sites fail those
+tests with a label a reader can see perfectly well:
+
+- `ONS_137.md:163`, `- vii.N. G. Goussous & K. F. Tarawneh ...`: the typescript
+  prints `vii.` with **no space** after the dot (read off printed p.2, pdf page
+  3, where every other label in the run has one). Kept as printed, per *don't
+  "correct" a label the page prints oddly*; the render shows `vii.N. G.
+  Goussous`, so the item is marked.
+- `ONS_158.md:949`, `- 2) - un d'ocho ...`: the label is `2)`, but the dash that
+  follows it is not in `REST_RE`'s class.
+
+Read and rejected both; `lint` will keep reporting them, because
+`detect_lists.py` reads neither an in-file marker nor `docs/exceptions.tsv`
+(it is absent from the marker table in `docs/ocr-conventions.md`). Widening the
+lookahead to admit a label followed directly by a capital would clear ONS_137's
+and has not been measured against the 1,510 `{: start=}` IALs the `FALSE-OL`
+note counts, so it is left alone. **A `lists` row of `0` in `screens.tsv` is a
+clean `screen`, not a clean `lint`** -- `survey.py` drives that row from `rows`.
 
 **`FALSE-OL` is a pointer at somebody else's defect, and it exists because
 ONS_165 rendered ten lists that were not lists while `lint` said `total: 0`.**

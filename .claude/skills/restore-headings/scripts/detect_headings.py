@@ -594,7 +594,7 @@ def script_regions(md_text):
 
 def in_region(ln, regions, pad=RECT_PAD):
     """Is this scan line inside a transcribed region of its own page?"""
-    for x0, y0, x1, y1 in regions.get(ln["page"] - 1, ()):
+    for x0, y0, x1, y1 in regions.get(ln["page"], ()):
         if (ln["x0"] >= x0 - pad and ln["y0"] >= y0 - pad
                 and ln["x1"] <= x1 + pad and ln["y1"] <= y1 + pad):
             return (x0, y0, x1, y1)
@@ -627,7 +627,7 @@ def subject(f, md_lines):
 def finding_page(f):
     """The finding's 0-based PDF page, or None where it has no scan line."""
     ln = f["pdf"]
-    return ln["page"] - 1 if ln else None
+    return ln["page"] if ln else None
 
 
 def settle(found, md_text, md_lines, stem):
@@ -645,7 +645,7 @@ def settle(found, md_text, md_lines, stem):
         rect = in_region(ln, regions) if ln and f["verdict"] == "LOST" else None
         if rect:
             settled.append((f, f"script-* rect={','.join(f'{v:g}' for v in rect)}"
-                               f" on page={ln['page'] - 1}"))
+                               f" on page={ln['page']}"))
             continue
         key, page = fold_head(subject(f, md_lines)), finding_page(f)
         hit = next((i for i, m in enumerate(markers)
@@ -824,8 +824,7 @@ def rows(stem, md_lines, found, include_unmatched=False):
         where = f"line {f['row'] + 1}" if "row" in f else f"p{ln['page']}"
         label = f"{where} {f['verdict']}" + (" [shape]" if shape_only else "")
         anchor = ln["text"] if ln else md_lines[f["row"]]
-        # this screen counts pages from 1, `crop_sheets.py` from 0
-        page = ln["page"] - 1 if ln else ""
+        page = ln["page"] if ln else ""
         out.append(f"{stem}\t{label}\t{page}\t{anchor.strip()}")
     if skipped:
         out.append(f"# {stem}: {skipped} UNMATCHED line(s) left out -- their "
@@ -891,7 +890,7 @@ def run(stem, md, args):
     md_lines = md_text.split("\n")
     pdf_lines = []
     with fitz.open(pdf) as doc:
-        for pno, page in enumerate(doc, start=1):
+        for pno, page in enumerate(doc):
             lines = visual_lines(page)
             mark_set_apart(lines, args.gap, args.width, not args.no_shape)
             score_underlines(page, lines, args.dpi)

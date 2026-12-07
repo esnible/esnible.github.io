@@ -123,7 +123,7 @@ from mdpath import resolve                 # noqa: E402 -- after the path insert
 #   0.16, just over MARGIN, and cannot lift a match that failed on letters.
 # MIN_LEN: shortest a run may be, in alphanumerics, before it is matched at
 #   all. Short runs are where the false matches live -- `silver` and `copper`
-#   (ONS_111 p4, two bold-italic column headers) each occur all over the file
+#   (ONS_111 p3, two bold-italic column headers) each occur all over the file
 #   in plain prose, and nothing in the span distinguishes them.
 # MIN_WORDS: a run needs this many Latin-script words of 3+ letters to be read
 #   as text rather than as a tagged scrap of garble.
@@ -131,11 +131,11 @@ from mdpath import resolve                 # noqa: E402 -- after the path insert
 #   before the page is dropped whole. Measured over the 5206 pages of the
 #   archive that carry text: 4005 score under 0.1, 53 over 0.5, 17 over 0.9.
 #   The high end holds both kinds of page, and the share cannot tell them
-#   apart -- OP_001 p1 is a letter-spaced typescript, upright on the page,
-#   that ABBYY tagged italic to the last character; ONS_191 p23 is a plate
+#   apart -- OP_001 p0 is a letter-spaced typescript, upright on the page,
+#   that ABBYY tagged italic to the last character; ONS_191 p22 is a plate
 #   whose captions really are all italic. 0.9 is set to catch the first: it
 #   also drops the second, whose captions the Markdown mostly carries as
-#   figure markers anyway, and it keeps a page like ONS_064 p4 (0.53, a long
+#   figure markers anyway, and it keeps a page like ONS_064 p3 (0.53, a long
 #   quotation in French, genuinely italic) where most of the value is.
 # BASELINE_GAP: points that may separate two italic runs on one baseline and
 #   still be one passage. A word space in this corpus is 2-5pt; 14 allows the
@@ -200,7 +200,7 @@ def baselines(page, drop=2.0):
     Two things this cannot do, and both cost real fixes when it does.
 
     It cannot key on `bbox[1]`: a glyph box's top depends on the face, so on
-    ONS_111 p5 the italic title and the roman `Vol. III (Oxford, 1934)` beside
+    ONS_111 p4 the italic title and the roman `Vol. III (Oxford, 1934)` beside
     it keyed to different lines, the title then looked like a whole line, and
     the two bibliography entries below it were joined into one run that
     matched nothing. `origin` is the baseline the typesetter set and every
@@ -208,7 +208,7 @@ def baselines(page, drop=2.0):
 
     It cannot round into fixed buckets either. Baselines on one line differ by
     fractions of a point and a bucket boundary falls where it likes, which
-    split `Fatihin` from `Sikke ve Madalyalari` on ONS_134 p6. The baselines
+    split `Fatihin` from `Sikke ve Madalyalari` on ONS_134 p5. The baselines
     are clustered instead, each line taking whatever sits within `drop`.
     """
     ys = sorted({span["origin"][1]
@@ -268,7 +268,7 @@ def line_pitch(segments):
     Measured down a column, not down the page. A two-column page interleaves
     its baselines, so the gaps between them in reading order are a mixture of
     real line pitch and the offset between the columns, and the median of that
-    mixture is smaller than either. On ONS_210 p19 it came out at 6.4 points
+    mixture is smaller than either. On ONS_210 p18 it came out at 6.4 points
     against a true pitch of 10.4, which closed the join window below the
     page's own line spacing and left a quotation running over five lines in
     five pieces.
@@ -297,7 +297,7 @@ def line_measure(segments):
     half as wide again as any line in a column. Taken at the 90th percentile
     those set the measure, every line in a column then counts as short, and
     nothing is ever read as continuing onto the next line -- which is what
-    kept ONS_210 p19's five-line quotation in five pieces.
+    kept ONS_210 p18's five-line quotation in five pieces.
     """
     widths = sorted(seg["x1"] - seg["x0"] for seg in segments)
     return widths[len(widths) // 2] if widths else 0.0
@@ -315,9 +315,9 @@ def italic_runs(page, pno, drop=2.0, gap=BASELINE_GAP, edge=3.0):
                     page, both carrying the `k` where they overlap.
     Down the lines  A run that reaches the end of its segment continues in one
                     that starts the segment below. That is how a quotation set
-                    in italics arrives (ONS_210 p19 runs one over five lines)
+                    in italics arrives (ONS_210 p18 runs one over five lines)
                     and how a title wraps (`Fatihin` / `Sikke ve Madalyalari`
-                    on ONS_134 p6). The test is where the run sits in its
+                    on ONS_134 p5). The test is where the run sits in its
                     line, not whether the two overlap in x -- justified prose
                     wraps from the right margin to the left, so a continuation
                     never overlaps what it continues.
@@ -365,7 +365,7 @@ def italic_runs(page, pno, drop=2.0, gap=BASELINE_GAP, edge=3.0):
     for run in sorted(runs, key=lambda r: (r["y"], r["bbox"][0])):
         host = None
         # The line a run continues is not always the one before it in reading
-        # order. ONS_210 p2 sets its plates two to a row, so the second line
+        # order. ONS_210 p1 sets its plates two to a row, so the second line
         # of a right-hand caption follows a line of the left-hand one. The
         # candidate is looked for up the column instead, within a line of
         # space.
@@ -379,7 +379,7 @@ def italic_runs(page, pno, drop=2.0, gap=BASELINE_GAP, edge=3.0):
                 continue  # a different column
             # Text continues onto the next line because it ran out of room, so
             # the line above a continuation is a full one. A short line is a
-            # cell or a label instead: ONS_111 p4 sets `silver` and `copper`
+            # cell or a label instead: ONS_111 p3 sets `silver` and `copper`
             # bold-italic on consecutive lines as column heads, and joined
             # they match `silver and copper` in a paragraph forty lines away.
             if cand["seg"]["x1"] - cand["seg"]["x0"] < measure * 0.6:
@@ -426,7 +426,7 @@ def italic_share(page):
 # An OCR layer is a machine's reading of a scan. Its words are approximate
 # (`Umayad`, `Numisniatische`, `oflslanr`), its italic flags come from the
 # engine's guess at a face, and its runs can stop a word past where the
-# italics stop -- ONS_111 p7's `Siamese porcelain and other tokens. Ramsden`
+# italics stop -- ONS_111 p6's `Siamese porcelain and other tokens. Ramsden`
 # takes the author's name into the title. Garble runs are flagged italic as
 # readily as prose, so a large NOISE count is normal.
 #
@@ -733,7 +733,7 @@ def pair_repeats(runs, index, md_lines, min_ratio=RATIO):
 
     A journal cited twice produces two identical runs and two equally good
     matches, and both are AMBIGUOUS under the margin test -- ONS_134 cites
-    `Numismatic Digest` on p6 and p8 and `Xinjiang Tuzhi` twice on p8. But
+    `Numismatic Digest` on p5 and p7 and `Xinjiang Tuzhi` twice on p7. But
     both files are the same publication read in the same order, so when the
     counts agree exactly the i-th run is the i-th match (here: lines 292 and
     364, lines 383 and 396) and the ambiguity is only apparent.
@@ -919,7 +919,7 @@ def merge_spans(line, spans):
     """Fuse spans of one passage that the text layer reported line by line.
 
     A caption set entirely in italics comes back as one run per line of the
-    page -- ONS_210 p2 gives `Turko-Hephthalite ... Khusru`, `II and legends
+    page -- ONS_210 p1 gives `Turko-Hephthalite ... Khusru`, `II and legends
     in`, `cursive Greek, Brahmi and Pahlevi` for one caption that `pdfmd` put
     on a single Markdown line. Wrapped separately they render as three italic
     phrases with roman joints; wrapped together they render as the caption.
@@ -961,7 +961,7 @@ def run_file(stem, md, args):
     runs, dropped = [], 0
     with fitz.open(pdf) as doc:
         source = provenance(doc)
-        for pno, page in enumerate(doc, start=1):
+        for pno, page in enumerate(doc):
             share, chars = italic_share(page)
             if chars >= PAGE_CHARS and share > args.italic_noise:
                 dropped += 1

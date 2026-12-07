@@ -187,6 +187,32 @@ list. See `ONS_046` and `IS_027`.
   ignores CJK entirely; Devanagari tokens (संवत, सरकार) do flag, and that is
   expected — don't dictionary-add them.
 
+## Pages are counted from 0
+
+**Every page number in this corpus is 0-based**: every `page=` in a marker,
+every `--page` and `--clip` argument, every `page` column in a `rows` file, and
+every `pN` a screen prints. The first page of a PDF is `page=0` and prints as
+`p0`. There are no exceptions, so a number copied out of a screen's output can
+be pasted into a marker, or handed to `render --page`, without arithmetic.
+
+The rule was not always kept, and #307 closed the two gaps.
+`detect_headings.py` used to store pages 1-based and subtract 1 at each of the
+four places that consumed the number, so the only value reaching a reader
+unconverted was the `pN` label in `scan` — which therefore disagreed with that
+script's own `rows` column and with the `head-ok page=` a reader then had to
+write. `detect_italics.py` was 1-based end to end: self-consistent, and it
+writes no marker, but its `pN` handed to `render --page` landed a page early.
+Both now count from 0, as `corroborate_heads.py` and every other screen do.
+
+Note that a **Markdown line** number is 1-based, as an editor shows it, and
+that is deliberate: `md line 363` and `p13` in the same row of output are
+counted differently because they are read in different tools.
+
+The printed folio on the page is a third number again, and matches neither —
+an article may open on printed p.8 while sitting on 0-based page 8 of a PDF
+that also holds a cover. Where a reason string needs the printed number, say
+which it means, as `printed p.8, pdf page 8` does.
+
 ## Where a marker goes
 
 A marker's *line* is what the screens read. `detect_marker_noise.py` and
@@ -254,7 +280,7 @@ Write it in the file where the verdict is about **one site**:
 ... <!-- head-ok BACIA page=20 reason=a legend, already encoded as Greek at md 909 -->
 ```
 
-**With `page=`** (0-based, as every other `page=` in this corpus) it answers
+**With `page=`** (0-based — see *Pages are counted from 0* above) it answers
 `detect_headings.py`, whose findings are anchored on a line of the scan.
 **Without** it, it answers `detect_section_heads.py`, whose findings are
 anchored on a line of the Markdown. The two share the name and the `headings`

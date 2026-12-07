@@ -105,7 +105,7 @@ def settle(stem, dh, ds, fitz):
             # position scales to a page estimate, and only a window either
             # side of it is read.
             return _settle_by_ocr(doc, found, md), None
-        for pno, page in enumerate(doc, start=1):
+        for pno, page in enumerate(doc):
             lines = dh.visual_lines(page)
             dh.mark_set_apart(lines, dh.GAP, dh.WIDTH, True)
             dh.score_bold_reliability(lines, dh.BOLD_NOISE)
@@ -160,7 +160,7 @@ def _settle_by_ocr(doc, found, md):
     for f in found:
         guess = min(doc.page_count - 1,
                     max(0, round(f["row"] / rows * doc.page_count)))
-        verdict, detail = "NO-LINE-OCR", f"searched around p{guess + 1}"
+        verdict, detail = "NO-LINE-OCR", f"searched around p{guess}"
         needle = re.sub(r"\s+", " ", f["text"]).lower()
         # The nearest thing seen, whatever the verdict. A bare NO-LINE once
         # hid five real heads whose OCR fell under the threshold -- ONS_181's
@@ -187,21 +187,21 @@ def _settle_by_ocr(doc, found, md):
                     ratio = difflib.SequenceMatcher(
                         None, core.lower(), needle).ratio()
                     if ratio > near[0]:
-                        near = (ratio, pno + 1, flat)
+                        near = (ratio, pno, flat)
                     if core.lower() != needle and ratio < 0.90:
                         continue
                     caps = [c for c in flat if c.isalpha()]
                     marked = (caps and sum(c.isupper() for c in caps)
                               / len(caps) >= 0.9)
                     verdict = "CONFIRMED-OCR" if marked else "OWN-LINE-OCR"
-                    detail = (f"p{pno + 1} ocr {'capitals' if marked else 'plain':10s}"
+                    detail = (f"p{pno} ocr {'capitals' if marked else 'plain':10s}"
                               f" len={len(flat):3d} {flat[:40]!r}")
                     break
                 if verdict != "NO-LINE-OCR":
                     break
             if verdict != "NO-LINE-OCR":
                 break
-        if verdict == "NO-LINE-OCR" and near[1]:
+        if verdict == "NO-LINE-OCR" and near[1] is not None:
             detail += (f"; nearest {near[0]:.2f} p{near[1]} {near[2][:34]!r}")
         out.append((f, verdict, detail))
     return out

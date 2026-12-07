@@ -14,6 +14,7 @@ result is pronounceable, passes for a word, and so was added as one.
     audit_caps_entries.py screen             # candidates still without a verdict
     audit_caps_entries.py read ENTRY [...]   # the occurrences, for the eye read
     audit_caps_entries.py unmask             # what a removal left for a repair pass
+    audit_caps_entries.py rows STEM          # survey.py's `unmasked` row, one file
 
 This screen reads the word lists and the Markdown and nothing else, so it
 costs nothing to run. `read --fonts` is the one command that opens a PDF, and
@@ -120,6 +121,31 @@ and it never lowers a count.
 delete-or-keep decision on an entry can be right for every occurrence, and why
 a spelling-config gate on a lookalike screen has to be measured branch by
 branch rather than applied whole.
+
+## Why a removal needs a row in `docs/screens.tsv`
+
+A removal is only half the repair. The entry goes, and the occurrences it was
+hiding are still garble -- they are merely *visible* garble now, to a spelling
+checker nobody re-runs on a file that has already had its letter pass. So the
+audit's own worklist cannot be the register: `unmask` answers a question only
+somebody already auditing the word lists would think to ask.
+
+`rows STEM` is the half that makes the work findable, and the precedent is the
+one `survey.py`'s own `sections` comment states: *a screen nobody has a row for
+is a screen nobody runs.* It emits one line per occurrence of a removed entry
+in one file, so the count arrives in `survey.py show --file STEM` beside every
+other screen's, and falls to zero as the readings are made. No PDF, no second
+encoding -- the whole corpus re-measures in seconds.
+
+It exits **2** rather than printing nothing when the verdict table is missing
+or the word lists are unreachable, for #300's reason: without the table it
+cannot tell a removed entry from one that was never there, and a 0 written
+then would be a clean row on an unmeasured file.
+
+A `split` entry's garble side is deliberately *not* counted here. Those
+occurrences are still masked, correctly, and the screens that read shapes
+rather than words are what report them -- counting them in this row would
+claim a repair the word lists cannot deliver.
 """
 import argparse
 import collections
@@ -511,6 +537,47 @@ def cmd_unmask(args):
     return 1 if total else 0
 
 
+def cmd_rows(args):
+    """`survey.py`'s `unmasked` row for one file: a removal's leftover work.
+
+    Reads the lists, the table and one Markdown file -- never the whole
+    corpus, because `survey.py` calls this once per file.
+    """
+    table = read_table()
+    if not table:
+        print(f"no verdicts in {TABLE} -- without them a removed entry cannot "
+              f"be told from one that was never in the lists, and a 0 here "
+              f"would be a clean row on an unmeasured file", file=sys.stderr)
+        return 2
+    entries, _ = read_lists()
+    if entries is None:
+        print(f"no word lists in ./{LISTS} -- nothing to measure against",
+              file=sys.stderr)
+        return 2
+    path = pathlib.Path(args.stem)
+    if not path.exists() and "/" not in args.stem \
+            and not args.stem.endswith(".md"):
+        path = pathlib.Path(JONS) / f"{args.stem}.md"
+    if not path.exists():
+        print(f"no Markdown at {path}", file=sys.stderr)
+        return 2
+    wanted = {w: r for w, r in table.items()
+              if r["verdict"] in ("garble", "fragment") and w not in entries}
+    found = 0
+    for number, line in enumerate(path.read_text(encoding="utf-8")
+                                  .splitlines(), 1):
+        for match in TOKEN_RE.finditer(line):
+            row = wanted.get(match.group(0))
+            if row is None:
+                continue
+            found += 1
+            near = line[max(0, match.start() - CONTEXT):
+                        match.end() + CONTEXT].strip()
+            print(f"{path.stem}\tUNMASKED {match.group(0)} -> "
+                  f"{row['reading']} line {number}\t{near}")
+    return 1 if found else 0
+
+
 def main(argv):
     parser = argparse.ArgumentParser(
         description=__doc__.splitlines()[0],
@@ -534,6 +601,10 @@ def main(argv):
 
     p = sub.add_parser("unmask", help="occurrences a removal left for a repair")
     p.set_defaults(func=cmd_unmask)
+
+    p = sub.add_parser("rows", help="survey.py's `unmasked` row for one file")
+    p.add_argument("stem")
+    p.set_defaults(func=cmd_rows)
 
     args = parser.parse_args(argv)
     return args.func(args)

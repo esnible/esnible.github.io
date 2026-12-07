@@ -5,7 +5,7 @@ description: Audit the project spellcheck dictionaries (`dictionaries/{chinese,i
 
 # clean-dictionary
 
-The three dictionaries under `dictionaries/` are allowlists for cspell over the `jons/` OCR corpus. Earlier fix-ocr sessions sometimes added OCR garble to them instead of fixing the source text (e.g. `fiir` for the German `für`, `bntish` for `British`, `Tiibingen` for `Tübingen`). Every such entry permanently masks that garble corpus-wide. Your job is to find and remove those entries — and only those. This skill touches only the dictionary files; the corpus under `jons/` is read-only context here, and the garble a removal unmasks gets reported for a later fix-ocr run, not fixed.
+The three dictionaries under `dictionaries/` are allowlists for cspell over the `jons/` OCR corpus. Earlier fix-ocr sessions sometimes added OCR garble to them instead of fixing the source text (e.g. `fiir` for the German `für`, `bntish` for `British`, `Tiibingen` for `Tübingen`). Every such entry permanently masks that garble corpus-wide. Your job is to find and remove those entries — and only those. This skill touches only the dictionary files; the corpus under `jons/` is read-only context here, and the garble a removal unmasks is measured for a later pass, not fixed.
 
 ## Hard constraints
 
@@ -13,7 +13,7 @@ The three dictionaries under `dictionaries/` are allowlists for cspell over the 
 - **When uncertain, keep the entry** and list it in the report. A wrongly-kept garble can be caught later; the report makes it visible. A wrongly-removed legitimate term silently breaks spellcheck on files already marked done.
 - **Removals are whole-line deletions.** Never edit a word in place. If the corrected form belongs in the dictionary (a legitimate specialist term the corpus uses), add it as a separate line in alphabetical order within the correct section.
 - **Preserve the file structure**: `#` section comments, one word per line, existing ordering of untouched lines.
-- **Never edit files under `jons/`.** Reading them for context is essential; changing them is fix-ocr's job, not this skill's. Removing an entry resurfaces its corpus occurrences as cspell errors — that is expected. Report those locations so a follow-up fix-ocr run can repair them.
+- **Never edit files under `jons/`.** Reading them for context is essential; changing them is fix-ocr's job, not this skill's. Removing an entry resurfaces its corpus occurrences as cspell errors — that is expected. Report those locations so a follow-up pass can repair them, and for a capitals removal put them in `docs/screens.tsv`'s `unmasked` row as well, since a report in a session nobody re-reads is where this work goes to die.
 
 ## What counts as invalid
 
@@ -50,6 +50,19 @@ defect.
 measurements and the branch-by-branch reasoning. Run `screen` first, `read
 ENTRY --fonts` on each candidate, and record every verdict in
 `docs/dictionary-entries.tsv`, which is where the audit keeps its state.
+
+**A removal is only half the repair, so finish by measuring it:**
+
+```bash
+python3 .claude/skills/shared/survey.py run --all --screens unmasked --refresh
+```
+
+The occurrences a removal stops hiding are still garble, and a spelling
+checker is not re-run on a file whose letter pass is long done -- so without
+that row the work exists only in this audit's own `unmask` output, which is a
+question nobody working a file would think to ask. The row puts it in
+`survey.py show --file <STEM>` beside every other screen's, and it falls to
+zero as the readings are made.
 
 **Three mechanisms put Latin capitals where Greek belongs, and only one of them
 is a defect in the Markdown.** Telling them apart is the whole job:

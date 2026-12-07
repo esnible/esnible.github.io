@@ -50,7 +50,7 @@ A fourth, `detect_word_disagreements.py` (the `words` row), is `detect_lost_boun
 
   `ONS_171` has since been worked off the two verdicts and screens clean at exit 0 (`RESOLVED 15`). What the pass is worth recording for: the renders found **three more legends than the screens did** — a فلس and a نصفية that are single anchors below `INLINE_MIN`, and the امیری of line 2723 — so a page read is still worth more than a clean screen, which is the `ONS_158` lesson again. And clearing the legends took the file's `markers` row from 30 caret findings to 21: nine of its thirty carets were never footnote markers at all, which is the sharpest evidence yet for this page's "script before markers" rule.
 
-  **The lesson worth carrying out of it is about routing, not recall.** `detect_confused_glyphs.py` already reported `jLuia`, `laJa` and `oLiak` one token at a time, and `detect_marker_noise.py` already reported five of the six lines as carets. The evidence was never missing; it was filed under the wrong defect, where the owning skill fixes letters and cannot transcribe a legend. A cluster of those tokens in one span is not several damaged words but one legend, and it changes owner. That is this page's blindness pattern running the other way: not a screen going blind, but a screen seeing and misrouting. `survey.py` measures the two span verdicts in **two** rows, `inline` and `script`, because they have different oracles: `INLINE` reads our own Markdown and can be asked of any file, `SCRIPT` needs a second encoding and 55 of 266 files have one. Counted together, a file with no `<stem>.ou.md` yielded a number that was right about `INLINE` and silent about `SCRIPT` — #300's shape exactly, and worth 34 findings on `ONS_Supplement_197` alone. `detect_script_garble.py rows --only INLINE|SCRIPT` is what each row runs. The four older verdicts are already in the screen's exit status or have had their passes. Only applies to legends in running text; plates of facsimiles are artwork and are skipped.
+  **The lesson worth carrying out of it is about routing, not recall.** `detect_confused_glyphs.py` already reported `jLuia`, `laJa` and `oLiak` one token at a time, and `detect_marker_noise.py` already reported five of the six lines as carets. The evidence was never missing; it was filed under the wrong defect, where the owning skill fixes letters and cannot transcribe a legend. A cluster of those tokens in one span is not several damaged words but one legend, and it changes owner. That is this page's blindness pattern running the other way: not a screen going blind, but a screen seeing and misrouting. `survey.py` measures the two span verdicts in **two** rows of their own, `inline` and `script` — beside `legends`, the screen's own worklist — because they have different oracles: `INLINE` reads our own Markdown and can be asked of any file, `SCRIPT` needs a second encoding and 55 of 266 files have one. Counted together, a file with no `<stem>.ou.md` yielded a number that was right about `INLINE` and silent about `SCRIPT` — #300's shape exactly, and worth 34 findings on `ONS_Supplement_197` alone. `detect_script_garble.py rows --only INLINE|SCRIPT` is what each row runs. The four older verdicts are already in the screen's exit status or have had their passes. Only applies to legends in running text; plates of facsimiles are artwork and are skipped.
 - **restructure-flattened-md** — The coordinating pass for everything else `pdfmd` flattened into prose: family trees, borderless tables, hand-drawn maps, plates, and underlined bibliography titles. It owns none of the other skills' jobs and defers each hard sub-problem to the skill that does it; use it when `detect-missing-tables screen` reports flattened lines but no missing bordered tables.
 
 ## Maintenance skills
@@ -82,12 +82,15 @@ outstanding screens in it.
    `detect-missing-tables` / `restructure-flattened-md`, `restore-headings`,
    `restore-lists`, `detect-missing-figures`.
 2. **Script** — `transcribe-foreign-script`. Its `rows` command is the
-   `inline` and `script` rows of `docs/screens.tsv`, one per span verdict and
-   selected with `--only`; run `screen` for the other four. `script` needs a
-   second encoding and exits 2 without one, like `boundaries` and `words`, so
-   a `0` there means "clean" and a file that could not be asked has no row —
-   `survey.py show --unmeasured` lists them. `inline` reads our own Markdown
-   and is measurable on every file.
+   `legends`, `inline` and `script` rows of `docs/screens.tsv`, selected with
+   `--only`. `legends` is the screen's own worklist and the one to read first:
+   `RAW` + `COMMENT` + `UNCHECKED`, exactly what its exit status counts, so
+   the row and the screen can never disagree. The other two are the span
+   leads. `script` needs a second encoding and exits 2 without one, like
+   `boundaries` and `words`, so a `0` there means "clean" and a file that
+   could not be asked has no row — `survey.py show --unmeasured` lists them.
+   `legends` and `inline` read our own Markdown and are measurable on every
+   file.
 3. **Content** — `clean-ocr-formatting`, then `fix-ocr`: letters, then
    markers, then punctuation. Where the file has a `<stem>.ou.md`, run
    `detect_word_disagreements.py` with the letters: it proposes a reading for

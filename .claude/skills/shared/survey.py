@@ -180,6 +180,21 @@ SCREENS = {
     # files carry real INLINE findings with no second encoding to be had, 34
     # of them on ONS_Supplement_197 alone, and they would have gone from
     # half-counted to uncounted.
+    # `detect_script_garble.py`'s own worklist -- RAW, COMMENT and UNCHECKED,
+    # the three verdicts in its exit status. It went unrowed until the exit
+    # status was taken for enough, and it is not: one boolean per file says
+    # whether a file has script work and never how much, while this table is
+    # what a pass sorts to choose the file. `ONS_222` showed the size of the
+    # gap -- four rows totalling 217 findings here, 176 raw runs there, and
+    # the footer below telling the reader to do script work next. 2,654
+    # findings in 125 files, counted nowhere. Same shape as `sections` (#299)
+    # and cheap for the same reason: no render, no second encoding, fifteen
+    # seconds corpus-wide. Marker-settled findings come back as `excepted`,
+    # the way the two heading screens report theirs.
+    "legends": {
+        "rows": ["transcribe-foreign-script/scripts/detect_script_garble.py",
+                 "rows", "@stem", "--only", "LEGENDS"],
+    },
     "inline": {
         "rows": ["transcribe-foreign-script/scripts/detect_script_garble.py",
                  "rows", "@stem", "--only", "INLINE"],
@@ -429,7 +444,8 @@ def cmd_run(args):
 # Content last, and punctuation last of all -- punct_candidates.py --apply is
 # a run-once pass, so the structure should be settled before it is spent.
 ORDER = ["boundaries", "tables", "lists", "headings", "sections", "figures",
-         "inline", "script", "quotes", "markers", "words", "punctuation"]
+         "legends", "inline", "script", "quotes", "markers", "words",
+         "punctuation"]
 PHASE = {
     # First of all, where it can run: it says a heading, a list item or a
     # byline is sitting inside a paragraph, and the three structure screens
@@ -447,6 +463,9 @@ PHASE = {
     # order of operations puts it: script before markers, because a footnote
     # marker inside an Arabic legend is invisible to a Markdown screen until
     # the legend around it has been cleared.
+    # The worklist the other two are leads towards, and the only one of the
+    # three that is in the screen's exit status.
+    "legends":     "script -- before markers; no render",
     "inline":      "script -- before markers; no render",
     "script":      "script -- before markers; needs a second encoding "
                    "(no row: not asked)",

@@ -885,10 +885,23 @@ def cmd_screen(args):
 def cmd_rows(args):
     """`file<TAB>label line N<TAB>anchor`, the form `shared/crop_sheets.py` takes.
 
-    The two new leads only. RAW and COMMENT are the screen's own worklist and
-    already counted in its exit status; LATIN and CARET have had their own
-    passes. What this row measures is the span population nothing was
-    counting -- see survey.py's `inline` and `script` entries.
+    Three populations, one per `--only`, because `survey.py` wants one row for
+    each and they do not share an oracle or a unit.
+
+    `LEGENDS` is the screen's own worklist: `RAW`, `COMMENT` and `UNCHECKED`,
+    the three verdicts its exit status counts. It used to be left out of the
+    table on the grounds that the exit status already carried it -- which is
+    true and is not enough. The exit status is one boolean per file, so it
+    says *whether* a file has script work and never *how much*, and the table
+    exists precisely so that picking the next file is a sort rather than a
+    run of every screen. `ONS_222` is the case that settled it: the table
+    showed 217 findings across four rows while this screen reported 176 raw
+    runs on the same file, and the table's own footer told the reader to do
+    script work next. 2,654 findings in 125 files were counted nowhere. It is
+    `detect_section_heads.py`'s `sections` row again (#299), and cheap for the
+    same reason -- no render, no second encoding, fifteen seconds corpus-wide.
+
+    `INLINE` and `SCRIPT` are the two span leads, measured per span.
 
     `--only` exists because the two have different oracles and so different
     failure modes. INLINE reads our own Markdown and can be measured on any
@@ -910,11 +923,34 @@ def cmd_rows(args):
             unreachable += 1
             continue
         lines = md_path.read_text(encoding="utf-8").splitlines()
-        (_c, raw_c, latin_c, caret_c, inline_c,
+        (comment_c, raw_c, latin_c, caret_c, inline_c,
          resolved, deferred, guessed, unchecked) = find_candidates(lines)
         handled = resolved | deferred | guessed | unchecked
         taken = {i for i, _ in raw_c + latin_c + caret_c + inline_c}
         found = []
+        if only == "LEGENDS":
+            # `cmd_screen`'s `n_open`, in rows. An `unchecked` line is in
+            # `handled` -- it carries real script, so it must not re-flag as
+            # RAW -- and is still open work, which is the one place this
+            # cannot reuse the filter below.
+            open_raw = [(i, why) for i, why in raw_c if i not in handled]
+            open_com = [(i, why) for i, why in comment_c if i not in handled]
+            work = ([("RAW", i, why) for i, why in open_raw]
+                    + [("COMMENT", i, why) for i, why in open_com]
+                    + [("UNCHECKED", i, lines[i].strip()[:100])
+                       for i in sorted(unchecked)])
+            for label, i, why in sorted(work, key=lambda r: (r[1], r[0])):
+                rows.append(f"{stem}\t{label} line {i + 1}\t{why.strip('. ')}")
+            # A finding a marker has already answered, on the two heading
+            # screens' model: kept out of the worklist, because a rejection
+            # that still buys a page crop is not a rejection, but not allowed
+            # to vanish with it either. `unchecked` is not in here -- it is a
+            # reading nobody has confirmed, and it counts as work.
+            settled = ((len(raw_c) - len(open_raw))
+                       + (len(comment_c) - len(open_com)))
+            if settled:
+                print(f"# excepted {settled} {stem}")
+            continue
         if only in (None, "INLINE"):
             found += [("INLINE", i, why) for i, why in inline_c]
         if only in (None, "SCRIPT"):
@@ -1136,12 +1172,16 @@ def main():
 
     p = sub.add_parser("rows", help="INLINE + SCRIPT spans as crop_sheets.py rows")
     p.add_argument("stems", nargs="+")
-    p.add_argument("--only", choices=("INLINE", "SCRIPT"),
-                   help="one verdict only. The two have different oracles: "
-                        "INLINE reads our Markdown, SCRIPT needs a second "
-                        "encoding and exits 2 without one. `survey.py` always "
-                        "passes this, so each population gets a row of its "
-                        "own and neither can hide the other's silence")
+    p.add_argument("--only", choices=("LEGENDS", "INLINE", "SCRIPT"),
+                   help="one population only. LEGENDS is the screen's own "
+                        "worklist -- RAW, COMMENT and UNCHECKED, what the "
+                        "exit status counts. The two span leads have "
+                        "different oracles: INLINE reads our Markdown, "
+                        "SCRIPT needs a second encoding and exits 2 without "
+                        "one. `survey.py` always passes this, so each "
+                        "population gets a row of its own and none can hide "
+                        "another's silence. Without it: INLINE and SCRIPT, "
+                        "the crop-sheet pair, unchanged")
     p.set_defaults(func=cmd_rows)
 
     p = sub.add_parser("locate")

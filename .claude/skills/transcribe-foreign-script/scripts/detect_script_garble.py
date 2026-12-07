@@ -37,8 +37,8 @@ all reliably. Three failure shapes show up in this corpus:
   7. Greek read as its *Latin lookalikes* -- A for Lambda and Delta, Z for
      Sigma, n for Omega and Pi -- which every verdict above misses at once
      because the result is pronounceable and looks like clean English
-     (ONS_169 screened exit 0 with twenty of them in it; `MENANAPOY` is
-     MENANDROU). The signal is a token drawn only from `AEHIKMNOPTXYZ`
+     (#294: a file screened exit 0 with twenty of them in it; `MENANAPOY`
+     is MENANDROU). The signal is a token drawn only from `AEHIKMNOPTXYZ`
      with a Greek case ending on it or a second such token beside it. That
      is the GREEK verdict -- a lead, out of the exit status. 109 spans in
      36 files, 70 of them not reported by any other verdict.
@@ -406,8 +406,9 @@ def _inline_spans(stripped, settled=frozenset()):
 
 # --- the GREEK verdict -------------------------------------------------------
 # The five verdicts above and the one below are all blind to the same thing at
-# once, and `ONS_169` is what showed it: exit 0, "nothing outstanding", with
-# twenty Greek legends in it. `pdfmd` reads Greek capitals as their Latin
+# once. #294 is where it showed: a file screening exit 0, "nothing
+# outstanding", with twenty Greek legends in it, found by a grep and by no
+# verdict. `pdfmd` reads Greek capitals as their Latin
 # lookalikes -- A for Λ and Δ, Z/I/S for Σ, n/fi/Q for Ω, O for Φ, n for Π --
 # and the result is *pronounceable*. `MENANAPOY` is ΜΕΝΑΝΔΡΟΥ, `ANTIOXOY` is
 # ΑΝΤΙΟΧΟΥ, `HAIOKAEOYI` is ΗΛΙΟΚΛΕΟΥΣ.
@@ -427,7 +428,7 @@ def _inline_spans(stripped, settled=frozenset()):
 # the files with nothing to compare against, where the signal has to come out
 # of our own text.
 #
-# The signal is the one the hand-grep used to find `ONS_169`'s twenty: a token
+# The signal is the one that hand-grep used: a token
 # of GREEK_MIN_LEN or more characters drawn *only* from `AEHIKMNOPTXYZ`, the
 # Latin capitals that double as Greek capital shapes. Naively that is
 # unusable -- 545 lines in 138 files, most of them `KHAN`, `MINT`, `TONY
@@ -457,37 +458,51 @@ def _inline_spans(stripped, settled=frozenset()):
 #     gives for its three exclusions: a list the repo already maintains for
 #     another purpose beats six words chosen here.
 #
-# **The gate is on PAIR and never on SUFFIX, because the dictionaries are
-# contaminated in exactly the direction that would blind this verdict.**
-# Earlier `fix-ocr` passes wrote seven lookalike-garble tokens into the
-# project word lists -- `ANTIOXOY`, `AIOAOTOY`, `AZOY`, `NTOY`, `YIOY`,
-# `AZZOI` in `dictionaries/indian-numismatics.txt` and `HPAK` in
-# `islamic-numismatics.txt` -- and `ANTIOXOY` is the most frequent candidate
-# token in the whole corpus, 38 occurrences. cspell accepts all seven. Six
-# end in `-OY`, so an ungated SUFFIX branch keeps them whatever the
-# dictionary says. That is `clean-dictionary`'s defect to retire and not
-# this change's: deleting `ANTIOXOY` raises 38 fresh `fix-ocr` findings.
+# **The gate is on PAIR and never on SUFFIX, because a spelling config can be
+# contaminated in exactly the direction that would blind this verdict.** A
+# dictionary is maintained by earlier passes of the skill that *fixes
+# letters*, and a legend that skill could not read is a plausible thing for
+# it to have added as vocabulary -- so the lookalike token that most needs
+# finding is also the one most likely to be in the word lists already.
+# Measured here: seven such entries, cspell accepting all seven, the
+# commonest 38 occurrences of one legend.
+#
+# Six of the seven end in `-OY`, so an ungated SUFFIX branch keeps them
+# whatever the dictionary says, which is the whole reason the two branches
+# are gated differently rather than together. Retiring the entries is
+# `clean-dictionary`'s defect and not this change's -- deleting the commonest
+# raises 38 fresh `fix-ocr` findings, and a blanket delete is wrong anyway,
+# because an article discussing a blundered legend as letters prints the
+# blundered form on purpose. #305 is the inventory.
 #
 # A third exclusion #294 proposed is deliberately *not* here. Dropping a line
-# whose alphabetic content is mostly uppercase was meant to remove two
-# all-caps display lines (`ONS_162`'s bold heading, `ONS_161`'s `POONA ...
-# TREASURY OFFICE`). Measured, at a 0.6 uppercase share it drops two lines of
-# the 147 -- and one of them is `ONS_195` line 92, `| BACIΛIYC | PHPATOY
-# APΣAKOY |`, which #294's own text names as a true positive. It is all cost.
-# The ATX-heading skip takes `ONS_162` and the cspell gate takes `ONS_161`
-# (`POONA` is a known word and the line has no Greek suffix on it), so the
-# exclusion it was aimed at is already done by two rules that cost nothing.
+# whose alphabetic content is mostly uppercase was meant to remove all-caps
+# display text -- a bold capitalised title, an English legend printed in
+# capitals -- neither of which is a Greek legend however many set letters it
+# holds. Measured, at a 0.6 uppercase share it drops *two lines in the whole
+# corpus*, and one of the two is a true positive: a pipe-table row holding a
+# legend the OCR converted by halves, Greek codepoints one side of the cell
+# and lookalikes the other. An all-caps *line* is a bad proxy for display
+# text when a row of legends is all-caps by nature.
+#
+# So it is all cost, because the two exclusions that cost nothing already
+# cover what it was aimed at: a capitalised title is an ATX heading, and an
+# English legend in capitals is made of words the spelling config knows, so
+# the cspell gate takes it. Prefer an exclusion that names what something
+# *is* over one that measures a property it correlates with.
 #
 # Composite: 109 lines in 36 files, of which **70 in 31 files** are new after
 # precedence against the five Markdown-side verdicts and the `script-*`
 # markers. The other 39 are lines `RAW` already owns since part 1 -- the
 # half-converted `BAΣIΛEΩΣ ANTIOXOY` shape, where the Greek that survived
 # raises the line and the Latin that did not sits beside it. All 70 were read
-# -- from the Markdown line, not from the scan -- and **69 are genuine
-# lookalike legends**: `BAZIAEQS ANHTOY`, `MEFAAOY EYKPATIAOY`, `EN TOYTO
-# NIKA`, `KOPPANOY`, `NIKH®OPOY`, `AZZOY`. The one that is not is
-# `ONS_212` line 1926, where `XPYP` twice is a Sung coin-type code and not
-# Greek at all. Against `INLINE`'s two in three.
+# -- from the Markdown line, not from the scan -- and **69 are legends of the
+# shape this verdict is for**: `BAZIAEQS ANHTOY`, `MEFAAOY EYKPATIAOY`,
+# `EN TOYTO NIKA`, `KOPPANOY`, `NIKH®OPOY`, `AZZOY`. The one that is not is a
+# catalogue type code repeated on its line, four capitals that happen to come
+# from the set; that is the residual false-positive class to expect, and a
+# `script-ok` marker retires it like any other. Against `INLINE`'s two in
+# three.
 #
 # A lead and not a verdict, like `LATIN`, `CARET` and `INLINE`: it reads our
 # own text with no second opinion, and a file whose only findings are GREEK
@@ -944,10 +959,9 @@ def find_candidates(lines):
             # GREEK, on the same blanked line and with the same table-row
             # and IAL skips, plus one of its own: an ATX heading. A
             # capitalised English title is drawn from this set as readily as
-            # a legend is -- `ONS_162`'s `A DIE FOR IMITATION OF UMAYYAD
-            # DINARS FOUND IN INDIA` was one of #294's two measured false
-            # positives -- and a heading is `restore-headings`' property
-            # anyway.
+            # a legend is -- an all-caps article title was one of #294's two
+            # measured false positives -- and a heading is
+            # `restore-headings`' property anyway.
             if not stripped.startswith("#"):
                 for lo, hi in _greek_spans(blanked):
                     greek_pre.append((i, _caret_snippet(blanked, lo, hi)))

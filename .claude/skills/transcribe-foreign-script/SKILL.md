@@ -506,7 +506,7 @@ once, each for its own reason:
 | `INLINE` | none of the four anchors: no weld, no debris, no vowel-less stroke run, no mid-token `J`/`L` |
 | `COMMENT` | nobody ever flagged it |
 
-The signal is the one the hand-grep used to find `ONS_169`'s twenty: a token
+The signal is the one the hand-grep in #294 used: a token
 of four or more characters drawn **only** from `AEHIKMNOPTXYZ`, the Latin
 capitals that double as Greek capital shapes. Naively that is unusable — 545
 lines in 138 files, most of them `KHAN`, `MINT`, `TONY GOODWIN`, `ZENO`,
@@ -520,11 +520,14 @@ be measured apart, because their precision is not remotely the same:
 | `PAIR`, cspell-gated | 24 | 15 | 24 | both tokens unknown to `cspell.config.yaml` |
 | **composite** | **109** | **36** | **70 in 31** | 69 of the 70 are genuine lookalike legends |
 
-All 70 were read — from the Markdown line, not from the scan — and the only
-one that is not a lookalike legend is `ONS_212` line 1926, where `XPYP` twice
-is a Sung coin-type code. The rest are `BAZIAEQS ANHTOY / IKAYZIOY`,
+All 70 were read — from the Markdown line, not from the scan — and 69 are
+legends of the shape this verdict is for: `BAZIAEQS ANHTOY / IKAYZIOY`,
 `BAZIAEfiZ METAAOY / EYKPATIAOY`, `EN TOYTO NIKA`, `KOPPANOY`, `NIKH®OPOY`,
-`MEEAAOZ MENANAPOY`, `AZZOY`.
+`MEEAAOZ MENANAPOY`, `AZZOY`. The one that is not is a **catalogue type code**
+repeated on its line, four capitals that happen to come from the set. That is
+the residual false-positive class to expect, and it retires the way any other
+false positive does: a `script-ok` marker on the line, which is a verdict
+about one site and so belongs in the file rather than in a table.
 
 "New" is after precedence. The other 39 are `RAW`'s since part 1 — the
 half-converted `BAΣIΛEΩΣ ANTIOXOY` shape, where the Greek that survived
@@ -544,25 +547,41 @@ raises the line and the lookalikes beside it are the same legend.
    readily as a legend is, and a heading is `restore-headings`' property
    anyway.
 
-**The gate is on `PAIR` and never on `SUFFIX`, because the dictionaries are
-contaminated in exactly the direction that would blind this verdict.** Seven
-lookalike-garble tokens are already in the project word lists, written there
-by earlier `fix-ocr` passes: `ANTIOXOY`, `AIOAOTOY`, `AZOY`, `NTOY`, `YIOY`
-and `AZZOI` in `dictionaries/indian-numismatics.txt`, `HPAK` in
-`islamic-numismatics.txt`. cspell accepts all seven, and `ANTIOXOY` is the
-most frequent candidate token in the whole corpus at 38 occurrences. Six end
-in `-OY`, so an ungated `SUFFIX` keeps them whatever the dictionary says.
-Retiring the seven is `clean-dictionary`'s job and not this one's: deleting
-`ANTIOXOY` raises 38 fresh `fix-ocr` findings.
+**The gate is on `PAIR` and never on `SUFFIX`, because a spelling config can
+be contaminated in exactly the direction that would blind this verdict.** A
+dictionary is maintained by earlier passes of the skill that *fixes letters*,
+and a legend that skill could not read is a plausible thing for it to have
+added as vocabulary — so the lookalike token that most needs finding is also
+the one most likely to have been written into the word lists. Measured here:
+seven such entries, the commonest of them 38 occurrences of one legend.
+
+Six of the seven end in `-OY`, so an ungated `SUFFIX` keeps them whatever the
+dictionary says; that is the whole reason the branches are gated differently
+rather than together. Retiring the entries is `clean-dictionary`'s job and not
+this one's — deleting the commonest raises 38 fresh `fix-ocr` findings, so it
+is a worklist and not a cleanup. **A blanket delete is also wrong**, because
+an article that discusses a blundered legend as letters prints the blundered
+form on purpose. #305 is the inventory, with the three classes it splits
+into.
 
 A fourth exclusion #294 proposed is deliberately **not** here, and it is the
 one the issue marked as unmeasured. Dropping a line whose alphabetic content
-is mostly uppercase was meant to remove two all-caps display lines. Measured,
-at a 0.6 uppercase share it drops two lines of the 147 — and one of them is
-`ONS_195` line 92, `| BACIΛIYC | PHPATOY APΣAKOY |`, which #294's own text
-names as a true positive. It is all cost and no benefit: the ATX skip already
-takes `ONS_162`'s bold heading and the cspell gate already takes `ONS_161`'s
-`POONA … TREASURY OFFICE`.
+is mostly uppercase was meant to remove all-caps display text — a bold
+capitalised title, or an English legend printed in capitals, neither of which
+is a Greek legend however many set letters it holds.
+
+Measured, at a 0.6 uppercase share it drops **two lines in the whole corpus**,
+and one of the two is a true positive: a pipe-table row holding a legend the
+OCR converted by halves, Greek codepoints on one side of the cell and
+lookalikes on the other. An all-caps *line* is a bad proxy for display text
+when a table row of legends is also all-caps by nature.
+
+So it is all cost and no benefit, because the two exclusions that cost nothing
+already cover what it was aimed at: a capitalised title is an ATX heading, and
+an English legend in capitals is made of words the spelling config knows, so
+the cspell gate takes it. **The lesson is the one this page keeps relearning —
+prefer an exclusion that names what something *is* over one that measures a
+property it correlates with.**
 
 #### The one verdict `SCRIPT` does not yield to
 
@@ -732,7 +751,7 @@ This is a **coarse bounding region for the whole deferred section**, not a tight
 
 - **A clean screen is weaker evidence than it looks.** `RAW` sees codepoints, and `LATIN` and `CARET` see one printed shape each — a noisy run, or a caret cluster, with a gloss beside it. None of them sees a legend `pdfmd` dropped entirely, a plate whose labels OCR'd as plausible English, or a Latin-rendered legend with no `Obv.`/`Rev.` or gloss anywhere near it. `ONS_158` is the standing warning: it screened clean, twice, with work in it. The token-and-gloss sweep above is the cheapest way to go past the screens; run it before calling a file done. `INLINE` and `SCRIPT` narrow this gap without closing it — `ONS_171` screened 0 `LATIN` / 0 `CARET` with eight legends in it, and the one they still both miss is a single garble token in a paragraph where the second encoding also read the script as English.
 - **`INLINE` is a one-token legend's blind spot by construction.** `INLINE_MIN` is 2, because a lone `WELD` anchor is 1,607 findings in 101 files and mostly a footnote caret. `ONS_171` line 2723's `*^syxj^\*` is the price: one anchor, no neighbour, and the second encoding read that legend as the word `said`, so `SCRIPT` cannot reach it either. `detect_marker_noise.py` reports it as a `WRECK caret` — correctly, by its own lights, and to the skill that cannot fix it. There is no screen-side remedy here that is worth 1,607 leads; the token-and-gloss sweep is the manual one.
-- **`GREEK` cannot tell half-converted Greek from correct lunate typesetting, and neither can `RAW`.** Counting tokens that mix the two alphabets turns up **508 mixed Latin+Greek tokens against 870 pure Greek** — `IΛEWC`, `ATTAMBHΛOV`, `TMΘ`, `δNI`. A run-based test fragments on those, and **mixed is not automatically wrong**: `ONS_169` page 20 prints `BACIΛ` with a Latin B, A, C and I and a Greek lambda, deliberately, because the article is transcribing the coin's lunate letterforms and keeps that distinct from the expanded Βασιλεωσ two lines later. Nothing short of the page separates them — the `ONS_158` lesson once more.
+- **`GREEK` cannot tell half-converted Greek from correct lunate typesetting, and neither can `RAW`.** Counting tokens that mix the two alphabets turns up **508 mixed Latin+Greek tokens against 870 pure Greek** — `IΛEWC`, `ATTAMBHΛOV`, `TMΘ`, `δNI`. A run-based test fragments on those, and **mixed is not automatically wrong.** An article transcribing a coin's lunate letterforms prints `BACIΛ` with a Latin B, A, C and I and a Greek lambda on purpose, and keeps it distinct from the expanded Βασιλεωσ a line or two later; #294 records the worked case. Partially-converted Greek and correct lunate typesetting are the same shape, so nothing short of the page separates them — the lesson that a clean screen is weaker evidence than it looks, once more.
 - **`SCRIPT` is only asked where there is a second encoding.** 55 of the corpus's 266 files have a `<stem>.ou.md`. Its `0` used to read two ways; it no longer does — `rows --only SCRIPT` exits **2** without one, so `survey.py` writes no `script` row for those files rather than a zero, and `survey.py show --unmeasured` names them. The `screen` header still prints `no second encoding` rather than `0 script span(s)`. Same convention as `boundaries` and `words` (#300).
 - **`check-markers` is systematically wrong about an `INLINE` finding near a page boundary, and `locate` can be too.** Both rank pages by the words *around* the candidate, so when the legend sits in a paragraph that spans a page break, they score the page the paragraph *starts* on. `ONS_171`'s four page-72 legends are the worked case: `locate` ranked page 71 first for md line 2700, the file's own `page-start` marker reads `page=72 line=+1` (i.e. the next line), and `check-markers` reports `OFF-BY-1 ... page 72 scored 5, best page 71 scored 16` for the markers written there. All of it is wrong. Page 71 holds no Arabic at all and its text layer ends mid-sentence at "the standard of fineness of"; page 72's holds `given as`, `defined as`, `amiri` and `Ishankhanov`. Only the render settled it. Two cheap checks before believing either tool on one of these: read the two pages' text layers for a phrase that brackets the legend (`page.get_text()`, no render needed), and look at the `rect=` the read gives you — a y of 60 or 92 points is the *top* of a page, which is where a continued paragraph's legend lives. The same report's other two complaints were score noise, `page 72 scored 1, best page 32 scored 2`; the skill already says to check the runner-up when the top score looks weak, and 1-against-2 is as weak as it gets.
 - **The two block sets still leave Georgian, and every script in neither, out of reach.**

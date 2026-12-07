@@ -4433,7 +4433,6 @@ thikanas
 Abhai
 Agathocleia
 Ahir
-AIOAOTOY
 Ambaji
 ANTIOXOY
 Ardamitra
@@ -4456,12 +4455,9 @@ findspot
 Gandaki
 Ghra
 Hariti
-HAIO
 jayadhrasa
-BASIAEDS
 JIVADAMAN
 JJIVIJIN
-KAEOYS
 Jaigarh
 Kachhwahas
 Kanaund
@@ -4474,7 +4470,6 @@ Lalsot
 Macheri
 Madhogarh
 Mahendragarh
-MEFAAOY
 Mitrasen
 Monthang
 Muhd
@@ -4492,13 +4487,11 @@ Sunil
 Talab
 Uptala
 UPTALA
-ZIAEQS
 Aulum
 Eili
 Farukhnagar
 Hamadam
 Murtaza
-NTOY
 Sarup
 Shere
 worldclass
@@ -4518,7 +4511,6 @@ Damaghsada
 Damajada
 Damasena
 Dhiren
-DOPOY
 Falcke
 Farukhabad
 Gadgudha
@@ -8593,16 +8585,12 @@ yamitasa
 Bhanumitasa
 
 # ONS_239 — Zeionises as Successor of Azilises article (Senior)
-APOU
 Baramulla
 Chukhsa
 Chukhsasa
 ISCH
 Jihonika
 Jihonikasa
-SATR
-SATRA
-ZIWNISOU
 
 # ONS_239 — Bilingual Coins of Sulayman: A Samid Amir of Medieval Multan article (Ahmed, Bhandare, Tandon)
 Aaliya

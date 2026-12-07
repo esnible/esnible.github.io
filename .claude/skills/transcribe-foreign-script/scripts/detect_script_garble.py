@@ -470,10 +470,19 @@ def _inline_spans(stripped, settled=frozenset()):
 # Six of the seven end in `-OY`, so an ungated SUFFIX branch keeps them
 # whatever the dictionary says, which is the whole reason the two branches
 # are gated differently rather than together. Retiring the entries is
-# `clean-dictionary`'s defect and not this change's -- deleting the commonest
-# raises 38 fresh `fix-ocr` findings, and a blanket delete is wrong anyway,
-# because an article discussing a blundered legend as letters prints the
-# blundered form on purpose. #305 is the inventory.
+# `clean-dictionary`'s defect and not this change's -- a blanket delete is
+# wrong anyway, because an article discussing a blundered legend as letters
+# prints the blundered form on purpose.
+#
+# #305 was that audit, and it settles the gate question with a measurement
+# rather than with the caution above. Seven was a lower bound: the audit's own
+# screen reaches 173 candidate entries and retires 23. Two of the seven are
+# **`split`** -- printed by the author in the born-digital issues and garble
+# in the scanned ones -- so the entries stay, and the commonest lookalike
+# token in the corpus keeps masking its three garbled occurrences from every
+# screen that decides by looking a word up, permanently and correctly. A
+# contaminated spelling config was the reason to leave SUFFIX ungated; a
+# config that is *right* and still accepts the token is a better one.
 #
 # A third exclusion #294 proposed is deliberately *not* here. Dropping a line
 # whose alphabetic content is mostly uppercase was meant to remove all-caps
@@ -533,19 +542,19 @@ GREEK_ROMAN_RE = re.compile(
 # SUFFIX branch -- which is where the contaminated entries all are -- does not
 # consult this list at all.
 GREEK_KNOWN = frozenset("""
-    AHATA AIOAOTOY AKKI AMIN AMIT AMMAN ANAHIT ANNA ANNAM ANNEX ANNO
-    ANTIOXOY ANTONIO ANZANI ATTEMPT AZAM AZIZ AZOY AZZAMAH AZZOI EMINENT
-    EPITOME EXAMINE HAKIM HAMPI HANA HANNA HAPPY HATAZ HEATON HINZ HOTZ
-    HPAK IAPN IATA IIIII IMAM IMAMAT IMAMATE IMITATION INION INTO ITEM
+    AHATA AKKI AMIN AMIT AMMAN ANAHIT ANNA ANNAM ANNEX ANNO ANTIOXOY
+    ANTONIO ANZANI ATTEMPT AZAM AZIZ AZOY AZZAMAH AZZOI EMINENT EPITOME
+    EXAMINE HAKIM HAMPI HANA HANNA HAPPY HATAZ HEATON HINZ HOTZ HPAK
+    IAPN IATA IIIII IMAM IMAMAT IMAMATE IMITATION INION INTO ITEM
     KAKHETI KAMA KAMAN KANA KANTHA KATE KATO KEPT KHAN KHANATE KOHA
     KONKAN KOTA KOTAH KOTHAI MAATEN MAHA MAIMANAT MAIN MAMOO MANA MATH
     MEAN MEKYI MENT MENTE META MHMT MIAO MIEN MINE MINT MINTEX MINTNAME
     MIYIKA MOKA MONETA MONEY MONK MONO MONON MYTH NAHAPANA NAMAK NAME
-    NANA NANAK NIKE NIKM NIKO NIMAK NOMINA NOMINE NONE NOTE NTOY OHPO
-    OMNI OOOO OPEN OTTOMAN PANA PANIPAT PANNA PATAN PATI PATIKA PATNA
-    PHITHI PHOTO PINT POONA POTIN PYNE TAKKA TAKPO TAKTO TANKA TATTA
-    TAYAKAN TAZA TENTH TEXT TEZEEN TIAN TIME TOKEN TONK TONY TOPO TOZAI
-    TYPE XIAN XIAO XXXXXX YEMEN YIOY YZIT ZAMAN ZENO ZHAO ZOZNO
+    NANA NANAK NIKE NIKM NIKO NIMAK NOMINA NOMINE NONE NOTE OHPO OMNI
+    OOOO OPEN OTTOMAN PANA PANIPAT PANNA PATAN PATI PATIKA PATNA PHITHI
+    PHOTO PINT POONA POTIN PYNE TAKKA TAKPO TAKTO TANKA TATTA TAYAKAN
+    TAZA TENTH TEXT TEZEEN TIAN TIME TOKEN TONK TONY TOPO TOZAI TYPE
+    XIAN XIAO XXXXXX YEMEN YIOY YZIT ZAMAN ZENO ZHAO ZOZNO
 """.split())
 
 

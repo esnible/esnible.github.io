@@ -46,3 +46,31 @@ The full-page Spink adverts — `ONS_237` p27, `ONS_239` p27, `ONS_251` p35 and
 others like them — embed fonts with no usable `ToUnicode` map. Their text
 extracts as a **+31 character shift**: `$0/4*(/` is `CONSIGN`. That is
 decodable, not garble, and re-OCRing the page to recover it is wasted work.
+
+## Symbol-font Greek decodes rather than re-OCRs
+
+The same shape, one font over, and it reaches *legends* rather than adverts.
+Where a born-digital author set a Greek legend in **Symbol**, the text extracts
+as the Latin letters that font's encoding sits on, and our Markdown carries
+them: `BASILEWS SWTHROS DIONUSIOU` is ΒΑΣΙΛΕΩΣ ΣΩΤΗΡΟΣ ΔΙΟΝΥΣΙΟΥ, letter for
+letter, through Symbol's own table (A→Α, S→Σ, W→Ω, U→Υ, Q→Θ, R→Ρ, C→Χ, X→Ξ,
+Y→Ψ, V→ς). Like the Spink shift it is decodable, so **the repair is a table
+lookup and not a render** — and unlike the Spink shift it is invisible, because
+the result is pronounceable Latin that passes for a transliteration.
+
+Measured 2026-12-06 over every PDF in `$ONS_ARCHIVE_DIR`, by font name:
+**three files** carry Latin-text Symbol spans at all. `ONS_232` has 8, every
+one of them a king's titulature (`BASILEWS SWTHROS ZWILOU`,
+`APOLLOFANO[U]`, `STRATWNOS`, `KAI FIL STRATWNOS`); `ONS_239` has 3
+(`SATR]APOU`, `SATRA(POU)`, `ZIWNISOU`, which is ΖΙΩΝΙΣΟΥ, Zeionises);
+`ONS_241`'s 3 are dingbats and decode to nothing. All seven legends decode to
+ordinary Greek, which is what makes the table a decoder rather than a guess.
+
+Two things follow. `ONS_239` line 126 shows the first: one legend, split
+across a Times New Roman italic span the author typed in lookalikes
+(`MANIΓOΛOY YIO[Y`) and a Symbol span they set in Greek (`SATR]APOU
+ZIWNISOU`) — so *within a single legend* two of the three mechanisms in
+`clean-dictionary`'s "Legend garble in capitals" are at work, and only the
+second decodes. And four of #305's 23 word-list removals are Symbol spans:
+`audit_caps_entries.py read ENTRY --fonts` is what names the font, which is why
+that screen opens the PDF at all.

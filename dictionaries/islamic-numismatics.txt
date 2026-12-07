@@ -368,7 +368,6 @@ ETERNUS
 FERITUS
 IPSE
 MAGNUS
-MESERICORDIS
 NISIIPSE
 NOMINE
 NUMUS
@@ -4599,7 +4598,6 @@ Mikael
 missiven
 Munt
 Neuchatel
-NOMIZMATIKA
 Ogullari
 Penningkabinet
 plakaatboek
@@ -4616,7 +4614,6 @@ Tarinas
 Thérése
 Tongeren
 Tzamalis
-XPONIKA
 Yilmaz
 Ellahi
 Mobin
@@ -4654,7 +4651,6 @@ Adal
 Ardaxsir
 Ashrafis
 ATTAMB
-ATTAMBHAOV
 AYLAN
 Azarmig
 Bartonitschek
@@ -4764,7 +4760,6 @@ Université
 vedi
 vilayets
 Visf
-WTHP
 WYHC
 Xusros
 xvarrah
@@ -4773,8 +4768,6 @@ Asstt
 Boran
 Clain
 computerisation
-EPIE
-IAEWC
 inédites
 Loring
 Marmar
@@ -5539,7 +5532,6 @@ Schweikert
 Sehan
 Sternberg
 Tesisindeki
-THAEOOY
 Würselenerstraße
 chch
 couldn
@@ -6378,7 +6370,6 @@ reclosed
 rjhu
 Shabankara's
 Tauros
-TAYPOC
 timekhi
 Watsons
 

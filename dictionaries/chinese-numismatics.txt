@@ -759,7 +759,6 @@ Nagapradipa
 siamoises
 Trimestriel
 # ONS_145 — Vietnam travel; Indo-Greek Telephus article; Ottoman gold article
-BAIIA
 Binh
 Canh
 Caodai
@@ -767,7 +766,6 @@ Clearchus
 Connaissance
 Cuchi
 Durand
-EYEPFETOY
 Faifo
 grecque
 Haivan

@@ -1,0 +1,228 @@
+# Word-list entries already read: verdicts the dictionary audit must stop
+# re-asking.
+#
+# A word list is an allowlist, and the pass that maintains it is the pass that
+# fixes letters. So a legend that pass could not read is a plausible thing for
+# it to have written down as vocabulary -- and once it is in, every screen that
+# decides by looking a word up is blind to that garble corpus-wide. #305 is
+# where that was measured: 23 entries of `dictionaries/` were a Greek legend
+# whose capitals an extraction had read as their Latin lookalikes.
+#
+# Read by `.claude/skills/clean-dictionary/scripts/audit_caps_entries.py`,
+# which is generic and ships with the skills; this table is ONS knowledge and
+# stays on the `docs/` side, exactly as `exceptions.tsv` does. Another corpus
+# starts with no table at all. Extend it as verdicts are reached -- no code
+# change is needed.
+#
+# ## Why a verdict, and not just a removal
+#
+# Three of the seven verdicts say *keep the entry*, and on this defect a wrong
+# removal is worse than the garble it was aimed at: an article discussing a
+# blundered legend prints the blundered form on purpose, and deleting its entry
+# invites the next pass to "correct" what the page shows. The screen holds no
+# state, so without this table every one of those 113 cleared candidates comes
+# back on the next run and is read again.
+#
+# ## Columns
+#
+# entry    the word-list entry, exactly as it is (or was) written there
+# verdict  garble    lookalike garble. Entry removed, and its occurrences
+#                    still need a reading -- `audit_caps_entries.py unmask`
+#                    is that worklist, derived from the Markdown rather than
+#                    stored, so it empties itself as the repairs are made.
+#          fragment  not a word -- a piece of one, split off at punctuation
+#                    by the spelling config. Entry removed.
+#          stale     the lists carry it and the corpus no longer does. It
+#                    masks nothing today and would mask the same garble
+#                    tomorrow. Entry removed, no repair follows.
+#          printed   the source really prints these Latin letters. KEPT.
+#          split     printed in one file and garble in another, so no
+#                    decision about the entry can be right for every
+#                    occurrence. KEPT, and the garble side belongs to the
+#                    screens that read shapes rather than look words up.
+#          deferred  needs the page. KEPT, and the note says which page.
+#          cleared   not a legend at all. KEPT.
+# reading  what the garble is a corruption of, in Greek. Empty where the
+#          verdict does not turn on a reading.
+# note     the evidence, in enough detail to be re-checked without re-reading
+#          the occurrences. A row without one is an error, not a shortcut.
+#
+# ## What the screen does with a row
+#
+# It compares the verdict against the lists and reports the disagreement:
+# PENDING where a removal verdict's entry is still in a list, REMOVED where a
+# keep verdict's entry is gone from all of them. Neither is silently accepted,
+# because both are ways this table and the lists drift apart.
+AFRIKA	cleared		'Afrika' in a cited German or Dutch title
+AHII	cleared		no occurrence left and no reading found, so the keep-when-uncertain rule applies; garble of something, for a general audit
+AIOAOTOY	garble	ΔΙΟΔΟΤΟΥ	'the king's name clearly shown AIOAOTOY', on a page the extraction read off a full-page image; A is Delta here and Lambda elsewhere
+AIRAN	cleared		a Sasanian mint signature, cited beside its neighbours
+ALIUS	printed		a word of the Latin coin legend the article spells out letter by letter ('L as Lambda; U as V'): Latin, printed, and not Greek
+AMIA	cleared		no occurrence left and no reading found, so the keep-when-uncertain rule applies; garble of something, for a general audit
+ANTIOXOY	split	ΑΝΤΙΟΧΟΥ where it is garble	38 occurrences across both halves of the corpus. In the born-digital issues the author typed it: one Times New Roman span mixing Greek Sigma Lambda Omega with the Latin lookalikes, 'BAΣIΛEΩΣ ANTIOXOY', on pages carrying no image. In the two scanned issues it is garble. Keeping the entry is right, and it keeps 3 occurrences invisible to every screen that decides by looking a word up -- those belong to the screens that read shapes
+APOU	garble	ΑΠΟΥ	a SymbolMT span: the Latin letters are the font's encoding of Greek and decode by its own table, with no render and no judgment; the ]ΑΠΟΥ of ΣΑΤΡ]ΑΠΟΥ
+ASDL	cleared		a piece of an e-mail address the extraction split into words
+ATTAMB	deferred	ΑΤΤΑΜΒ	needs the page. 'The name ATTAMB occurs on the reverse'; the same article's ΑΤΤΑΜΒΗΛΟΥ is garble (ATTAMBHAOV, retired here), but this sentence has no surviving Greek beside it
+ATTAMBHAOV	stale	ΑΤΤΑΜΒΗΛΟΥ	no occurrence left; the V is the extraction's reading of the Upsilon, which is why -OV is one of the endings the screen looks for
+AYLAN	cleared		a Sasanian mint signature, cited beside its neighbours
+AZIL	printed	ΑΖΙΛ	'began to cut the name of Azilises, reaching AZIL before realising his mistake' -- a blundered die described letter by letter, and L for Lambda is the author's
+AZOY	split	ΑΖΟΥ where it is garble	14 occurrences. The born-digital author typed 'BAΣIΛEΩΣ BAΣIΛEΩN MEΓAΛOY AZOY' in one Latin span, reaching for Greek only where the shape has no Latin twin; another issue discusses 'a round O in AZOY' against 'a square O', which is letterforms; the issue with no text layer at all has it as garble beside BAZXIAEQS
+AZZAMAH	cleared		MU'AZZAMAH, an Arabic epithet in a transliteration table
+AZZOI	printed	ΑΖΖΟΙ	'the letters develop slightly with the L becoming an I ... so that it reads AZZOI then AZZOIO' -- a named sequence of blundered legends, printed on purpose
+AZZOL	printed	ΑΖΖΟΛ	the first of that sequence, 'a corrupt but unchanging legend AZZOL'
+BACILEI	printed	ΒΑΣΙΛΕΙ	the royal titulature in the author's own Latin capitals, L for Lambda, and argued over as letters: 'the first word BACILEWC is shortened to BACILEI'
+BACILEOC	printed	ΒΑΣΙΛΕΩΣ	'legends beginning with BACILEOC in greek', quoted, in the same Latin-capital convention as the rest of that titulature
+BACILEWC	printed	ΒΑΣΙΛΕΩΣ	the royal titulature in the author's own Latin capitals, L for Lambda, and argued over as letters: 'the first word BACILEWC is shortened to BACILEI'
+BACILEWN	printed	ΒΑΣΙΛΕΩΝ	the royal titulature in the author's own Latin capitals, L for Lambda, and argued over as letters: 'the first word BACILEWC is shortened to BACILEI'
+BACILEYONTOC	printed	ΒΑΣΙΛΕΥΟΝΤΟΣ	the royal titulature in the author's own Latin capitals, L for Lambda, and argued over as letters: 'the first word BACILEWC is shortened to BACILEI'
+BAIIA	garble	ΒΑΣΙΛ	'the prongs of the trident bisect the epithet BAIIA Ef2N' -- one legend split by the trident, with the second half garble as well (Ef2N is ΕΩΝ)
+BASIAEDS	stale	ΒΑΣΙΛΕΩΣ	no occurrence left: the file now carries the legend in Greek, so a transcription pass repaired the text and left the vocabulary behind
+BCINDIA	cleared		a piece of an e-mail address the extraction split into words
+BEFEO	cleared		a journal, institution or catalogue siglum the corpus cites
+BHADRYASA	cleared		an Indic ruler, dynasty or place name
+BHAIDATA	cleared		an Indic ruler, dynasty or place name
+BULMER	cleared		a scholar's surname in a bibliography
+CEDEX	cleared		the French postal marker, in an address
+CENB	cleared		a journal, institution or catalogue siglum the corpus cites
+CIII	cleared		a Roman numeral
+COGOY	printed	ΓΟΓΟΥ	a PH digraph, which no single Greek capital can be read as, in an article arguing over whether the sixth letter is a G; split out as a word in that argument
+CONOB	cleared		the Constantinople mint mark on Byzantine solidi: Latin, and printed in every one of its 21 occurrences
+CRAIN	cleared		a scholar's surname in a bibliography
+CWTHROC	printed	ΣΩΤΗΡΟΣ	the same author's Latin, with R for Rho -- an extraction reads Rho as a P
+CXXIII	cleared		a Roman numeral
+DAMASKOS	printed	ΔΑΜΑΣΚΟΣ	'the full mint name in Greek (DAMASKOS)' -- D, K and S are the author's
+DASAKA	cleared		an Indic ruler, dynasty or place name
+DIKAIOV	printed	ΔΙΚΑΙΟΥ	'the third line in garbled Greek is impossible to identify ... however it may represent DIKAIOV' -- D for Delta is the author's
+DIODOTI	cleared		'DIODOTI I and II', a Latin plural quoted from a French catalogue
+DIODOTIDS	cleared		the dynasty, in English
+DOPOY	stale	-ΔΩΡΟΥ	no occurrence left; a Greek genitive ending, and the legend it came from is no longer in the text
+DRANGIANA	cleared		a place name, an ancient province
+EDIE	cleared		part of a catalogue number (ED1E6) whose digits an extraction read as letters: a glyph defect and another screen's, not a legend
+EDIFI	cleared		the other half of that catalogue number
+EPIE	stale	ΕΡΓΕ	no occurrence left; a piece of the same legend as IAEWC, and the file now carries it in Greek
+ETERNUS	printed		a word of the Latin coin legend the article spells out letter by letter ('L as Lambda; U as V'): Latin, printed, and not Greek
+EYEPFETOY	garble	ΕΥΕΡΓΕΤΟΥ	beside AYTOKPATOPOI, which no word list carries, on a scanned page; F is Gamma
+FEIL	cleared		a scholar's surname in a bibliography
+FERITUS	printed		a word of the Latin coin legend the article spells out letter by letter ('L as Lambda; U as V'): Latin, printed, and not Greek
+FERPICLOZ	cleared		a place name in a member's address
+GENEVE	cleared		a place name in an address or imprint
+GLASSE	cleared		a scholar's surname in a bibliography
+GNCKR	cleared		a Sasanian mint signature, cited beside its neighbours -- 'the ephemeral mint GNCKR (Ganjak?)'
+GORODETS	cleared		a place name, in the title of a Russian excavation report
+HAIO	stale	ΗΛΙΟ	no occurrence left: the file now carries the legend in Greek, so a transcription pass repaired the text and left the vocabulary behind
+HAMMINKELN	cleared		a place name in a member's address
+HINZ	cleared		a scholar's surname in a bibliography
+HPAK	deferred	ΗΡΑΚ	needs the page. Two occurrences read as the author's own rendering of a monogram ('a cruciform monogram stamp reading HPAK', 'abbreviated to HPAK') and a third is a bare ATX heading in another issue, which is not that. The PDF's own text layer is a second reading of the same scan and agrees with ours, so it settles nothing
+IAEWC	stale	ΙΛΕΩΣ	no occurrence left; the tail of ΒΑΣΙΛΕΩΣ, added in the same run as the rest of that legend
+IAPN	cleared		a journal, institution or catalogue siglum the corpus cites
+ICANAS	cleared		a journal, institution or catalogue siglum the corpus cites
+ICOMON	cleared		a journal, institution or catalogue siglum the corpus cites
+INCC	cleared		a journal, institution or catalogue siglum the corpus cites
+INDRADA	cleared		an Indic ruler, dynasty or place name
+INDRAKA	cleared		an Indic ruler, dynasty or place name
+IPSE	printed		a word of the Latin coin legend the article spells out letter by letter ('L as Lambda; U as V'): Latin, printed, and not Greek
+ISCH	cleared		the author's own catalogue, cited 234 times in 26 files
+ISMEO	cleared		a journal, institution or catalogue siglum the corpus cites
+IXXVII	cleared		a Roman numeral an extraction damaged; it covers a lower-case occurrence
+JAIH	cleared		a journal, institution or catalogue siglum the corpus cites
+JAOS	cleared		a journal, institution or catalogue siglum the corpus cites
+JIVADAMAN	cleared		an Indic ruler, dynasty or place name
+JJIVIJIN	cleared		no occurrence left and no reading found, so the keep-when-uncertain rule applies; garble of something, for a general audit
+JVRM	cleared		a journal, institution or catalogue siglum the corpus cites
+KAEOYS	stale	ΚΛΕΟΥΣ	no occurrence left: the file now carries the legend in Greek, so a transcription pass repaired the text and left the vocabulary behind
+KHAWA	cleared		no occurrence left and no reading found, so the keep-when-uncertain rule applies; garble of something, for a general audit
+KOHA	cleared		a Brahmi legend the article reads as KOTA or KOHA/PA
+KOTHAI	cleared		'the legend KUTTUVAN KOTHAI in Tamil and in Tamil-Brahmi script'
+LEAHY	cleared		a scholar's surname in a bibliography
+LXXVII	cleared		a Roman numeral
+MAATEN	cleared		Dutch 'maaten' in a cited title
+MAGNUS	printed		a word of the Latin coin legend the article spells out letter by letter ('L as Lambda; U as V'): Latin, printed, and not Greek
+MAHASRAVA	cleared		an Indic ruler, dynasty or place name
+MAHMUT	cleared		a Turkish given name
+MAMOO	cleared		MAMOO KHAIL, a place named in a campaign medal's legend
+MARDATES	cleared		the ruler's name that countermark names
+MEDOC	cleared		the MEDOC Mamluk listserv
+MEFAAOY	garble	ΜΕΓΑΛΟΥ	22 occurrences in 6 scanned issues, every span sitting on a full-page image, and the legends beside it are garble too (BASIAEnN, ItiTHPOZ). F is Gamma, which is why a lookalike letter set without F cannot see these lines
+MEGGITT	cleared		a scholar's surname in a bibliography
+MEKYI	cleared		a Tibetan mint, with its own section heading and table row
+MESERICORDIS	stale	MISERICORDIS	no occurrence left, and Latin rather than Greek: the same defect one language over, in the same article that spells its legends out letter by letter
+MHMT	cleared		the author's romanisation of the Pahlavi for Muhammad, printed beside a hand-drawn facsimile
+MIATOV	cleared		a scholar's surname in a bibliography; -OV, the ending's own false-positive class
+MIKAVE	cleared		a scholar's surname in a bibliography
+MIYIKA	cleared		a name in a hand-drawn Brahmi list
+MMAJ	cleared		a journal, institution or catalogue siglum the corpus cites; no occurrence left, so it is dead weight rather than a mask
+MONON	cleared		a token legend already read against the page and marked script-ok
+MRAS	cleared		a journal, institution or catalogue siglum the corpus cites
+NAHAPANA	cleared		an Indic ruler, dynasty or place name
+NIKM	cleared		a Byzantine mint abbreviation, cited beside NIKO and NIK
+NIKO	cleared		a Byzantine mint abbreviation, cited beside NIK and NIKM
+NISIIPSE	printed		a word of the Latin coin legend the article spells out letter by letter ('L as Lambda; U as V'): Latin, printed, and not Greek; two words run together, as the legend runs them
+NOMINE	printed		a word of the Latin coin legend the article spells out letter by letter ('L as Lambda; U as V'): Latin, printed, and not Greek
+NOMIZMATIKA	stale	ΝΟΜΙΣΜΑΤΙΚΑ	no occurrence left; the Greek journal title, Z for Sigma
+NOMOS	cleared		NOMOS AG, an auction house in a list of dealers
+NTOY	fragment	(ΑΜΥ)ΝΤΟΥ	the spelling config split (AMY)NTOY at the bracket and the tail was written down as a word; the rest of that sentence's legends are already Greek in our text
+NUMUS	printed		a word of the Latin coin legend the article spells out letter by letter ('L as Lambda; U as V'): Latin, printed, and not Greek
+OHPO	deferred	ΟΗϷΟ	needs the page. Shiva's Bactrian name; another issue writes the same legend 'OSHHO = OSHKO = SIVA' with the author's own S and K and discusses the square form of the O
+ORQAGNOU	printed	ΟΡΘΑΓΝΟΥ	the same name in another author's scheme, Q for Theta and U for Upsilon -- neither is a shape an extraction produces
+ORTHAGNOY	printed	ΟΡΘΑΓΝΟΥ	a TH digraph for the Theta: the author's transliteration, quoted as 'the legend ORTHAGNOY'
+OTANNHC	deferred	ΟΤΑΝΝΗΣ	needs the page. 'around which he read the name OTANNHC' is letterform talk, and another article writes the same name OTANNES with the author's own S
+PASB	cleared		a journal, institution or catalogue siglum the corpus cites
+PATIKA	cleared		an Indic ruler, dynasty or place name
+PHAC	printed	ΦΑΓ	a PH digraph, which no single Greek capital can be read as, in an article arguing over whether the sixth letter is a G
+PHACCOGOY	printed	ΦΑΓΓΟΓΟΥ	a PH digraph, which no single Greek capital can be read as, in an article arguing over whether the sixth letter is a G
+PHACCOROY	printed	ΦΑΓΓΟΡΟΥ	a PH digraph, which no single Greek capital can be read as, in an article arguing over whether the sixth letter is a G
+PHITHI	cleared		a Thai word in a list of coin terms
+PRITHVISENA	cleared		an Indic ruler, dynasty or place name
+PUSKALAVATI	cleared		a place name, a mint city
+PYNE	cleared		a surname, in an article's heading
+PYRSOV	cleared		a scholar's surname in a bibliography; -OV, the ending's own false-positive class
+RADA	cleared		a Brahmi field legend as the author reads it, with the aksaras beside it
+RUDA	cleared		a Brahmi field legend as the author reads it, with the aksaras beside it
+RUJUVULA	cleared		an Indic ruler, dynasty or place name
+SABUMEI	cleared		a scholar's surname in a bibliography
+SAGALA	cleared		a place name, a mint city
+SASA	printed		'The maharaja raja of rajas, the great GONDOPHARES SASA' -- the ruler's name in the author's Latin
+SATR	garble	ΣΑΤΡ	a SymbolMT span: the Latin letters are the font's encoding of Greek and decode by its own table, with no render and no judgment; the ΣΑΤΡ of ΣΑΤΡ]ΑΠΟΥ
+SATRA	garble	ΣΑΤΡΑ	a SymbolMT span: the Latin letters are the font's encoding of Greek and decode by its own table, with no render and no judgment; 'the Greek SATRA(POU) legible'
+SATYADAMAN	cleared		an Indic ruler, dynasty or place name
+SCOWC	cleared		a journal, institution or catalogue siglum the corpus cites
+SCWC	cleared		a journal, institution or catalogue siglum the corpus cites
+SELITRENNOE	cleared		a place name
+SILLITOE	cleared		a scholar's surname in a bibliography
+SIMHASENA	cleared		an Indic ruler, dynasty or place name
+SIMILIS	printed		a word of the Latin coin legend the article spells out letter by letter ('L as Lambda; U as V'): Latin, printed, and not Greek
+SISIRENA	cleared		an Indic ruler, dynasty or place name
+SOCIUS	printed		a word of the Latin coin legend the article spells out letter by letter ('L as Lambda; U as V'): Latin, printed, and not Greek
+STFRN	cleared		no occurrence left and no reading found, so the keep-when-uncertain rule applies; garble of something, for a general audit
+STRATHERN	cleared		a scholar's surname in a bibliography
+TAKAIC	cleared		no occurrence left; a lookalike shape from the same countermark article but no reading found, so it is kept
+TAKPO	cleared		a Tibetan mint, with its own section heading and table row
+TANLES	cleared		the same countermark name, the other way the author spells it
+TANLIS	cleared		the countermark name as the author reads it; L and S are their own
+TATARSTAN	cleared		a place name
+TAYPOC	garble	ΤΑΥΡΟΣ	'the Greek legend TAYPOC (Tauros) above' -- a transliteration printed beside the token says the token itself is the Greek
+TAZA	cleared		a denomination name
+TEZEEN	cleared		a place named in the same campaign medal's legend
+THAEOOY	stale	ΤΗΛΕΦΟΥ	no occurrence left; the king's name, in a section of German bibliography garble
+TISCHNER	cleared		a scholar's surname in a bibliography
+TOZAI	cleared		'THE TOZAI SENPU COIN RUBBINGS', a Japanese title
+TRUKHUNAKA	cleared		an Indic ruler, dynasty or place name
+TUUS	printed		a word of the Latin coin legend the article spells out letter by letter ('L as Lambda; U as V'): Latin, printed, and not Greek
+UMIST	cleared		a journal, institution or catalogue siglum the corpus cites
+UNUS	printed		a word of the Latin coin legend the article spells out letter by letter ('L as Lambda; U as V'): Latin, printed, and not Greek
+UPTALA	cleared		an Indic ruler, dynasty or place name, in a contents line
+VASUMITRA	cleared		an Indic ruler, dynasty or place name
+VICEDOM	cleared		a scholar's surname in a bibliography
+VISNUVARMAN	cleared		an Indic ruler, dynasty or place name
+VISVASENA	cleared		an Indic ruler, dynasty or place name
+VSNL	cleared		a piece of an e-mail address the extraction split into words
+WIRZ	cleared		a scholar's surname in a bibliography
+WTHP	garble	ΩΤΗΡ	inside a legend our own Markdown already carries in Greek -- (Σ)WTHP beside (EV)EPΓE(TOV) -- so the page prints Greek and this is the half that was never converted
+WYHC	cleared		a Sasanian mint signature, cited beside its neighbours; 26 occurrences, always with a regnal year beside it
+XPONIKA	stale	ΧΡΟΝΙΚΑ	no occurrence left; the other half of that journal title
+YASODAMAN	cleared		an Indic ruler, dynasty or place name
+YIOY	deferred	ΥΙΟΥ	needs the page. 'It may read TANLIS YIOY', beside TANLIS, which is the author's own Latin -- but ΥΙΟΥ has no spelling that is not also its own lookalike, so the Markdown cannot decide it
+YZIT	cleared		the author's romanisation of a Pahlavi legend, printed beside the facsimile it reads
+ZIAEQS	stale	ΣΙΛΕΩΣ	no occurrence left; ΒΑΣΙΛΕΩΣ with its first three letters lost, which is why no shape test reaches it
+ZIWNISOU	garble	ΖΙΩΝΙΣΟΥ	a SymbolMT span: the Latin letters are the font's encoding of Greek and decode by its own table, with no render and no judgment
+ZOZNO	cleared		a Sasanian mint abbreviation, glossed in the sentence that uses it

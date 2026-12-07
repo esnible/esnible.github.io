@@ -218,6 +218,40 @@ SCREENS = {
         "rows": ["transcribe-foreign-script/scripts/detect_script_garble.py",
                  "rows", "@stem", "--only", "SCRIPT"],
     },
+    # The only row here whose findings were made *visible* by a repair rather
+    # than found by a test. `clean-dictionary` retires a word-list entry that
+    # was really a legend -- Greek capitals an extraction read as their Latin
+    # lookalikes, written down as vocabulary by the pass that fixes letters --
+    # and the occurrences it had been masking are still garble afterwards.
+    # Merely visible garble, to a spelling checker nobody re-runs on a file
+    # whose letter pass is long done.
+    #
+    # That is what this row is for, and it is `sections` (#299) one step
+    # further on: there the work was invisible because no row counted it, here
+    # it would be invisible because the only thing that knows about it is an
+    # audit of the word lists, which nobody opens while working a file. #305's
+    # pass retired 23 entries and left 32 occurrences in 11 files behind it,
+    # each wanting a transcription or a `glyph-ok`, and `survey.py show --file
+    # <STEM>` said nothing about any of them. A repair that creates work has
+    # to put that work where the next pass will look.
+    #
+    # Markdown-only: no render, no second encoding, seconds corpus-wide. It
+    # exits 2 where the verdict table or the word lists cannot be read, since
+    # without them it cannot tell a retired entry from one that was never
+    # there. A `split` entry's garble side is not counted -- those occurrences
+    # stay masked on purpose and belong to `greek` and `script`, which read
+    # shapes rather than looking words up.
+    #
+    # No `batch`, and four of the first 32 findings are the reason to say so
+    # rather than leave it blank: they are symbol-encoded spans that decode by
+    # a font table and need no page at all, so they look batchable. `batch` is
+    # a fix the screen itself can apply, and this one is forbidden to write to
+    # the corpus -- the repair is `transcribe-foreign-script`'s, under its own
+    # markers. Cheap to read is not the same as safe to apply unread.
+    "unmasked": {
+        "rows": ["clean-dictionary/scripts/audit_caps_entries.py",
+                 "rows", "@stem"],
+    },
 }
 
 
@@ -457,8 +491,8 @@ def cmd_run(args):
 # Content last, and punctuation last of all -- punct_candidates.py --apply is
 # a run-once pass, so the structure should be settled before it is spent.
 ORDER = ["boundaries", "tables", "lists", "headings", "sections", "figures",
-         "legends", "inline", "script", "quotes", "markers", "words",
-         "punctuation"]
+         "legends", "unmasked", "inline", "script", "quotes", "markers",
+         "words", "punctuation"]
 PHASE = {
     # First of all, where it can run: it says a heading, a list item or a
     # byline is sitting inside a paragraph, and the three structure screens
@@ -479,6 +513,10 @@ PHASE = {
     # The worklist the other two are leads towards, and the only one of the
     # three that is in the screen's exit status.
     "legends":     "script -- before markers; no render",
+    # Beside `legends`, because the repair is the same skill's -- a legend to
+    # transcribe -- and unlike every other row here these findings arrive with
+    # the reading already attached, from `docs/dictionary-entries.tsv`.
+    "unmasked":    "script -- before markers; no render; reading known",
     "inline":      "script -- before markers; no render",
     "script":      "script -- before markers; needs a second encoding "
                    "(no row: not asked)",

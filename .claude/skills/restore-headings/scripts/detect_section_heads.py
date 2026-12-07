@@ -837,8 +837,16 @@ def settle(found, md_lines, stem):
     # shape. Same `headings` screen name as `detect_headings.py`: the two are
     # one row of `docs/screens.tsv` and one worklist.
     if exceptions_tsv is not None:
+        # `sections`, not `headings`: that is the `screens.tsv` row this
+        # screen's findings are counted in (`survey.py`'s table), and
+        # `docs/exceptions.tsv` is keyed by the screen name of the row. Read
+        # under `headings` it adjudicated its sibling's rows as well as its
+        # own, and `detect_headings.py` findings are invisible here -- so
+        # every `headings` row came back STALE from this screen the moment one
+        # was written, which is the same collision `head-ok` avoids by making
+        # `page=` the owner mark.
         outstanding, excepted, rows_stale = exceptions_tsv.settle(
-            outstanding, lambda f: f["text"], "headings", stem)
+            outstanding, lambda f: f["text"], "sections", stem)
         settled.extend((f, f"exceptions.tsv {r.verdict}: {r.pattern}")
                        for f, r in excepted)
         stale.extend(f"  STALE   exception {r.where} matches no finding: {r}"
@@ -1253,7 +1261,7 @@ def main():
             if settled and args.cmd == "rows":
                 print(f"# excepted {len(settled)} {stem}")
             continue
-        if not found and not settled and not args.verbose and len(stems) > 1:
+        if not found and not settled and not args.verbose and len(targets) > 1:
             continue
         open_n = report(stem, found, args.verbose, settled)
         corroborated = corrob.get(stem, ()) if args.cmd == "fix" else ()

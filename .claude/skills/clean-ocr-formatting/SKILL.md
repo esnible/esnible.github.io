@@ -527,10 +527,15 @@ The user names a Markdown file, usually under `jons/`. If no path is given, ask 
    `scan` then leaves that finding out and says so (`[1 settled by
    boundary-ok]`), and `fix` never sees it, so the file can be left in a
    state where running the pass again is safe -- which it could not be
-   before. The marker is keyed on text rather than on a line number, so it
-   survives every later pass that moves lines, and it is scoped to the block
-   it sits in, so the same token pair elsewhere in the file is not silently
-   settled with it.
+   before. `rows` counts it into a `# excepted N <stem>` line, so the verdict
+   also reaches `screens.tsv`'s `excepted` column and a count that fell by
+   three can be told from three repairs; until it did, a file whose findings
+   had every one of them been read and rejected was recorded `0 0 0` -- the
+   row a file with no findings gets -- and the render that bought the verdict
+   was invisible to the next pass. The marker is keyed on text rather than
+   on a line number, so it survives every later pass that moves lines, and
+   it is scoped to the block it sits in, so the same token pair elsewhere in
+   the file is not silently settled with it.
 
    Three things worth knowing before writing one:
 

@@ -199,6 +199,19 @@ SCREENS = {
         "rows": ["transcribe-foreign-script/scripts/detect_script_garble.py",
                  "rows", "@stem", "--only", "INLINE"],
     },
+    # The same screen's seventh verdict, and the one defect on that page that
+    # every other verdict misses at once: Greek capitals pdfmd read as their
+    # Latin lookalikes, which come out *pronounceable* and so look like clean
+    # English to a codepoint test, a noise-density test and an anchor test
+    # alike. #294 part 1 reached it in the 55 files with a second encoding by
+    # widening `SCRIPT_BLOCKS`; this row is part 2, the same defect in the
+    # 211 files with nothing to compare against. Like `inline` it reads our own
+    # Markdown, so it is measurable on every file and never exits 2 -- the
+    # reason it is a row beside `script` rather than inside it.
+    "greek": {
+        "rows": ["transcribe-foreign-script/scripts/detect_script_garble.py",
+                 "rows", "@stem", "--only", "GREEK"],
+    },
     # The third screen needing a second encoding, with `boundaries` and
     # `words`, and like them it exits 2 without one.
     "script": {

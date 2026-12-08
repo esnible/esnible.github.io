@@ -156,6 +156,8 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[4]
+sys.path.insert(0, str(ROOT / ".claude" / "skills" / "shared"))
+from mupdf_quiet import quiet            # noqa: E402 -- after the path insert
 TABLE = ROOT / "docs" / "dictionary-entries.tsv"
 # Both cwd-relative, for `shared/mdpath.py`'s reason: an audit is rehearsed by
 # copying the lists and the Markdown somewhere else and running it there.
@@ -341,6 +343,7 @@ def open_archive():
             import fitz as pymupdf
         except ImportError:
             return None, "PyMuPDF is not installed"
+    quiet()   # its diagnostics belong on stderr, not in a row count (#316)
     archive = pathlib.Path(os.environ.get(
         "ONS_ARCHIVE_DIR", "~/personal/src/ons-website/static/archive")
     ).expanduser()

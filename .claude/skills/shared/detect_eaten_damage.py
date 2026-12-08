@@ -109,6 +109,32 @@ Text inside an HTML comment counts as present. A run quoted in an
 recorded in the file, which is what the invariant asks for; reporting it again
 would be asking somebody to re-record it.
 
+## What retires a finding
+
+A screen holds no state, so a run read against the page and **rejected**
+comes back on every later run and the file's row never reaches zero. Two
+answers, and for this screen they are the other way round from the rest of the
+repo:
+
+* **the run really was deleted** -> a `script-removed` marker in the Markdown,
+  with the `page=` and `rect=` it requires, quoting what the text layer held.
+  That is a repair, and it belongs in the file.
+* **the finding is wrong about the page** -> a row in `docs/exceptions.tsv`
+  under the screen name `eaten`, matched against the run's text. **Not** an
+  in-file marker, which is what every other screen here prefers. The
+  reasoning is the corpus rather than the mechanism: there are over a thousand
+  of these, each a rect and a paragraph of why, and the Markdown is read by
+  more than people now -- a file carrying a hundred comment blocks about
+  runs that were never missing is a worse input to the next reader, human or
+  machine, than a table beside it. The run's text is also the **stable** key,
+  because it comes from the PDF text layer, which no later pass rewrites.
+
+Both halves are reported and neither is subtracted: `screen` prints
+`[N excepted: ...]` beside the measured count, `rows` prints
+`# excepted N <stem>` for `survey.py`'s `excepted` column, and a row matching
+nothing is `STALE` on stderr in both modes -- an exception granted to text
+that is no longer there.
+
 ## Tuning it
 
 The three thresholds above -- `MIN_RUN`, `MAX_PROSE`, `MIN_MATCH` -- are the
@@ -131,6 +157,15 @@ except ImportError:                       # pymupdf < 1.24 installed as `fitz`
         import fitz
     except ImportError as exc:
         sys.exit(f"missing dependency: {exc}. Needs PyMuPDF.")
+
+# `survey.py` runs a screen with `python -I`, which drops the script's own
+# directory from `sys.path`, so the import has to name it even from inside
+# `shared/`.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+try:
+    import exceptions as exceptions_tsv
+except ImportError:                       # keep the screen usable if shared/ moves
+    exceptions_tsv = None
 
 # MuPDF writes its own diagnostics -- a dead font, a broken cmap, the very
 # defects this screen reports around -- to **stdout**, and `survey.py` counts
@@ -321,11 +356,18 @@ def page_findings(page, region, rects):
 
 
 def measure(stem, md_override=None):
-    """(page count, [(verdict, page, payload)]) or None if unreachable.
+    """(page count, findings, excepted, stale) or None if unreachable.
 
-    `None`, not an empty list, for the same reason `detect_figures.screen`
-    returns it: "I could not reach my inputs" has to be distinguishable from
-    "I ran and the file is clean" (#300).
+    A finding is `(verdict, page, payload)`. `None`, not an empty list, for the
+    same reason `detect_figures.screen` returns it: "I could not reach my
+    inputs" has to be distinguishable from "I ran and the file is clean"
+    (#300).
+
+    `excepted` is the EATEN findings a `docs/exceptions.tsv` row has already
+    settled, each with the row that settled it; `stale` is the rows that
+    matched nothing. Nothing is subtracted from what was measured -- both are
+    handed back for the caller to print, which is the property that keeps a
+    table of exceptions from buying a clean exit (see `shared/exceptions.py`).
     """
     pdf_path = PDF_DIR / f"{stem}.pdf"
     md_path = (pathlib.Path(md_override) if md_override
@@ -371,17 +413,30 @@ def measure(stem, md_override=None):
         for line in str(noise).splitlines():
             if line.strip():
                 print(f"{stem}: mupdf: {line.strip()}", file=sys.stderr)
-    return npages, found
+
+    # Only the EATEN findings are settleable. The other three verdicts are
+    # pages this screen could not measure rather than claims about them, so
+    # there is nothing in one for a verdict to be about -- and a row that
+    # could switch off UNUSABLE would hide a dead font cmap behind a table.
+    excepted, stale = [], []
+    if exceptions_tsv is not None:
+        eaten = [f for f in found if f[0] == "EATEN"]
+        kept, excepted, stale = exceptions_tsv.settle(
+            eaten, lambda f: f[2][2], "eaten", stem, page=lambda f: f[1])
+        keep = {id(f) for f in kept}
+        found = [f for f in found
+                 if f[0] != "EATEN" or id(f) in keep]
+    return npages, found, excepted, stale
 
 
 def cmd_screen(stems, md_override, verbose):
-    eaten, unreachable = False, 0
+    eaten, unreachable, orphaned = False, 0, False
     for stem in stems:
         got = measure(stem, md_override)
         if got is None:
             unreachable += 1
             continue
-        npages, found = got
+        npages, found, excepted, stale = got
         runs = [f for f in found if f[0] == "EATEN"]
         pages = sorted({f[1] for f in runs})
         unusable = [f for f in found if f[0] == "UNUSABLE"]
@@ -396,11 +451,22 @@ def cmd_screen(stems, md_override, verbose):
             status = "nothing outstanding"
         print(f"{stem}: {npages} page(s) | EATEN {len(runs)} run(s) "
               f"{tokens} tok | UNUSABLE {len(unusable)}  "
-              f"EXCUSED {len(excused)}  UNSLICED {len(unsliced)} -- {status}")
+              f"EXCUSED {len(excused)}  UNSLICED {len(unsliced)} -- {status}"
+              + (exceptions_tsv.summary(excepted) if exceptions_tsv else ""))
         for _v, pno, (n, pr, text, rect) in runs:
             print(f"  {'EATEN':9} p{pno}  {n:>3} tok  prose={pr:.2f}  "
                   f"rect={rect[0]:.0f},{rect[1]:.0f},{rect[2]:.0f},{rect[3]:.0f}"
                   f"  {text[:80]!r}")
+        # In every mode, on stderr: the one failure this mechanism can have
+        # is a row whose text is gone, so the verdict guards nothing and the
+        # page wants re-reading.
+        if stale and exceptions_tsv is not None:
+            exceptions_tsv.report_stale(stale)
+            orphaned = True
+        if verbose:
+            for f, row in excepted:
+                print(f"  {'EXCEPTED':9} p{f[1]}  {f[2][0]:>3} tok  "
+                      f"{row.verdict} {row.where}  {f[2][2][:60]!r}")
         if not verbose:
             continue
         # The three non-findings, under -v, because each is a page this screen
@@ -421,7 +487,10 @@ def cmd_screen(stems, md_override, verbose):
     # file -- the rest of the file was measured -- and it is a report about
     # somebody else's defect (a dead font cmap, a misplaced marker), the way
     # `detect_figures.py` keeps RULED and UNCOVERED out of its own.
-    return 2 if unreachable else (1 if eaten else 0)
+    # A STALE row counts like a finding: it is work -- re-read the page and
+    # either rewrite the row or take it out -- and a file that screened clean
+    # with one standing would be the exceptions table silently rotting.
+    return 2 if unreachable else (1 if eaten or orphaned else 0)
 
 
 def cmd_rows(stems, md_override):
@@ -440,20 +509,30 @@ def cmd_rows(stems, md_override):
     screen's worklist: they are pages it could not measure, and a crop of one
     would answer a question nobody asked. They stay in `screen`.
     """
-    out, unreachable = [], 0
+    out, unreachable, orphaned = [], 0, False
     for stem in stems:
         got = measure(stem, md_override)
         if got is None:
             unreachable += 1
             continue
-        for verdict, pno, payload in got[1]:
+        _npages, found, excepted, stale = got
+        for verdict, pno, payload in found:
             if verdict != "EATEN":
                 continue
             n, _pr, _text, (x0, y0, x1, y1) = payload
             out.append(f"{stem}\tEATEN {n} tok\t{pno}\t"
                        f"@{x0:.0f},{y0:.0f},{x1:.0f},{y1:.0f}")
+        if excepted:
+            # A `#` line: `survey.py` reads it into the `excepted` column and
+            # `crop_sheets.py` drops it, so the worklist stays a worklist and
+            # the count keeps its exceptions on the record rather than
+            # quietly missing them.
+            print(f"# excepted {len(excepted)} {stem}")
+        if stale and exceptions_tsv is not None:
+            exceptions_tsv.report_stale(stale)
+            orphaned = True
     print("\n".join(out))
-    return 2 if unreachable else (1 if out else 0)
+    return 2 if unreachable else (1 if out or orphaned else 0)
 
 
 def main():

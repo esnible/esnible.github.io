@@ -324,6 +324,20 @@ ignore-list. The loader is `.claude/skills/shared/exceptions.py` and is generic:
 the table is ONS knowledge and stays on the `docs/` side, so another corpus
 starts with none. Read the table's own header for the columns.
 
+**One screen inverts that preference, and it is a decision about the corpus
+rather than about the mechanism.** `detect_eaten_damage.py`'s rejected
+findings go in the table even though each is a single site a marker would fit,
+because there are 1,329 of them (#314): a marker apiece would put scores of
+comment blocks into some files, every one of them about text that was *never
+missing*. The `jons/` Markdown is read by machines as well as people now, and
+a file is a better input to the next reader — human or otherwise — with the
+rejections beside it rather than inside it. Two things make the trade cheap
+here: the screen's findings key on the **PDF text layer**, which no later pass
+rewrites, so the pattern cannot drift the way a Markdown-keyed one could; and
+the other half of that screen's vocabulary still writes to the file, because
+`script-removed` records a deletion that really happened and a repair belongs
+in the file it repairs.
+
 Prefer a marker every time one will do — it cannot drift from the text it
 judges. And note what neither mechanism does: **the count is not reduced
 silently.** `screens.tsv` carries an `excepted` column beside `rows`, and

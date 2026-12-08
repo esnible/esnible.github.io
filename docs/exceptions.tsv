@@ -24,6 +24,17 @@
 #                    (a comment inside a pipe table row adds a column; see
 #                    docs/ocr-conventions.md, "Where a marker goes").
 #
+# One screen inverts that preference on purpose, and it is `eaten`
+# (`shared/detect_eaten_damage.py`, #314). A rejected run there is a single
+# site and a marker would fit it, but the screen reports 1,329 of them, each
+# wanting a rect and a paragraph of why -- and the `jons/` Markdown is read by
+# machines now as well as people, so a file carrying scores of comment blocks
+# about text that was never missing is a worse input than a table beside it.
+# Its findings also key on the PDF text layer, which no later pass rewrites,
+# so the pattern here cannot drift the way a Markdown-keyed one could. A run
+# that really WAS deleted is still a marker -- `script-removed` -- because
+# that is a repair and belongs in the file.
+#
 # The three Greek legends of ONS_169 are deliberately NOT here. They are a
 # class, but each already carries a `script-ok` marker naming the page region
 # it transcribes, and `detect_headings.py` now reads those. The marker won.
@@ -55,3 +66,4 @@ ONS_137	variants	file	Rājñaḥ|Kuṇindasa|Amoghabhūtisa|Mahārājasa|Rajnah|
 ONS_137	headings	file	other News|Comments on Previous Articles|Two New Dates on Characene|Drachms of years 4 to 7|Appendix I. Table of Mint|New Varieties of the Arab-Byzantine|Typology|TYPEVm|Some Interesting Kuninda|A New Double Karshapana|Notes on the coins of the Kachwaha	ours	Every section head and article title in this issue is printed bold (the TYPE series plain all-capitals), set apart on its own line -- and this scan's text layer reports bold=0.00 for all of them, so none of the screen's three marks fires and each correct heading reports OVERSET. All 11 read against the renders of pdf pages 1, 4, 7, 10, 11 and the article openings: all 11 are real heads, bold, flush left, on a line of their own. `--bold-noise 1.0` changes nothing, so this is not the noise gate switching bold off -- the layer never tags these lines bold at all. This is the ONS_130-139 hole SKILL.md records: a rehearsed `fix` on a copy deleted 7 of these headings, with the word stream preserved, so the word-stream audit does not catch it. `TYPEVm` is the scan's garble of TYPE VIII, which defeats the capitals test too.
 ONS_137	headings	file	Ed Dobbins|Hodge Mehdi Malek|W. A. Oddy|Dick Nauta, Khartoum|Devendra Handa|Wilfried Pieper|R Dauwe|K W Wiggins	ours	The author's byline, which this issue prints bold on its own line directly under the article title. It is correctly NOT a heading, so the FLAT verdict (set apart on the page, unmarked in the Markdown) is the screen reporting the right encoding. All eight read off the renders of pdf pages 5, 6, 8, 9, 13, 14, 15: each on its own printed line, flush left, bold, no trailing stop, no `by`. The corpus form is `## Title` / blank / byline, as ONS_138 sets the same author (`Dick Nauta, Khartoum.`) and as `K W Wiggins` already stood here. Four are reported today; the pattern covers all eight, since the shape test's reach over them varies. Splitting these out of the titles is what turned 4 FOLDED findings into these.
 ONS_137	headings	page:11	re:^TYPEV$	ours	The scan's reading of TYPE V, already in the Markdown as `#### TYPE V` on this very page (pdf page 11 prints TYPE IV, TYPE V and TYPE VI, all three present), so the LOST verdict is a failed fuzzy match and not a missing head. A `head-ok TYPEV` marker was tried first and is not usable here: head-ok folds out spaces and matches on a prefix, so `TYPEV` also swallowed the neighbouring `TYPE VI` finding on the same page. Anchored regex instead, which matches the garbled subject and nothing else.
+ONS_058	eaten	page:0	Sub,cription	deferred	Not eaten: the masthead's subscription line is in the Markdown at md line 7, garbled past token matching rather than missing. The text layer reads `Annum Sub,cription £3-00; H.Fl. 1S-00; 6-00 dollars` and our side reads `Annual Subscription £3-; HFI.1S- 0: 6-Odol s`, so not one of the seven tokens matches and the run reports as a contiguous deletion at prose 0.29. The whole masthead line is damaged the same way (`Newsletter Editor Eu op: D.H.J.va d Wil`), which is `fix-ocr`'s letters, not a removal: there is nothing here for a `script-removed` marker to record. Blocked on that repair, after which the tokens match and this row goes STALE on its own. The first measured case of the class: a line present but garbled past matching. #314

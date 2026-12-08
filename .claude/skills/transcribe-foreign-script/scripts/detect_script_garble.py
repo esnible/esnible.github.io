@@ -167,8 +167,28 @@ OCR_COMMENT_RE = re.compile(r"<!--\s*OCR:.*?-->")
 # written in because garble is strictly worse than a flagged reading. Garble
 # is unsearchable and tells the next reader nothing; a marked reading is both
 # searchable and visibly provisional.
+# `removed` is the one marker here that is not about text in the file. It
+# records a run this toolchain *deleted* -- garble nobody could read, standing
+# where the scan has artwork rather than words. It has to be in this screen's
+# vocabulary even though it retires nothing, because
+# deleting garble deletes the trigger: without the marker the file screens
+# clean forever after and the deletion is unrecoverable (#314).
+#
+# It is the only marker this screen *requires* `page=` and `rect=` on. Every
+# other marker here is anchored on a line of the Markdown, and the line is
+# still there to be read; a removal marker's subject is gone, so the rect is
+# the only remaining record of where it stood. The rect is also load-bearing
+# elsewhere: `detect_figures.marked_pages()` treats a rectless marker as
+# covering its whole page, which is what let eleven rectless photo markers
+# switch the pixel screen off across three pages of a ruled catalogue whose
+# legend row and numeral column had been eaten (#314). A removal marker must
+# not inherit that.
 MARKER_RE = re.compile(
-    r"<!--\s*script-(ok|deferred|guess|unchecked)\b(?:[^>]*?reason=(.*?))?\s*-->")
+    r"<!--\s*script-(ok|deferred|guess|unchecked|removed)\b"
+    r"(?:[^>]*?reason=(.*?))?\s*-->")
+# What a `script-removed` has to carry, checked against the marker's own text.
+REMOVED_PAGE_RE = re.compile(r"\bpage=\d+\b")
+REMOVED_RECT_RE = re.compile(r"\brect=[0-9.,+-]+")
 
 MIN_CHARS = 2  # shorter runs are lone stray glyphs -- fix-ocr's job (delete), not a transcription job
 
@@ -854,8 +874,12 @@ def _strip_fenced(lines):
 def find_candidates(lines):
     """Return (comment_candidates, raw_candidates, latin_candidates,
     caret_candidates, inline_candidates, greek_candidates, resolved,
-    deferred, guessed, unchecked) as lists/sets of 0-based line indices, each
-    with a reason string."""
+    deferred, guessed, unchecked, removed, removed_bad) as lists/sets of
+    0-based line indices, each with a reason string.
+
+    `removed` and `removed_bad` split the `script-removed` markers by whether
+    they carry the `page=` and `rect=` the marker requires; see MARKER_RE.
+    Neither retires a line -- see the loop below."""
     comment_candidates, raw_candidates = [], []
     latin_pre = []   # noisy lines, before the gloss-window test below
     caret_pre = []   # caret clusters, likewise
@@ -863,6 +887,7 @@ def find_candidates(lines):
     greek_pre = []   # lookalike spans, before the precedence below
     content = []     # (index, stripped) for every non-blank, non-marker line
     resolved, deferred, guessed, unchecked = set(), set(), set(), set()
+    removed, removed_bad = set(), set()
     marker_bucket = {"ok": resolved, "deferred": deferred, "guess": guessed,
                      "unchecked": unchecked}
     prev_content_idx = None
@@ -884,6 +909,20 @@ def find_candidates(lines):
                 table_block = []
             continue
         m = MARKER_RE.search(line)
+        if m and m.group(1) == "removed":
+            # A removal marker retires nothing. The text it excuses is not in
+            # the file, so the only line it could reach -- `prev_content_idx`,
+            # or the table block above it -- is somebody else's content, and
+            # silencing that is how a removal marker would hide a second
+            # defect behind the first. It is counted, reported, and read by
+            # `detect_figures.py` and `detect_eaten_damage.py`; it is never
+            # in `handled`.
+            text = m.group(0)
+            ok = (REMOVED_PAGE_RE.search(text) and REMOVED_RECT_RE.search(text))
+            (removed if ok else removed_bad).add(i)
+            if not MARKER_RE.sub("", stripped).strip():
+                continue            # a marker on its own line is not content
+            m = None                # written inline: screen the line as usual
         if m and MARKER_RE.sub("", stripped).strip():
             # An inline marker -- a reading written into a prose line, with
             # its marker right after it -- marks its own line. The line is
@@ -1016,7 +1055,7 @@ def find_candidates(lines):
                         if i not in greek_owned]
     return (comment_candidates, raw_candidates, latin_c, caret_c,
             inline_candidates, greek_candidates, resolved, deferred, guessed,
-            unchecked)
+            unchecked, removed, removed_bad)
 
 
 def cmd_screen(args):
@@ -1028,7 +1067,8 @@ def cmd_screen(args):
             continue
         lines = md_path.read_text(encoding="utf-8").splitlines()
         (comment_c, raw_c, latin_c, caret_c, inline_c, greek_c,
-         resolved, deferred, guessed, unchecked) = find_candidates(lines)
+         resolved, deferred, guessed, unchecked, removed,
+         removed_bad) = find_candidates(lines)
         script_raw = None if args.no_script else script_candidates(stem, lines)
         has_second = script_raw is not None
         # A line any Markdown-side verdict already owns is not a SCRIPT
@@ -1078,7 +1118,12 @@ def cmd_screen(args):
         # been through none of that: it is a word crop read in passing, and
         # leaving it out of the exit status would make "a later pass will
         # confirm it" a hope rather than a worklist entry.
-        n_open = len(open_comment) + len(open_raw) + len(unchecked)
+        # A `script-removed` missing its `page=`/`rect=` is outstanding work,
+        # not a settled verdict: it is the one marker whose subject is gone,
+        # so an unanchored one records a deletion nobody can go back and
+        # check, and a rectless one blankets its page in `detect_figures.py`.
+        n_open = (len(open_comment) + len(open_raw) + len(unchecked)
+                  + len(removed_bad))
         if n_open:
             needs_attention = True
         status = "nothing outstanding" if not n_open else f"{n_open} to review"
@@ -1100,7 +1145,8 @@ def cmd_screen(args):
         print(
             f"{stem}: {len(comment_c)} flagged comment(s), {len(raw_c)} raw run(s){leads} | "
             f"RESOLVED {len(resolved)}  GUESSED {len(guessed)}  "
-            f"UNCHECKED {len(unchecked)}  DEFERRED {len(deferred)} -- {status}"
+            f"UNCHECKED {len(unchecked)}  DEFERRED {len(deferred)}  "
+            f"REMOVED {len(removed) + len(removed_bad)} -- {status}"
         )
         # GUESSED lines are content-added-but-unverified -- surface them every
         # run, not just under -v, so a "plausible guess" doesn't quietly
@@ -1109,6 +1155,9 @@ def cmd_screen(args):
             print(f"  GUESS    md line {i + 1}: {lines[i].strip()[:100]!r}")
         for i in sorted(unchecked):
             print(f"  UNCHECKED md line {i + 1}: {lines[i].strip()[:100]!r}")
+        for i in sorted(removed_bad):
+            print(f"  REMOVED  md line {i + 1}: {_removed_why(lines[i])} -- "
+                  f"{lines[i].strip()[:80]!r}")
         for i, why in open_comment:
             print(f"  COMMENT  md line {i + 1}: {why!r}")
         for i, why in open_raw:
@@ -1124,6 +1173,14 @@ def cmd_screen(args):
         for i, why in open_script:
             print(f"  SCRIPT   md line {i + 1}: {why!r}")
     sys.exit(1 if needs_attention else 0)
+
+
+def _removed_why(line):
+    """Which half of a `script-removed` marker's anchor is missing."""
+    missing = [name for name, rx in (("page=", REMOVED_PAGE_RE),
+                                     ("rect=", REMOVED_RECT_RE))
+               if not rx.search(line)]
+    return "script-removed with no " + " and no ".join(missing)
 
 
 def cmd_rows(args):
@@ -1168,7 +1225,8 @@ def cmd_rows(args):
             continue
         lines = md_path.read_text(encoding="utf-8").splitlines()
         (comment_c, raw_c, latin_c, caret_c, inline_c, greek_c,
-         resolved, deferred, guessed, unchecked) = find_candidates(lines)
+         resolved, deferred, guessed, unchecked, removed,
+         removed_bad) = find_candidates(lines)
         handled = resolved | deferred | guessed | unchecked
         # GREEK is out of this set on purpose; see the note in `cmd_screen`.
         taken = {i for i, _ in raw_c + latin_c + caret_c + inline_c}
@@ -1183,7 +1241,11 @@ def cmd_rows(args):
             work = ([("RAW", i, why) for i, why in open_raw]
                     + [("COMMENT", i, why) for i, why in open_com]
                     + [("UNCHECKED", i, lines[i].strip()[:100])
-                       for i in sorted(unchecked)])
+                       for i in sorted(unchecked)]
+                    # In `n_open` above, so in the rows too, or `screens.tsv`
+                    # and the screen disagree about the same file.
+                    + [("REMOVED", i, _removed_why(lines[i]))
+                       for i in sorted(removed_bad)])
             for label, i, why in sorted(work, key=lambda r: (r[1], r[0])):
                 rows.append(f"{stem}\t{label} line {i + 1}\t{why.strip('. ')}")
             # A finding a marker has already answered, on the two heading

@@ -4702,7 +4702,6 @@ levends
 Levendstruck
 Lewend
 loewenthaler
-managqir
 manqir
 marbuta
 Maydin
@@ -4721,7 +4720,6 @@ Naprstek
 nasruru
 Nodelman
 overdate
-Ozden
 Özden
 Paksoy
 Parthes
@@ -4730,7 +4728,6 @@ Privatbesitz
 Profugi
 pzwt
 Qabas
-Qansih
 Qansûh
 Qawain
 Rhomdhane

@@ -103,6 +103,25 @@ TABLE_LABELS = frozenset({"table", "append_table", "cross_table"})
 # before it reads as a derail. `MO .ARG .PRO .CON ......` and `* * * * * * * *` are the
 # page, not the model; `. ` x36 and ` *` x36 are the model.
 DEVICE_CHARS = frozenset(". *-_\u00b7\u2026\t\n")
+
+
+def is_device(unit):
+    r"""Is this repeating unit a device the page prints, rather than the model looping?
+
+    Read through the Markdown escape first. Half of a device's characters are also
+    Markdown delimiters, so pdfmd writes the page's rule of asterisks as `\*` -- and a
+    `\` is not in DEVICE_CHARS, so the escape alone used to defeat this test and hold a
+    printed ornament to repeat_min instead of device_min. 7 of the first 36 findings the
+    corpus run reported were that one character.
+
+    The backslash is dropped and what it escapes is kept, which is the opposite of
+    `detect_lost_boundaries.py`'s `inside_open_run` -- that one counts delimiters, so it
+    drops the pair; this one asks what the page prints, which is the escaped character.
+    So `\X` is still not a device, and neither is a run of bare backslashes, which is
+    why an emptied unit answers no rather than vacuously yes.
+    """
+    bare = unit.replace("\\", "")
+    return bool(bare) and set(bare) <= DEVICE_CHARS
 BLOCK_HEAD_RE = re.compile(
     r"<BLOCK>([a-zA-Z_]+)(?:<LEVEL\d*>)?(?:\[([^\]]*)\])?(?:<LEVEL\d*>)?<FORK>")
 BLOCK_LABEL_RE = re.compile(r"<BLOCK>([a-zA-Z_]+)")
@@ -232,7 +251,8 @@ def degenerate_blocks(text, repeat_min, device_min):
     repeating units would otherwise have to: in the corpus as measured, 295 of 315 repeat
     runs sit inside table blocks and are empty cells, and the rest sit in prose. A unit of
     nothing but DEVICE_CHARS has to clear device_min instead of repeat_min, because a short
-    row of dots or asterisks is typography rather than damage.
+    row of dots or asterisks is typography rather than damage -- see `is_device`, which
+    reads through pdfmd's Markdown escapes before deciding.
     """
     repeat_re = re.compile(r"(.{1,12}?)\1{%d,}" % (min(repeat_min, device_min) - 1), re.S)
     heads = list(BLOCK_HEAD_RE.finditer(text))
@@ -245,7 +265,7 @@ def degenerate_blocks(text, repeat_min, device_min):
         for r in repeat_re.finditer(body):
             unit = r.group(1)
             cycles = len(r.group(0)) // len(unit)
-            if cycles < (device_min if set(unit) <= DEVICE_CHARS else repeat_min):
+            if cycles < (device_min if is_device(unit) else repeat_min):
                 continue
             out.append(Finding(page, m.group(1), m.group(2) or "", unit, cycles))
     return out

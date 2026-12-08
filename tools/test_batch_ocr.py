@@ -121,6 +121,14 @@ def main():
     ck("a brace run x18", len(scan(block("  }" * 18))), 1)
     ck("every device char is punctuation or space",
        sorted(c for c in DEVICE_CHARS if c.isalnum()), [])
+
+    # pdfmd escapes the asterisk the page prints, and a `\` is in no device. Before
+    # `is_device` read through the escape, `\*` x8 was held to repeat_min and 7 of the
+    # corpus run's first 36 findings were this ornament rather than a derail.
+    ck("an escaped ornament rule x8 is still the page", len(scan(block("\\*" * 8))), 0)
+    ck("but an escaped ornament x25 is still a derail", len(scan(block("\\*" * 25))), 1)
+    ck("the escape does not make any letter a device", len(scan(block("\\X" * 8))), 1)
+    ck("a run of bare backslashes is not a device", len(scan(block("\\" * 8))), 1)
     found = scan("<PAGE>" + block("ok") + "<PAGE>" + block("क." * 19))
     ck("names the page and the block", [(f.page, f.label, f.cycles) for f in found],
        [(2, "text", 19)])

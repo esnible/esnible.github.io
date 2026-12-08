@@ -252,6 +252,26 @@ SCREENS = {
         "rows": ["clean-dictionary/scripts/audit_caps_entries.py",
                  "rows", "@stem"],
     },
+    # The one screen here that compares the two sides of a file. Every other
+    # row reads the Markdown, or the scan's pixels, or a second OCR of the
+    # same scan -- and a *deletion* is invisible from any one side alone: it
+    # removes the Markdown trigger, it leaves the pixels alone, and the second
+    # encoding is only had for 35 files. This row is runs of the PDF's own
+    # text layer that the Markdown's region for that page no longer holds
+    # (#314).
+    #
+    # It needs the archive, so it exits 2 without one. It does not rasterise
+    # anything -- the text layer is already there to be read -- so it costs
+    # seconds a file rather than the minutes the five rendering screens spend,
+    # and it is cheap to keep current.
+    #
+    # No `batch`, and it could never have one: the repair is a reading of the
+    # page, written back under a `script-removed` marker with the rect the row
+    # carries. What the row buys is the inventory, which was the expensive
+    # half -- 1,025 runs in 183 files that nothing in this table counted.
+    "eaten": {
+        "rows": ["shared/detect_eaten_damage.py", "rows", "@stem"],
+    },
 }
 
 

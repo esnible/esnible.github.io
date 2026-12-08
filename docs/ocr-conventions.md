@@ -271,6 +271,7 @@ Write it in the file where the verdict is about **one site**:
 | `glyph-ok`, `source-typo` | `detect_marker_noise.py`, `detect_confused_glyphs.py`, `detect_word_disagreements.py` |
 | `boundary-ok before\|after` | `detect_lost_boundaries.py` |
 | `script-ok`, `script-guess`, `script-deferred` | `detect_script_garble.py`, and `detect_figures.py` and `detect_headings.py` read them too |
+| `script-removed page=N rect=…` | `detect_script_garble.py` counts it `REMOVED`; `detect_figures.py` and `detect_eaten_damage.py` read it |
 | `head-ok` | `detect_headings.py`, `detect_section_heads.py` |
 
 `head-ok` is the newest and splits by whether it carries a page:
@@ -287,6 +288,22 @@ anchored on a line of the Markdown. The two share the name and the `headings`
 row, and that is how each knows which markers are its own; several heads to one
 marker, separated by `|`. The text is the head **as the screen prints it** —
 the scan's `BACIA`, not our `ΒΑΣΙΛ` — because that is what the finding is about.
+
+`script-removed` is the odd one in the table, and the only marker here that
+**must** carry `page=` and `rect=`. Every other marker records a verdict about
+text that is still in the file, so the line it sits on is the record. This one
+records a run a pass **deleted** — strokes `pdfmd` read as words where the scan
+has none, the inscription on a photographed object appended to a neighbouring
+paragraph (`jons/ONS_109.md:194`). Its subject is gone, so the rect is all that
+is left to render again, and a reader who thinks the deletion was wrong has
+nothing else to go on. The rect is load-bearing a second way:
+`detect_figures.marked_pages()` reads a **rectless** marker as covering its
+whole page, and eleven rectless photo markers blanketing `ONS_150` pages 14-16
+is how a three-page eaten catalogue went unreported (#314). A removal marker
+must not inherit that, so `detect_script_garble.py screen` reports one without
+both fields as outstanding work. It retires no line: the garble it excuses is
+not in the file, so it has no finding to settle and must not silence the
+content beside it.
 
 A marker that matches no finding is reported `STALE`, on stderr, in every mode
 including `fix`. That is the one way this fails: the text it excused is gone, so
@@ -306,6 +323,20 @@ with a verdict vocabulary (`ours`, `unfixable`, `deferred`) rather than a flat
 ignore-list. The loader is `.claude/skills/shared/exceptions.py` and is generic:
 the table is ONS knowledge and stays on the `docs/` side, so another corpus
 starts with none. Read the table's own header for the columns.
+
+**One screen inverts that preference, and it is a decision about the corpus
+rather than about the mechanism.** `detect_eaten_damage.py`'s rejected
+findings go in the table even though each is a single site a marker would fit,
+because there are over a thousand of them (#314): a marker apiece would put scores of
+comment blocks into some files, every one of them about text that was *never
+missing*. The `jons/` Markdown is read by machines as well as people now, and
+a file is a better input to the next reader — human or otherwise — with the
+rejections beside it rather than inside it. Two things make the trade cheap
+here: the screen's findings key on the **PDF text layer**, which no later pass
+rewrites, so the pattern cannot drift the way a Markdown-keyed one could; and
+the other half of that screen's vocabulary still writes to the file, because
+`script-removed` records a deletion that really happened and a repair belongs
+in the file it repairs.
 
 Prefer a marker every time one will do — it cannot drift from the text it
 judges. And note what neither mechanism does: **the count is not reduced

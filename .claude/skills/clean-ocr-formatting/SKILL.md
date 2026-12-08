@@ -549,6 +549,30 @@ The user names a Markdown file, usually under `jons/`. If no path is given, ask 
      failure this mechanism can have, and it covers both mistakes: the
      standalone-comment slip above, and a later edit that changes the
      junction so the verdict needs re-reading.
+   - **A third thing orphans a marker, and it is not a mistake at all: the
+     second encoding being rebuilt under it.** The marker is keyed on *our*
+     text, which is the right choice for surviving a pass that moves lines --
+     but the finding it settles is keyed on the other encoding, and that file
+     is regenerated whenever its `.part`s are re-OCR'd. A verdict written
+     against one OCR of a page can wake up with nothing to settle, and the
+     file then fails its own screen with the Markdown untouched.
+
+     ONS_137 carried two of these. Both rejected a finding on printed p.12
+     (`shown|Peculiar`, `coin|Small`) as a forced wrap at the column measure,
+     both were measured into `screens.tsv` as `boundaries 0 0 3`, and both
+     were already `STALE` in the commit that added them -- the pass had been
+     run against the pre-remediation `.ou.md`, and by the time it was
+     committed that page had been re-OCR'd and the two findings were gone.
+     A third re-OCR, the one that fixed the page's runaway `\text {  $` loop
+     (issue #309), left them gone.
+
+     Read it as corroboration rather than as a loss: the verdict said there
+     is no block boundary here, and the two later encodings agree by not
+     claiming one. So the repair is to **delete the marker** -- there is
+     nothing left for it to suppress, and keeping it means `scan` never exits
+     0 again -- and to re-measure, which takes `excepted` down with it. Put
+     the reading in the commit message, where it stays findable; do not
+     reword the marker to match, because there is no finding to match.
    - **There is no `boundary-deferred`.** A finding nobody could settle
      belongs on the report, which is where it already is. The marker is for a
      verdict, not for an attempt.

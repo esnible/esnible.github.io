@@ -161,7 +161,7 @@ This site currently contains the journals, without images, rendered as text.
 | [Newsletter No. 120](/jons/ONS_120.html)   |                    |          |
 | [Newsletter No. 121](/jons/ONS_121.html)   |                    |          |
 | **1990**             | **2015**           |          |
-| [Occasional Paper 23](/jons/OP_023.html)  | [Journal Vol. 222](/jons/ONS_222.html) |          |
+| [Occasional Paper 24](/jons/OP_024.html)  | [Journal Vol. 222](/jons/ONS_222.html) |          |
 | [Information Sheet 27](/jons/IS_027.html) | [Journal Vol. 223](/jons/ONS_223.html) |          |
 | [Information Sheet 28](/jons/IS_028.html) | [Journal Vol. 224](/jons/ONS_224.html) |          |
 | [Newsletter No. 122](/jons/ONS_122.html)   | [Journal Vol. 225](/jons/ONS_225.html) |          |

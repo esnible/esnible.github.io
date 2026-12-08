@@ -327,7 +327,7 @@ starts with none. Read the table's own header for the columns.
 **One screen inverts that preference, and it is a decision about the corpus
 rather than about the mechanism.** `detect_eaten_damage.py`'s rejected
 findings go in the table even though each is a single site a marker would fit,
-because there are 1,329 of them (#314): a marker apiece would put scores of
+because there are over a thousand of them (#314): a marker apiece would put scores of
 comment blocks into some files, every one of them about text that was *never
 missing*. The `jons/` Markdown is read by machines as well as people now, and
 a file is a better input to the next reader — human or otherwise — with the

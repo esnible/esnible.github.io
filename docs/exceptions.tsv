@@ -26,7 +26,7 @@
 #
 # One screen inverts that preference on purpose, and it is `eaten`
 # (`shared/detect_eaten_damage.py`, #314). A rejected run there is a single
-# site and a marker would fit it, but the screen reports 1,329 of them, each
+# site and a marker would fit it, but the screen reports over a thousand, each
 # wanting a rect and a paragraph of why -- and the `jons/` Markdown is read by
 # machines now as well as people, so a file carrying scores of comment blocks
 # about text that was never missing is a worse input than a table beside it.

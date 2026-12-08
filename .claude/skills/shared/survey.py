@@ -268,7 +268,7 @@ SCREENS = {
     # No `batch`, and it could never have one: the repair is a reading of the
     # page, written back under a `script-removed` marker with the rect the row
     # carries. What the row buys is the inventory, which was the expensive
-    # half -- 1,329 runs in 196 files that nothing in this table counted.
+    # half -- 1,025 runs in 183 files that nothing in this table counted.
     "eaten": {
         "rows": ["shared/detect_eaten_damage.py", "rows", "@stem"],
     },

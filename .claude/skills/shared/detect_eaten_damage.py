@@ -44,14 +44,24 @@ further filters, both of which cost findings on purpose:
   test is a substring test against the region with every non-alphanumeric
   squeezed out.
 
-## The match-rate floor, and why it is not a prose floor
+## Two floors, and why neither is a prose floor
 
 A page whose font cmap is dead has a text layer of pure mojibake, and the
 first such page met produced a 658-token "finding": nothing was ever there on
-that side to lose. Under ~15% of a page's tokens appearing in the region means
-this screen cannot say anything about the page -- the text layer is
-unreadable, or a `page-start` marker has put the page in the wrong place --
-and it reports `UNUSABLE`, never `EATEN`.
+that side to lose. Two independent tests catch that, and it takes both:
+
+* **control bytes.** A dead cmap emits C0/C1 controls by the hundred, and
+  this is the one test that compares nothing -- measured corpus-wide, such a
+  page scores 0.36-0.55 and a page with a working cmap scores 0.00, with
+  nothing in between (32 pages of 5,564 over the threshold). It runs first,
+  because a comparison can be fooled: `norm`'s NFKC fold maps `²` to `2`, and
+  on one mojibake page that was enough bytes matching by luck to carry it
+  over the match rate below and offer 19 findings about text that never
+  existed.
+* **the match rate.** Under ~15% of a page's tokens appearing in the region
+  means this screen cannot say anything about the page -- an unreadable text
+  layer the controls test did not catch, or a `page-start` marker that has
+  put the page in the wrong place.
 
 A *prose* floor on the page would be the obvious guard and is the wrong one:
 it suppresses a ruled coin catalogue -- pages of `date | numerals | catalogue
@@ -63,7 +73,7 @@ from an unreadable one; prose-fraction belongs on the run.
 The two pull against each other, so both want keeping as fixtures: loosening
 the match-rate floor lets the mojibake page back in, and adding a page-level
 prose floor silences the catalogue. `docs/skill-list.md` names the files
-(#314).
+(#314), along with what a read of 30 findings measured about the rest.
 
 ## Page slicing is the weak point
 
@@ -137,8 +147,9 @@ that is no longer there.
 
 ## Tuning it
 
-The three thresholds above -- `MIN_RUN`, `MAX_PROSE`, `MIN_MATCH` -- are the
-screen, and a change to any of them wants checking against known-bad pages
+The four thresholds above -- `MIN_RUN`, `MAX_PROSE`, `MIN_MATCH`, `MAX_CTRL`
+-- are the screen, and a change to any of them wants checking against
+known-bad pages
 rather than against the corpus total, which moves for good and bad reasons at
 once. The pages that settled each of them, and the one file deliberately left
 unrepaired so that a known-bad reading stays available to tune against, are
@@ -149,6 +160,7 @@ import os
 import pathlib
 import re
 import sys
+import unicodedata
 
 try:
     import pymupdf as fitz
@@ -206,15 +218,46 @@ PAD_LINES = 6        # see "Page slicing is the weak point" above
 MIN_RUN = 6          # shorter is word-level repair, not a deletion
 MAX_PROSE = 0.30     # a run above this reads as text, not as eaten structure
 MIN_MATCH = 0.15     # below this the page is UNUSABLE, never EATEN
+MAX_CTRL = 0.10      # ... and so is a text layer this full of control bytes
+
+# C0 and C1 control characters, tabs and newlines excepted. A dead font cmap
+# emits them by the hundred, and they are the one mark of mojibake that does
+# not depend on comparing anything: measured over this corpus, a page with a
+# dead cmap scores 0.36-0.55 and every page with a working one scores 0.00,
+# with nothing in between. 32 pages of 5,564 are over the threshold.
+CTRL_CHARS = (set(range(0x00, 0x09)) | {0x0b, 0x0c}
+              | set(range(0x0e, 0x20)) | set(range(0x80, 0xa0)))
 
 
 def norm(token):
-    """A token reduced to what the two OCRs can be expected to agree on."""
-    return "".join(WORD_RE.findall(token)).lower()
+    """A token reduced to what the two OCRs can be expected to agree on.
+
+    NFKC first, and it is the single largest false-positive fix this screen
+    has had. A PDF text layer stores Arabic as **presentation forms**
+    (U+FExx, the contextual shapes) while a transcription writes ordinary
+    Arabic letters, so without the fold not one token of an Arabic legend can
+    ever match its own correct transcription and every such legend reports as
+    a deletion. Measured: the fold retires 223 of 1,328 runs (17%) with no
+    page ever being opened, and takes the corpus's then-worst file from 91
+    runs to 1. It is the same arithmetic for CJK fullwidth forms and Latin
+    ligatures.
+
+    `WORD_RE.findall` joins what is left, so a compatibility decomposition
+    that expands to several words (the Arabic ligature characters do) still
+    comes back as one token rather than silently becoming several.
+    """
+    return "".join(WORD_RE.findall(unicodedata.normalize("NFKC", token))).lower()
 
 
 def squash(text):
-    return SQUASH_RE.sub("", text.lower())
+    return SQUASH_RE.sub("", unicodedata.normalize("NFKC", text).lower())
+
+
+def ctrl_share(text):
+    """Fraction of a page's non-space characters that are control bytes."""
+    chars = [c for c in text if not c.isspace()]
+    return (sum(1 for c in chars if ord(c) in CTRL_CHARS) / len(chars)
+            if chars else 0.0)
 
 
 def prose_fraction(run):
@@ -296,10 +339,19 @@ def page_findings(page, region, rects):
     """(verdict, runs, match rate) for one page.
 
     `runs` is [(token count, prose fraction, text, rect)]; empty unless the
-    verdict is EATEN. A rect in `rects` excuses the tokens inside it; a `None`
+    verdict is EATEN. The third value is why, in one short field, for the
+    report to print. A rect in `rects` excuses the tokens inside it; a `None`
     in `rects` excuses the page, and the caller handles that before calling.
     """
     tokens, squashed = region
+    # The dead-cmap test comes first, and it is deliberately *not* a
+    # comparison: a page of mojibake cannot be judged by how much of it the
+    # Markdown holds, because the fold in `norm` will make a few of its
+    # bytes match by luck -- one such page crossed MIN_MATCH on `²` folding
+    # to `2` and offered 19 findings about text that was never there.
+    ctrl = ctrl_share(page.get_text())
+    if ctrl > MAX_CTRL:
+        return "UNUSABLE", [], f"ctrl={ctrl:.2f}"
     stream = []           # (normalised, raw, box, accounted-for)
     for x0, y0, x1, y1, word, *_ in page.get_text("words"):
         n = norm(word)
@@ -314,16 +366,16 @@ def page_findings(page, region, rects):
         stream.append((n, word, (x0, y0, x1, y1),
                        covered or (bool(n) and n in tokens)))
     if not stream:
-        return "EMPTY", [], 0.0
+        return "EMPTY", [], "no text"
     # The denominator is the tokens this screen was allowed to ask about: a
     # page whose figure rect is excused must not score as unmatched for it.
     asked = [t for t in stream
              if t[0] and not any(inside(r, t[2]) for r in rects if r)]
     if not asked:
-        return "EXCUSED", [], 0.0
+        return "EXCUSED", [], "every token excused by a rect"
     rate = sum(1 for t in asked if t[3]) / len(asked)
     if rate < MIN_MATCH:
-        return "UNUSABLE", [], rate
+        return "UNUSABLE", [], f"match={rate:.2f}"
 
     runs, run = [], []
 
@@ -352,7 +404,7 @@ def page_findings(page, region, rects):
         else:
             run.append(token)
     close(run)
-    return ("EATEN" if runs else "CLEAN"), runs, rate
+    return ("EATEN" if runs else "CLEAN"), runs, f"match={rate:.2f}"
 
 
 def measure(stem, md_override=None):
@@ -399,11 +451,11 @@ def measure(stem, md_override=None):
             if pno not in regions:
                 found.append(("UNSLICED", pno, None))
                 continue
-            verdict, runs, rate = page_findings(doc[pno], regions[pno], rects)
+            verdict, runs, why = page_findings(doc[pno], regions[pno], rects)
             if verdict == "EATEN":
                 found.extend(("EATEN", pno, r) for r in runs)
             elif verdict in ("UNUSABLE", "EXCUSED"):
-                found.append((verdict, pno, rate))
+                found.append((verdict, pno, why))
         npages = doc.page_count
     try:
         noise = fitz.TOOLS.mupdf_warnings(reset=True)
@@ -471,10 +523,14 @@ def cmd_screen(stems, md_override, verbose):
             continue
         # The three non-findings, under -v, because each is a page this screen
         # did *not* measure and a bare count of them reads as a measurement.
-        for _v, pno, rate in unusable:
-            print(f"  {'UNUSABLE':9} p{pno}  match={rate:.2f} -- the text layer "
-                  "and this page's region barely overlap: a broken cmap, or a "
-                  "page-start marker in the wrong place")
+        for _v, pno, why in unusable:
+            print(f"  {'UNUSABLE':9} p{pno}  {why} -- "
+                  + ("this page's text layer is mojibake: the font cmap is "
+                     "dead, so there was never anything here to lose"
+                     if why.startswith("ctrl")
+                     else "the text layer and this page's region barely "
+                          "overlap: a page-start marker in the wrong place, "
+                          "or a text layer nobody can read"))
         for _v, pno, _x in excused:
             print(f"  {'EXCUSED':9} p{pno}  a rectless script-removed/"
                   "script-deferred/table-deferred marker covers the whole page")

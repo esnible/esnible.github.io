@@ -713,6 +713,16 @@ def main():
         return 1 if stale else 0
 
     if args.mode == "rows":
+        # A `boundary-ok` rejection is a verdict, not a repair, and
+        # `screens.tsv` has a column for exactly that distinction. Without
+        # this line a file whose findings were all read and rejected is
+        # recorded `0 0 0` -- the same row a file with no findings gets -- so
+        # the render that reached the verdict is invisible to the next pass,
+        # and a count that fell by three cannot be told from three repairs.
+        # `survey.py`'s `EXCEPTED_RE` is what reads it; comment lines are not
+        # counted as findings.
+        if settled:
+            print(f"# excepted {len(settled)} {stem}")
         for f in shown:
             print(f"{stem}\t{f['class']}\t{f['line']}\t{f['after']}")
         return 1 if shown or stale else 0

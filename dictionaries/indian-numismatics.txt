@@ -3593,6 +3593,7 @@ Xerafins
 
 # ONS_137 — Kuninda copper coins (Chakkar hoard); double karshapana; Bahmanid tanka; Kachwaha Jaipur; George Thomas / Jhajjar
 Amoghabhutisa
+Amoghabhūtisa
 Annandale
 Appa
 Bahu
@@ -3615,11 +3616,12 @@ kahavanas
 kahavanu
 Kahavanu
 Kunindasa
+Kuṇindasa
 Kurmarupi
 Mahadji
 Mahamahopadhaya
 mahara
-Mahardajasa
+Mahārājasa
 Mandoti
 Mewat
 Mihir
@@ -3631,6 +3633,7 @@ Pathoda
 Pieper's
 Prayal
 Rajnah
+Rājñaḥ
 Rayputana
 Rewari
 Sahibabad

@@ -4676,9 +4676,12 @@ Farrukhan
 Fato
 Francklin
 Frangais
+Ghûri
 Goussous
 Gewerbe
 Gewichte
+Güleç
+Günay
 Hackens
 Hegelplatz
 Hibri
@@ -4699,7 +4702,6 @@ levends
 Levendstruck
 Lewend
 loewenthaler
-managqir
 manqir
 marbuta
 Maydin
@@ -4718,7 +4720,7 @@ Naprstek
 nasruru
 Nodelman
 overdate
-Ozden
+Özden
 Paksoy
 Parthes
 Pracht
@@ -4726,7 +4728,7 @@ Privatbesitz
 Profugi
 pzwt
 Qabas
-Qansih
+Qansûh
 Qawain
 Rhomdhane
 ricco
@@ -4760,6 +4762,7 @@ Université
 vedi
 vilayets
 Visf
+WTHP
 WYHC
 Xusros
 xvarrah

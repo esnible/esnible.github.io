@@ -14,6 +14,15 @@ These look at the rendered PDF page rather than (or alongside) the Markdown, cat
 
 - **detect-missing-figures** — Finds maps, graphs, drawings, coin photographs, and plates on a source-PDF page that the Markdown has no `figure` (or `script-*` / `table-*`) marker for. `pdfmd` either drops a drawing without a trace or OCRs its labels into garbage text; because it works from the rendered page, this skill catches what no Markdown-side screen can see. A `figure-unchecked` marker, left by another skill's pass when it had the render open and saw a figure it was not there to work, is reported as a `FLAGGED` page and never suppresses `MISSING`.
 - **detect-missing-tables** — Finds bordered tables in the source PDF that `pdfmd` flattened into interleaved prose, leaving the Markdown with no table where one belongs, and can optionally rebuild the table from the existing OCR layer and insert it at the right place. The flattened result reads as garble but is not letter-level OCR damage, so `fix-ocr` must not be pointed at it.
+- **`shared/detect_eaten_damage.py`** — Not a skill but a screen no skill could own, because it is the only one that compares the **two sides** of a file: runs of a page's PDF text layer that the Markdown's region for that page no longer holds. Every other screen reads one side, and a *deletion* is invisible from either alone — it removes the Markdown trigger `detect_script_garble.py` keys on, it leaves the pixels untouched, and `detect_figures.py`'s `page_ink()` erases every text-layer word box before clustering, so wherever the OCR laid word boxes over hand-drawn artwork the strokes go with them (#314). A finding is a **contiguous** run of unmatched tokens: an isolated miss is `coms` → `coins` and `fix-ocr`'s business, a run of 26 is a column somebody deleted. The repair is `transcribe-foreign-script`'s, under a `script-removed` marker quoting what the text layer held — see `docs/ocr-conventions.md`.
+
+  Measured corpus-wide: **1,329 runs in 196 files**, 13,793 tokens, the `eaten` row of `docs/screens.tsv`. It opens the PDF but rasterises nothing, so the whole corpus costs about 70 seconds and the row is cheap to keep current. The worst files are catalogue-heavy issues of the same shape as the worked example in #314 — `ONS_224` 91 runs, `ONS_210` 67, `ONS_238` 57, `ONS_212` 44. `ONS_177` and `ONS_197` are refused with exit 2: they carry no `page-start` markers (their PDFs have no text layer at all, so `page_markers.py` never marked them), and with nothing to slice there is no region to compare a page against.
+
+  **The three thresholds, and the pages that settled them.** `MIN_MATCH` is a floor on how much of a page's text layer the region holds at all: `ONS_165` p17 is a dead font cmap whose whole text layer is mojibake, and it produced a 658-token "finding" about text that was never there — under 15%, the page is reported `UNUSABLE` and never `EATEN`, which also catches a `page-start` marker that put a page in the wrong place (27 pages corpus-wide). A *prose* floor on the page is the guard that suggests itself and is wrong: it silences `ONS_150` pages 14-16, a drachm catalogue that is legitimately almost prose-free and matches its dates and catalogue numbers perfectly well. The two fixtures pull in opposite directions and both want keeping. `MAX_PROSE` is the same test where it does work, on the run. The letter-spacing guard is the third: a text layer reading `t h i r t e e n t h  c e n t u r i e s ,` against a Markdown that correctly has `thirteenth centuries` is the largest false class in the corpus — 83 runs and 682 tokens in `ONS_101` alone with the test defeated — and joining the run into one word is not enough, because the run spans a word boundary. The test is a substring test against the region squashed of every non-alphanumeric, and it takes that file to **2 runs, 13 tokens**.
+
+  **`ONS_150` is deliberately left unrepaired.** It is the known-bad file: p15 holds a 26-token run at prose 0.00 with a `script-deferred` marker nearby whose prose claims to cover "every table below" on pages 14-16 and whose mechanical scope is one line. Repair it and there is no page with known-bad output left to tune a threshold against. A separate pass owns it.
+
+  **Page slicing is the weak point, and the slack is deliberate.** 1,599 of the corpus's 4,732 `page-start` markers (34%) carry a `word=` or `line=` sub-line offset. The screen honours neither and pads each page's region by six lines at both ends instead — more than `safe_line()`'s ±5 displacement, more than the one line a `word=` offset can split. The cost is sensitivity at the seams: a run deleted within six lines of a page boundary can match the neighbour's text and go unreported, which is a false negative and never a finding filed against the wrong page. Honouring the offsets exactly would buy sharper attribution between two adjacent pages and nothing else, since the comparison is a token *set*. Measured: padding costs 98 runs of 1,427 (7%) and *recovers* 7 pages that were scoring `UNUSABLE` purely because their slice was off. 430 pages have no `page-start` marker of their own — a boundary `page_markers.py` skipped rather than guessed at — and are reported `UNSLICED` rather than measured against a neighbour's text.
 - **flag-unruled-catalogs** — Distinguishes an isolated foreign-script legend (fine for `transcribe-foreign-script` to handle one line at a time) from a sustained, whitespace-aligned catalog table with no ruled borders, which no skill can safely process automatically. It exists to prevent a costly mistake: blindly running transcription Tier 2 over dozens of catalog rows that are really one table.
 
 ## Repair skills
@@ -89,7 +98,17 @@ outstanding screens in it.
    order first; nothing below is meaningful if the text is interleaved), then
    `detect-missing-tables` / `restructure-flattened-md`, `restore-headings`,
    `restore-lists`, `detect-missing-figures`.
-2. **Script** — `transcribe-foreign-script`. Its `rows` command is the
+2. **Eaten damage** — `shared/detect_eaten_damage.py screen <STEM>`. It wants
+   the structural work above already done, because a table somebody rebuilds
+   from the text layer stops being eaten, and it wants the `page-start`
+   markers, which are what it slices the Markdown by. It goes *before* the
+   script pass because that is where its findings are repaired: each
+   surviving run is read off the page and written back under a
+   `script-removed` marker with the rect the row carries, so the inventory is
+   worth having in hand before the renders start. The `eaten` row of
+   `docs/screens.tsv`; exit **2** where the archive or the markers are
+   missing, like `boundaries` and `words` (#300).
+3. **Script** — `transcribe-foreign-script`. Its `rows` command is the
    `legends`, `inline`, `greek` and `script` rows of `docs/screens.tsv`,
    selected with `--only`. `legends` is the screen's own worklist and the one
    to read first: `RAW` + `COMMENT` + `UNCHECKED`, exactly what its exit
@@ -99,12 +118,12 @@ outstanding screens in it.
    and a file that could not be asked has no row — `survey.py show
    --unmeasured` lists them. `legends`, `inline` and `greek` read our own
    Markdown and are measurable on every file.
-3. **Content** — `clean-ocr-formatting`, then `fix-ocr`: letters, then
+4. **Content** — `clean-ocr-formatting`, then `fix-ocr`: letters, then
    markers, then punctuation. Where the file has a `<stem>.ou.md`, run
    `detect_word_disagreements.py` with the letters: it proposes a reading for
    each finding, so it is worth having in hand before the eye read rather
    than after it.
-4. **Re-measure** — `survey.py run <STEM> --refresh`. Structural work moves
+5. **Re-measure** — `survey.py run <STEM> --refresh`. Structural work moves
    line numbers and exposes findings that were not visible before.
 
 ### Why that order, from ONS_162

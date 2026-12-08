@@ -4676,9 +4676,12 @@ Farrukhan
 Fato
 Francklin
 Frangais
+Ghûri
 Goussous
 Gewerbe
 Gewichte
+Güleç
+Günay
 Hackens
 Hegelplatz
 Hibri
@@ -4719,6 +4722,7 @@ nasruru
 Nodelman
 overdate
 Ozden
+Özden
 Paksoy
 Parthes
 Pracht
@@ -4727,6 +4731,7 @@ Profugi
 pzwt
 Qabas
 Qansih
+Qansûh
 Qawain
 Rhomdhane
 ricco

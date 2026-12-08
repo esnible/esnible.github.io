@@ -145,6 +145,37 @@ Both halves are reported and neither is subtracted: `screen` prints
 nothing is `STALE` on stderr in both modes -- an exception granted to text
 that is no longer there.
 
+## Why the artwork class is not separable from the PDF's images
+
+About a sixth of this screen's findings are the OCR making words out of a
+halftone photograph, a coin plate or a hand-lettered legend facsimile: real
+tokens in the text layer, correctly absent from the Markdown. The obvious
+cheap test is geometric -- ask PyMuPDF whether a run's rect falls inside an
+embedded image that is *not* the full-page scan, which costs no rasterising.
+**It does not work on this corpus, and the measurement is recorded here so
+that nobody builds it twice.** Over the 470 pages that carry a run:
+
+* 390 hold exactly one image, and it is the page scan (area fraction 1.00, or
+  a shade over where the scan overhangs the trim). A photograph on such a page
+  is ink *inside* that one image and has no bbox of its own.
+* 24 hold no image at all.
+* the rest hold hundreds to thousands of sub-1% tiles -- 10,368 on one page --
+  which are halftone cells and glyph bitmaps, not figures.
+
+The area-fraction histogram over those pages is `{0.0: 95286, 0.1: 21,
+0.5: 1, 1.0: 380}`. The figure-sized middle of the distribution is **empty**,
+so there is no cutoff to look for: containment against what is actually there
+retires 2 runs of 955, and one of those two is a 10-token run overlapping a
+tile 1.3% of the page -- coincidence, not artwork. Localising a photograph
+inside a page scan means reading pixels, which is `detect_figures.py`'s job
+and `crop_sheets.py`'s cost.
+
+What must **not** be done instead is excusing a page because it carries a
+`figure` marker. See "What excuses a page" above: a rectless marker blanketing
+its page is the defect this screen was built to catch, and the motivating case
+in #314 has rectless `figure` markers on the very pages whose catalogue was
+eaten.
+
 ## Tuning it
 
 The four thresholds above -- `MIN_RUN`, `MAX_PROSE`, `MIN_MATCH`, `MAX_CTRL`

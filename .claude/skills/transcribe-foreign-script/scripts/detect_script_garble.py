@@ -91,6 +91,13 @@ except ImportError:  # pragma: no cover -- keep render usable if shared/ moves
 # *stdout*, where `survey.py` counts it as one more finding (#316).
 # Display off; the buffer is re-emitted on stderr, where it belongs.
 from mupdf_quiet import quiet            # noqa: E402 -- after the path insert
+# The second witness for `check-markers`: `page-start` boundaries, written by
+# word-level alignment and already in 261 of the files. Optional, because a
+# checkout without them still screens for everything else.
+try:
+    import page_markers                 # noqa: E402 -- after the path insert
+except SystemExit:                      # it exits on a missing PyMuPDF
+    page_markers = None
 quiet()
 
 # ONS_ARCHIVE_DIR overrides the default checkout-relative path -- set it when
@@ -1344,15 +1351,52 @@ PAGE_MARKER_RE = re.compile(
 def cmd_check_markers(args):
     """Check that each `page=N` marker sits next to text found on PDF page N.
 
-    Scores pages by distinctive words (5+ letters) from the marker line and a
-    few lines around it, counting only words that occur on at most
-    --max-pages pages so boilerplate doesn't vote. Verdicts:
-      ok        page N scores at least as well as any other page
-      OFF-BY-1  page N-1 beats page N -- the marker was written 1-based or
-                from the printed folio
-      MISMATCH  some other page wins
-      RANGE     N is past the last page (certainly not 0-based)
-      weak      too little matching text to judge either way
+    **Two witnesses, because one is not enough.** The first is the word
+    score: pages ranked by distinctive words (5+ letters) from the marker
+    line and a few lines around it, counting only words that occur on at most
+    --max-pages pages so boilerplate doesn't vote. Working #307's corpus half
+    measured how good that is on its own, and the answer is 81%: of 289
+    repairs it asked for, **56 were wrong**. It is a bag of words, so it
+    misreads a page that is mostly artwork (ONS_123's monogram tables), a
+    text-poor page, and a page whose body quotes the words of the caption.
+
+    The second witness is in the file already. `page_markers.py` wrote a
+    `<!-- page-start page=N -->` at every page boundary in 261 files by
+    aligning the Markdown against the PDF text layer word by word, so the
+    page a line came from can be read off its own file for nothing. Where the
+    two agree the repair is mechanical; where they disagree this says so and
+    names no target, which is exactly the set that needs somebody to look.
+
+    Verdicts:
+      ok           both witnesses are content with page N
+      OFF-BY-1     both say N-1: the marker was written 1-based or from the
+                   printed folio, and N-1 is the repair
+      DISPUTED     the words say N-1, the boundaries say otherwise -- render
+                   the page and decide; do not sweep it
+      UNWITNESSED  the words say N-1 and nothing corroborates: the file has no
+                   boundaries, or the boundary admits both pages
+      BOUNDARY     the words are content and the boundaries are not. Reported
+                   as a lead and kept out of the exit status: it is new
+                   signal, nobody has yet looked at a sample of it, and an
+                   uncalibrated verdict must not fail somebody's pass
+      MISMATCH     some other page wins (a larger defect; out of #307's scope)
+      RANGE        N is past the last page -- certainly not 0-based
+      weak         too little matching text for the words to judge
+
+    A boundary is the stronger witness, never an infallible one: ONS_122:199
+    sits in the window for page 5 and its figure really is on page 6. That is
+    why DISPUTED reports and refuses to name a target.
+
+    **The two witnesses share one blind spot, so OFF-BY-1 is not a licence to
+    sweep either.** A plate at the top of page N is referred to by text that
+    ends page N-1, and the marker goes with the text: the words score N-1
+    because that is where the prose is, and the boundary says N-1 for the same
+    reason. Both are then wrong together. On this corpus that is *every*
+    surviving OFF-BY-1 -- 3 of them, each rendered: OP_026:150 is the worked
+    case, where page 1 holds the GROUP B type descriptions and the "plate of
+    six photographs" the marker names is on page 2, where the marker already
+    pointed. The pair's worth is the 306 demands it stopped making, not a
+    verdict you can apply unseen.
     """
     stems = args.stems or sorted(p.stem for p in MD_DIR.glob("*.md"))
     counts = {}
@@ -1361,37 +1405,79 @@ def cmd_check_markers(args):
         pdf_path, md_path = resolve(stem)
         if not pdf_path.exists() or not md_path.exists():
             continue
-        lines = md_path.read_text(encoding="utf-8").splitlines()
-        marks = [(i, m.group(1), int(m.group(2)))
-                 for i, line in enumerate(lines) for m in PAGE_MARKER_RE.finditer(line)]
+        text = md_path.read_text(encoding="utf-8")
+        lines = text.splitlines()
+        marks = [(i, m.start(), m.group(1), int(m.group(2)))
+                 for i, line in enumerate(lines)
+                 for m in PAGE_MARKER_RE.finditer(line)]
         if not marks:
             continue
+        starts = ([] if args.no_boundaries or page_markers is None
+                  else page_markers.boundaries(text))
         doc = fitz.open(pdf_path)
         texts = [page.get_text().lower() for page in doc]
-        for i, kind, n in marks:
+        for i, col, kind, n in marks:
             words = _distinctive_words(lines, i, window=args.window)
             words = {w for w in words
                      if 0 < sum(w in t for t in texts) <= args.max_pages}
             scores = [sum(w in t for w in words) for t in texts]
+            top = max(scores) if scores else 0
+            ties = [p for p, s in enumerate(scores) if s == top]
+
+            # Witness one: the words.
             if n >= len(texts):
-                verdict = "RANGE"
+                said = "RANGE"
+            elif top < args.min_hits:
+                said = "weak"
+            elif scores[n] >= top:
+                said = "ok"
+            elif n >= 1 and scores[n - 1] == top:
+                said = "OFF-BY-1"
             else:
-                top = max(scores)
-                if top < args.min_hits:
-                    verdict = "weak"
-                elif scores[n] >= top:
-                    verdict = "ok"
-                elif n >= 1 and scores[n - 1] == top:
-                    verdict = "OFF-BY-1"
+                said = "MISMATCH"
+
+            # Witness two: the file's own page-start boundaries.
+            win = page_markers.window(starts, i + 1, col) if starts else None
+            lo = hi = None
+            if win is not None:
+                lo, hi = win
+                hi = len(texts) - 1 if hi is None else hi
+            keeps_n = win is not None and lo <= n <= hi
+            keeps_target = win is not None and 0 <= n - 1 and lo <= n - 1 <= hi
+
+            verdict, target = said, None
+            if said == "OFF-BY-1":
+                if win is None or (keeps_n and keeps_target):
+                    verdict = "UNWITNESSED"      # one witness, or a window
+                elif keeps_target:               # that admits both pages
+                    target = n - 1               # both witnesses agree
                 else:
-                    verdict = "MISMATCH"
+                    verdict = "DISPUTED"
+            elif said == "RANGE":
+                target = n - 1 if keeps_target else None
+            elif said in ("ok", "weak") and win is not None and not keeps_n:
+                verdict = "BOUNDARY"
+
             counts[verdict] = counts.get(verdict, 0) + 1
-            if verdict in ("OFF-BY-1", "MISMATCH", "RANGE") or (args.verbose and verdict == "weak"):
-                flagged = flagged or verdict != "weak"
-                best = max(range(len(texts)), key=lambda p: scores[p])
+            loud = ("OFF-BY-1", "DISPUTED", "UNWITNESSED", "MISMATCH", "RANGE")
+            if verdict in loud or verdict == "BOUNDARY" or (
+                    args.verbose and verdict == "weak"):
+                flagged = flagged or verdict in loud
                 here = scores[n] if n < len(texts) else "-"
-                print(f"{verdict:8} {stem}:{i + 1}  {kind} page={n}  "
-                      f"(page {n} scored {here}, best page {best} scored {scores[best]})")
+                # The target, never `max(scores)`: that is the *first* index
+                # attaining the top score, so a tie names a page nowhere near
+                # the marker (IS_004:260 would print 3 for a marker whose
+                # OFF-BY-1 verdict is about page 5). The tie set is printed
+                # instead, because a tie is what makes the verdict weak.
+                where = ", ".join(str(p) for p in ties[:4])
+                if len(ties) > 4:
+                    where += ", ..."
+                said_win = f"[{lo},{hi}]" if win is not None else "none"
+                print(f"{verdict:11} {stem}:{i + 1}  {kind} page={n} -> "
+                      f"{target if target is not None else '?'}  "
+                      f"(scored {here}; top {top} on "
+                      f"{'pages' if len(ties) > 1 else 'page'} {where}; "
+                      f"page-start {said_win})")
     print("summary: " + "  ".join(f"{k} {v}" for k, v in sorted(counts.items())))
     sys.exit(1 if flagged else 0)
 
@@ -1566,6 +1652,10 @@ def main():
     p.add_argument("--max-pages", type=int, default=3, help="ignore words found on more PDF pages than this")
     p.add_argument("--min-hits", type=int, default=2, help="best page needs this many hits to judge")
     p.add_argument("-v", "--verbose", action="store_true", help="also list weak (unjudgeable) markers")
+    p.add_argument("--no-boundaries", action="store_true",
+                   help="judge on the word score alone, ignoring page-start "
+                        "markers; every OFF-BY-1 then reports as UNWITNESSED, "
+                        "which is what a one-witness verdict is")
     p.set_defaults(func=cmd_check_markers)
 
     p = sub.add_parser("stoplist",

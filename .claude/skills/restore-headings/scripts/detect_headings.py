@@ -89,6 +89,11 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "shared"))
 # already overrides it, and a rehearsal wants the real scans read against a
 # copy of the Markdown. Only the Markdown side moves.
 from mdpath import resolve                 # noqa: E402 -- after the path insert
+# MuPDF writes a dead font, a broken cmap or a bad stream length to
+# *stdout*, where `survey.py` counts it as one more finding (#316).
+# Display off; the buffer is re-emitted on stderr, where it belongs.
+from mupdf_quiet import quiet            # noqa: E402 -- after the path insert
+quiet()
 try:
     import exceptions as exceptions_tsv
 except ImportError:  # pragma: no cover -- keep the screen usable if shared/ moves

@@ -87,6 +87,12 @@ try:
 except ImportError:  # pragma: no cover -- keep render usable if shared/ moves
     render_budget = None
 
+# MuPDF writes a dead font, a broken cmap or a bad stream length to
+# *stdout*, where `survey.py` counts it as one more finding (#316).
+# Display off; the buffer is re-emitted on stderr, where it belongs.
+from mupdf_quiet import quiet            # noqa: E402 -- after the path insert
+quiet()
+
 # ONS_ARCHIVE_DIR overrides the default checkout-relative path -- set it when
 # the ons-website PDFs live somewhere else on this machine (they come from
 # the private esnible/ons-website repo, not this one, so the path varies).

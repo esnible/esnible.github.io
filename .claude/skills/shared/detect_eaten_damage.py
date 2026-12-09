@@ -217,11 +217,12 @@ except ImportError:                       # keep the screen usable if shared/ mo
 # measured 3 where the screen reports 2. Display off, and whatever MuPDF
 # accumulated is re-emitted on stderr once per file, where a diagnostic
 # belongs and where `survey.py` reads it only to explain a refusal.
-try:
-    fitz.TOOLS.mupdf_display_errors(False)
-    fitz.TOOLS.mupdf_display_warnings(False)
-except AttributeError:                     # much older PyMuPDF
-    pass
+#
+# This was the first screen to carry the fix, because the phantom row is how
+# the defect was found. It now shares the one implementation with the other
+# six screens that open a PDF (#316).
+from mupdf_quiet import drain, quiet       # noqa: E402 -- after the path insert
+quiet()
 
 PDF_DIR = pathlib.Path(
     os.environ.get("ONS_ARCHIVE_DIR", "~/personal/src/ons-website/static/archive")
@@ -488,14 +489,7 @@ def measure(stem, md_override=None):
             elif verdict in ("UNUSABLE", "EXCUSED"):
                 found.append((verdict, pno, why))
         npages = doc.page_count
-    try:
-        noise = fitz.TOOLS.mupdf_warnings(reset=True)
-    except AttributeError:
-        noise = ""
-    if noise:
-        for line in str(noise).splitlines():
-            if line.strip():
-                print(f"{stem}: mupdf: {line.strip()}", file=sys.stderr)
+    drain(stem)
 
     # Only the EATEN findings are settleable. The other three verdicts are
     # pages this screen could not measure rather than claims about them, so

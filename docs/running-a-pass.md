@@ -170,6 +170,30 @@ that day's date. 260 of 265 files read clean on `headings`, `tables`,
 for 44, 18, 17 and 8 -- and a current date is the one thing that stops anybody
 re-measuring. A stale row at least invites the trip.
 
+### A screen's stdout is rows, and nothing else
+
+The same defect with the sign reversed, issue #316: `run_screen()` counts
+every non-blank, non-`#` line of a screen's **stdout** as one finding, and
+MuPDF writes its own diagnostics -- a dead font, a broken cmap, a bad stream
+length -- to stdout too. So a screen that opened a PDF with a production
+fault in it recorded one phantom row. #300 wrote a `0` where the screen had
+not run; this wrote an `n+1` where it ran and found `n`.
+
+`ONS_058` is the worked case. One MuPDF line, four screens that open the PDF,
+and four inflated rows: `figures` 2 for 1, `headings` 3 for 2, `tables` 1 for
+0, `lists` 1 for 0. Nothing in the table could show it -- a row of 2 is
+indistinguishable from a row of 1 plus a font warning without re-running the
+screen.
+
+So anything a screen has to say that is not a finding goes on **stderr**,
+where `survey.py` reads it only to explain a refusal. Every screen that opens
+a PDF calls `shared/mupdf_quiet.py`'s `quiet()` after its own `import fitz`,
+which turns MuPDF's stdout display off and re-emits the accumulated buffer on
+stderr -- more of it than the display ever showed, since ONS_058 displays one
+message and accumulates six. A new screen that opens a scan wants that call
+too, and `quiet()` is idempotent, so a screen that imports another one's
+module does not have to care who called it first.
+
 ## Group readers per article cluster, not per page range
 
 Every reader carries a fixed startup cost: its own system prompt, plus a

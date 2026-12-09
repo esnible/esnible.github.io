@@ -61,10 +61,10 @@ assumed to be either.
 
 **Measure it per page, and never from a sample.** A born-digital issue whose
 early pages carry image-only plates reads as a scan from the first three pages
-— which is why `fix-ocr/scripts/classify_source.py` calls six born-digital
-files `SCAN`, and why `survey.py sources` opens every page instead. If the two
-disagree about a file, `sources` and `docs/pdf-sources.md` are the ones that
-measured it.
+— which is how `fix-ocr/scripts/classify_source.py` came to call six
+born-digital files `SCAN`, and why `survey.py sources` opens every page
+instead. That script now reads this table too, so there is one answer in the
+repo rather than two that can drift.
 
 **Then weigh the pages, rather than asking whether any page is a scan.** That
 second rule is as easy to get wrong as the first, and in the same corpus: a

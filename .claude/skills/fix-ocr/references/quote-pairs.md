@@ -56,7 +56,7 @@ python3 .claude/skills/fix-ocr/scripts/classify_source.py scan <STEM>...
 `SCAN` is the ordinary case -- a page image with an OCR layer behind it,
 where every mark in the Markdown is a guess a render can settle.
 `BORN-DIGITAL` is not: from ONS_186 (1998) onward the PDF carries the
-publisher's own text, 57 files in all, so its punctuation was never OCR'd
+publisher's own text, 63 files in all, so its punctuation was never OCR'd
 and reading it off a page render is the wrong tool -- the quote screen may
 still report runs there, but they are a different defect with a different
 remedy. `NO-TEXT-LAYER` (ONS_177, ONS_197, OP_014) is a scan nobody OCR'd

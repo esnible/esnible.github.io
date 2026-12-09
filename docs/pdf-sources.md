@@ -17,12 +17,13 @@ one row per file with its class and its per-page tallies, written by
 this page is what to read for *what changes* once a file is classified.
 
 **Do not classify from a sample.** `fix-ocr/scripts/classify_source.py`
-answers the same question off the first three pages, and on a born-digital
-issue whose early pages are image-only plates that is wrong: measured page by
-page, `ONS_188`, `ONS_205`, `ONS_206`, `ONS_207`, `ONS_226` and `ONS_232` have
-**zero** scanned pages between them — `ONS_207` is 30 digital pages and 18
-plates — and all six read as `SCAN` from three pages. Where the two disagree,
-the page-by-page measurement is the one to trust.
+used to answer the same question off the first three pages, and on a
+born-digital issue whose early pages are image-only plates that is wrong:
+measured page by page, `ONS_188`, `ONS_205`, `ONS_206`, `ONS_207`, `ONS_226`
+and `ONS_232` have **zero** scanned pages between them — `ONS_207` is 30
+digital pages and 18 plates — and all six read as `SCAN` from three pages.
+That script now reads the table above, and measures every page of anything
+the table has no row for.
 
 **And weigh the pages rather than counting one as decisive.** The Spink
 adverts below are the counter-example to the obvious rule: `ONS_237` has one

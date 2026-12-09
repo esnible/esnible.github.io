@@ -92,8 +92,8 @@ SOURCE_FIELDS = ("file", "class", "pages", "scanned", "digital", "plate",
                  "measured")
 # Per page, not per file: text below the floor means there is no usable layer
 # on that page, and an image over the cover floor means the page is a picture
-# of paper. Both thresholds are `classify_source.py`'s, kept deliberately so
-# the two agree wherever the sampling is not what separates them.
+# of paper. Both thresholds are `classify_source.py`'s, and that script now
+# reads this table rather than keeping a second opinion.
 TEXT_FLOOR = 200
 IMAGE_FLOOR = 0.6
 
@@ -833,15 +833,16 @@ def measure_sources(stems):
     if any page is digital, else `plate-only` (an issue with no text layer at
     all, which no screen that locates words on the page can work with).
 
-    **Every page, deliberately.** `fix-ocr/scripts/classify_source.py` asks
-    the same question off the first three pages and a 0.6 image-cover floor,
-    and that is wrong for a born-digital issue whose early pages carry
-    plates: measured per page, ONS_188, ONS_205, ONS_206, ONS_207, ONS_226
-    and ONS_232 have *zero* scanned pages between them -- ONS_207 is 30
-    digital pages and 18 plates -- and all six read as `SCAN` from a
-    three-page sample. `docs/pdf-sources.md`'s page-by-page measurement had
-    them right and the sampling classifier did not, which is why this does
-    not call it.
+    **Every page, deliberately.** `fix-ocr/scripts/classify_source.py`
+    used to ask the same question off the first three pages and a 0.6
+    image-cover floor, and that is wrong for a born-digital issue whose early
+    pages carry plates: measured per page, ONS_188, ONS_205, ONS_206,
+    ONS_207, ONS_226 and ONS_232 have *zero* scanned pages between them --
+    ONS_207 is 30 digital pages and 18 plates -- and all six read as `SCAN`
+    from a three-page sample. `docs/pdf-sources.md`'s page-by-page
+    measurement had them right and the sample did not. That script now reads
+    this table where it exists and measures every page where it does not, so
+    the two agree by construction rather than by coincidence.
     """
     try:
         import pymupdf

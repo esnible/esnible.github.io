@@ -21,6 +21,11 @@ screens the table says have something on it.
     survey.py show --stale               # rows their file has outrun
     survey.py run --stale                # re-measure just those
     survey.py show --unmeasured          # file/screen pairs with no row
+    survey.py triage                     # where the next page read pays best
+    survey.py triage --scans             # ... among scanned paper only
+    survey.py triage --file ONS_181      # the same file view, read out loud
+    survey.py sources --all              # classify every PDF: scan, digital
+                                         #   or plate-only. Minutes, once.
 
 The table is `docs/screens.tsv`: one row per file and screen, with the count
 a render has to settle, the count a batch can write by itself, the count
@@ -77,6 +82,20 @@ SECOND_DIR = Path(os.environ.get(
     "ONS_SECOND_DIR", "~/personal/ocr-junk")).expanduser()
 NEEDS_SECOND = ("boundaries", "words", "script")
 FIELDS = ("file", "screen", "rows", "batch", "excepted", "measured")
+
+# Which files are scanned paper and which are the publisher's own PDF. Kept
+# in a table for the same reason the screen counts are: measuring it opens
+# every page of every PDF, which is a minute and a half, and `triage` has to
+# stay instant. `docs/pdf-sources.md` is the prose; this is the data under it.
+SOURCES = ROOT / "docs" / "pdf-sources.tsv"
+SOURCE_FIELDS = ("file", "class", "pages", "scanned", "digital", "plate",
+                 "measured")
+# Per page, not per file: text below the floor means there is no usable layer
+# on that page, and an image over the cover floor means the page is a picture
+# of paper. Both thresholds are `classify_source.py`'s, and that script now
+# reads this table rather than keeping a second opinion.
+TEXT_FLOOR = 200
+IMAGE_FLOOR = 0.6
 
 # Each screen: the command that writes `crop_sheets.py` rows for it, and the
 # command (if any) that writes an `apply_edits.py` batch instead.
@@ -536,9 +555,9 @@ def cmd_run(args):
 # Content last, and punctuation last of all -- punct_candidates.py --apply is
 # a run-once pass, so the structure should be settled before it is spent.
 ORDER = ["boundaries", "tables", "lists", "headings", "sections", "figures",
-         "legends", "unmasked", "inline", "script", "marker-pages",
-         "marker-mismatch", "quotes", "markers",
-         "words", "punctuation"]
+         "eaten", "legends", "unmasked", "inline", "greek", "script",
+         "marker-pages", "marker-mismatch", "quotes", "glyphs", "variants",
+         "markers", "words", "punctuation"]
 PHASE = {
     # First of all, where it can run: it says a heading, a list item or a
     # byline is sitting inside a paragraph, and the three structure screens
@@ -552,6 +571,10 @@ PHASE = {
     # it then stands.
     "sections":    "structure -- no render; `batch` needs nobody",
     "figures":     "structure",
+    # Step 2 of docs/skill-list.md's order: after the structural work, because
+    # a table somebody rebuilds from the text layer stops being eaten, and
+    # before the script pass, because that is where these are repaired.
+    "eaten":       "after structure, before script -- needs the scan",
     # Between structure and content, which is where docs/skill-list.md's
     # order of operations puts it: script before markers, because a footnote
     # marker inside an Arabic legend is invisible to a Markdown screen until
@@ -564,6 +587,9 @@ PHASE = {
     # the reading already attached, from `docs/dictionary-entries.tsv`.
     "unmasked":    "script -- before markers; no render; reading known",
     "inline":      "script -- before markers; no render",
+    # Beside `script` rather than inside it: same defect, but this one reads
+    # our own Markdown, so it is measurable on every file and never exits 2.
+    "greek":       "script -- before markers; no render",
     "script":      "script -- before markers; needs a second encoding "
                    "(no row: not asked)",
     # Beside the script rows because `check-markers` is this skill's, and
@@ -572,6 +598,12 @@ PHASE = {
     "marker-pages":    "script -- marker page numbers; needs the scan",
     "marker-mismatch": "script -- standing backlog, not a worklist",
     "quotes":      "content",
+    # `fix-ocr`'s order within the content phase is letters, then markers,
+    # then punctuation, so the two glyph rows come before `markers`.
+    "glyphs":      "content -- letters, before markers",
+    # Like `marker-mismatch`, a standing backlog rather than a worklist: one
+    # name spelled two ways across the corpus, which never reaches zero.
+    "variants":    "content -- standing backlog, not a worklist",
     "markers":     "content (after transcribe-foreign-script)",
     "words":       "content -- needs a second encoding (no row: not asked)",
     "punctuation": "content -- run last, --apply is run-once",
@@ -716,6 +748,567 @@ def cmd_show(args):
     return 0
 
 
+# --------------------------------------------------------------------------
+# triage: the table read as advice rather than as a list
+#
+# `show` answers "what is outstanding". It cannot answer "where should the
+# next page read go", because it sorts by raw count and a count is not a
+# cost. The two questions have different answers often enough to be worth
+# separating: a row of 500 findings spread over 60 pages is a worse buy than
+# 300 over 12.
+# --------------------------------------------------------------------------
+
+def page_count(stem):
+    """`(pages, source)` for one file, or `(None, why)`.
+
+    The scan when the archive is reachable: `doc.page_count` opens no page
+    and rasterises nothing, so this is milliseconds a file -- 0.25s across
+    the corpus -- against the minutes a rendering screen costs. Failing
+    that, the file's own `page-start` markers, which cost a regex.
+
+    The markers are the weaker source and the fallback says so. Measured over
+    the 262 files with both, the two agree exactly on 233; the other 29
+    under-count, by 1 to 19 pages, because the markers stop at the last page
+    the aligner could match and a trailing plate or blank has no text to
+    match with. An under-count *flatters* a file's score -- same findings,
+    fewer pages to divide by -- so the source is printed and the scan wins
+    where there is one.
+    """
+    pdf = PDF_DIR / f"{stem}.pdf"
+    if pdf.is_file():
+        try:
+            import fitz
+            sys.path.insert(0, str(SKILLS / "shared"))
+            import mupdf_quiet
+            # #316: MuPDF writes a dead font or a broken cmap to *stdout*, and
+            # this view's stdout is a ranking somebody reads.
+            mupdf_quiet.quiet()
+            with fitz.open(pdf) as doc:
+                return doc.page_count, "scan"
+        except Exception as e:                        # a scan we cannot open
+            return None, f"{type(e).__name__}: {e}"
+    md = MD_DIR / f"{stem}.md"
+    if not md.is_file():
+        return None, "no scan and no Markdown"
+    sys.path.insert(0, str(SKILLS / "shared"))
+    try:
+        import page_markers
+    except ImportError:
+        return None, f"no scan under {PDF_DIR}"
+    starts = page_markers.boundaries(md.read_text(encoding="utf-8"))
+    if not starts:
+        return None, f"no scan under {PDF_DIR}, and no page-start markers"
+    return max(p for _l, _c, p in starts) + 1, "markers (may under-count)"
+
+
+def classify(scanned, digital, plate):
+    """The file's verdict from its page tallies: by weight, not by presence.
+
+    **Whichever kind of text page there are more of wins**, and a file with
+    no text page at all is `plate-only`. The obvious rule -- a file is a scan
+    if *any* page is scanned -- is wrong, and the corpus says so with two
+    files: `ONS_237` and `ONS_239` are born-digital issues carrying a single
+    full-page Spink advert, a raster with text over it, and that one page in
+    28 is enough to call the whole issue a scan under an any-page rule. The
+    advert is a page, not a provenance.
+
+    The counts are kept in the table beside the verdict for the same reason,
+    so a mixed file can be seen to be mixed rather than rounded off.
+    """
+    if not scanned and not digital:
+        return "plate-only"
+    return "scan" if scanned > digital else "digital"
+
+
+def measure_sources(stems):
+    """Classify each file's PDF by counting its pages, not sampling them.
+
+    A page is **scanned** when a raster image covers most of it and there is
+    text on top: paper, photographed, with an OCR layer. A page with text and
+    no such image is the publisher's own (**digital**). A page with an image
+    and almost no text is a **plate** -- artwork, which says nothing either
+    way about how the issue was made.
+
+    The whole-file verdict is `scan` if any page is scanned, else `digital`
+    if any page is digital, else `plate-only` (an issue with no text layer at
+    all, which no screen that locates words on the page can work with).
+
+    **Every page, deliberately.** `fix-ocr/scripts/classify_source.py`
+    used to ask the same question off the first three pages and a 0.6
+    image-cover floor, and that is wrong for a born-digital issue whose early
+    pages carry plates: measured per page, ONS_188, ONS_205, ONS_206,
+    ONS_207, ONS_226 and ONS_232 have *zero* scanned pages between them --
+    ONS_207 is 30 digital pages and 18 plates -- and all six read as `SCAN`
+    from a three-page sample. `docs/pdf-sources.md`'s page-by-page
+    measurement had them right and the sample did not. That script now reads
+    this table where it exists and measures every page where it does not, so
+    the two agree by construction rather than by coincidence.
+    """
+    try:
+        import pymupdf
+    except ImportError as exc:
+        sys.exit(f"missing dependency: {exc}. Needs PyMuPDF "
+                 f"(see .claude/skills/requirements.txt).")
+    today = time.strftime("%Y-%m-%d")
+    out, missing = {}, []
+    for stem in stems:
+        pdf = PDF_DIR / f"{stem}.pdf"
+        if not pdf.exists():
+            missing.append(stem)
+            continue
+        doc = pymupdf.open(pdf)
+        scanned = digital = plate = 0
+        for pg in doc:
+            area = abs(pg.rect) or 1.0
+            cover = 0.0
+            for img in pg.get_images(full=True):
+                for r in pg.get_image_rects(img[0]):
+                    cover = max(cover, abs(r) / area)
+            chars = len(pg.get_text().strip())
+            if chars <= TEXT_FLOOR:
+                plate += 1
+            elif cover > IMAGE_FLOOR:
+                scanned += 1
+            else:
+                digital += 1
+        pages = len(doc)
+        doc.close()
+        kind = classify(scanned, digital, plate)
+        out[stem] = dict(file=stem, kind=kind, pages=pages,
+                         scanned=scanned, digital=digital, plate=plate,
+                         measured=today)
+    return out, missing
+
+
+def load_sources():
+    """`{stem: row}` from the table, or `{}` when nobody has measured yet.
+
+    The verdict is carried as `kind` in memory and written as `class`, the
+    column name, because `class` is a keyword and reads badly in code. The
+    mapping happens here and in `save_sources` and nowhere else: when it
+    lived in only one of them, a run that merged into an existing table
+    truncated the file and then raised `KeyError` on the first row it had
+    loaded, which is a destructive way to spell a typo.
+    """
+    if not SOURCES.exists():
+        return {}
+    with SOURCES.open(encoding="utf-8") as fh:
+        rows = {r["file"]: dict(r) for r in csv.DictReader(fh, delimiter="\t")}
+    for r in rows.values():
+        r["kind"] = r.pop("class", "") or ""
+    return rows
+
+
+def save_sources(rows):
+    """Write the whole table, via a temporary file.
+
+    Atomically, because the alternative was measured: opening the real path
+    for writing truncates it, so a row this function cannot serialise
+    destroys the measurement already on disk -- six and a half minutes of
+    page-opening -- on its way to the traceback.
+    """
+    SOURCES.parent.mkdir(parents=True, exist_ok=True)
+    tmp = SOURCES.with_suffix(".tsv.tmp")
+    with tmp.open("w", encoding="utf-8", newline="") as fh:
+        out = csv.DictWriter(fh, SOURCE_FIELDS, delimiter="\t",
+                             lineterminator="\n")
+        out.writeheader()
+        for stem in sorted(rows):
+            r = rows[stem]
+            out.writerow({"file": r["file"], "class": r["kind"],
+                          "pages": r["pages"], "scanned": r["scanned"],
+                          "digital": r["digital"], "plate": r["plate"],
+                          "measured": r["measured"]})
+    tmp.replace(SOURCES)
+
+
+def orphaned(table):
+    """Rows measured against a second encoding that is no longer on disk.
+
+    `words`, `boundaries` and `script` are diffs against `<stem>.ou.md`, and
+    that file is assembled from the `.part` files beside it rather than being
+    the OCR's own output -- so it can be, and has been, cleared away after a
+    measurement. The row it left behind is not stale: no edit to the file
+    invalidated it, and `--stale` is right not to list it. But the screen
+    that wrote it exits 2 today (#300), which means the count can neither be
+    confirmed nor acted on until the oracle is rebuilt, and nothing in the
+    table says so on its face.
+
+    This matters to the ranking rather than to the row, because the three
+    screens are large: at the time of writing they are 40% of the corpus's
+    render findings, and most of that sits on files with no assembled
+    oracle. A ranking that counts them silently puts a file first on the
+    strength of work nobody can start. So they are counted and marked, not
+    dropped -- the findings were really measured, and the fix is to rebuild
+    the oracle, not to forget the file.
+    """
+    return {(f, sc) for (f, sc), r in table.items()
+            if sc in NEEDS_SECOND and int(r["rows"])
+            and not (SECOND_DIR / f / f"{f}.ou.md").exists()}
+
+
+def rank(table, stale=()):
+    """Files by findings-per-page: `[(score, stem, render, pages, src, by)]`.
+
+    **The formula is `render / pages`, and the reasoning is the cost unit.**
+
+    A finding is not a unit of cost; a page opened and looked at is. The
+    repo already measured why: `shared/render_budget.py` shows that a full
+    page saturates the vision model's image cap, so it costs about the same
+    whatever DPI is asked for -- pages are countable and near-constant, which
+    is exactly what findings are not.
+
+    From that, one step. A page read settles every finding on that page at
+    once, whichever screen found it: the crop sheet and the whole-page render
+    that `docs/running-a-pass.md` describes do not care which screen put a
+    line on them. So a pass that opens each of a file's `pages` pages once
+    retires all `render` of its findings, and `render / pages` is literally
+    findings retired per page opened.
+
+    Three consequences worth stating, because each is a choice:
+
+    * **Screens are summed, not ranked separately.** Their sharing of the
+      render is the whole lever -- it is why a file with fourteen screens
+      reporting beats a file with one -- and a per-screen ranking throws it
+      away.
+    * **`batch` is not in the numerator.** It needs no page at all, so its
+      value per page read is not a number. It is reported above the ranking
+      instead, which is where a free win belongs.
+    * **Every finding weighs 1, and this is the formula's weak point.** A
+      `words` finding arrives with a proposed reading; a `figures` finding
+      needs somebody's judgement. The table records no cost per finding, so
+      nothing here can weigh them apart -- hence the leading screens are
+      printed beside each score, and the score is not worth reading past its
+      first significant figure.
+
+    Stale rows are excluded, by key, rather than their whole file: a file is
+    not all-or-nothing, and its remaining rows are still measurements. What
+    the file's score then is, is a *floor*, so the count of its excluded rows
+    is carried out for printing.
+    """
+    by = {}
+    for (f, sc), r in table.items():
+        if (f, sc) in stale or not int(r["rows"]):
+            continue
+        by.setdefault(f, {})[sc] = int(r["rows"])
+    out, skipped = [], []
+    for f, screens in by.items():
+        pages, src = page_count(f)
+        if not pages:
+            skipped.append((f, src))
+            continue
+        total = sum(screens.values())
+        out.append((total / pages, f, total, pages, src, screens))
+    out.sort(key=lambda t: (-t[0], -t[2], t[1]))
+    return out, skipped
+
+
+def free_wins(table, stale, stem):
+    """The `batch` column, printed apart from the ranking because it is not on
+    it: a batchable finding costs no page, so it has no value *per page read*
+    -- it is just value. Most of them are one screen that had no row here at
+    all until #299, and so appeared in no worklist for as long as it existed.
+
+    Stale rows are left out here too, for the same reason as in `rank`: the
+    screen may have written the batch already.
+    """
+    scope = [r for r in table.values()
+             if int(r["batch"]) and (r["file"], r["screen"]) not in stale
+             and (stem is None or r["file"] == stem)]
+    if not scope:
+        return
+    print(f"\nNO PAGE READ NEEDED -- {sum(int(r['batch']) for r in scope)} "
+          f"finding(s) a batch writes by itself:")
+    per = {}
+    for r in scope:
+        per.setdefault(r["screen"], []).append(r)
+    for sc in sorted(per, key=lambda k: -sum(int(r["batch"]) for r in per[k])):
+        n = sum(int(r["batch"]) for r in per[sc])
+        where = "" if stem else f" in {len(per[sc])} file(s)"
+        print(f"  {sc:11} {n:>5}{where}  <- {PHASE.get(sc, '')}")
+    print("  Take these first whatever their total: nothing here needs a "
+          "render.")
+
+
+def cmd_sources(args):
+    """Fill in `docs/pdf-sources.tsv`. Minutes for the corpus, then free."""
+    # The per-page tallies are in the table, so a change to `classify()`'s
+    # rule can be applied to them without opening a single PDF again. The
+    # six and a half minutes are for counting pages, not for judging them.
+    if args.reclass:
+        rows = load_sources()
+        if not rows:
+            sys.exit(f"nothing to reclassify ({SOURCES}): run "
+                     f"`survey.py sources --all` first")
+        moved = []
+        for stem, r in sorted(rows.items()):
+            was = r["kind"]
+            now = classify(int(r["scanned"]), int(r["digital"]),
+                           int(r["plate"]))
+            if now != was:
+                moved.append(f"{stem} {was} -> {now} "
+                             f"(scanned {r['scanned']}, digital "
+                             f"{r['digital']}, plate {r['plate']})")
+            r["kind"] = now
+        save_sources(rows)
+        print(f"{len(rows)} row(s) reclassified from the tallies already in "
+              f"{SOURCES.name}; {len(moved)} changed:")
+        for line in moved:
+            print(f"  {line}")
+        return 0
+    stems = args.stems
+    if args.all or not stems:
+        stems = sorted(p.stem for p in MD_DIR.glob("*.md")
+                       if (PDF_DIR / f"{p.stem}.pdf").exists())
+    if not stems:
+        sys.exit(f"no PDFs found under {PDF_DIR} -- set ONS_ARCHIVE_DIR")
+    fresh, missing = measure_sources(stems)
+    rows = load_sources()
+    for stem, r in fresh.items():
+        rows[stem] = r
+    save_sources(rows)
+    counts = {}
+    for r in fresh.values():
+        counts[r["kind"]] = counts.get(r["kind"], 0) + 1
+    print(f"{len(fresh)} file(s) measured into {SOURCES}: "
+          + ", ".join(f"{n} {k}" for k, n in sorted(counts.items())))
+    if missing:
+        print(f"-- {len(missing)} file(s) have no PDF under {PDF_DIR} and so "
+              f"no row: " + " ".join(missing[:8])
+              + (f" ... (+{len(missing) - 8})" if len(missing) > 8 else ""))
+    # A plate-heavy born-digital issue is the case a three-page sample gets
+    # wrong, so it is worth printing rather than leaving in the table.
+    platey = sorted((r["file"] for r in fresh.values()
+                     if r["kind"] == "digital" and r["plate"] >= 5))
+    if platey:
+        print(f"-- {len(platey)} born-digital file(s) carry 5+ plate pages: "
+              + " ".join(platey) + "\n"
+              "-- those are the ones a first-pages sample misreads as scans "
+              "(see measure_sources).")
+    return 0
+
+
+def cmd_triage(args):
+    table = load()
+    if not table:
+        sys.exit(f"nothing measured yet: run `survey.py run --all` ({TABLE})")
+    stale = {(r["file"], r["screen"]): r for r in stale_rows(table)}
+
+    # Scanned paper and the publisher's own PDF are different work, not
+    # different amounts of it: on a born-digital file the text layer is
+    # authoritative and a finding is a question about extraction, so ranking
+    # the two together ranks unlike things. `docs/pdf-sources.md`, "What it
+    # changes". Narrowing happens here, before anything is counted, so every
+    # total printed below is a total of what was asked for.
+    if args.scans and args.digital:
+        sys.exit("--scans and --digital are opposites; pick one")
+    # Not in file mode: there the file was named, and narrowing it to nothing
+    # would answer a question about one file by pretending it does not exist.
+    want = None if args.file else \
+        ("scan" if args.scans else ("digital" if args.digital else None))
+    if want:
+        sources = load_sources()
+        if not sources:
+            sys.exit(f"no source classification yet ({SOURCES}): run "
+                     f"`survey.py sources --all` once -- it opens every page "
+                     f"of every PDF, so about 90 seconds for the corpus.")
+        keep = {f for f, r in sources.items() if r["kind"] == want}
+        unknown = sorted({f for f, _sc in table} - set(sources))
+        table = {k: r for k, r in table.items() if k[0] in keep}
+        stale = {k: r for k, r in stale.items() if k[0] in keep}
+        print(f"-- {want.upper()} ONLY: {len(keep)} of {len(sources)} "
+              f"classified file(s) ({SOURCES.name}). The rest are left out "
+              f"entirely,\n"
+              f"-- counts below included. A born-digital finding is a "
+              f"question about extraction, not\n"
+              f"-- about reading: docs/pdf-sources.md, \"What it changes\".")
+        # Two kinds of unclassified, and only one of them is a backlog: a
+        # file with no PDF under ONS_ARCHIVE_DIR can never be classified,
+        # and telling somebody to measure it would waste the trip (#300's
+        # lesson, one table over).
+        noscan = [f for f in unknown if not (PDF_DIR / f"{f}.pdf").exists()]
+        todo = [f for f in unknown if f not in set(noscan)]
+        if todo:
+            print(f"!! {len(todo)} file(s) in {TABLE.name} have no row in "
+                  f"{SOURCES.name} and are left out\n"
+                  f"!! on no evidence: " + " ".join(todo[:6])
+                  + (f" ... (+{len(todo) - 6})" if len(todo) > 6
+                     else "") + f". Run `survey.py sources --all`.")
+        if noscan:
+            print(f"-- {len(noscan)} file(s) have no PDF under {PDF_DIR} at "
+                  f"all, so cannot be classified\n"
+                  f"-- either way and are left out: " + " ".join(noscan[:6])
+                  + (f" ... (+{len(noscan) - 6})" if len(noscan) > 6
+                     else "") + ".")
+        if not table:
+            sys.exit(f"no {want} file has a row with work in {TABLE}")
+
+    # Said first, and before any number is interpreted. A ranking drawn from
+    # rows their file has outrun is worse than no ranking: it sends somebody
+    # confidently at work that is already done, which is what #256 was about.
+    if args.file:
+        mine = {k: r for k, r in stale.items() if k[0] == args.file}
+        here = [k for k in table if k[0] == args.file]
+        if mine:
+            print(f"!! {args.file}: {len(mine)} of {len(here)} row(s) are "
+                  f"STALE -- the file was edited after they were measured, so\n"
+                  f"!! their counts cannot be trusted in either direction (a "
+                  f"0 from before the edit\n"
+                  f"!! is not evidence of anything either). Refresh before "
+                  f"reading anything below:\n"
+                  f"!!     survey.py run {args.file} --stale")
+            print(f"!! stale here: "
+                  + " ".join(sorted(sc for _f, sc in mine)) + "\n")
+        elif here:
+            print(f"-- {args.file}: all {len(here)} row(s) are newer than the "
+                  f"file's last edit.\n")
+    else:
+        if stale:
+            files = sorted({f for f, _sc in stale})
+            print(f"!! {len(stale)} of {len(table)} row(s) are STALE, across "
+                  f"{len(files)} file(s): their file was\n"
+                  f"!! edited after they were measured. They are LEFT OUT of "
+                  f"the ranking below, so\n"
+                  f"!! a file with stale rows scores lower than it should. "
+                  f"Refresh them first:\n"
+                  f"!!     survey.py run --stale          "
+                  f"# survey.py show --stale to see them")
+        gaps = unmeasured(table)
+        backlog = [(f, sc) for f, sc in gaps
+                   if sc not in NEEDS_SECOND
+                   or (SECOND_DIR / f / f"{f}.ou.md").exists()]
+        print(f"-- {len(gaps)} (file, screen) pair(s) have no row at all, "
+              f"{len(backlog)} of them a backlog\n"
+              f"-- rather than a screen with no oracle. A gap is not a count "
+              f"of 0 (#300):\n"
+              f"--     survey.py show --unmeasured")
+        orph = orphaned(table)
+        if orph:
+            n = sum(int(table[k]["rows"]) for k in orph)
+            files = sorted({f for f, _sc in orph})
+            print(f"!! {len(orph)} row(s) on {len(files)} file(s), "
+                  f"{n} finding(s), were measured against a second\n"
+                  f"!! encoding that is NOT on disk now, so those screens "
+                  f"exit 2 today and the counts\n"
+                  f"!! can be neither confirmed nor worked. They are counted "
+                  f"in the ranking and\n"
+                  f"!! flagged there; to use them, rebuild <stem>.ou.md from "
+                  f"the `.part` files under\n"
+                  f"!! {SECOND_DIR}. See orphaned().")
+
+    if args.file:
+        return triage_file(args, table, stale)
+
+    free_wins(table, stale, None)
+    ranked, skipped = rank(table, stale)
+    print(f"\nVALUE PER PAGE READ -- render findings / pages of scan. "
+          f"See rank() for the reasoning.")
+    print(f"{'file':22} {'pages':>5} {'render':>7} {'/page':>6} {'scr':>4}  "
+          f"leading screens")
+    orph = orphaned(table)
+    for score, f, total, pages, src, screens in ranked[:args.top]:
+        lead = ", ".join(f"{sc} {n}" for sc, n in
+                         sorted(screens.items(), key=lambda kv: -kv[1])[:3])
+        mark = "*" if src != "scan" else " "
+        held = sum(1 for _f, sc in stale if _f == f)
+        # The score counts these, so say which part of it cannot be started.
+        dead = sum(n for sc, n in screens.items() if (f, sc) in orph)
+        print(f"{f:22} {pages:>4}{mark} {total:>7} {score:>6.1f} "
+              f"{len(screens):>4}  {lead}"
+              + (f"  (+{held} stale, not counted)" if held else "")
+              + (f"  [+{dead} needs the oracle rebuilt]" if dead else ""))
+    print(f"-- {len(ranked)} file(s) ranked"
+          + (f"; {len(skipped)} skipped for want of a page count "
+             f"({', '.join(f for f, _w in skipped[:4])})" if skipped else ""))
+    if any(src != "scan" for _s, _f, _t, _p, src, _b in ranked[:args.top]):
+        print("-- * page count came from the file's own page-start markers, "
+              "which under-count on\n"
+              "-- 29 of 262 files; that flatters the score. Set "
+              "ONS_ARCHIVE_DIR to use the scan.")
+    print("-- then read the file: survey.py triage --file "
+          + (ranked[0][1] if ranked else "<STEM>"))
+    print("-- a clean screen is weak evidence: the blind spots this table "
+          "cannot see are listed\n"
+          "-- in .claude/skills/triage-corpus/SKILL.md, \"What the table "
+          "cannot see\".")
+    return 0
+
+
+def triage_file(args, table, stale):
+    """One file, in dependency order, with the order read out in prose."""
+    stem = args.file
+    show = argparse.Namespace(file=stem, screen=None, stale=False,
+                              unmeasured=False, top=len(SCREENS))
+    print()
+    cmd_show(show)
+
+    pages, src = page_count(stem)
+    live = {sc: int(r["rows"]) for (f, sc), r in table.items()
+            if f == stem and (f, sc) not in stale and int(r["rows"])}
+    total = sum(live.values())
+    print()
+    # Only the rows this file has not outrun -- so where some are stale, the
+    # reading below is of a *subset* of the table above it, and has to say so
+    # rather than quietly disagree with the totals a reader just saw.
+    mine = sum(1 for f, _sc in stale if f == stem)
+    if mine:
+        print(f"-- reading only the {len(live)} trustworthy row(s) with work; "
+              f"the {mine} stale row(s) above are\n"
+              f"-- left out, so the numbers below are a FLOOR and the corpus "
+              f"rank is meaningless until\n"
+              f"-- `survey.py run {stem} --stale` has been run.")
+    # Said here too, because this is where somebody arrives to start work:
+    # a screen whose oracle is gone cannot be run at all today.
+    orph = {sc for f, sc in orphaned(table) if f == stem}
+    if orph:
+        n = sum(live.get(sc, 0) for sc in orph)
+        print(f"!! {n} of those finding(s) -- "
+              + ", ".join(sorted(orph)) + f" -- were measured against\n"
+              f"!! {stem}.ou.md, which is not on disk now. Those screens "
+              f"exit 2 until it is rebuilt\n"
+              f"!! from the `.part` files under {SECOND_DIR}; the rest of "
+              f"the file is workable.")
+    if pages and total:
+        ranked, _ = rank(table, stale)
+        place = next((i for i, t in enumerate(ranked, 1) if t[1] == stem), None)
+        print(f"-- {pages} page(s) ({src}), {total} render finding(s) in "
+              f"{len(live)} screen(s): {total / pages:.1f} per page"
+              + (f", {place} of {len(ranked)} in the corpus" if place else ""))
+    elif not pages:
+        print(f"-- no page count ({src}), so no value-per-page-read score")
+
+    # The phases, in ORDER, with the screens that actually have work in each.
+    # Their names and their order are not restated here -- `docs/skill-list.md`
+    # "Order of operations" owns that, and a coordinator that paraphrases it
+    # is a coordinator that goes out of date.
+    phases = {}
+    for sc in ORDER:
+        if sc in live:
+            phase = PHASE.get(sc, "unphased").split(" -- ")[0].split(" (")[0]
+            phases.setdefault(phase, []).append(f"{sc} {live[sc]}")
+    for phase, items in phases.items():
+        print(f"--   {phase:36} " + ", ".join(items))
+    if phases:
+        print("-- Work it top to bottom, not worst-first: several of these "
+              "screens cannot see their own\n"
+              "-- damage while another kind is still in place -- an unsplit "
+              "list hides its labels from\n"
+              "-- `markers`, and script garble hides the markers inside it. "
+              "docs/skill-list.md,\n"
+              "-- \"Order of operations\".")
+        free_wins(table, stale, stem)
+    else:
+        print("-- no screen on this file reports work.")
+    # Printed either way, and last. A file whose every screen reads 0 is the
+    # one most likely to be mistaken for a finished file, and a file with work
+    # still has damage no row here counts.
+    print("-- A clean screen is weak evidence. What this table cannot see is "
+          "listed in\n"
+          "-- .claude/skills/triage-corpus/SKILL.md, \"What the table cannot "
+          "see\".")
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -741,6 +1334,26 @@ def main():
                         "measured, which is not the same as measured at 0")
     s.add_argument("--top", type=int, default=25)
     s.set_defaults(func=cmd_show)
+    t = sub.add_parser("triage", help="where the next page read pays best; "
+                                      "reads the table, writes nothing")
+    t.add_argument("--file", help="one file, in dependency order, with the "
+                                  "order read out in prose")
+    t.add_argument("--top", type=int, default=10)
+    t.add_argument("--scans", action="store_true",
+                   help="rank only files that are scanned paper, leaving out "
+                        "the born-digital quarter of the corpus")
+    t.add_argument("--digital", action="store_true",
+                   help="the complement of --scans: born-digital files only")
+    t.set_defaults(func=cmd_triage)
+    p = sub.add_parser("sources", help="measure which files are scanned "
+                                       "paper and which are born-digital")
+    p.add_argument("stems", nargs="*")
+    p.add_argument("--all", action="store_true",
+                   help="every file in jons/ that has a PDF")
+    p.add_argument("--reclass", action="store_true",
+                   help="re-apply classify() to the page tallies already in "
+                        "the table, opening no PDF")
+    p.set_defaults(func=cmd_sources)
     args = ap.parse_args()
     sys.exit(args.func(args))
 

@@ -1093,6 +1093,11 @@ def cmd_triage(args):
     if not table:
         sys.exit(f"nothing measured yet: run `survey.py run --all` ({TABLE})")
     stale = {(r["file"], r["screen"]): r for r in stale_rows(table)}
+    # `table` is narrowed below by --scans/--digital, and the gap count must
+    # not be: a row the filter removed is a row that exists. Hold the whole
+    # table and the files in view separately, and ask each of them for what it
+    # alone can answer.
+    measured, in_view = table, None
 
     # Scanned paper and the publisher's own PDF are different work, not
     # different amounts of it: on a born-digital file the text layer is
@@ -1113,6 +1118,7 @@ def cmd_triage(args):
                      f"`survey.py sources --all` once -- it opens every page "
                      f"of every PDF, so about 90 seconds for the corpus.")
         keep = {f for f, r in sources.items() if r["kind"] == want}
+        in_view = keep
         unknown = sorted({f for f, _sc in table} - set(sources))
         table = {k: r for k, r in table.items() if k[0] in keep}
         stale = {k: r for k, r in stale.items() if k[0] in keep}
@@ -1173,7 +1179,14 @@ def cmd_triage(args):
                   f"Refresh them first:\n"
                   f"!!     survey.py run --stale          "
                   f"# survey.py show --stale to see them")
-        gaps = unmeasured(table)
+        # Against `measured`, not `table`: `unmeasured` reports the pairs a
+        # table has no row for, so handing it a filtered table reports every
+        # row the filter took out as never measured. With --scans that read
+        # 1,615 pairs and a 1,166-pair backlog where the table held 484 and
+        # 50 -- a 23x overstatement, in the banner whose whole job is to stop
+        # somebody acting on a number that reads high.
+        gaps = [(f, sc) for f, sc in unmeasured(measured)
+                if in_view is None or f in in_view]
         backlog = [(f, sc) for f, sc in gaps
                    if sc not in NEEDS_SECOND
                    or (SECOND_DIR / f / f"{f}.ou.md").exists()]

@@ -779,9 +779,11 @@ def blank_comments(line):
     It has to happen before the line is classified at all, or the marker
     defeats itself: `head-ok Catalogue reason=...` contains the word
     `Catalogue`, and a screen reading the comment would report the retirement
-    as a fresh finding. The same blindness is #280 in `lint_structure.py`,
-    which treats a comment as something that only ever *starts* a line, where
-    this corpus writes them inline.
+    as a fresh finding. `lint_structure.py` had the same blindness, fixed in
+    #280: a comment was invisible to its prose rules only when it *started*
+    the line, where this corpus writes them inline. Its `visible()` removes
+    the span instead of blanking it, which is right there -- its findings
+    quote the line back rather than cutting by column.
     """
     return COMMENT_RE.sub(lambda m: " " * len(m.group(0)), line)
 

@@ -502,9 +502,14 @@ carries still indexes the raw line that `apply` cuts.
 
 It has to, or `head-ok` defeats itself: a marker naming `Bibliography` contains
 the word `Bibliography`, and a screen reading the comment reports the
-retirement as a fresh finding. The same blindness is #280 in
-`lint_structure.py`, which treats a comment as something that only ever
-*starts* a line where this corpus writes them inline.
+retirement as a fresh finding. `lint_structure.py` had the same blindness --
+it treated a comment as something that only ever *starts* a line, where this
+corpus writes them inline -- and #280 is now fixed: its `visible()` removes
+every comment span and its prose rules read that instead. The two differ in
+one way worth knowing if you borrow either. This screen *blanks* a comment,
+because its findings carry a column that `apply` cuts by; `lint_structure.py`
+*removes* one, because its findings only quote the line back and a run of
+spaces would be the thing a reader sees.
 
 Two measured consequences, both corrections:
 

@@ -92,6 +92,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "shared"))
 # rehearsal wants the real scans read against a copy of the Markdown. Only the
 # Markdown side moves.
 from mdpath import resolve                 # noqa: E402 -- after the path insert
+# Where a Markdown emphasis run is open. See its docstring: the same predicate
+# keeps `restore-headings`' `fix` from splitting a line through one (#324).
+import emphasis as emph                   # noqa: E402 -- after the path insert
 
 # --- tuned defaults -------------------------------------------------------
 # RATIO: how much of an italic run has to be found in a Markdown line before
@@ -715,14 +718,26 @@ def classify(line, start, end):
         # Emphasis already inside the span, or a marker this script must not
         # nest inside. Either way a human decides.
         return "PARTIAL" if set(span) & set("*_") else "UNSAFE"
-    # Already wrapped: `*span*`, `**span**`, `_span_`.
-    for mark in ("**", "*", "_"):
-        if before.endswith(mark) and after.startswith(mark):
-            return "PRESENT"
-    # An emphasis run that is open across this span -- an odd number of
-    # unmatched markers behind it. Reported, never written into.
-    if (before.count("*") - before.count("**") * 2) % 2:
-        return "PARTIAL"
+    # Already emphasised. The span holds no marker of its own (the guard
+    # above returned if it did), so a run open at its start covers all of it,
+    # whatever the boundary looks like -- which is the whole of #226. The old
+    # test asked whether the markers were exactly flush (`before.endswith(mark)
+    # and after.startswith(mark)`), and ABBYY's run boundary differs from the
+    # Markdown's by one character often enough to matter: the Markdown takes
+    # the trailing comma into the italics and the run does not, `after` reads
+    # `,*` rather than `*`, and a correctly italic phrase came back MISSING
+    # for `fix` to wrap a second time. ONS_158 L260 had two in one sentence.
+    #
+    # This also absorbs the case the flush test could only call PARTIAL -- a
+    # run open behind the span. Open at the start and unbroken across it is
+    # not "a human decides", it is emphasised already and nothing to write.
+    if emph.open_at(line, start):
+        # ...unless the line itself is unbalanced, in which case parity proves
+        # nothing: one stray marker earlier makes every span after it look
+        # emphasised, and this corpus has stray markers -- #324's own damage
+        # leaves them, and so does the OCR. A line with a run still open at
+        # its end gets the old PARTIAL, which is "a human decides".
+        return "PARTIAL" if emph.open_at(line, len(line)) else "PRESENT"
     if "<!--" in before and "-->" not in before.rsplit("<!--", 1)[1]:
         return "UNSAFE"  # inside a comment another skill owns
     return "MISSING"

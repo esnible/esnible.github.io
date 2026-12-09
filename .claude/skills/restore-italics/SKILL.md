@@ -105,8 +105,8 @@ where the embedded layer reads Arabic as Latin mojibake and `pdfmd` does not.
 | | |
 |:--- |:--- |
 | `MISSING` | italic in the scan, plain in the Markdown, located cleanly. The only one `fix` writes. |
-| `PRESENT` | already emphasised. Nothing to do; `-v` to see them. |
-| `PARTIAL` | emphasis already overlaps part of the span, or an emphasis run is open across it. |
+| `PRESENT` | already emphasised -- an emphasis run is open at the span's start and unbroken across it. Nothing to do; `-v` to see them. |
+| `PARTIAL` | emphasis overlaps *part* of the span, or the line is unbalanced so parity cannot answer the question. |
 | `AMBIGUOUS` | two lines match about as well, or one line repeats the run's own words. `song-pei` occurs 14 times in ONS_111 line 187 and the span cannot say which one is italic. |
 | `UNSAFE` | located, but the span cannot be wrapped -- it lands inside a comment, a table cell, or an existing marker. |
 | `OVERLONG` | a run the length of a paragraph. What this corpus italicises is a title or a phrase, so a run this long means a page mis-tagged below the noise gate -- ONS_064 p3's quotation in French is the honest kind, and it is still not written. |
@@ -116,6 +116,25 @@ where the embedded layer reads Arabic as Latin mojibake and `pdfmd` does not.
 Only `MISSING` is ever written, because a wrong call here is silent: a `*` in
 the wrong place reads as ordinary prose, and nothing downstream flags it. The
 other verdicts are for a human with the page open.
+
+`PRESENT` asks `shared/emphasis.py`'s `open_at`, not whether the markers are
+flush with the span. That is #226: ABBYY's run boundary and the Markdown's
+emphasis boundary differ by a character of trailing punctuation often enough
+to matter -- the Markdown takes the comma into the italics and the run does
+not -- and the old flush test read a correctly italic phrase as `MISSING` for
+`fix` to wrap a second time, turning `*...nasra(hu),*` into
+`*...nasra(hu*),*`. Measured over twelve files: **MISSING 64 to 37**, so 27 of
+the 64 spans `fix` would have written were already italic, and on `ONS_247`
+every one of them was. `ONS_169` went 12 to 1 and `ONS_202` 14 to 1.
+
+The same read moved 740 spans from `PARTIAL` to `PRESENT` (838 to 98). Those
+are not a loss of reporting: a run open at the span's start with no marker
+inside the span covers the whole span, so "a human decides" was the wrong
+answer to a question that has a definite one. The one case parity genuinely
+cannot answer -- a line that is *itself* unbalanced, where one stray marker
+makes every span after it look emphasised -- is held back as `PARTIAL`. It did
+not fire once across those twelve files, which is what a guard against a known
+hazard looks like when the hazard is rare.
 
 ## Thresholds
 

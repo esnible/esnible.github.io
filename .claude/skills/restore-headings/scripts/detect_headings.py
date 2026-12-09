@@ -94,6 +94,10 @@ from mdpath import resolve                 # noqa: E402 -- after the path insert
 # Display off; the buffer is re-emitted on stderr, where it belongs.
 from mupdf_quiet import quiet            # noqa: E402 -- after the path insert
 quiet()
+# Where a Markdown emphasis run is open, so that `fix` does not split a line
+# through one. See its docstring: the same predicate settles #226 next door in
+# `restore-italics`.
+import emphasis                          # noqa: E402 -- after the path insert
 try:
     import exceptions as exceptions_tsv
 except ImportError:  # pragma: no cover -- keep the screen usable if shared/ moves
@@ -472,15 +476,58 @@ def mostly_words(text, share=0.5):
 # FOLDED-PLAIN is repairable but not repaired unless asked for: it moves prose
 # that carries no marker, so a wrong call there is a wrong paragraph break in
 # running text. It is reported, and left out of the "to fix" count.
+def unmark(line):
+    """The line with its heading marker gone, or None if it cannot come off.
+
+    `MARKER_RE` admits `**` and `__` as markers, so a fully bold line counts
+    as a marked head -- and removing only what the pattern matched orphaned
+    the closing half. `**Soho Mint - Copper, Pattern Half Pie - 1809**` became
+    `Soho Mint - Copper, Pattern Half Pie - 1809**`, with the stray `**` then
+    rendered for a reader to see. That is #324 in its second shape, and the
+    one #279 reported from ONS_171: "strips the opening `**` of a bold run-in
+    label and leaves the closing one".
+
+    Both halves come off a line that *is* the bold span. A line that merely
+    **starts** with a bold run-in label and continues in prose --
+    `**Secretary General**:  Paul Stevens, pjes3288@hotmail.com`, which every
+    masthead in the corpus has -- is not a marked head at all under any
+    reading, and un-marking it would delete an emphasis the page sets. There
+    is nothing safe to write, so this returns None and the verdict is
+    suffixed `-EMPH`: reported, never applied.
+
+    `***Text***` keeps its italic half: the bold marker comes off both ends
+    and `*Text*` is left, which is what the page shows.
+    """
+    stripped = line.lstrip()
+    m = MARKER_RE.match(stripped)
+    if m is None:
+        return stripped.strip()
+    mark = m.group(1)
+    body = stripped[m.end():].strip()
+    if mark.startswith("#"):
+        return body
+    return body[:-len(mark)].strip() if body.endswith(mark) else None
+
+
 FIXABLE = ("FOLDED", "FLAT", "OVERSET")
 OPTIONAL = ("FOLDED-PLAIN",)
 # Reported, never applied. A split that lands inside a word is a mis-match, not
 # a folded head: it once turned `# ORIENTAL NUMISMATIC SOCIETY INFORMATION
 # SHEET` into `# ORIEN` plus `## TAL NUMISMATIC SOCIETY INFORMATION SHEET`.
+# `-EMPH` is the third: a split with an emphasis run open across it, which
+# leaves the opening `**` dangling on the head and orphans the closing one in
+# the heading -- `## Bibliography**`, `Secretary General**:`. Not a case
+# `-MIDWORD` can see, because the split is at a word boundary; it just happens
+# to be a word boundary inside `**...**`. Refusing it loses little: the
+# operator reads the report and moves the marker by hand, which is what
+# `UNSAFE` is for, and moving the split outward to the nearest marker would
+# change which words land in the heading. #324.
 UNSAFE = ("FOLDED-MIDWORD", "FOLDED-PLAIN-MIDWORD",
-          "FOLDED-LOWER", "FOLDED-PLAIN-LOWER")
-ORDER = ("FOLDED", "FLAT", "OVERSET", "FOLDED-MIDWORD", "FOLDED-LOWER",
-         "FOLDED-PLAIN", "FOLDED-PLAIN-MIDWORD", "FOLDED-PLAIN-LOWER",
+          "FOLDED-LOWER", "FOLDED-PLAIN-LOWER",
+          "FOLDED-EMPH", "FOLDED-PLAIN-EMPH", "OVERSET-EMPH")
+ORDER = ("FOLDED", "FLAT", "OVERSET", "FOLDED-MIDWORD", "FOLDED-EMPH",
+         "FOLDED-LOWER", "FOLDED-PLAIN", "FOLDED-PLAIN-MIDWORD",
+         "FOLDED-PLAIN-EMPH", "FOLDED-PLAIN-LOWER", "OVERSET-EMPH",
          "LOST", "UNMATCHED", "OK")
 REVIEW = ("UNMATCHED",)
 
@@ -703,6 +750,8 @@ def analyse(pdf_lines, md_lines, min_ratio=RATIO, underline=UNDERLINE,
             verdict = "FOLDED" if head else "FOLDED-PLAIN"
             if md_lines[row][col - 1].isalnum() and md_lines[row][col].isalnum():
                 verdict += "-MIDWORD"  # reported, never applied
+            elif emphasis.open_at(md_lines[row], col):
+                verdict += "-EMPH"     # reported, never applied -- see UNSAFE
             elif md_lines[row][col:col + 1].islower() and not (
                     MARKER_RE.match(md_lines[row].lstrip())
                     and len(md_lines[row][:col].strip()) <= TITLE_LEN):
@@ -719,7 +768,10 @@ def analyse(pdf_lines, md_lines, min_ratio=RATIO, underline=UNDERLINE,
         elif head and not marked:
             verdict = "FLAT"
         elif marked and not head:
-            verdict = "OVERSET"
+            # `-EMPH` where the marker is a `**` whose closing half the repair
+            # cannot reach: see `unmark`.
+            verdict = ("OVERSET" if unmark(md_lines[row]) is not None
+                       else "OVERSET-EMPH")
         else:
             verdict = "OK"
         if verdict == "OK" or (verdict, row) not in seen:
@@ -752,7 +804,9 @@ def analyse(pdf_lines, md_lines, min_ratio=RATIO, underline=UNDERLINE,
         # at all -- no underline, no capitals, and no bold.
         head = is_head(ln, underline, margin, bold)
         if not head:
-            found.append({"verdict": "OVERSET", "pdf": ln, "head": head,
+            found.append({"verdict": ("OVERSET" if unmark(line) is not None
+                                      else "OVERSET-EMPH"),
+                          "pdf": ln, "head": head,
                           "row": row, "col": 0, "ratio": ratio})
     found.sort(key=lambda f: (ORDER.index(f["verdict"]),
                               f["pdf"]["page"] if f["pdf"] else 0, f.get("row", 0)))
@@ -875,7 +929,7 @@ def apply(md_lines, found, marker, include_plain, include_shape=False):
             # that continues on the next line, and breaking there would split a
             # sentence. Leaving the two adjacent renders them as one paragraph,
             # which is what the scan shows.
-            out.append(MARKER_RE.sub("", line.lstrip(), count=1).strip())
+            out.append(unmark(line))
         else:  # FOLDED / FOLDED-PLAIN
             head, tail = line[:f["col"]].rstrip(), line[f["col"]:].strip()
             if head:

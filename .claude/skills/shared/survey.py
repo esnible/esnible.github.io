@@ -960,9 +960,20 @@ def orphaned(table):
     there the first time anybody checked (#323). What makes an encoding
     trustworthy is coverage checked against the page images, not the presence
     of an input file beside them.
+
+    A row reading 0 is included, and it is the one worth naming twice. The
+    count filter this function used to carry -- `and int(r["rows"])` -- was
+    written for the ranking, where a zero contributes nothing and so seemed
+    not to matter. What it did instead was let the table present an unasked
+    screen as a finished one: `IS_019 script 0`, measured against an encoding
+    since removed, reads exactly like a file with no script problems. An
+    absence is not a clean reading, and the row that says so loudest is the
+    one that says nothing at all. Callers that care about the ranking should
+    weigh the counts themselves; this function answers which rows rest on an
+    oracle that is gone.
     """
     return {(f, sc) for (f, sc), r in table.items()
-            if sc in NEEDS_SECOND and int(r["rows"])
+            if sc in NEEDS_SECOND
             and not (SECOND_DIR / f / f"{f}.ou.md").exists()}
 
 
@@ -1218,6 +1229,11 @@ def cmd_triage(args):
         if orph:
             n = sum(int(table[k]["rows"]) for k in orph)
             files = sorted({f for f, _sc in orph})
+            # Split by count, because the two halves say different things to
+            # somebody deciding where to work. A row with findings is work
+            # nobody can start; a row reading 0 is a screen that was never
+            # really asked, wearing the one answer that stops anybody asking
+            # again. The second needs saying even when it is the whole of it.
             print(f"!! {len(orph)} row(s) on {len(files)} file(s), "
                   f"{n} finding(s), were measured against a second\n"
                   f"!! encoding that is NOT on disk now, so those screens "
@@ -1234,6 +1250,18 @@ def cmd_triage(args):
                   f"intermediate file's presence is not\n"
                   f"!! evidence that the run behind it was sound "
                   f"(#309, #323).")
+            blank = sorted(k for k in orph if not int(table[k]["rows"]))
+            if blank:
+                bf = sorted({f for f, _sc in blank})
+                print(f"!! {len(blank)} of them read 0 -- "
+                      + ", ".join(f"{f} {sc}" for f, sc in blank[:6])
+                      + ("..." if len(blank) > 6 else "")
+                      + f"\n!! -- which is NOT a clean screen on "
+                      f"{len(bf)} file(s): it is the count from a run whose\n"
+                      f"!! oracle has since gone, and nothing has asked those "
+                      f"screens since. Treat them as\n"
+                      f"!! unmeasured (#300) and offer an encoding before "
+                      f"reporting any of it clean.")
 
     if args.file:
         return triage_file(args, table, stale)
@@ -1301,15 +1329,30 @@ def triage_file(args, table, stale):
     orph = {sc for f, sc in orphaned(table) if f == stem}
     if orph:
         n = sum(live.get(sc, 0) for sc in orph)
-        print(f"!! {n} of those finding(s) -- "
-              + ", ".join(sorted(orph)) + f" -- were measured against\n"
-              f"!! {stem}.ou.md, which is not on disk now. Those screens "
-              f"exit 2 until another\n"
-              f"!! encoding of these pages exists -- ASK whether one should "
-              f"be made before reading\n"
-              f"!! a page here, and do not build it from what is lying "
-              f"beside the corpus (#309,\n"
-              f"!! #323). The rest of the file is workable now.")
+        # A screen here with no findings is not absent from the file's work:
+        # it is a 0 that no longer has anything behind it.
+        blank = sorted(sc for sc in orph if not live.get(sc, 0))
+        if blank:
+            print(f"!! " + ", ".join(blank) + f" read 0 against "
+                  f"{stem}.ou.md, which is not on disk\n"
+                  f"!! now -- so that 0 is NOT a clean screen. It is the "
+                  f"answer from a run whose\n"
+                  f"!! oracle has since gone, and nothing has asked those "
+                  f"screens again. Treat them as\n"
+                  f"!! unmeasured (#300): ASK whether another encoding should "
+                  f"be made, and do not\n"
+                  f"!! record this file as checked for them (#309, #323).")
+        with_work = sorted(sc for sc in orph if live.get(sc, 0))
+        if with_work:
+            print(f"!! {n} of those finding(s) -- "
+                  + ", ".join(with_work) + f" -- were measured against\n"
+                  f"!! {stem}.ou.md, which is not on disk now. Those "
+                  f"screens exit 2 until another\n"
+                  f"!! encoding of these pages exists -- ASK whether one "
+                  f"should be made before reading\n"
+                  f"!! a page here, and do not build it from what is lying "
+                  f"beside the corpus (#309,\n"
+                  f"!! #323). The rest of the file is workable now.")
     if pages and total:
         ranked, _ = rank(table, stale)
         place = next((i for i, t in enumerate(ranked, 1) if t[1] == stem), None)

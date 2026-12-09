@@ -701,6 +701,39 @@ Never render to a fixed scratch name such as `/tmp/p.png`: parallel agents overw
 
 **`page=N` is always the 0-based PDF page index** — the same number you pass to `render --page`, so the newsletter's cover is `page=0`. Never write the folio printed on the page or a 1-based count; the scan's printed "9" is usually `page=8`. `detect_script_garble.py check-markers <STEM>` verifies `figure` and `script-*` markers.
 
+**`check-markers` judges on two witnesses, and you should not act on one.**
+The word score — pages ranked by distinctive words near the marker — is right
+about 81% of the time on its own: working #307's corpus half, **56 of the 289
+repairs it asked for were wrong**, because a bag of words misreads a page that
+is mostly artwork, a text-poor page, and a page whose body quotes the caption.
+The second witness is the file's own `<!-- page-start page=N -->` boundaries,
+written by word-level alignment against the PDF text layer, so the page a line
+came from is already recorded in 261 of the files. The verdicts say which
+witnesses spoke:
+
+| verdict | what to do |
+| --- | --- |
+| `OFF-BY-1` | both say `N-1`. Render it anyway — see the shared blind spot below. |
+| `DISPUTED` | the words say `N-1`, the boundaries disagree. **Render the page.** Do not sweep it. |
+| `UNWITNESSED` | the words say `N-1` and nothing corroborates (no boundaries in the file, or a boundary that admits both pages). Render it. |
+| `BOUNDARY` | the words are content, the boundaries are not. A lead, out of the exit status. |
+| `MISMATCH` | some other page wins — a larger, separate defect. |
+
+**Both witnesses share one blind spot.** A plate at the top of page N is
+referred to by text that ends page N-1, and the marker goes with the text, so
+the words score N-1 and the boundary says N-1 and both are wrong at once. On
+this corpus that is every surviving `OFF-BY-1` — 3 of them, each settled by a
+render (OP_026:150 names a six-photograph plate; page 1 holds the GROUP B type
+descriptions and the plate is on page 2, where the marker already pointed).
+So the pair's worth is the 306 demands it stopped making, not a verdict to
+apply unseen.
+
+`--no-boundaries` falls back to the word score alone. Two things the output
+will not do any more: it prints the **target**, not `max(scores)`, which is
+the first page attaining the top score and can name a page nowhere near the
+marker; and it prints the **tie set**, because a tie is what makes a verdict
+weak.
+
 Same shape as `detect-missing-tables`' `table-ok` / `table-deferred`, and read by `find_candidates()` in the script — a marker comment applies to the nearest preceding non-blank content line. That line must be the foreign-script line itself: when a legend is followed by its printed transliteration, put the marker between the two, not after the transliteration, or the legend stays `RAW`:
 
 ```
@@ -757,7 +790,7 @@ This is a **coarse bounding region for the whole deferred section**, not a tight
 - **`INLINE` is a one-token legend's blind spot by construction.** `INLINE_MIN` is 2, because a lone `WELD` anchor is 1,607 findings in 101 files and mostly a footnote caret. `ONS_171` line 2723's `*^syxj^\*` is the price: one anchor, no neighbour, and the second encoding read that legend as the word `said`, so `SCRIPT` cannot reach it either. `detect_marker_noise.py` reports it as a `WRECK caret` — correctly, by its own lights, and to the skill that cannot fix it. There is no screen-side remedy here that is worth 1,607 leads; the token-and-gloss sweep is the manual one.
 - **`GREEK` cannot tell half-converted Greek from correct lunate typesetting, and neither can `RAW`.** Counting tokens that mix the two alphabets turns up **508 mixed Latin+Greek tokens against 870 pure Greek** — `IΛEWC`, `ATTAMBHΛOV`, `TMΘ`, `δNI`. A run-based test fragments on those, and **mixed is not automatically wrong.** An article transcribing a coin's lunate letterforms prints `BACIΛ` with a Latin B, A, C and I and a Greek lambda on purpose, and keeps it distinct from the expanded Βασιλεωσ a line or two later; #294 records the worked case. Partially-converted Greek and correct lunate typesetting are the same shape, so nothing short of the page separates them — the lesson that a clean screen is weaker evidence than it looks, once more.
 - **`SCRIPT` is only asked where there is a second encoding.** 55 of the corpus's 266 files have a `<stem>.ou.md`. Its `0` used to read two ways; it no longer does — `rows --only SCRIPT` exits **2** without one, so `survey.py` writes no `script` row for those files rather than a zero, and `survey.py show --unmeasured` names them. The `screen` header still prints `no second encoding` rather than `0 script span(s)`. Same convention as `boundaries` and `words` (#300).
-- **`check-markers` is systematically wrong about an `INLINE` finding near a page boundary, and `locate` can be too.** Both rank pages by the words *around* the candidate, so when the legend sits in a paragraph that spans a page break, they score the page the paragraph *starts* on. `ONS_171`'s four page-72 legends are the worked case: `locate` ranked page 71 first for md line 2700, the file's own `page-start` marker reads `page=72 line=+1` (i.e. the next line), and `check-markers` reports `OFF-BY-1 ... page 72 scored 5, best page 71 scored 16` for the markers written there. All of it is wrong. Page 71 holds no Arabic at all and its text layer ends mid-sentence at "the standard of fineness of"; page 72's holds `given as`, `defined as`, `amiri` and `Ishankhanov`. Only the render settled it. Two cheap checks before believing either tool on one of these: read the two pages' text layers for a phrase that brackets the legend (`page.get_text()`, no render needed), and look at the `rect=` the read gives you — a y of 60 or 92 points is the *top* of a page, which is where a continued paragraph's legend lives. The same report's other two complaints were score noise, `page 72 scored 1, best page 32 scored 2`; the skill already says to check the runner-up when the top score looks weak, and 1-against-2 is as weak as it gets.
+- **`check-markers` and `locate` both misread a legend that sits in a paragraph spanning a page break** — `check-markers` now reports this shape as `DISPUTED` rather than asking for a repair, because the boundary catches it, but `locate` has no second witness and still gets it wrong. Both rank pages by the words *around* the candidate, so when the legend sits in a paragraph that spans a page break, they score the page the paragraph *starts* on. `ONS_171`'s four page-72 legends are the worked case: `locate` ranked page 71 first for md line 2700, the file's own `page-start` marker reads `page=72 line=+1` (i.e. the next line), and `check-markers` reports `OFF-BY-1 ... page 72 scored 5, best page 71 scored 16` for the markers written there. All of it is wrong. Page 71 holds no Arabic at all and its text layer ends mid-sentence at "the standard of fineness of"; page 72's holds `given as`, `defined as`, `amiri` and `Ishankhanov`. Only the render settled it. Two cheap checks before believing either tool on one of these: read the two pages' text layers for a phrase that brackets the legend (`page.get_text()`, no render needed), and look at the `rect=` the read gives you — a y of 60 or 92 points is the *top* of a page, which is where a continued paragraph's legend lives. The same report's other two complaints were score noise, `page 72 scored 1, best page 32 scored 2`; the skill already says to check the runner-up when the top score looks weak, and 1-against-2 is as weak as it gets.
 - **The two block sets still leave Georgian, and every script in neither, out of reach.**
   `RAW_BLOCKS` holds Arabic, Hebrew, Devanagari, CJK, Greek, Kharoshthi and Tibetan; `SCRIPT_BLOCKS`
   adds Cyrillic. A Georgian legend is flagged by neither verdict, and so is any script that turns up in

@@ -273,6 +273,47 @@ def anchors(text):
             for m in [ANCHOR_RE.search(line)] if m]
 
 
+def boundaries(text):
+    """[(line, col, page)] for the `page-start` markers already in the file.
+
+    The reverse of everything above it: `align` computes boundaries and
+    `place` writes them, at four seconds a page; this reads back what was
+    written, at the cost of a regex. 261 of the corpus's files carry them, so
+    for almost any Markdown line the page it came from is already recorded and
+    free to look up -- which is the whole point of having written them down.
+
+    `line` is 1-based, as an editor shows it. `col` is kept because a marker
+    is appended to an existing line and other `page=` markers can sit on that
+    same line before it, so a boundary's position within the line decides
+    which side of it they fall.
+    """
+    return sorted((n, m.start(), int(m.group(1)))
+                  for n, line in enumerate(text.split("\n"), 1)
+                  for m in MARKER_RE.finditer(line))
+
+
+def window(starts, line, col=0):
+    """The pages a position can belong to, as `(lo, hi)`; `None` without any.
+
+    Page N runs from its own marker to the next one, so a position between
+    the marker for page A and the marker for page B belongs to a page in
+    `[A, B-1]`. It is a range rather than a page because `place` skips a
+    boundary it cannot put anywhere safe (`safe_line`), and because `align`
+    reports rather than guesses where the words do not line up -- so a file
+    can be missing the marker for a page in the middle of a run.
+
+    `hi` is `None` past the last marker, where the only bound is the end of
+    the PDF; the caller knows the page count and this does not.
+    """
+    if not starts:
+        return None
+    before = [p for (l, c, p) in starts if (l, c) < (line, col)]
+    after = [p for (l, c, p) in starts if (l, c) >= (line, col)]
+    lo = max(before) if before else max(0, starts[0][2] - 1)
+    hi = min(after) - 1 if after else None
+    return lo, (hi if hi is None or hi >= lo else lo)
+
+
 def cross_check(text, findings):
     """Compare the computed boundaries against the existing anchors.
 

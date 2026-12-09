@@ -124,6 +124,18 @@ outstanding screens in it.
    and a file that could not be asked has no row — `survey.py show
    --unmeasured` lists them. `legends`, `inline` and `greek` read our own
    Markdown and are measurable on every file.
+
+   The same skill's `check-markers` adds two more, `marker-pages` and
+   `marker-mismatch`, and until #332 it had **no row at all** — 2,794 `page=`
+   markers across 145 files, counted nowhere. That is how #307 happened: 344
+   markers naming the wrong page, 39 of them past the last page of their own
+   PDF, while every row in `screens.tsv` read clean. It is the `sections`
+   row's sentence a second time, a screen nobody has a row for is a screen
+   nobody runs. `marker-pages` is the worklist and reaches zero on a finished
+   file; `marker-mismatch` is the standing backlog #307 scoped out, kept
+   separate so it cannot hold a file's worklist off zero for years. Both need
+   the scan and exit **2** without it. The `BOUNDARY` lead is in neither row:
+   an uncalibrated verdict must not put a file on a worklist.
 4. **Content** — `clean-ocr-formatting`, then `fix-ocr`: letters, then
    markers, then punctuation. Where the file has a `<stem>.ou.md`, run
    `detect_word_disagreements.py` with the letters: it proposes a reading for

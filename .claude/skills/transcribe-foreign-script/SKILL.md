@@ -728,6 +728,13 @@ descriptions and the plate is on page 2, where the marker already pointed).
 So the pair's worth is the 306 demands it stopped making, not a verdict to
 apply unseen.
 
+`check-markers` is measured into `docs/screens.tsv` as two rows,
+`marker-pages` (the worklist: `OFF-BY-1`, `DISPUTED`, `UNWITNESSED`, `RANGE`)
+and `marker-mismatch` (the standing `MISMATCH` backlog), run by
+`rows --only MARKER-PAGES|MARKER-MISMATCH`. `BOUNDARY` is in neither, being a
+lead. Both need the scan and exit **2** without it, so a `0` is a measurement
+and a missing row is not a zero (#300).
+
 `--no-boundaries` falls back to the word score alone. Two things the output
 will not do any more: it prints the **target**, not `max(scores)`, which is
 the first page attaining the top score and can name a page nowhere near the

@@ -218,6 +218,31 @@ SCREENS = {
         "rows": ["transcribe-foreign-script/scripts/detect_script_garble.py",
                  "rows", "@stem", "--only", "SCRIPT"],
     },
+    # `check-markers`, which until now was the one screen in the repo with no
+    # row at all: 2,794 `page=` markers across 145 files, counted nowhere.
+    # That is how #307 happened -- 344 markers naming the wrong page, 39 of
+    # them past the last page of their own PDF, while every row here read
+    # clean. `detect_section_heads.py`'s `sections` row said it first and this
+    # is the second case of the same sentence: a screen nobody has a row for
+    # is a screen nobody runs.
+    #
+    # Two rows, on `glyphs`/`variants`' model. This one is a worklist and
+    # reaches zero on a finished file; every verdict in it -- OFF-BY-1,
+    # DISPUTED, UNWITNESSED, RANGE -- is one a render settles.
+    "marker-pages": {
+        "rows": ["transcribe-foreign-script/scripts/detect_script_garble.py",
+                 "rows", "@stem", "--only", "MARKER-PAGES"],
+    },
+    # And this one is the backlog: 307 markers whose page the word score puts
+    # nowhere near the top, which #307 scoped out as "a different and larger
+    # defect". Separate because a file with one of these is not a file with
+    # work ready to do, and because 239 of the 307 sit inside their own
+    # `page-start` window -- the second witness keeps them, and whether that
+    # makes them findings at all is unmeasured (#331).
+    "marker-mismatch": {
+        "rows": ["transcribe-foreign-script/scripts/detect_script_garble.py",
+                 "rows", "@stem", "--only", "MARKER-MISMATCH"],
+    },
     # The only row here whose findings were made *visible* by a repair rather
     # than found by a test. `clean-dictionary` retires a word-list entry that
     # was really a legend -- Greek capitals an extraction read as their Latin
@@ -511,7 +536,8 @@ def cmd_run(args):
 # Content last, and punctuation last of all -- punct_candidates.py --apply is
 # a run-once pass, so the structure should be settled before it is spent.
 ORDER = ["boundaries", "tables", "lists", "headings", "sections", "figures",
-         "legends", "unmasked", "inline", "script", "quotes", "markers",
+         "legends", "unmasked", "inline", "script", "marker-pages",
+         "marker-mismatch", "quotes", "markers",
          "words", "punctuation"]
 PHASE = {
     # First of all, where it can run: it says a heading, a list item or a
@@ -540,6 +566,11 @@ PHASE = {
     "inline":      "script -- before markers; no render",
     "script":      "script -- before markers; needs a second encoding "
                    "(no row: not asked)",
+    # Beside the script rows because `check-markers` is this skill's, and
+    # after them because a legend that is still garble gives the word score
+    # nothing to place the marker with.
+    "marker-pages":    "script -- marker page numbers; needs the scan",
+    "marker-mismatch": "script -- standing backlog, not a worklist",
     "quotes":      "content",
     "markers":     "content (after transcribe-foreign-script)",
     "words":       "content -- needs a second encoding (no row: not asked)",

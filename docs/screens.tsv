@@ -3783,6 +3783,7 @@ ONS_225	sections	3	5	0	2026-12-05
 ONS_225	tables	3	0	0	2026-12-08
 ONS_225	unmasked	0	0	0	2026-12-06
 ONS_225	variants	57	0	0	2026-11-16
+ONS_226	boundaries	114	0	0	2026-12-09
 ONS_226	eaten	1	0	0	2026-12-08
 ONS_226	figures	23	0	0	2026-12-08
 ONS_226	glyphs	57	0	0	2026-11-25
@@ -3796,10 +3797,12 @@ ONS_226	marker-pages	0	0	0	2026-12-09
 ONS_226	markers	0	0	0	2026-11-16
 ONS_226	punctuation	9	0	0	2026-11-16
 ONS_226	quotes	1	0	0	2026-11-16
+ONS_226	script	1	0	0	2026-12-09
 ONS_226	sections	0	14	0	2026-12-05
 ONS_226	tables	0	0	0	2026-12-08
 ONS_226	unmasked	0	0	0	2026-12-06
 ONS_226	variants	33	0	0	2026-11-16
+ONS_226	words	41	0	0	2026-12-09
 ONS_227	eaten	0	0	0	2026-12-08
 ONS_227	figures	29	0	0	2026-12-08
 ONS_227	glyphs	14	0	0	2026-11-25
@@ -3885,6 +3888,7 @@ ONS_231	sections	1	14	0	2026-12-05
 ONS_231	tables	1	0	0	2026-12-08
 ONS_231	unmasked	0	0	0	2026-12-06
 ONS_231	variants	51	0	0	2026-11-16
+ONS_232	boundaries	77	0	0	2026-12-09
 ONS_232	eaten	0	0	0	2026-12-08
 ONS_232	figures	32	0	0	2026-12-08
 ONS_232	glyphs	43	0	0	2026-11-25
@@ -3898,10 +3902,12 @@ ONS_232	marker-pages	0	0	0	2026-12-09
 ONS_232	markers	2	0	0	2026-11-16
 ONS_232	punctuation	2	0	0	2026-11-16
 ONS_232	quotes	0	0	0	2026-11-16
+ONS_232	script	4	0	0	2026-12-09
 ONS_232	sections	2	3	0	2026-12-05
 ONS_232	tables	5	0	0	2026-12-08
 ONS_232	unmasked	0	0	0	2026-12-06
 ONS_232	variants	0	0	0	2026-11-16
+ONS_232	words	25	0	0	2026-12-09
 ONS_233	eaten	0	0	0	2026-12-08
 ONS_233	figures	21	0	0	2026-12-06
 ONS_233	glyphs	30	0	0	2026-11-25
@@ -4208,6 +4214,7 @@ ONS_Supplement_193	sections	1	4	0	2026-12-05
 ONS_Supplement_193	tables	3	0	0	2026-12-06
 ONS_Supplement_193	unmasked	0	0	0	2026-12-06
 ONS_Supplement_193	variants	43	0	0	2026-11-16
+ONS_Supplement_197	boundaries	32	0	0	2026-12-09
 ONS_Supplement_197	eaten	3	0	0	2026-12-08
 ONS_Supplement_197	figures	35	0	0	2026-12-06
 ONS_Supplement_197	glyphs	564	0	0	2026-11-25
@@ -4221,10 +4228,12 @@ ONS_Supplement_197	marker-pages	0	0	0	2026-12-09
 ONS_Supplement_197	markers	221	0	0	2026-11-16
 ONS_Supplement_197	punctuation	172	0	0	2026-11-16
 ONS_Supplement_197	quotes	5	0	0	2026-11-16
+ONS_Supplement_197	script	46	0	0	2026-12-09
 ONS_Supplement_197	sections	6	2	0	2026-12-05
 ONS_Supplement_197	tables	4	0	0	2026-12-06
 ONS_Supplement_197	unmasked	0	0	0	2026-12-06
 ONS_Supplement_197	variants	7	0	0	2026-11-16
+ONS_Supplement_197	words	646	0	0	2026-12-09
 ONS_Supplement_205	eaten	0	0	0	2026-12-08
 ONS_Supplement_205	figures	38	0	0	2026-12-06
 ONS_Supplement_205	glyphs	14	0	0	2026-11-25
@@ -4482,6 +4491,7 @@ OP_012	tables	0	0	0	2026-12-06
 OP_012	unmasked	0	0	0	2026-12-06
 OP_012	variants	2	0	0	2026-11-16
 OP_012	words	2	0	0	2026-12-08
+OP_013	boundaries	0	0	0	2026-12-09
 OP_013	eaten	1	0	0	2026-12-08
 OP_013	figures	0	0	0	2026-12-06
 OP_013	glyphs	1	0	0	2026-11-25
@@ -4495,10 +4505,12 @@ OP_013	marker-pages	0	0	0	2026-12-09
 OP_013	markers	0	0	0	2026-11-16
 OP_013	punctuation	0	0	0	2026-11-16
 OP_013	quotes	0	0	0	2026-11-16
+OP_013	script	0	0	0	2026-12-09
 OP_013	sections	0	0	0	2026-12-05
 OP_013	tables	0	0	0	2026-12-06
 OP_013	unmasked	0	0	0	2026-12-06
 OP_013	variants	0	0	0	2026-11-16
+OP_013	words	0	0	0	2026-12-09
 OP_014	boundaries	4	0	0	2026-12-08
 OP_014	eaten	1	0	0	2026-12-08
 OP_014	figures	13	0	0	2026-12-06
@@ -4719,6 +4731,7 @@ OP_024	tables	0	0	0	2026-12-06
 OP_024	unmasked	0	0	0	2026-12-06
 OP_024	variants	0	0	0	2026-11-16
 OP_024	words	0	0	0	2026-12-08
+OP_025	boundaries	3	0	0	2026-12-09
 OP_025	eaten	1	0	0	2026-12-08
 OP_025	figures	0	0	0	2026-12-06
 OP_025	glyphs	5	0	0	2026-11-25
@@ -4732,10 +4745,12 @@ OP_025	marker-pages	1	0	0	2026-12-09
 OP_025	markers	27	0	0	2026-11-16
 OP_025	punctuation	3	0	0	2026-11-16
 OP_025	quotes	0	0	0	2026-11-16
+OP_025	script	0	0	0	2026-12-09
 OP_025	sections	0	0	0	2026-12-05
 OP_025	tables	0	0	0	2026-12-06
 OP_025	unmasked	0	0	0	2026-12-06
 OP_025	variants	0	0	0	2026-11-16
+OP_025	words	30	0	0	2026-12-09
 OP_026	boundaries	0	0	0	2026-12-08
 OP_026	eaten	0	0	0	2026-12-08
 OP_026	figures	0	0	0	2026-12-06
@@ -4756,6 +4771,7 @@ OP_026	tables	0	0	0	2026-12-06
 OP_026	unmasked	0	0	0	2026-12-06
 OP_026	variants	0	0	0	2026-11-16
 OP_026	words	1	0	0	2026-12-08
+OP_027	boundaries	1	0	0	2026-12-09
 OP_027	eaten	2	0	0	2026-12-08
 OP_027	figures	0	0	0	2026-12-06
 OP_027	glyphs	0	0	0	2026-11-25
@@ -4769,10 +4785,12 @@ OP_027	marker-pages	0	0	0	2026-12-09
 OP_027	markers	0	0	0	2026-11-16
 OP_027	punctuation	0	0	0	2026-11-16
 OP_027	quotes	0	0	0	2026-11-16
+OP_027	script	0	0	0	2026-12-09
 OP_027	sections	0	0	0	2026-12-05
 OP_027	tables	0	0	0	2026-12-06
 OP_027	unmasked	0	0	0	2026-12-06
 OP_027	variants	0	0	0	2026-11-16
+OP_027	words	1	0	0	2026-12-09
 OP_028	boundaries	12	0	0	2026-12-08
 OP_028	eaten	1	0	0	2026-12-08
 OP_028	figures	0	0	0	2026-12-06

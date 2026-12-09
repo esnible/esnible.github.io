@@ -1229,6 +1229,11 @@ def cmd_rows(args):
     the page from the nearest `<!-- page-start -->` above it.
     """
     only = getattr(args, "only", None)
+    # The two marker populations need the scan and share none of the
+    # Markdown-only machinery below, so they go to their own reader rather
+    # than paying for `find_candidates` on every file.
+    if only in ("MARKER-PAGES", "MARKER-MISMATCH"):
+        _marker_rows(args.stems, only)
     rows, unreachable = [], 0
     for stem in args.stems:
         _pdf, md_path = resolve(stem)
@@ -1348,6 +1353,147 @@ PAGE_MARKER_RE = re.compile(
     r"\s+page=(\d+)")
 
 
+def marker_findings(stem, window=4, max_pages=3, min_hits=2,
+                    use_boundaries=True):
+    """Every `page=` marker in one file, with its verdict and its evidence.
+
+    `None` where the inputs could not be reached -- no Markdown, or no scan
+    to check the Markdown against. That is #300's rule: a screen that could
+    not ask the question must not answer `0`, because a zero with today's
+    date on it invites nobody to look again.
+
+    Shared by `check-markers`, which prints this for a person, and `rows`,
+    which prints it for `survey.py`. One implementation, so the table and the
+    screen can never disagree about what a finding is -- which is the whole
+    reason the table exists.
+    """
+    pdf_path, md_path = resolve(stem)
+    if not pdf_path.exists() or not md_path.exists():
+        return None
+    text = md_path.read_text(encoding="utf-8")
+    lines = text.splitlines()
+    marks = [(i, m.start(), m.group(1), int(m.group(2)))
+             for i, line in enumerate(lines)
+             for m in PAGE_MARKER_RE.finditer(line)]
+    if not marks:
+        return []
+    starts = (page_markers.boundaries(text)
+              if use_boundaries and page_markers is not None else [])
+    doc = fitz.open(pdf_path)
+    texts = [page.get_text().lower() for page in doc]
+    out = []
+    for i, col, kind, n in marks:
+        words = _distinctive_words(lines, i, window=window)
+        words = {w for w in words
+                 if 0 < sum(w in t for t in texts) <= max_pages}
+        scores = [sum(w in t for w in words) for t in texts]
+        top = max(scores) if scores else 0
+        ties = [p for p, s in enumerate(scores) if s == top]
+
+        # Witness one: the words.
+        if n >= len(texts):
+            said = "RANGE"
+        elif top < min_hits:
+            said = "weak"
+        elif scores[n] >= top:
+            said = "ok"
+        elif n >= 1 and scores[n - 1] == top:
+            said = "OFF-BY-1"
+        else:
+            said = "MISMATCH"
+
+        # Witness two: the file's own page-start boundaries.
+        win = page_markers.window(starts, i + 1, col) if starts else None
+        lo = hi = None
+        if win is not None:
+            lo, hi = win
+            hi = len(texts) - 1 if hi is None else hi
+        keeps_n = win is not None and lo <= n <= hi
+        keeps_target = win is not None and 0 <= n - 1 and lo <= n - 1 <= hi
+
+        verdict, target = said, None
+        if said == "OFF-BY-1":
+            if win is None or (keeps_n and keeps_target):
+                verdict = "UNWITNESSED"      # one witness, or a window
+            elif keeps_target:               # that admits both pages
+                target = n - 1               # both witnesses agree
+            else:
+                verdict = "DISPUTED"
+        elif said == "RANGE":
+            target = n - 1 if keeps_target else None
+        elif said in ("ok", "weak") and win is not None and not keeps_n:
+            verdict = "BOUNDARY"
+
+        out.append(dict(row=i + 1, kind=kind, page=n, verdict=verdict,
+                        target=target, here=(scores[n] if n < len(texts)
+                                             else None),
+                        top=top, ties=ties, win=(None if win is None
+                                                 else (lo, hi))))
+    return out
+
+
+def _marker_detail(f):
+    """The evidence behind one finding, as one line a person can act on."""
+    # The target, never `max(scores)`: that is the *first* index attaining the
+    # top score, so a tie names a page nowhere near the marker (IS_004:260
+    # would print 3 for a marker whose OFF-BY-1 verdict is about page 5). The
+    # tie set is printed instead, because a tie is what makes a verdict weak.
+    where = ", ".join(str(p) for p in f["ties"][:4])
+    if len(f["ties"]) > 4:
+        where += ", ..."
+    win = f"[{f['win'][0]},{f['win'][1]}]" if f["win"] else "none"
+    here = f["here"] if f["here"] is not None else "-"
+    return (f"{f['kind']} page={f['page']} -> "
+            f"{f['target'] if f['target'] is not None else '?'}  "
+            f"(scored {here}; top {f['top']} on "
+            f"{'pages' if len(f['ties']) > 1 else 'page'} {where}; "
+            f"page-start {win})")
+
+
+# What `marker-pages` counts: a marker somebody has to settle. `MISMATCH` is
+# deliberately not here -- see `marker-mismatch` in survey.py. `BOUNDARY` is
+# not either: it is an uncalibrated lead, and a lead must not put a file on a
+# worklist. `weak` and `ok` are not findings at all.
+MARKER_WORK = ("OFF-BY-1", "DISPUTED", "UNWITNESSED", "RANGE")
+
+
+def _marker_rows(stems, only):
+    """The `marker-pages` and `marker-mismatch` rows `survey.py` asks for.
+
+    Two rows rather than one, on `glyphs`/`variants`' model -- that split is
+    justified in `survey.py` as "the two mean different things: `glyphs`
+    reaches zero on a finished file, and this is a standing backlog". Same
+    here:
+
+    * `marker-pages` is a worklist. Every verdict in it is one somebody can
+      settle with a render, and a finished file reaches 0.
+    * `marker-mismatch` is the 307-marker backlog #307 put out of scope, where
+      the words put the marker's page nowhere near the top. Nobody has scoped
+      it, and it must not hold a file's worklist off zero for years.
+
+    `BOUNDARY` is in neither: an uncalibrated lead must not put a file on a
+    worklist, the rule this screen already applies to LATIN, CARET and GREEK.
+    `ok` and `weak` are not findings.
+
+    The third field names a line in the Markdown, not a page of the scan --
+    the same convention as the rows above it.
+    """
+    want = MARKER_WORK if only == "MARKER-PAGES" else ("MISMATCH",)
+    rows, unreachable = [], 0
+    for stem in stems:
+        found = marker_findings(stem)
+        if found is None:
+            print(f"{stem}: no scan to check the markers against",
+                  file=sys.stderr)
+            unreachable += 1
+            continue
+        rows.extend(f"{stem}\t{f['verdict']} line {f['row']}\t"
+                    f"{_marker_detail(f)}"
+                    for f in found if f["verdict"] in want)
+    print("\n".join(rows))
+    sys.exit(2 if unreachable else (1 if rows else 0))
+
+
 def cmd_check_markers(args):
     """Check that each `page=N` marker sits next to text found on PDF page N.
 
@@ -1398,88 +1544,30 @@ def cmd_check_markers(args):
     pointed. The pair's worth is the 306 demands it stopped making, not a
     verdict you can apply unseen.
     """
-    stems = args.stems or sorted(p.stem for p in MD_DIR.glob("*.md"))
+    stems = args.stems or sorted(
+        p.stem for p in MD_DIR.glob("*.md")
+        if (PDF_DIR / f"{p.stem}.pdf").exists())
     counts = {}
-    flagged = False
+    flagged = unreachable = 0
     for stem in stems:
-        pdf_path, md_path = resolve(stem)
-        if not pdf_path.exists() or not md_path.exists():
+        found = marker_findings(stem, args.window, args.max_pages,
+                                args.min_hits, not args.no_boundaries)
+        if found is None:
+            print(f"{stem}: no scan to check the markers against",
+                  file=sys.stderr)
+            unreachable += 1
             continue
-        text = md_path.read_text(encoding="utf-8")
-        lines = text.splitlines()
-        marks = [(i, m.start(), m.group(1), int(m.group(2)))
-                 for i, line in enumerate(lines)
-                 for m in PAGE_MARKER_RE.finditer(line)]
-        if not marks:
-            continue
-        starts = ([] if args.no_boundaries or page_markers is None
-                  else page_markers.boundaries(text))
-        doc = fitz.open(pdf_path)
-        texts = [page.get_text().lower() for page in doc]
-        for i, col, kind, n in marks:
-            words = _distinctive_words(lines, i, window=args.window)
-            words = {w for w in words
-                     if 0 < sum(w in t for t in texts) <= args.max_pages}
-            scores = [sum(w in t for w in words) for t in texts]
-            top = max(scores) if scores else 0
-            ties = [p for p, s in enumerate(scores) if s == top]
-
-            # Witness one: the words.
-            if n >= len(texts):
-                said = "RANGE"
-            elif top < args.min_hits:
-                said = "weak"
-            elif scores[n] >= top:
-                said = "ok"
-            elif n >= 1 and scores[n - 1] == top:
-                said = "OFF-BY-1"
-            else:
-                said = "MISMATCH"
-
-            # Witness two: the file's own page-start boundaries.
-            win = page_markers.window(starts, i + 1, col) if starts else None
-            lo = hi = None
-            if win is not None:
-                lo, hi = win
-                hi = len(texts) - 1 if hi is None else hi
-            keeps_n = win is not None and lo <= n <= hi
-            keeps_target = win is not None and 0 <= n - 1 and lo <= n - 1 <= hi
-
-            verdict, target = said, None
-            if said == "OFF-BY-1":
-                if win is None or (keeps_n and keeps_target):
-                    verdict = "UNWITNESSED"      # one witness, or a window
-                elif keeps_target:               # that admits both pages
-                    target = n - 1               # both witnesses agree
-                else:
-                    verdict = "DISPUTED"
-            elif said == "RANGE":
-                target = n - 1 if keeps_target else None
-            elif said in ("ok", "weak") and win is not None and not keeps_n:
-                verdict = "BOUNDARY"
-
+        for f in found:
+            verdict = f["verdict"]
             counts[verdict] = counts.get(verdict, 0) + 1
-            loud = ("OFF-BY-1", "DISPUTED", "UNWITNESSED", "MISMATCH", "RANGE")
-            if verdict in loud or verdict == "BOUNDARY" or (
-                    args.verbose and verdict == "weak"):
-                flagged = flagged or verdict in loud
-                here = scores[n] if n < len(texts) else "-"
-                # The target, never `max(scores)`: that is the *first* index
-                # attaining the top score, so a tie names a page nowhere near
-                # the marker (IS_004:260 would print 3 for a marker whose
-                # OFF-BY-1 verdict is about page 5). The tie set is printed
-                # instead, because a tie is what makes the verdict weak.
-                where = ", ".join(str(p) for p in ties[:4])
-                if len(ties) > 4:
-                    where += ", ..."
-                said_win = f"[{lo},{hi}]" if win is not None else "none"
-                print(f"{verdict:11} {stem}:{i + 1}  {kind} page={n} -> "
-                      f"{target if target is not None else '?'}  "
-                      f"(scored {here}; top {top} on "
-                      f"{'pages' if len(ties) > 1 else 'page'} {where}; "
-                      f"page-start {said_win})")
+            if verdict in MARKER_WORK or verdict in ("MISMATCH", "BOUNDARY") \
+                    or (args.verbose and verdict == "weak"):
+                flagged += verdict in MARKER_WORK or verdict == "MISMATCH"
+                print(f"{verdict:11} {stem}:{f['row']}  {_marker_detail(f)}")
     print("summary: " + "  ".join(f"{k} {v}" for k, v in sorted(counts.items())))
-    sys.exit(1 if flagged else 0)
+    # 2 before 1, as everywhere else: a run that could not reach its inputs
+    # has not measured what it was asked about, whatever it found elsewhere.
+    sys.exit(2 if unreachable else (1 if flagged else 0))
 
 
 def cmd_stoplist(args):
@@ -1627,7 +1715,8 @@ def main():
 
     p = sub.add_parser("rows", help="INLINE + SCRIPT spans as crop_sheets.py rows")
     p.add_argument("stems", nargs="+")
-    p.add_argument("--only", choices=("LEGENDS", "INLINE", "GREEK", "SCRIPT"),
+    p.add_argument("--only", choices=("LEGENDS", "INLINE", "GREEK", "SCRIPT",
+                                      "MARKER-PAGES", "MARKER-MISMATCH"),
                    help="one population only. LEGENDS is the screen's own "
                         "worklist -- RAW, COMMENT and UNCHECKED, what the "
                         "exit status counts. The two span leads have "

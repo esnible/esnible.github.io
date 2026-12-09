@@ -180,8 +180,11 @@ read there**. Making one is a manual step outside this skill and outside
 `survey.py`, there may be more than one kind to choose from, and the choice
 belongs to whoever is running the pass. Two things not to do unasked: do not
 report the absence as a clean bill, and do not assemble an encoding out of
-whatever intermediate files are lying beside the corpus -- an input file's
-presence is not evidence that the run behind it was sound (#309, #323).
+whatever intermediate files are lying beside the corpus. A joined text says
+nothing about what went into it: inputs that silently omit a stretch of pages
+join into a witness that looks whole (#323). What makes an encoding worth
+reading against is coverage checked against the pages, not the presence of an
+input file beside them.
 
 ## What the table cannot see
 

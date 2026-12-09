@@ -954,9 +954,12 @@ def orphaned(table):
     and no explanation.
 
     And it is not assembled from whatever intermediate files are lying beside
-    the corpus. The ones behind these rows were cleared away as corrupt, and
-    the defect left no trace in the text to find (#309, #323): the presence
-    of an input file is not evidence that the run behind it was sound.
+    the corpus. A joined text says nothing about what went into it: inputs
+    that silently omit a stretch of pages join into a witness that looks
+    whole, and one that read a page twice joins just as quietly -- both were
+    there the first time anybody checked (#323). What makes an encoding
+    trustworthy is coverage checked against the page images, not the presence
+    of an input file beside them.
     """
     return {(f, sc) for (f, sc), r in table.items()
             if sc in NEEDS_SECOND and int(r["rows"])

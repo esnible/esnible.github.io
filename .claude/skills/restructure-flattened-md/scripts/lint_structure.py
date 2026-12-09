@@ -157,6 +157,43 @@ def is_sep_row(line):
     return bool(body) and set(body) <= set(" :-|")
 
 
+def visible(lines):
+    """`lines` with every HTML comment span removed, so a content rule reads
+    what a reader sees instead of marker text.
+
+    A comment does not merely *start* a line in this corpus: the inline-marker
+    conventions put it at the *end* of one, and the `*[figure]*` check below
+    requires that form. Guarding the prose rules with `startswith("<!--")`
+    therefore let marker text through to them, so a transcribed legend read as
+    a stray glyph and a marker's quoted garble read as a flattened table
+    (#280). Spans that cross lines are tracked rather than assumed away: the
+    corpus has them, and a line in the middle of one begins with neither
+    delimiter, so a start-of-line test reads it as prose.
+
+    Pair this with the original line, not instead of it: a guard that asks
+    whether a marker is present still wants the whole line, and only the rule
+    that judges prose wants this.
+    """
+    out, inside = [], False
+    for l in lines:
+        buf, i = [], 0
+        while i < len(l):
+            if inside:
+                end = l.find("-->", i)
+                if end < 0:
+                    break
+                inside, i = False, end + 3
+            else:
+                start = l.find("<!--", i)
+                if start < 0:
+                    buf.append(l[i:])
+                    break
+                buf.append(l[i:start])
+                inside, i = True, start + 4
+        out.append("".join(buf))
+    return out
+
+
 def lint(path):
     lines = path.read_text(encoding="utf-8").split("\n")
     findings = []  # (line_no, severity, message)
@@ -177,6 +214,11 @@ def lint(path):
             fence_state.append(in_fence or True)  # the fence line itself
         else:
             fence_state.append(in_fence)
+
+    # What the page shows, with marker text taken out (#280). The rules that
+    # judge prose read this; the guards that ask whether a marker is there read
+    # `lines`.
+    shown = visible(lines)
 
     def blank(i):
         return i < 0 or i >= len(lines) or lines[i].strip() == ""
@@ -255,21 +297,26 @@ def lint(path):
     for i, l in enumerate(lines):
         if fence_state[i]:
             continue
-        if "\\|" in l and not is_table_row(l):
+        v = shown[i]
+        if "\\|" in v and not is_table_row(v):
             add(i + 1, "ERROR",
-                f"\\| in a non-table line -- flattened residue: {l.strip()[:70]!r}")
+                f"\\| in a non-table line -- flattened residue: {v.strip()[:70]!r}")
 
     # --- stray foreign-script glyphs in English prose ---------------
     # HTML comments legitimately carry transcribed script (transcribe-foreign-
     # script's script-ok / script-guess markers); skip them.
     for i, l in enumerate(lines):
-        if fence_state[i] or is_table_row(l) or l.lstrip().startswith("<!--"):
+        v = shown[i]
+        if fence_state[i] or is_table_row(v) or not v.strip():
             continue
+        # These markers mean a reading was deliberately written into the prose,
+        # so the glyphs left in view are the repair. Asked of the whole line:
+        # the marker itself lives in the comment `shown` just removed.
         if re.search(r"script-(ok|guess|deferred)|<!--\s*OCR", l):
             continue
-        if FOREIGN_RE.search(l) and len(re.findall(r"[A-Za-z]", l)) >= 25:
+        if FOREIGN_RE.search(v) and len(re.findall(r"[A-Za-z]", v)) >= 25:
             add(i + 1, "WARN",
-                f"non-Latin glyph in an English prose line: {l.strip()[:70]!r}")
+                f"non-Latin glyph in an English prose line: {v.strip()[:70]!r}")
 
     # --- column dumps: a borderless table read one column at a time ------
     # No `\|` fingerprint and no ruling for detect-missing-tables to find, so
@@ -277,9 +324,10 @@ def lint(path):
     # `Mint Cairo Cairo Damascus Aleppo Cairo Cairo` and
     # `Reign 841-842 842-857 857-865 865-872 872-901`.
     for i, l in enumerate(lines):
-        if fence_state[i] or is_table_row(l) or l.lstrip().startswith("<!--"):
+        v = shown[i]
+        if fence_state[i] or is_table_row(v) or not v.strip():
             continue
-        m = REPEAT_RE.search(l) or NUMRUN_RE.search(l)
+        m = REPEAT_RE.search(v) or NUMRUN_RE.search(v)
         if m:
             add(i + 1, "WARN",
                 f"column dump (table read one column at a time?): {m.group(0).strip()[:50]!r}")
@@ -290,9 +338,10 @@ def lint(path):
     # text. OP_015's four graphs came out as `... useful results.** **\[**
     # --- 1,70- 1,60- 1,50 1,40' ...` and `1550' 1590' \*1670 '1710 '1850`.
     for i, l in enumerate(lines):
-        if fence_state[i] or is_table_row(l) or l.lstrip().startswith("<!--"):
+        v = shown[i]
+        if fence_state[i] or is_table_row(v) or not v.strip():
             continue
-        m = axis_ticks(l)
+        m = axis_ticks(v)
         if m:
             add(i + 1, "WARN",
                 f"graph axis labels (a figure OCR'd as text?): {m[:50]!r}")

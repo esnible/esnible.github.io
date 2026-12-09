@@ -11,6 +11,26 @@ Measured 2026-11-16 over all 278 PDFs in `$ONS_ARCHIVE_DIR`, page by page. A
 page counts as scanned when a full-page raster image carries the page's text
 on top of it.
 
+That measurement is now a table as well as prose: **`docs/pdf-sources.tsv`**,
+one row per file with its class and its per-page tallies, written by
+`survey.py sources --all`. The table is what `survey.py triage --scans` reads;
+this page is what to read for *what changes* once a file is classified.
+
+**Do not classify from a sample.** `fix-ocr/scripts/classify_source.py`
+answers the same question off the first three pages, and on a born-digital
+issue whose early pages are image-only plates that is wrong: measured page by
+page, `ONS_188`, `ONS_205`, `ONS_206`, `ONS_207`, `ONS_226` and `ONS_232` have
+**zero** scanned pages between them — `ONS_207` is 30 digital pages and 18
+plates — and all six read as `SCAN` from three pages. Where the two disagree,
+the page-by-page measurement is the one to trust.
+
+**And weigh the pages rather than counting one as decisive.** The Spink
+adverts below are the counter-example to the obvious rule: `ONS_237` has one
+raster-with-text page in 28 and `ONS_239` one in 28, so "a file with any
+scanned page is a scan" calls both issues scans on the strength of an
+advertisement. The verdict is whichever kind of text page there are more of;
+the tallies stay in the table so a mixed file reads as mixed.
+
 ## The boundary
 
 - **Born-digital: `ONS_186` – `ONS_252`**, plus `ONS_Supplement_193` and

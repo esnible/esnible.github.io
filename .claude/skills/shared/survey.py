@@ -22,7 +22,10 @@ screens the table says have something on it.
     survey.py run --stale                # re-measure just those
     survey.py show --unmeasured          # file/screen pairs with no row
     survey.py triage                     # where the next page read pays best
+    survey.py triage --scans             # ... among scanned paper only
     survey.py triage --file ONS_181      # the same file view, read out loud
+    survey.py sources --all              # classify every PDF: scan, digital
+                                         #   or plate-only. Minutes, once.
 
 The table is `docs/screens.tsv`: one row per file and screen, with the count
 a render has to settle, the count a batch can write by itself, the count
@@ -79,6 +82,20 @@ SECOND_DIR = Path(os.environ.get(
     "ONS_SECOND_DIR", "~/personal/ocr-junk")).expanduser()
 NEEDS_SECOND = ("boundaries", "words", "script")
 FIELDS = ("file", "screen", "rows", "batch", "excepted", "measured")
+
+# Which files are scanned paper and which are the publisher's own PDF. Kept
+# in a table for the same reason the screen counts are: measuring it opens
+# every page of every PDF, which is a minute and a half, and `triage` has to
+# stay instant. `docs/pdf-sources.md` is the prose; this is the data under it.
+SOURCES = ROOT / "docs" / "pdf-sources.tsv"
+SOURCE_FIELDS = ("file", "class", "pages", "scanned", "digital", "plate",
+                 "measured")
+# Per page, not per file: text below the floor means there is no usable layer
+# on that page, and an image over the cover floor means the page is a picture
+# of paper. Both thresholds are `classify_source.py`'s, kept deliberately so
+# the two agree wherever the sampling is not what separates them.
+TEXT_FLOOR = 200
+IMAGE_FLOOR = 0.6
 
 # Each screen: the command that writes `crop_sheets.py` rows for it, and the
 # command (if any) that writes an `apply_edits.py` batch instead.
@@ -784,6 +801,126 @@ def page_count(stem):
     return max(p for _l, _c, p in starts) + 1, "markers (may under-count)"
 
 
+def classify(scanned, digital, plate):
+    """The file's verdict from its page tallies: by weight, not by presence.
+
+    **Whichever kind of text page there are more of wins**, and a file with
+    no text page at all is `plate-only`. The obvious rule -- a file is a scan
+    if *any* page is scanned -- is wrong, and the corpus says so with two
+    files: `ONS_237` and `ONS_239` are born-digital issues carrying a single
+    full-page Spink advert, a raster with text over it, and that one page in
+    28 is enough to call the whole issue a scan under an any-page rule. The
+    advert is a page, not a provenance.
+
+    The counts are kept in the table beside the verdict for the same reason,
+    so a mixed file can be seen to be mixed rather than rounded off.
+    """
+    if not scanned and not digital:
+        return "plate-only"
+    return "scan" if scanned > digital else "digital"
+
+
+def measure_sources(stems):
+    """Classify each file's PDF by counting its pages, not sampling them.
+
+    A page is **scanned** when a raster image covers most of it and there is
+    text on top: paper, photographed, with an OCR layer. A page with text and
+    no such image is the publisher's own (**digital**). A page with an image
+    and almost no text is a **plate** -- artwork, which says nothing either
+    way about how the issue was made.
+
+    The whole-file verdict is `scan` if any page is scanned, else `digital`
+    if any page is digital, else `plate-only` (an issue with no text layer at
+    all, which no screen that locates words on the page can work with).
+
+    **Every page, deliberately.** `fix-ocr/scripts/classify_source.py` asks
+    the same question off the first three pages and a 0.6 image-cover floor,
+    and that is wrong for a born-digital issue whose early pages carry
+    plates: measured per page, ONS_188, ONS_205, ONS_206, ONS_207, ONS_226
+    and ONS_232 have *zero* scanned pages between them -- ONS_207 is 30
+    digital pages and 18 plates -- and all six read as `SCAN` from a
+    three-page sample. `docs/pdf-sources.md`'s page-by-page measurement had
+    them right and the sampling classifier did not, which is why this does
+    not call it.
+    """
+    try:
+        import pymupdf
+    except ImportError as exc:
+        sys.exit(f"missing dependency: {exc}. Needs PyMuPDF "
+                 f"(see .claude/skills/requirements.txt).")
+    today = time.strftime("%Y-%m-%d")
+    out, missing = {}, []
+    for stem in stems:
+        pdf = PDF_DIR / f"{stem}.pdf"
+        if not pdf.exists():
+            missing.append(stem)
+            continue
+        doc = pymupdf.open(pdf)
+        scanned = digital = plate = 0
+        for pg in doc:
+            area = abs(pg.rect) or 1.0
+            cover = 0.0
+            for img in pg.get_images(full=True):
+                for r in pg.get_image_rects(img[0]):
+                    cover = max(cover, abs(r) / area)
+            chars = len(pg.get_text().strip())
+            if chars <= TEXT_FLOOR:
+                plate += 1
+            elif cover > IMAGE_FLOOR:
+                scanned += 1
+            else:
+                digital += 1
+        pages = len(doc)
+        doc.close()
+        kind = classify(scanned, digital, plate)
+        out[stem] = dict(file=stem, kind=kind, pages=pages,
+                         scanned=scanned, digital=digital, plate=plate,
+                         measured=today)
+    return out, missing
+
+
+def load_sources():
+    """`{stem: row}` from the table, or `{}` when nobody has measured yet.
+
+    The verdict is carried as `kind` in memory and written as `class`, the
+    column name, because `class` is a keyword and reads badly in code. The
+    mapping happens here and in `save_sources` and nowhere else: when it
+    lived in only one of them, a run that merged into an existing table
+    truncated the file and then raised `KeyError` on the first row it had
+    loaded, which is a destructive way to spell a typo.
+    """
+    if not SOURCES.exists():
+        return {}
+    with SOURCES.open(encoding="utf-8") as fh:
+        rows = {r["file"]: dict(r) for r in csv.DictReader(fh, delimiter="\t")}
+    for r in rows.values():
+        r["kind"] = r.pop("class", "") or ""
+    return rows
+
+
+def save_sources(rows):
+    """Write the whole table, via a temporary file.
+
+    Atomically, because the alternative was measured: opening the real path
+    for writing truncates it, so a row this function cannot serialise
+    destroys the measurement already on disk -- six and a half minutes of
+    page-opening -- on its way to the traceback.
+    """
+    SOURCES.parent.mkdir(parents=True, exist_ok=True)
+    tmp = SOURCES.with_suffix(".tsv.tmp")
+    with tmp.open("w", encoding="utf-8", newline="") as fh:
+        out = csv.DictWriter(fh, SOURCE_FIELDS, delimiter="\t",
+                             lineterminator="\n")
+        out.writeheader()
+        for stem in sorted(rows):
+            r = rows[stem]
+            out.writerow({"file": r["file"], "class": r["kind"],
+                          "pages": r["pages"], "scanned": r["scanned"],
+                          "digital": r["digital"], "plate": r["plate"],
+                          "measured": r["measured"]})
+    tmp.replace(SOURCES)
+
+
 def orphaned(table):
     """Rows measured against a second encoding that is no longer on disk.
 
@@ -892,11 +1029,118 @@ def free_wins(table, stale, stem):
           "render.")
 
 
+def cmd_sources(args):
+    """Fill in `docs/pdf-sources.tsv`. Minutes for the corpus, then free."""
+    # The per-page tallies are in the table, so a change to `classify()`'s
+    # rule can be applied to them without opening a single PDF again. The
+    # six and a half minutes are for counting pages, not for judging them.
+    if args.reclass:
+        rows = load_sources()
+        if not rows:
+            sys.exit(f"nothing to reclassify ({SOURCES}): run "
+                     f"`survey.py sources --all` first")
+        moved = []
+        for stem, r in sorted(rows.items()):
+            was = r["kind"]
+            now = classify(int(r["scanned"]), int(r["digital"]),
+                           int(r["plate"]))
+            if now != was:
+                moved.append(f"{stem} {was} -> {now} "
+                             f"(scanned {r['scanned']}, digital "
+                             f"{r['digital']}, plate {r['plate']})")
+            r["kind"] = now
+        save_sources(rows)
+        print(f"{len(rows)} row(s) reclassified from the tallies already in "
+              f"{SOURCES.name}; {len(moved)} changed:")
+        for line in moved:
+            print(f"  {line}")
+        return 0
+    stems = args.stems
+    if args.all or not stems:
+        stems = sorted(p.stem for p in MD_DIR.glob("*.md")
+                       if (PDF_DIR / f"{p.stem}.pdf").exists())
+    if not stems:
+        sys.exit(f"no PDFs found under {PDF_DIR} -- set ONS_ARCHIVE_DIR")
+    fresh, missing = measure_sources(stems)
+    rows = load_sources()
+    for stem, r in fresh.items():
+        rows[stem] = r
+    save_sources(rows)
+    counts = {}
+    for r in fresh.values():
+        counts[r["kind"]] = counts.get(r["kind"], 0) + 1
+    print(f"{len(fresh)} file(s) measured into {SOURCES}: "
+          + ", ".join(f"{n} {k}" for k, n in sorted(counts.items())))
+    if missing:
+        print(f"-- {len(missing)} file(s) have no PDF under {PDF_DIR} and so "
+              f"no row: " + " ".join(missing[:8])
+              + (f" ... (+{len(missing) - 8})" if len(missing) > 8 else ""))
+    # A plate-heavy born-digital issue is the case a three-page sample gets
+    # wrong, so it is worth printing rather than leaving in the table.
+    platey = sorted((r["file"] for r in fresh.values()
+                     if r["kind"] == "digital" and r["plate"] >= 5))
+    if platey:
+        print(f"-- {len(platey)} born-digital file(s) carry 5+ plate pages: "
+              + " ".join(platey) + "\n"
+              "-- those are the ones a first-pages sample misreads as scans "
+              "(see measure_sources).")
+    return 0
+
+
 def cmd_triage(args):
     table = load()
     if not table:
         sys.exit(f"nothing measured yet: run `survey.py run --all` ({TABLE})")
     stale = {(r["file"], r["screen"]): r for r in stale_rows(table)}
+
+    # Scanned paper and the publisher's own PDF are different work, not
+    # different amounts of it: on a born-digital file the text layer is
+    # authoritative and a finding is a question about extraction, so ranking
+    # the two together ranks unlike things. `docs/pdf-sources.md`, "What it
+    # changes". Narrowing happens here, before anything is counted, so every
+    # total printed below is a total of what was asked for.
+    if args.scans and args.digital:
+        sys.exit("--scans and --digital are opposites; pick one")
+    # Not in file mode: there the file was named, and narrowing it to nothing
+    # would answer a question about one file by pretending it does not exist.
+    want = None if args.file else \
+        ("scan" if args.scans else ("digital" if args.digital else None))
+    if want:
+        sources = load_sources()
+        if not sources:
+            sys.exit(f"no source classification yet ({SOURCES}): run "
+                     f"`survey.py sources --all` once -- it opens every page "
+                     f"of every PDF, so about 90 seconds for the corpus.")
+        keep = {f for f, r in sources.items() if r["kind"] == want}
+        unknown = sorted({f for f, _sc in table} - set(sources))
+        table = {k: r for k, r in table.items() if k[0] in keep}
+        stale = {k: r for k, r in stale.items() if k[0] in keep}
+        print(f"-- {want.upper()} ONLY: {len(keep)} of {len(sources)} "
+              f"classified file(s) ({SOURCES.name}). The rest are left out "
+              f"entirely,\n"
+              f"-- counts below included. A born-digital finding is a "
+              f"question about extraction, not\n"
+              f"-- about reading: docs/pdf-sources.md, \"What it changes\".")
+        # Two kinds of unclassified, and only one of them is a backlog: a
+        # file with no PDF under ONS_ARCHIVE_DIR can never be classified,
+        # and telling somebody to measure it would waste the trip (#300's
+        # lesson, one table over).
+        noscan = [f for f in unknown if not (PDF_DIR / f"{f}.pdf").exists()]
+        todo = [f for f in unknown if f not in set(noscan)]
+        if todo:
+            print(f"!! {len(todo)} file(s) in {TABLE.name} have no row in "
+                  f"{SOURCES.name} and are left out\n"
+                  f"!! on no evidence: " + " ".join(todo[:6])
+                  + (f" ... (+{len(todo) - 6})" if len(todo) > 6
+                     else "") + f". Run `survey.py sources --all`.")
+        if noscan:
+            print(f"-- {len(noscan)} file(s) have no PDF under {PDF_DIR} at "
+                  f"all, so cannot be classified\n"
+                  f"-- either way and are left out: " + " ".join(noscan[:6])
+                  + (f" ... (+{len(noscan) - 6})" if len(noscan) > 6
+                     else "") + ".")
+        if not table:
+            sys.exit(f"no {want} file has a row with work in {TABLE}")
 
     # Said first, and before any number is interpreted. A ranking drawn from
     # rows their file has outrun is worse than no ranking: it sends somebody
@@ -1094,7 +1338,21 @@ def main():
     t.add_argument("--file", help="one file, in dependency order, with the "
                                   "order read out in prose")
     t.add_argument("--top", type=int, default=10)
+    t.add_argument("--scans", action="store_true",
+                   help="rank only files that are scanned paper, leaving out "
+                        "the born-digital quarter of the corpus")
+    t.add_argument("--digital", action="store_true",
+                   help="the complement of --scans: born-digital files only")
     t.set_defaults(func=cmd_triage)
+    p = sub.add_parser("sources", help="measure which files are scanned "
+                                       "paper and which are born-digital")
+    p.add_argument("stems", nargs="*")
+    p.add_argument("--all", action="store_true",
+                   help="every file in jons/ that has a PDF")
+    p.add_argument("--reclass", action="store_true",
+                   help="re-apply classify() to the page tallies already in "
+                        "the table, opening no PDF")
+    p.set_defaults(func=cmd_sources)
     args = ap.parse_args()
     sys.exit(args.func(args))
 

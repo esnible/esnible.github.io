@@ -23,6 +23,7 @@ Two commands, and they are the whole tool:
 
 ```sh
 .claude/skills/shared/survey.py triage                 # corpus
+.claude/skills/shared/survey.py triage --scans         # scanned paper only
 .claude/skills/shared/survey.py triage --file <STEM>   # one file
 ```
 
@@ -41,6 +42,39 @@ each is expensive:
   to decide where to spend one is the whole mistake.
 - **Edit anything under `jons/`.** Triage produces a recommendation, not a
   repair.
+
+## Scanned paper and born-digital are different work, not different amounts
+
+About a quarter of the corpus is the publisher's own PDF rather than a
+photograph of paper, and there the text layer is authoritative: a `glyphs` or
+`markers` finding is a question about *extraction*, not about reading, and
+settling it usually needs no render at all. Ranking the two halves together
+therefore ranks unlike things on one axis. `--scans` and `--digital` narrow the
+ranking to one of them, before anything is counted, so every total printed is a
+total of what was asked for.
+
+The classification lives in `docs/pdf-sources.tsv`, measured by `survey.py
+sources --all`; `docs/pdf-sources.md` is the prose over the same facts, and it
+is the better read for *what changes* on a born-digital file. A file in
+`screens.tsv` with no row there is reported and left out, rather than silently
+assumed to be either.
+
+**Measure it per page, and never from a sample.** A born-digital issue whose
+early pages carry image-only plates reads as a scan from the first three pages
+— which is why `fix-ocr/scripts/classify_source.py` calls six born-digital
+files `SCAN`, and why `survey.py sources` opens every page instead. If the two
+disagree about a file, `sources` and `docs/pdf-sources.md` are the ones that
+measured it.
+
+**Then weigh the pages, rather than asking whether any page is a scan.** That
+second rule is as easy to get wrong as the first, and in the same corpus: a
+born-digital issue carrying one full-page Spink advert has one raster page with
+text over it, and "any scanned page wins" hands the whole issue the wrong
+class on the strength of an advertisement. `classify()` takes whichever kind of
+text page there are more of, and the per-page tallies stay in the table beside
+the verdict so a mixed file can be seen to be mixed. Changing that rule costs
+nothing: `survey.py sources --reclass` re-judges the stored tallies without
+opening a PDF.
 
 ## Lead with the stale count, before any number is interpreted
 

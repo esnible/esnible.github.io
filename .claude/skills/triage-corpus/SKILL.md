@@ -31,7 +31,7 @@ Both read `docs/screens.tsv`, one `git log` over `jons/`, and each candidate
 scan's page count — which opens no page and rasterises nothing, so the corpus
 view costs well under a second. Export `ONS_ARCHIVE_DIR` anyway: without it the
 page count falls back to the file's own `page-start` markers, which under-count
-on 29 of the 262 files that have both, and an under-count flatters the score.
+wherever a file's markers are incomplete, and an under-count flatters the score.
 
 Three things this skill must never do, because each is somebody else's job and
 each is expensive:
@@ -166,6 +166,26 @@ be:
 - **No row is not a count of 0.** `show --file`'s footer lists the screens
   never measured on that file, split from the ones with no oracle to ask.
 
+## A missing encoding is an offer to make, not a fact to report
+
+Several screens read another encoding of the same pages -- a second OCR of the
+same scan, kept outside the repository -- and a file that has none carries no
+row for them at all. The row is absent, not zero (#300), so the file is *less
+measured* rather than cleaner: it ranks low because nobody asked, and the
+screens that would have asked are among the largest.
+
+So when the rows a file is missing are the ones that need such an encoding,
+say so in the recommendation and **offer to have one made before any page is
+read there**. Making one is a manual step outside this skill and outside
+`survey.py`, there may be more than one kind to choose from, and the choice
+belongs to whoever is running the pass. Two things not to do unasked: do not
+report the absence as a clean bill, and do not assemble an encoding out of
+whatever intermediate files are lying beside the corpus. A joined text says
+nothing about what went into it: inputs that silently omit a stretch of pages
+join into a witness that looks whole (#323). What makes an encoding worth
+reading against is coverage checked against the pages, not the presence of an
+input file beside them.
+
 ## What the table cannot see
 
 A clean screen is weak evidence, and a clean *table* is weaker. Every reading
@@ -175,15 +195,18 @@ remembering": **a screen cannot report damage that destroys the feature it keys
 on.** The specific gaps known at the time of writing, each with the command
 that re-measures it so this list can be checked rather than believed:
 
-| Gap | Size when last measured | How to check |
-|:--- |:--- |:--- |
-| Spaced-out domains in e-mail addresses and URLs — `fix-ocr`'s sweeps filter out `www\|http\|@`, so they are blind to the addresses that lost their periods with the prose. Issue #257, open. | 291 hits in 47 files | `gh issue view 257` |
-| A list whose labels the OCR destroyed. `restore-lists` anchors on `1.` / `i.` / `a)`, so the one case where the labels *are* the damage is the one case it cannot see. Issue #258, open. | — | `gh issue view 258` |
-| `check-markers`' `BOUNDARY` verdict: the word score is content with the marker's page and the file's own `page-start` boundaries are not. It is in no row of the table and in no exit status, deliberately — an uncalibrated verdict must not put a file on a worklist — so it is in no worklist at all. | 92 markers in 52 files | `detect_script_garble.py check-markers`, read the `summary:` line |
-| The `marker-mismatch` backlog is probably much smaller than its count. Most of its markers sit *inside* their own `page-start` window, so the second witness keeps them and whether they are findings at all is unmeasured (#331). | 239 of 307 in window | `check-markers`, compare each `MISMATCH` line's `page=` against its `page-start [lo,hi]` |
-| The three screens that need a second OCR of the same scan — `words`, `boundaries`, `script` — contribute 40% of all render findings (22,257 of 54,965), and only 91 of 266 files have a second encoding. A file without one is *less measured*, not cleaner, and ranks lower for that reason alone. | 434 of the 484 missing rows | `survey.py show --unmeasured` |
-| The inverse of the row above, and sharper, because it pushes files *up* the ranking rather than down: `<stem>.ou.md` is assembled from the `.part` files beside it, not the OCR's own output, so it can be cleared away after a measurement — leaving a row that is not stale (no edit invalidated it) but whose screen exits 2 today, so the count can be neither confirmed nor worked. `triage` counts these and flags them; `survey.py`'s `orphaned()` carries the reasoning. | 85 rows on 30 files, 15,700 findings — 29% of all render findings, and 9 of the top 10 ranked files | `survey.py triage`, read the `!!` banner |
-| A gap in the table is not a zero (#300). A screen that could not reach its inputs leaves the row alone rather than writing a `0` with today's date over it — and a current date is the one thing that stops anybody re-measuring. | 484 pairs, 50 of them a backlog | `survey.py show --unmeasured` |
+A size is written for none of them. A count in prose is a count nobody
+re-measures, and this skill has to outlive this corpus: run the command.
+
+| Gap | How to size it today |
+|:--- |:--- |
+| Spaced-out domains in e-mail addresses and URLs — `fix-ocr`'s sweeps filter out `www\|http\|@`, so they are blind to the addresses that lost their periods with the prose. Issue #257, open. | `gh issue view 257` |
+| A list whose labels the OCR destroyed. `restore-lists` anchors on `1.` / `i.` / `a)`, so the one case where the labels *are* the damage is the one case it cannot see. Issue #258, open. | `gh issue view 258` |
+| `check-markers`' `BOUNDARY` verdict: the word score is content with the marker's page and the file's own `page-start` boundaries are not. It is in no row of the table and in no exit status, deliberately — an uncalibrated verdict must not put a file on a worklist — so it is in no worklist at all. | `detect_script_garble.py check-markers`, read the `summary:` line |
+| The `marker-mismatch` backlog is probably much smaller than its count. Most of its markers sit *inside* their own `page-start` window, so the second witness keeps them and whether they are findings at all is unmeasured (#331). | `check-markers`, compare each `MISMATCH` line's `page=` against its `page-start [lo,hi]` |
+| The three screens that need a second OCR of the same scan — `words`, `boundaries`, `script` — are a large share of all render findings, and a minority of files have a second encoding for them to read. A file without one is *less measured*, not cleaner, and ranks lower for that reason alone. | `survey.py show --unmeasured` |
+| The inverse of the row above, and sharper, because it pushes files *up* the ranking rather than down: `<stem>.ou.md` is assembled from the `.part` files beside it, not the OCR's own output, so it can be cleared away after a measurement — leaving a row that is not stale (no edit invalidated it) but whose screen exits 2 today, so the count can be neither confirmed nor worked. **Re-joining those parts does not bring the oracle back.** The ones behind these rows were cleared away *as corrupt*, and the corruption is a word the loop guard rewrote rather than repeated (#309), which leaves nothing in the text to find — the trace is `guard blocked` in the batch's `.log`. The fix is to re-OCR the batch (#323), not to re-join it. `triage` counts these and flags them; `survey.py`'s `orphaned()` carries the reasoning. | `survey.py triage`, read the `!!` banner |
+| A gap in the table is not a zero (#300). A screen that could not reach its inputs leaves the row alone rather than writing a `0` with today's date over it — and a current date is the one thing that stops anybody re-measuring. | `survey.py show --unmeasured` |
 
 When reporting a file whose every screen reads 0, say that the screens found
 nothing — not that the file is clean.

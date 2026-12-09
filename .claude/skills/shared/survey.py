@@ -939,8 +939,27 @@ def orphaned(table):
     render findings, and most of that sits on files with no assembled
     oracle. A ranking that counts them silently puts a file first on the
     strength of work nobody can start. So they are counted and marked, not
-    dropped -- the findings were really measured, and the fix is to rebuild
+    dropped -- the findings were really measured, and the fix is to re-OCR
     the oracle, not to forget the file.
+
+    How an encoding gets made is deliberately not this module's business --
+    there may be more than one of them in time, and the command is somebody's
+    manual step either way. Two things about it do belong here, because they
+    decide what a reader should be told:
+
+    An encoding that is missing is an OFFER, not a finding. The screens that
+    need one are large, so a file without one is less measured rather than
+    cleaner, and the useful sentence is "these rows cannot be confirmed until
+    another encoding exists -- shall one be made?" rather than a lower rank
+    and no explanation.
+
+    And it is not assembled from whatever intermediate files are lying beside
+    the corpus. A joined text says nothing about what went into it: inputs
+    that silently omit a stretch of pages join into a witness that looks
+    whole, and one that read a page twice joins just as quietly -- both were
+    there the first time anybody checked (#323). What makes an encoding
+    trustworthy is coverage checked against the page images, not the presence
+    of an input file beside them.
     """
     return {(f, sc) for (f, sc), r in table.items()
             if sc in NEEDS_SECOND and int(r["rows"])
@@ -1093,6 +1112,11 @@ def cmd_triage(args):
     if not table:
         sys.exit(f"nothing measured yet: run `survey.py run --all` ({TABLE})")
     stale = {(r["file"], r["screen"]): r for r in stale_rows(table)}
+    # `table` is narrowed below by --scans/--digital, and the gap count must
+    # not be: a row the filter removed is a row that exists. Hold the whole
+    # table and the files in view separately, and ask each of them for what it
+    # alone can answer.
+    measured, in_view = table, None
 
     # Scanned paper and the publisher's own PDF are different work, not
     # different amounts of it: on a born-digital file the text layer is
@@ -1113,6 +1137,7 @@ def cmd_triage(args):
                      f"`survey.py sources --all` once -- it opens every page "
                      f"of every PDF, so about 90 seconds for the corpus.")
         keep = {f for f, r in sources.items() if r["kind"] == want}
+        in_view = keep
         unknown = sorted({f for f, _sc in table} - set(sources))
         table = {k: r for k, r in table.items() if k[0] in keep}
         stale = {k: r for k, r in stale.items() if k[0] in keep}
@@ -1173,7 +1198,14 @@ def cmd_triage(args):
                   f"Refresh them first:\n"
                   f"!!     survey.py run --stale          "
                   f"# survey.py show --stale to see them")
-        gaps = unmeasured(table)
+        # Against `measured`, not `table`: `unmeasured` reports the pairs a
+        # table has no row for, so handing it a filtered table reports every
+        # row the filter took out as never measured. With --scans that read
+        # 1,615 pairs and a 1,166-pair backlog where the table held 484 and
+        # 50 -- a 23x overstatement, in the banner whose whole job is to stop
+        # somebody acting on a number that reads high.
+        gaps = [(f, sc) for f, sc in unmeasured(measured)
+                if in_view is None or f in in_view]
         backlog = [(f, sc) for f, sc in gaps
                    if sc not in NEEDS_SECOND
                    or (SECOND_DIR / f / f"{f}.ou.md").exists()]
@@ -1192,9 +1224,16 @@ def cmd_triage(args):
                   f"exit 2 today and the counts\n"
                   f"!! can be neither confirmed nor worked. They are counted "
                   f"in the ranking and\n"
-                  f"!! flagged there; to use them, rebuild <stem>.ou.md from "
-                  f"the `.part` files under\n"
-                  f"!! {SECOND_DIR}. See orphaned().")
+                  f"!! flagged there. Nothing here can confirm them until "
+                  f"another encoding of those\n"
+                  f"!! pages exists, and making one is a manual step outside "
+                  f"this tool: OFFER to have\n"
+                  f"!! one made before any page is read on these files. Do "
+                  f"not assemble one out of\n"
+                  f"!! whatever is lying beside {SECOND_DIR} -- an "
+                  f"intermediate file's presence is not\n"
+                  f"!! evidence that the run behind it was sound "
+                  f"(#309, #323).")
 
     if args.file:
         return triage_file(args, table, stale)
@@ -1265,9 +1304,12 @@ def triage_file(args, table, stale):
         print(f"!! {n} of those finding(s) -- "
               + ", ".join(sorted(orph)) + f" -- were measured against\n"
               f"!! {stem}.ou.md, which is not on disk now. Those screens "
-              f"exit 2 until it is rebuilt\n"
-              f"!! from the `.part` files under {SECOND_DIR}; the rest of "
-              f"the file is workable.")
+              f"exit 2 until another\n"
+              f"!! encoding of these pages exists -- ASK whether one should "
+              f"be made before reading\n"
+              f"!! a page here, and do not build it from what is lying "
+              f"beside the corpus (#309,\n"
+              f"!! #323). The rest of the file is workable now.")
     if pages and total:
         ranked, _ = rank(table, stale)
         place = next((i for i, t in enumerate(ranked, 1) if t[1] == stem), None)

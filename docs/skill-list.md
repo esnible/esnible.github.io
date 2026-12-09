@@ -8,6 +8,12 @@ Three companion pages carry what the skill descriptions do not:
 defect is found, and `docs/pdf-sources.md` on which issues are born-digital
 rather than scanned.
 
+## Choosing what to work on
+
+Before any of the skills below, there is the question of which one to run and on what. That is the table's job, and reading it is a skill of its own.
+
+- **triage-corpus** — Reads `docs/screens.tsv` and `git log`, and says where the next page read should go. Nothing else: it never renders a page, never re-measures, and never edits a file. `survey.py triage` for the corpus, `survey.py triage --file <STEM>` for one file. It leads with the count of rows their file has outrun, because a ranking drawn from rows nobody refreshed sends somebody confidently at work already done; it reports the `batch` column apart from the ranking, because a finding that needs no render has no value *per page read* and should be taken whatever its total; it ranks files by **render findings ÷ pages of scan**, since the budget being spent is a page opened and a page read settles every finding on it at once, whichever screen found them — so the screens' sharing of one render is the lever, and a file with fifteen screens reporting beats a file with one. Its last duty is the one a worklist cannot perform: naming the damage no row in the table counts, so that a clean screen is not read as a clean file. The gaps it reports are kept in its own `SKILL.md`, "What the table cannot see", each beside the command that re-measures it.
+
 ## Detection skills
 
 These look at the rendered PDF page rather than (or alongside) the Markdown, catching problems that leave no trace in the text itself.
@@ -89,7 +95,8 @@ and much of its work has to be done twice, because **three of the screens
 cannot see damage that another kind of damage is hiding.**
 
 Work a single file in this order. `survey.py show --file <STEM>` prints its
-outstanding screens in it.
+outstanding screens in it, and `survey.py triage --file <STEM>` prints the same
+thing with the staleness of each row settled first and the phases read out.
 
 0. **Block boundaries, where a second encoding exists** —
    `clean-ocr-formatting`'s `detect_lost_boundaries.py`. It belongs ahead of

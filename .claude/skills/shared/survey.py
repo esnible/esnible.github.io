@@ -942,15 +942,21 @@ def orphaned(table):
     dropped -- the findings were really measured, and the fix is to re-OCR
     the oracle, not to forget the file.
 
-    Re-joining the `.part` files that are still on disk is not that fix, and
-    the row says "rebuild" nowhere for that reason. These oracles were
-    deleted because they were corrupt, and the corruption is #309's: the
-    no-repeat n-gram guard bans the token that would complete a repeat, so
-    what it leaves behind is a word quietly rewritten rather than a loop.
-    Nothing in the text gives it away -- the trace is in the batch's `.log`,
-    which counts `guard blocked`, and when this was written most of the
-    batches behind these rows had at least one. A part set aside and re-OCR'd
-    on a build with #312 in it is the oracle; the part beside it is not.
+    How an encoding gets made is deliberately not this module's business --
+    there may be more than one of them in time, and the command is somebody's
+    manual step either way. Two things about it do belong here, because they
+    decide what a reader should be told:
+
+    An encoding that is missing is an OFFER, not a finding. The screens that
+    need one are large, so a file without one is less measured rather than
+    cleaner, and the useful sentence is "these rows cannot be confirmed until
+    another encoding exists -- shall one be made?" rather than a lower rank
+    and no explanation.
+
+    And it is not assembled from whatever intermediate files are lying beside
+    the corpus. The ones behind these rows were cleared away as corrupt, and
+    the defect left no trace in the text to find (#309, #323): the presence
+    of an input file is not evidence that the run behind it was sound.
     """
     return {(f, sc) for (f, sc), r in table.items()
             if sc in NEEDS_SECOND and int(r["rows"])
@@ -1215,14 +1221,16 @@ def cmd_triage(args):
                   f"exit 2 today and the counts\n"
                   f"!! can be neither confirmed nor worked. They are counted "
                   f"in the ranking and\n"
-                  f"!! flagged there. To use them the oracle has to be "
-                  f"re-OCR'd, NOT re-joined from\n"
-                  f"!! the `.part` files under {SECOND_DIR}: a part whose "
-                  f"`.log` records `guard\n"
-                  f"!! blocked` holds words the guard rewrote rather than "
-                  f"repeated, which no scan of\n"
-                  f"!! the text can find (#309; #312 fixed the runs after "
-                  f"it, #323 is the backlog).")
+                  f"!! flagged there. Nothing here can confirm them until "
+                  f"another encoding of those\n"
+                  f"!! pages exists, and making one is a manual step outside "
+                  f"this tool: OFFER to have\n"
+                  f"!! one made before any page is read on these files. Do "
+                  f"not assemble one out of\n"
+                  f"!! whatever is lying beside {SECOND_DIR} -- an "
+                  f"intermediate file's presence is not\n"
+                  f"!! evidence that the run behind it was sound "
+                  f"(#309, #323).")
 
     if args.file:
         return triage_file(args, table, stale)
@@ -1293,11 +1301,12 @@ def triage_file(args, table, stale):
         print(f"!! {n} of those finding(s) -- "
               + ", ".join(sorted(orph)) + f" -- were measured against\n"
               f"!! {stem}.ou.md, which is not on disk now. Those screens "
-              f"exit 2 until it is re-OCR'd\n"
-              f"!! -- re-joining the `.part` files under {SECOND_DIR} "
-              f"rebuilds the defect that\n"
-              f"!! condemned the oracle along with it (#309/#323); the rest "
-              f"of the file is workable.")
+              f"exit 2 until another\n"
+              f"!! encoding of these pages exists -- ASK whether one should "
+              f"be made before reading\n"
+              f"!! a page here, and do not build it from what is lying "
+              f"beside the corpus (#309,\n"
+              f"!! #323). The rest of the file is workable now.")
     if pages and total:
         ranked, _ = rank(table, stale)
         place = next((i for i, t in enumerate(ranked, 1) if t[1] == stem), None)

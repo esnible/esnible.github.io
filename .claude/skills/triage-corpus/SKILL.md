@@ -166,6 +166,23 @@ be:
 - **No row is not a count of 0.** `show --file`'s footer lists the screens
   never measured on that file, split from the ones with no oracle to ask.
 
+## A missing encoding is an offer to make, not a fact to report
+
+Several screens read another encoding of the same pages -- a second OCR of the
+same scan, kept outside the repository -- and a file that has none carries no
+row for them at all. The row is absent, not zero (#300), so the file is *less
+measured* rather than cleaner: it ranks low because nobody asked, and the
+screens that would have asked are among the largest.
+
+So when the rows a file is missing are the ones that need such an encoding,
+say so in the recommendation and **offer to have one made before any page is
+read there**. Making one is a manual step outside this skill and outside
+`survey.py`, there may be more than one kind to choose from, and the choice
+belongs to whoever is running the pass. Two things not to do unasked: do not
+report the absence as a clean bill, and do not assemble an encoding out of
+whatever intermediate files are lying beside the corpus -- an input file's
+presence is not evidence that the run behind it was sound (#309, #323).
+
 ## What the table cannot see
 
 A clean screen is weak evidence, and a clean *table* is weaker. Every reading

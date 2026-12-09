@@ -778,13 +778,56 @@ may occur...`.
 
 ## Splits that are refused
 
-A `FOLDED` fix cuts a Markdown line in two. Two kinds of cut are always wrong,
-and both were found by sweeping `fix` across the corpus and auditing the result:
+A `FOLDED` fix cuts a Markdown line in two. Three kinds of cut are always
+wrong, and each was found by sweeping `fix` across the corpus and auditing the
+result:
 
 | Suffix | Refused because |
 |:--- |:--- |
 | `-MIDWORD` | the cut lands inside a word. It turned `# ORIENTAL NUMISMATIC SOCIETY INFORMATION SHEET` into `# ORIEN` plus `## TAL NUMISMATIC SOCIETY INFORMATION SHEET`. |
+| `-EMPH` | the cut lands inside a `**...**` or `*...*` run, so the opening marker is left dangling on the head and the closing one is orphaned inside the heading: `## Bibliography**`, `## References***`, `Secretary General**:  Paul Stevens`. |
 | `-LOWER` | the head starts lower-case and was cut out of running prose, so it is a sentence tail, not a head: `(see` / `appendix).`, `I have now developed a` / `classific-`, `to an accuracy of 0 02 of a` / `millimeter`. |
+
+`-EMPH` is not a case `-MIDWORD` can see. The cut *is* at a word boundary; it
+just happens to be a word boundary inside an emphasis run, which is where a
+bold run-in label puts one. The masthead is the shape that produces it most
+reliably -- every file with a `Secretary General**:` line has one -- and a
+catalogue that sets a bold mint line above each table produces dozens
+(`ONS_247`). The predicate is `shared/emphasis.py`'s `open_at`, which is also
+what settles the mirror defect in `restore-italics` (#226): one asks whether a
+run is open at a fold point, the other whether one is open at a span's start.
+
+Refusing the cut loses little. The operator reads the report and moves the
+marker by hand, which is what a suffixed verdict is for. Moving the cut
+outward to the nearest marker boundary would recover the finding
+automatically, but it changes which words land in the heading, so it wants a
+reader either way.
+
+## Un-markings that are refused
+
+`OVERSET` does the opposite of a split: it takes a marker *off* a line the
+scan does not set apart. `MARKER_RE` is `^(#{1,6}\s+|\*\*|__)`, so a fully
+bold line counts as a marked head -- and the repair used to remove only what
+the pattern matched, orphaning the closing half:
+
+```
+**Soho Mint - Copper, Pattern Half Pie - 1809**   ->   Soho Mint ... 1809**
+```
+
+That is the defect #279 reported from ONS_171 and #324 measured. `unmark()`
+now takes both halves off a line that *is* the bold span, and `***Text***`
+keeps its italic half as `*Text*`.
+
+A line that merely **starts** with a bold run-in label and continues in prose
+is a different thing and gets `OVERSET-EMPH` -- reported, never applied:
+
+```
+**Secretary General**:  Paul Stevens, pjes3288@hotmail.com
+```
+
+Under no reading is that a marked heading, and un-marking it would delete an
+emphasis the page sets. Every masthead in the corpus has one, which is why
+this verdict is common rather than exotic.
 
 `-LOWER` has one deliberate exception: a **by-line** cut from a title, such as
 `# THE COINAGE OF COOCH BEHAR` / `by N.G. Rhodes`. What is left behind there is
@@ -803,8 +846,16 @@ w(old) == w(new)   # False means text was lost, duplicated, or split mid-word
 ```
 
 Across a 53-file sweep this caught the one mid-word split immediately. It does
-**not** catch a cut made at a legitimate word boundary in the wrong place, so
-also check for headings the sweep created that begin lower-case:
+**not** catch a cut made at a legitimate word boundary in the wrong place --
+the emphasis markers of #324 are not `[A-Za-z0-9]`, so a split straight
+through `**...**` passes this check unchanged. Count the markers too:
+
+```sh
+# lines whose `**` count is odd, before and after: it must not rise
+awk '{n=gsub(/\*\*/,"&"); if (n%2) c++} END {print c+0}' jons/<STEM>.md
+```
+
+Then also check for headings the sweep created that begin lower-case:
 
 ```
 git diff <before> -- jons/ | awk '/^\+\+\+ b\// {f=substr($2,3)}

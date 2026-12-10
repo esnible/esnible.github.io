@@ -165,9 +165,9 @@ corpus -- from the backlog.
 Issue #300 is what the alternative looked like: the four rendering screens
 used to report a missing archive by writing nothing to stdout, `survey.py`
 counted the empty output as zero findings, and the row went in as `0` with
-that day's date. 260 of 265 files read clean on `headings`, `tables`,
-`figures` and `lists` at once. ONS_183's four fresh zeroes were standing in
-for 44, 18, 17 and 8 -- and a current date is the one thing that stops anybody
+that day's date. Nearly every file in the corpus read clean on `headings`,
+`tables`, `figures` and `lists` at once. ONS_183's four fresh zeroes were
+standing in for 44, 18, 17 and 8 -- and a current date is the one thing that stops anybody
 re-measuring. A stale row at least invites the trip.
 
 ### A screen's stdout is rows, and nothing else

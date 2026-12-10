@@ -26,8 +26,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import mlx.core as mx  # noqa: E402
 from batch_ocr import (  # noqa: E402
-    DEVICE_CHARS, TABLE_LABELS, CycleStop, NoRepeatNGram, degenerate_blocks, page_of,
-    tail_period, tally)
+    BLOCK_LABEL_RE, DEVICE_CHARS, TABLE_LABELS, CycleStop, NoRepeatNGram,
+    degenerate_blocks, page_of, tail_period, tally)
 
 FAILED = []
 VOCAB = 400
@@ -132,6 +132,27 @@ def main():
     found = scan("<PAGE>" + block("ok") + "<PAGE>" + block("क." * 19))
     ck("names the page and the block", [(f.page, f.label, f.cycles) for f in found],
        [(2, "text", 19)])
+
+    # The model writes some heads without their <BLOCK>, and some with a space before the
+    # bbox. Either one used to be invisible to the scan, so the block's body was charged
+    # to the block before it -- which is how IS_005's empty table rows were reported as a
+    # `text` block's derail, three findings in a .suspect file that named no defect (#313).
+    ck("a head with no <BLOCK> is still a head",
+       len(scan("<PAGE>" + block("ok") + "<PAGE>table[0, 0, 999, 999]<FORK>"
+                + "<tr>" + "</td><td>" * 18)), 0)
+    ck("a head with a space before its bbox keeps its own bbox",
+       [f.bbox for f in scan("<BLOCK>text [1, 2, 3, 4]<FORK>" + "क." * 19)],
+       ["1, 2, 3, 4"])
+    ck("<FORK> is what anchors a head, so prose cannot start one",
+       len(scan(block("the table of weights " + "क." * 19))), 1)
+
+    print("== BLOCK_LABEL_RE: what the arm tracker reads from the stream ==")
+    ck("a label after <BLOCK>",
+       BLOCK_LABEL_RE.findall("<PAGE><BLOCK>text[1, 2]<FORK>ab"), ["text"])
+    ck("a label after <PAGE>, when <BLOCK> is missing",
+       BLOCK_LABEL_RE.findall("x\n<PAGE>table[0, 0]<FORK><table>"), ["table"])
+    ck("the last head in the window wins",
+       BLOCK_LABEL_RE.findall("<BLOCK>table[1]<FORK>q<BLOCK>text[2]<FORK>")[-1], "text")
 
     if args.corpus:
         print(f"== sweep of {args.corpus} ==")

@@ -25,7 +25,9 @@ Three mechanisms watch for the model derailing into a loop (see issue #309):
     period-p repetition (p <= --cycle-period-max) sustained over --cycle-min cycles and
     forces a newline, so the block stops there and the model starts a new <BLOCK>. It is
     disarmed inside table blocks, where an empty row genuinely is a short repeating unit
-    (`</td><td>` eighteen times over) and truncating it would destroy the table.
+    (`</td><td>` eighteen times over) and truncating it would destroy the table -- which
+    means the block head has to be read as the model writes it, `<BLOCK>` dropped and all
+    (see BLOCK_HEAD_RE).
   * A sliding-window no-repeat n-gram guard, as before, like Baidu's SGLang client
     (ngram_size=35, window 1024 for multi-page batches, 128 for a single page). It is a
     backstop only: it cannot act until 35 generated tokens are in the window, and it
@@ -122,9 +124,21 @@ def is_device(unit):
     """
     bare = unit.replace("\\", "")
     return bool(bare) and set(bare) <= DEVICE_CHARS
+
+
+# A block head, anchored on <FORK> rather than on <BLOCK>. The model does not always
+# write the head the way the format describes it: of the 120,451 <FORK> tokens the corpus
+# run has produced, three carry no `<BLOCK>` at all (`<PAGE>table[bbox]<FORK>`, all in
+# IS_005) and three put a space before the bbox (`<BLOCK>text [bbox]<FORK>`). A head the
+# regex cannot see is worse than a missing block: its content is charged to the block
+# *before* it, and the detector's arming reads the wrong label. <FORK> appears nowhere but
+# a head, so anchoring there is what makes the optional <BLOCK> safe.
 BLOCK_HEAD_RE = re.compile(
-    r"<BLOCK>([a-zA-Z_]+)(?:<LEVEL\d*>)?(?:\[([^\]]*)\])?(?:<LEVEL\d*>)?<FORK>")
-BLOCK_LABEL_RE = re.compile(r"<BLOCK>([a-zA-Z_]+)")
+    r"(?:<BLOCK>)?([a-zA-Z_]+)\s*(?:<LEVEL\d*>)?\s*(?:\[([^\]]*)\])?(?:<LEVEL\d*>)?<FORK>")
+# What the streaming arm tracker reads: a label is only a label at the start of a head, and
+# a head starts after <BLOCK> or, when that is missing, after <PAGE>. Kept short on purpose
+# -- it has to match inside a 32-character overlap, which a whole head does not fit.
+BLOCK_LABEL_RE = re.compile(r"(?:<BLOCK>|<PAGE>)\s*([a-zA-Z_]+)")
 
 # Each attempt at a page samples differently from the last; the first is greedy, as
 # every run of this script has been.
@@ -351,8 +365,11 @@ class OCR:
             text += response.text
             last = response
             # Whether the cycle detector may fire depends on the block being written, so
-            # track the last <BLOCK> label as the text streams. A small overlap carries
-            # across chunks, since a label can straddle two of them.
+            # track the last block label as the text streams. A small overlap carries
+            # across chunks, since a label can straddle two of them. A head whose <BLOCK>
+            # the model dropped has to count here: IS_005 page 12 lost a table row to the
+            # detector because `<PAGE>table[bbox]<FORK>` left the last label `text`, and
+            # the guard stayed armed inside the table it was about to write (issue #313).
             window = pending + response.text
             labels = BLOCK_LABEL_RE.findall(window)
             if labels:

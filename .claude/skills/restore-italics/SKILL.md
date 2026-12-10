@@ -26,8 +26,8 @@ detect_italics.py fix  ONS_111            # wrap the MISSING spans
 ```
 
 `scan` exits non-zero when there is something to fix. A file takes about a
-second; the worst in the corpus (ONS_230, 477 runs against 400 paragraphs)
-takes 45, all of it in the fuzzy match.
+second, and the worst in the corpus under a minute -- almost all of it in the
+fuzzy match, which is quadratic in runs against paragraphs.
 
 ## Where the text layer came from, and why the report says so
 
@@ -63,9 +63,10 @@ the words and the boundaries are right, every remaining disagreement belongs
 to the Markdown, and the matches under 0.95 are called out because they point
 at `pdfmd`'s own errors rather than at the run.
 
-Across the archive: 201 OCR'd (175 by metadata, 26 by the pages), 63 drawn --
-the later issues, from ONS_186 on -- and ONS_177, which carries no text at all
-and is reported as such instead of as an empty result.
+Most of the archive is an OCR'd layer, the majority of those identified from
+metadata and the rest from the pages; a minority are drawn -- the later
+issues, from ONS_186 on. One file carries no text at all, and is reported as
+such instead of as an empty result.
 
 How it decides, in order: an OCR engine named in the file's metadata; then,
 over the first six pages **that carry text**, whether an image covers most of
@@ -77,8 +78,8 @@ finds three plates and calls a born-digital journal a scan.
 
 ## This is not the mangled-emphasis problem
 
-On 114 of the 268 files `pdfmd` *did* carry emphasis across -- as per-word
-asterisks, `*word *` around every word of the passage. There the italics are
+On roughly two files in five `pdfmd` *did* carry emphasis across -- as
+per-word asterisks, `*word *` around every word of the passage. There the italics are
 not missing, they are mangled, and that is `clean-ocr-formatting`'s job.
 `scan` says so when it sees more than 20 such spans in a file, and `fix`
 refuses to write there until they are cleaned, because the "is this span
@@ -157,9 +158,9 @@ the evidence for each number.
   and writes every marker in the wrong place.
 - `--italic-noise` (0.9) -- fraction of a page's own characters that may be
   italic before the page is dropped whole, the gate `detect_headings.py`
-  applies to bold. Across the 5206 pages of the archive that carry text, 4005
-  score under 0.1 and 17 over 0.9, and that high end holds two different
-  things the share cannot separate: OP_001 p0 is an upright letter-spaced
+  applies to bold. Across the archive's text-bearing pages the great majority
+  score under 0.1 and a bare handful over 0.9, and that high end holds two
+  different things the share cannot separate: OP_001 p0 is an upright letter-spaced
   typescript ABBYY tagged italic to the last character, ONS_191 p22 is a plate
   whose captions genuinely are all italic. The default catches the first and
   accepts losing the second.
@@ -207,7 +208,7 @@ ONS_210 ends up with 17 of these, among them `*Shomin no ayunda*` followed by
 `kin'yushi, Fukutoku Ginko, 1991` on the line below. A partial restoration,
 not a wrong one, but on a file like that expect to finish some by hand.
 
-ONS_210 is one of the 63 drawn files, which `scan` now says in its opening
+ONS_210 is one of the drawn files, which `scan` now says in its opening
 lines, and an extreme one: no producer metadata, embedded Times subsets,
 visible text, and its photographs sliced into images one pixel high (13,930
 of them on page 2, against 59 text blocks). That is why its italics are both

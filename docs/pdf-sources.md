@@ -2,14 +2,15 @@
 
 Most of this repo's tooling assumes a scanned page: a raster image of 1970s
 typescript with an OCR text layer laid over it, where a defect in the
-Markdown is an OCR misread and the scan is the authority. For about a quarter
-of the corpus that assumption is wrong. Those files are born-digital, their
+Markdown is an OCR misread and the scan is the authority. For a sizeable
+minority of the corpus that assumption is wrong. Those files are born-digital, their
 defects are extraction damage rather than misreads, and the screens that key
 on garble mean something different there.
 
-Measured 2026-11-16 over all 278 PDFs in `$ONS_ARCHIVE_DIR`, page by page. A
+Measured over every PDF in `$ONS_ARCHIVE_DIR`, page by page. A
 page counts as scanned when a full-page raster image carries the page's text
-on top of it.
+on top of it. How many files fell each way, and when that was measured, is in
+the table below rather than here.
 
 That measurement is now a table as well as prose: **`docs/pdf-sources.tsv`**,
 one row per file with its class and its per-page tallies, written by
@@ -20,31 +21,33 @@ this page is what to read for *what changes* once a file is classified.
 used to answer the same question off the first three pages, and on a
 born-digital issue whose early pages are image-only plates that is wrong:
 measured page by page, `ONS_188`, `ONS_205`, `ONS_206`, `ONS_207`, `ONS_226`
-and `ONS_232` have **zero** scanned pages between them — `ONS_207` is 30
-digital pages and 18 plates — and all six read as `SCAN` from three pages.
+and `ONS_232` have **zero** scanned pages between them — `ONS_207` is digital
+text throughout, with a long run of plates — and all six read as `SCAN` from
+three pages.
 That script now reads the table above, and measures every page of anything
 the table has no row for.
 
 **And weigh the pages rather than counting one as decisive.** The Spink
-adverts below are the counter-example to the obvious rule: `ONS_237` has one
-raster-with-text page in 28 and `ONS_239` one in 28, so "a file with any
-scanned page is a scan" calls both issues scans on the strength of an
-advertisement. The verdict is whichever kind of text page there are more of;
+adverts below are the counter-example to the obvious rule: `ONS_237` and
+`ONS_239` each carry exactly **one** raster-with-text page in the whole issue,
+so "a file with any scanned page is a scan" calls both issues scans on the
+strength of an advertisement. The verdict is whichever kind of text page there are more of;
 the tallies stay in the table so a mixed file reads as mixed.
 
 ## The boundary
 
 - **Born-digital: `ONS_186` – `ONS_252`**, plus `ONS_Supplement_193` and
   `ONS_Supplement_205`. Zero scanned pages in any of them.
-- **Three exceptions inside that range.** `ONS_197` is 48 image pages out of
-  48 with **no text layer at all**; `ONS_201` and `ONS_202` are full scans
+- **Three exceptions inside that range.** `ONS_197` is image pages
+  throughout with **no text layer at all**; `ONS_201` and `ONS_202` are full scans
   with an OCR layer, like the older issues.
 - **Everything `ONS_185` and below is scanned**, as are all `IS_*`, all
   `OP_*`, and the bare-numbered files `12`–`20` (image-only, no text layer).
   `ONS_177` also has no text layer.
 - **Plate pages are not scanned pages.** `ONS_204`, `ONS_206`, `ONS_207` and
-  `ONS_209` are born-digital text with many image-only plates — 20 of
-  `ONS_204`'s 32 pages. The file is born-digital; the plates are artwork.
+  `ONS_209` are born-digital text with many image-only plates — most of
+  `ONS_204`'s pages are plates. The file is born-digital; the plates are
+  artwork, and `docs/pdf-sources.tsv`'s `plate` column counts them.
 
 ## What it changes
 
@@ -79,8 +82,9 @@ Y→Ψ, V→ς). Like the Spink shift it is decodable, so **the repair is a tabl
 lookup and not a render** — and unlike the Spink shift it is invisible, because
 the result is pronounceable Latin that passes for a transliteration.
 
-Measured 2026-12-06 over every PDF in `$ONS_ARCHIVE_DIR`, by font name:
-**three files** carry Latin-text Symbol spans at all. `ONS_232` has 8, every
+Surveyed over every PDF in `$ONS_ARCHIVE_DIR` by font name, **three files**
+carry Latin-text Symbol spans at all, and they are named here because the
+list is the knowledge -- not because three is the count today. `ONS_232` has 8, every
 one of them a king's titulature (`BASILEWS SWTHROS ZWILOU`,
 `APOLLOFANO[U]`, `STRATWNOS`, `KAI FIL STRATWNOS`); `ONS_239` has 3
 (`SATR]APOU`, `SATRA(POU)`, `ZIWNISOU`, which is ΖΙΩΝΙΣΟΥ, Zeionises);
@@ -92,6 +96,6 @@ across a Times New Roman italic span the author typed in lookalikes
 (`MANIΓOΛOY YIO[Y`) and a Symbol span they set in Greek (`SATR]APOU
 ZIWNISOU`) — so *within a single legend* two of the three mechanisms in
 `clean-dictionary`'s "Legend garble in capitals" are at work, and only the
-second decodes. And four of #305's 23 word-list removals are Symbol spans:
+second decodes. And four of #305's word-list removals are Symbol spans:
 `audit_caps_entries.py read ENTRY --fonts` is what names the font, which is why
 that screen opens the PDF at all.

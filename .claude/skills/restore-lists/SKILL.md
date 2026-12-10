@@ -65,8 +65,8 @@ ONS_106, ONS_111, IS_008, ONS_139); those render as one paragraph, and
 
 All tested against the kramdown and GFM parser Jekyll uses:
 
-- **`1)` is not a list marker** in kramdown. 204 lines in 28 files open
-  with `1)` or `(1)` and render as running paragraphs, which is why the
+- **`1)` is not a list marker** in kramdown. Hundreds of lines across the
+  corpus open with `1)` or `(1)` and render as running paragraphs, which is why the
   convention sends every label but `N.` to `.labelled`.
 - **An IAL needs a blank line above it.** Without one, `{: .labelled}`
   attaches to the paragraph above (`<p class="labelled">`) and the list
@@ -88,11 +88,11 @@ All tested against the kramdown and GFM parser Jekyll uses:
 ## The screener
 
 ```
-detect_lists.py lint ONS_130              # Markdown only, under a second for the corpus
+detect_lists.py lint ONS_130              # Markdown only, no scan needed
 detect_lists.py lint jons/*.md
 detect_lists.py screen ONS_130            # scan against Markdown
 detect_lists.py screen ONS_130 -v         # include OK and UNPLACED runs
-detect_lists.py screen --all              # about 50 s for the corpus
+detect_lists.py screen --all              # the whole corpus, in under a minute
 detect_lists.py screen ONS_130 --loose    # add RUN-ON
 detect_lists.py rows ONS_130 > rows.tsv   # crop_sheets.py rows
 python3 .claude/skills/shared/crop_sheets.py sheets --rows rows.tsv --out ONS_130-lists
@@ -113,18 +113,17 @@ file, so nothing counts a missing `$ONS_ARCHIVE_DIR` as "no lists missing"
 | `IAL` | a `{: .labelled}` with no blank line above it, with no bullet item under it, or over an item with no label (its bullet is hidden, so nothing marks it) |
 | `FALSE-OL` | a one-item `{: start="N"}` list, `N` not 1, under a paragraph that stops on a comma or a number cut at its dash -- **not a list**, but a severed citation whose continuation opens on a page or a year. A pointer only: `clean-ocr-formatting` owns the repair |
 
-Corpus-wide: **84 `LINED`, 3 `UNMARKED`, 2 `IAL`, 39 `FALSE-OL` --
-128 findings in 64 files**, re-measured 2026-12-07 (the earlier count, 87 /
-3 / 1 / 57, predates the passes that have since restored lists and rejoined
-severed citations). Every `LINED` read
+`LINED` is much the largest of the four and `FALSE-OL` the next; `lint
+jons/*.md` sizes all four in under a second, which is why no figure for them
+is written here. Every `LINED` read
 was a real list, including all the known `<br>` lists. `LINED` cannot see
 the glued case: a Markdown-only check for labels counting up *inside* a line
 was tried and dropped, because the corpus is full of enumerations the page
 itself prints run in -- `Legends: (a) ... (b) ...`, `(1) ... (5)` inside a
-bibliography entry -- and it reported 552 of them. Only the scan can tell
+bibliography entry -- and it reported them by the hundred. Only the scan can tell
 those from a flattened list, which is what `screen` is for.
 
-**Both `IAL` findings in the corpus are items whose label the page prints and
+**The `IAL` findings in the corpus are items whose label the page prints and
 `parse_label` will not read, so neither is a defect.** `LABEL_RE` ends
 `(?=\s+\S)` -- whitespace is required after the label's closing punctuation --
 and `REST_RE` then demands the next character be word-ish. Two sites fail those
@@ -142,8 +141,8 @@ Read and rejected both; `lint` will keep reporting them, because
 `detect_lists.py` reads neither an in-file marker nor `docs/exceptions.tsv`
 (it is absent from the marker table in `docs/ocr-conventions.md`). Widening the
 lookahead to admit a label followed directly by a capital would clear ONS_137's
-and has not been measured against the 1,510 `{: start=}` IALs the `FALSE-OL`
-note counts, so it is left alone. **A `lists` row of `0` in `screens.tsv` is a
+and has not been measured against the `{: start=}` IALs the `FALSE-OL`
+note describes, so it is left alone. **A `lists` row of `0` in `screens.tsv` is a
 clean `screen`, not a clean `lint`** -- `survey.py` drives that row from `rows`.
 
 **`FALSE-OL` is a pointer at somebody else's defect, and it exists because
@@ -165,16 +164,17 @@ the citation printed it, and the owner is
 judges it against the severed line properly (it reads a function-word tail
 too, which this screen does not). Run that, not this, to fix one.
 
-The verdict is kept deliberately narrower than that rule -- 57 findings
-against its 99, all but one of them the same findings -- because the
-population here is overwhelmingly legitimate: 1,510 `{: start=}` IALs in 166
-files, 1,361 of them single-item lists, and most of *those* are real
+The verdict is kept deliberately narrower than that rule -- a little over
+half as many findings, all but one of them the same findings -- because the
+population here is overwhelmingly legitimate: `{: start=}` IALs run into the
+thousands across most of the corpus, the great majority of them single-item
+lists, and most of *those* are real
 numbered runs whose items each became their own block (IS_010's notes 17,
 19, 21 render as three correct `<ol>`s). Three tests do the separating: the
 paragraph above stops mid-clause, no sibling item sits within four of `N` in
 either direction, and `N` is not 1 -- a real list restarts at 1 and a
-running citation does not. Dropping the first test alone took the report
-from 57 to 435.
+running citation does not. Dropping the first test alone multiplied the
+report nearly eightfold.
 
 The one finding `lint` has that the owning rule does not is ONS_211's
 `(1433-` + `1442. series we find ...`, which `detect_severed_paragraphs.py`
@@ -199,24 +199,25 @@ Markdown has there.
 | `RUN-ON` | `--loose` only: the items are separate, but a short line inside one runs on into the next (ONS_130's Copper / Obverse / Reverse lines before they were given `<br>`) |
 | `OK` / `UNPLACED` | `-v` only; `UNPLACED` is a run whose text layer and Markdown disagree too much to judge |
 
-Corpus-wide: **699 `FLATTENED`, 102 `NOT-LIST` in 164 files** (279 `RUN-ON`
-more with `--loose`, 278 `UNPLACED`).
+`FLATTENED` is much the largest verdict here, several times `NOT-LIST`, with
+`RUN-ON` and `UNPLACED` each of the same order again; the `lists` row of
+`docs/screens.tsv` carries the size with the date it was taken.
 
 **Precision, from two random samples read against renders or the
-Markdown:** `FLATTENED` 24 of 26 real. Most are numbered endnotes and
+Markdown:** `FLATTENED` around nine in ten real. Most are numbered endnotes and
 reference lists glued into one paragraph, then catalogue entries run
 together (`... p. 1233. 13. Mawsil, AR 2 dirhams ...`), then the short
 lists this skill was written for. The two that were not: ONS_215's Georgian
 references, already a list, mis-placed by their long non-Latin lines; and
 ONS_219's numbered weights, a table whose number column was merged in
-(still a defect, but `detect-missing-tables`'). `NOT-LIST` 10 of 14 real;
+(still a defect, but `detect-missing-tables`'). `NOT-LIST` around three in four real;
 the misses were a table, a mis-match, a lone `(i)` paragraph with its `(ii)`
 pages away, and a catalogue whose entries have figures between them.
 
 What it does **not** look for: a list whose items carry no label. Short
 lines at one left edge were tried as a signal and dropped. On these
 justified typescripts they mostly find the narrow columns of two-column
-pages (8,719 hits), and ONS_130's Bhutan list, which sits at the left
+pages, by the thousand, and ONS_130's Bhutan list, which sits at the left
 margin, is found by its labels anyway.
 
 Other blind spots: a list set in two columns side by side reads as a table

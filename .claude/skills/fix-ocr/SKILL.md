@@ -122,15 +122,15 @@ text at a quarter of the tokens.
    python3 .claude/skills/fix-ocr/scripts/detect_presentation_forms.py scan <STEM>
    ```
 
-   The first says whether this file is one of the 42 that lost their sentence-ending periods wholesale (see `references/dropped-punctuation.md`); the second finds the bare `^` the quote screen cannot match. Neither writes anything: both report candidates for a render to settle, which is the only evidence Hard constraints allow.
+   The first says whether this file is one of those that lost their sentence-ending periods wholesale (see `references/dropped-punctuation.md`); the second finds the bare `^` the quote screen cannot match. Neither writes anything: both report candidates for a render to settle, which is the only evidence Hard constraints allow.
 
-   The third is different, and is the one screen in this skill allowed to write on its own evidence. It folds Arabic Presentation Forms — `U+FB50–FDFF`, `U+FE70–FEFF` — back to ordinary Arabic. Those codepoints encode a letter together with its contextual shape, which correct Arabic never needs; the publisher's typesetting software emits them into the PDF text layer and `pdfmd` copies them faithfully. **This is not OCR**: every affected file is born-digital and ONS_186 or later, and none of the ~190 scanned-era files has one. `apply` changes no word and makes no judgement — it replaces a letter's compatibility encoding with the letter, and asserts that the text with all Arabic removed is byte-identical before and after. Because every new issue is born-digital, new issues are the ones that keep producing these, so run it on each new file rather than treating the corpus sweep as finished:
+   The third is different, and is the one screen in this skill allowed to write on its own evidence. It folds Arabic Presentation Forms — `U+FB50–FDFF`, `U+FE70–FEFF` — back to ordinary Arabic. Those codepoints encode a letter together with its contextual shape, which correct Arabic never needs; the publisher's typesetting software emits them into the PDF text layer and `pdfmd` copies them faithfully. **This is not OCR**: every affected file is born-digital, and no scanned-era file has one. `apply` changes no word and makes no judgement — it replaces a letter's compatibility encoding with the letter, and asserts that the text with all Arabic removed is byte-identical before and after. Because every new issue is born-digital, new issues are the ones that keep producing these, so run it on each new file rather than treating the corpus sweep as finished:
 
    ```
    python3 .claude/skills/fix-ocr/scripts/detect_presentation_forms.py apply <STEM>
    ```
 
-   Do **not** reach for `unicodedata.normalize("NFKC", text)` instead. It folds the same characters correctly and also turns `½` into `1⁄2` — which `references/suspect-symbols.md` exists to *restore* — and the corpus's 1,788 Unicode superscripts into digits.
+   Do **not** reach for `unicodedata.normalize("NFKC", text)` instead. It folds the same characters correctly and also turns `½` into `1⁄2` — which `references/suspect-symbols.md` exists to *restore* — and the corpus's Unicode superscripts into digits.
 
    **Read the suspects off the scan, all at once.** The PDF's own text layer is a second OCR of the same page, independent of `pdfmd`'s, and where the two disagree is where the garble is. `garble_tiles.py` cuts every such word, plus a word of context either side, out of the page image at the scan's own pixels and packs the tiles onto one or two labelled sheets, so a whole file is two or three thousand image tokens instead of a render per word:
 
@@ -221,7 +221,7 @@ them report zero, four of these are pages you never pay for.
 | the `¥`, `€` and `®` grep under *Beyond spellcheck* | a symbol standing in for a shape the typewriter had: `¥` is usually `½`, `®` is always a footnote digit, `€` cannot predate 1999 | [`references/suspect-symbols.md`](references/suspect-symbols.md) |
 | `detect_quote_pairs.py scan "<path>"` | one printed `"` read as two or three; a `''` that closes nothing and is a `?`; a quote run after a digit that is an ordinal or a footnote marker | [`references/quote-pairs.md`](references/quote-pairs.md) |
 | `detect_marker_noise.py scan <STEM>` | the characters pdfmd leaves standing where the scan printed something else — `^` for a superscript, `«`, `¬`, a `\>` for a letter | [`references/garble-traces.md`](references/garble-traces.md) |
-| `detect_dropped_punct.py scan <STEM>` | the 42 files whose text layer dropped nearly every sentence-ending period, and the 43 carrying an isolated handful | [`references/dropped-punctuation.md`](references/dropped-punctuation.md) |
+| `detect_dropped_punct.py scan <STEM>` | the files whose text layer dropped nearly every sentence-ending period, and the ones carrying an isolated handful | [`references/dropped-punctuation.md`](references/dropped-punctuation.md) |
 | `detect_confused_glyphs.py scan <STEM>` | the confusions that land *on a word* and so hide from cspell: a diacritic read as a capital (`MansQr`), a digit read as a letter (`K6ln`), a welded range (`AD 17191748`), a bracket for a letter (`t)pe`), punctuation standing in for a letter with the word it should be (`sei/ed` → `seized`) | [`references/confused-glyphs.md`](references/confused-glyphs.md) |
 | `detect_word_disagreements.py scan <STEM>` | the words a second OCR of the same PDF reads differently where ours is the damaged side — `Pconomically` for `Economically`, `thii d` for `third`, `/E` for `Æ`, and the shape confusions no word list has an opinion about: `m` for `in`, `ot` for `of`, `I he` for `The`, `38..E` for `38. Æ`. Needs a `<stem>.ou.md` | — |
 
@@ -241,9 +241,10 @@ the PDF text layer cannot help because it is missing them too.
 
 `detect_dropped_punct.py scan <STEM>` says whether this is such a file, and
 the verdict is reliable — the shape fires 0.01 times per 1000 words where the
-punctuation survived and 4-6 times where it did not. **WHOLESALE** (42 files)
-sends you to `punct_candidates.py`; **ISOLATED** (43 files) is a handful of
-spots that crop sheets settle one at a time.
+punctuation survived and 4-6 times where it did not. **WHOLESALE** sends you
+to `punct_candidates.py`; **ISOLATED** is a handful of
+spots that crop sheets settle one at a time. About as many files fall in each
+verdict; `detect_dropped_punct.py scan --all` says which, today.
 
 The whole procedure — the second OCR and the alignment, what `--apply` may
 place by itself, why it must be run only once, and the three sweeps that have
@@ -276,7 +277,8 @@ ten of ONS_162's twenty were `.com` or `@...com`. Match it as
 `(?<![@.\w])\bcom\b(?![.\w/])`.
 
 **`corns` is `coins`** -- the same `i`-read-as-`r` slip one word longer, and
-cspell has `corns` too. 37 occurrences across 19 files, and all but two are
+cspell has `corns` too. It turns up across a couple of dozen files and all
+but two are
 `coins`: titles (`The Corns of the Sikhs`, `BMC Corns of Ancient India`) as
 well as prose. It stays in this grep list rather than going into `flagWords`
 because of those two -- `two Barley-Corns (Yavas)` and `three barley-corns one
@@ -309,8 +311,10 @@ follow — `al-JalTl` for `al-Jalīl`, `K6ln` for `Köln`, `1010-1 Oil` for
 `seized`. This is the `glyphs` row
 of `docs/screens.tsv`; it needs no render, and it exits non-zero while
 anything is outstanding, which is why Verification leans on it as the gate.
-**8,927 findings across 192 files** as re-measured on 2026-11-25, 294 of them `PUNCT` (the figure was 10,321/193 before the ONS_16x-17x passes closed some out), and on ONS_162 — a file that had already
-been through a full fix-ocr pass — 61 of its 67 `CAPITAL` hits were real
+It is one of the largest screens in the repo by finding count -- read the row
+rather than a figure here -- and the shape of it is what matters: on ONS_162,
+a file that had already
+been through a full fix-ocr pass, 61 of its 67 `CAPITAL` hits were real
 defects every other screen had walked past.
 
 What each of the seven labels means, which digit decodes to which letter, how
@@ -346,7 +350,7 @@ is the confidence. One or two readings is a defect; twenty is a legitimate
 slash between two words, since cspell splits camelCase and passes
 `VenadTravancore`. Splitting instead was measured and fails: `Gha`, `Khwari`
 and `Chingi` all spellcheck alone, so a both-fragments-unknown test found 1 of
-ONS_171's 20 slashes. **294 findings across 52 files.** cspell is the oracle,
+ONS_171's 20 slashes. cspell is the oracle,
 so this label runs a subprocess; the whole run asks once rather than once per
 file, and `--skip PUNCT` gives a pass that touches nothing but the Markdown.
 
@@ -379,35 +383,37 @@ is right. What is informative is a disagreement where *our* side carries the
 mark of damage. Five tiers say so, and the script's docstring has each one at
 length:
 
-| tier | our side | ONS_171 | 19 files |
-|---|---|---|---|
-| `ODD` | holds a character no English word has, a digit theirs lacks, or lacks the `Æ` theirs has | 29 | 2,156 |
-| `SPELL` | holds a cspell unknown where every word of theirs is known | 8 | 2,729 |
-| `SHAPE` | differs from theirs by one substitution out of the glyph-confusion table | 27 | 3,732 |
-| `GLUE` | agrees on the words and not on the separator between them | 13 | 272 |
-| `CAPS` | is not in capitals where theirs is | 0 | 57 |
+| tier | our side | ONS_171 |
+|---|---|---|
+| `ODD` | holds a character no English word has, a digit theirs lacks, or lacks the `Æ` theirs has | 29 |
+| `SPELL` | holds a cspell unknown where every word of theirs is known | 8 |
+| `SHAPE` | differs from theirs by one substitution out of the glyph-confusion table | 27 |
+| `GLUE` | agrees on the words and not on the separator between them | 13 |
+| `CAPS` | is not in capitals where theirs is | 0 |
 
-Measured 2026-11-30 over the 19 files that have a `<stem>.ou.md`. The ONS_171
-column is now what is *left* on a file that has been worked: it reported
-153 + 227 + 166 + 26 + 1 = 573 before the pass. Of the corpus total,
-9,453 → 8,946, 496 are that pass and 11 are two fixes to how a finding is
-retired — both of them about `glyph-ok`, and they pull in opposite
-directions:
+`SHAPE`, `SPELL` and `ODD` are much the largest three corpus-wide, in that
+order, and `GLUE` and `CAPS` are small; the `words` row of
+`docs/screens.tsv` holds the sizes with the date they were taken. The
+ONS_171 column is what is *left* on a file that has been worked -- it
+reported 573 findings before the pass, so a worked file keeps something like
+a seventh of what it started with. Two fixes to how a finding is *retired*
+account for the rest of the corpus-wide movement — both of them about
+`glyph-ok`, and they pull in opposite directions:
 
 **A quote mark of a different kind is not a disagreement.** The two encodings
 print `"withdrawers"` against `'withdrawers'`, `Mu’awiya` against `Mu'awiya`,
 `al-Mu‘tamid` against `al-Mu'tamid`; in a corpus of transliterated Arabic
 that shape is everywhere. `unquoted()` normalises the *kind* of every quote
 mark before the two spans are compared and leaves the *presence* alone, so a
-dropped `ayn — ours `Mut'` against their `Mut` — still reports. Ten findings
-across five files, every one of them noise.
+dropped `ayn — ours `Mut'` against their `Mut` — still reports. It silenced a
+handful of findings, every one of them noise.
 
 **A marker naming a word cannot settle a `GLUE` finding**, because a `GLUE`
 finding is one where both encodings agree on the words and differ only on
 what is between them. ONS_171's line 656 carries `glyph-ok 'Bull` from
 another finding on the same line, and it was retiring `Elephant/ Bull` — a
 question about the slash. Excluding the word names for that tier brought back
-**nine real defects** that markers had been quietly closing: `eight~hundned`
+**a clutch of real defects** that markers had been quietly closing: `eight~hundned`
 for `eight-hundred`, `tanga=44` for `tanga—44`, `op.cit,. p.` for `cit., p.`,
 `"nine/tenths"` for `"nine tenths"`. The same pass also made `glyph-ok Farshi`
 match the token `'Farshi'` that `WORD_RE` cuts with its quotes attached —
@@ -458,13 +464,13 @@ and a file that could not be asked has no row at all (#300);
 **A standalone `m` between two words is `in`.** It is the corpus's commonest
 real-word confusion after `modem`, and it hides from everything: cspell has
 no opinion on a one-letter token, and `rn`/`m` substitution never enters into
-it. 530 instances across 41 files. ONS_162 alone had 13 -- `a brief pause m
+it. It runs into the hundreds corpus-wide; ONS_162 alone had 13 -- `a brief pause m
 the campaign`, `diamond mines m its territories`, `the name selim m the last
 line`.
 
 The grep above wants a lowercase letter before the `m`, so it does not see
 `168 (m F-nglish)` or `(m cartouche or without cartouche)`, where the `m`
-opens a parenthesis. Those are 17 more across the corpus and every one of them
+opens a parenthesis. Those add more across the corpus and every one of them
 is `in`:
 
 ```
@@ -547,7 +553,7 @@ Then re-read for the patterns grep can't pin down:
 
 ## Known real-word OCR confusions
 
-Some OCR errors land on a real English word, so no dictionary addition will ever make cspell flag them — the token spellchecks clean every time, in every file, forever. `modem` for `modern` is the corpus's clearest case: 100+ occurrences across three dozen files, always the `rn`↔`m` letter confusion (see "Common OCR error patterns" above), never the telecommunications device.
+Some OCR errors land on a real English word, so no dictionary addition will ever make cspell flag them — the token spellchecks clean every time, in every file, forever. `modem` for `modern` is the corpus's clearest case: it recurs throughout, always the `rn`↔`m` letter confusion (see "Common OCR error patterns" above), never the telecommunications device.
 
 `cspell.config.yaml`'s `flagWords` list is where these go, as `wrong->right` entries. cspell then reports every occurrence as `Forbidden word (wrong) fix: (right)` in the ordinary step-2 pass, case-insensitively and with the found token's own capitalization echoed in the suggestion (`Modem` → `Modern`). This is a corpus-wide, context-free correction — the opposite of the "Beyond spellcheck" grep list below, whose entries (`arid`, `tbe`, `am [aeiou]`, ...) are patterns that still need per-occurrence judgment because the matched string is sometimes correct as printed.
 

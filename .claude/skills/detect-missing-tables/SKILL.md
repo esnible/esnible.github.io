@@ -212,7 +212,7 @@ The grid screen asks whether a table sits near an anchor. It never asks whether 
 
 `screen` therefore also reports `FLATTENED n line(s)`. The signal is an **escaped pipe in a non-table line**: `pdfmd` escapes pipes when it renders a bordered table as running prose, so `\|` outside a table row is a direct signature of the conversion failing. Lines that are themselves pipe-table rows are excluded — `cells_by_column()` escapes pipes inside cell text, so a correctly rebuilt table legitimately contains them.
 
-It separates cleanly. On `IS_003` before repair: 53 hits inside the corrupt region, **0** in the entire rest of the file; after repair, 0. It also finds residue in files the grid screen calls clean — `IS_001` kept 2 such lines and `IS_005` 11 after every missing table in them was restored. Corpus-wide it fires on 131 of 269 files.
+It separates cleanly. On `IS_003` before repair: 53 hits inside the corrupt region, **0** in the entire rest of the file; after repair, 0. It also finds residue in files the grid screen calls clean — `IS_001` kept 2 such lines and `IS_005` 11 after every missing table in them was restored. Corpus-wide it fires on about half the files. No figure for it is written here, and it is not in `screens.tsv` either -- `rows` emits only the grid findings a crop has to settle, so the escaped-pipe count lives nowhere but the `screen` output: run `screen` over the corpus and read the `FLATTENED` tail.
 
 A non-zero count makes the file count as outstanding. Pass `--no-flat` to judge on grid findings alone.
 

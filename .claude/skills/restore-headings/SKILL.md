@@ -64,8 +64,8 @@ that page rather than by matching words across the whole file.
 the scan and is mostly not words, so no crop settles it. Those are a
 flattened table's cells wearing a `#`, and they belong to
 `restructure-flattened-md` -- which is most of what a catalogue-heavy file
-reports. ONS_166 counts 95 such findings and 55 of them are that; the 40
-left are what a render can decide. `--include-unmatched` crops them anyway.
+reports. On the worst of them, over half of all findings are that; the rest
+are what a render can decide. `--include-unmatched` crops them anyway.
 
 ## Why four signals
 
@@ -133,7 +133,7 @@ page's own long (10+ character), not-set-apart lines are checked -- if more
 than `--bold-noise` (default 0.15) of them score over 50% bold, the page's
 body text is bold too and the signal is switched off for every line on that
 page, heads included, falling back to underline and capitals alone. Checked
-across the first 40 PDFs in the archive, roughly a quarter of pages trip this
+across a sample of the archive, a sizeable minority of pages trip this
 gate.
 
 ## Both directions, because each finds what the other cannot
@@ -201,7 +201,7 @@ one level down: `References`, `Notes`, `Bibliography`, `Conclusion`,
 `Introduction` and their kin, appended to the end of the paragraph above
 (`...Hasan b. Arslan Khan Sulaiman (Bartold 1968, 422). *References*`) or run
 into the paragraph below (`*References* Bartold, V. V. 1963. ...`). These are
-much the commonest of the three -- 635 of the screen's 666 findings -- and
+much the commonest of the three, by better than an order of magnitude, and
 `detect_headings.py` does not report them either, for the same reason it
 misses the standing heads. See "Why a closed vocabulary instead of a
 measurement" for why they are safe to screen on vocabulary despite being
@@ -213,8 +213,8 @@ reporter), `# M.B.` (ONS_153's, Muriel Broome signing her husband's obituary).
 The page *does* set those apart, so `detect_headings.py` matches them against
 the Markdown's `# GPH`, finds a heading, and reports `OK`. It has no test for
 the reverse error -- a line correctly read as set apart, but which is a byline
-rather than a head. Seven other files set the same `GPH` as running text
-(ONS_129's `...April 25-26, 1992. GPH`), which is what the rest of the corpus
+rather than a head. Other files set the same initials as running text
+(`...April 25-26, 1992. GPH`), which is what the rest of the corpus
 does.
 
 ### Why a closed vocabulary instead of a measurement
@@ -239,17 +239,17 @@ run, by itself, with the delimiters its own**: `...(Bartold 1968, 422).
 bare unmarked `References` does not either. The run shape stands in for the
 casing test, and it is strictly better evidence here, because a mention in
 prose is lower-case and sits inside its sentence — it is never a span that is
-the whole of a run. Measured over `jons/` before the vocabulary was added, 106
-of these sit at a block edge with the prose before them closing a sentence,
-and reading all 106 found no mention among them.
+the whole of a run. Measured over `jons/` before the vocabulary was added, every one of these that
+sits at a block edge with the prose before it closing a sentence was read, and
+not one was a mention.
 
 The gate has to be the run and not the position. "Any emphasis run ending a
-paragraph" returns 3019 hits corpus-wide and is useless: this corpus
+paragraph" returns thousands of hits corpus-wide and is useless: this corpus
 italicises a mint formula at the end of a sentence over and over (`sikka zad
-bar haft kishwar`, 40 times; `ẓarb murshīdābād sanah 19`, 21).
+bar haft kishwar`, `ẓarb murshīdābād sanah 19`), dozens of times each.
 
-Adding it took the screen from 31 findings corpus-wide to 666. ONS_171 went
-from `none` to 10 to fix and 2 to review, every one of them real — the file
+Adding it multiplied the screen's corpus-wide findings by more than twenty.
+One file went from `none` to a dozen findings, every one of them real — it
 had passed this screen clean with four `*References*` heads, two `*Notes*`
 and a `*Conclusion*` sitting in the middle of paragraphs.
 
@@ -277,11 +277,11 @@ Reported, never applied:
 
 | Verdict | Refused because |
 |:--- |:--- |
-| `GLUED-END-OPEN`, `GLUED-BOTH-OPEN` | the prose before the head does not close a sentence, so the cut may sever one. A real head does reach here -- `...at these meetings will be badly missed JL **Members News**` signs off with initials and no stop -- and so does a mid-sentence mention, so a render decides. A trailing `---` counts as closing the sentence and keeps a head out of this tier: it is the rule `pdfmd` leaves where a page break fell, so a head after one cannot be continuing a sentence from before it whatever the punctuation does. That moved 7 findings corpus-wide into the fixable tiers, among them ONS_171's `...*ANSMN* 23, pp. 161-199 --- **Notes**`, where the stop is missing only because the bibliography entry had none. |
+| `GLUED-END-OPEN`, `GLUED-BOTH-OPEN` | the prose before the head does not close a sentence, so the cut may sever one. A real head does reach here -- `...at these meetings will be badly missed JL **Members News**` signs off with initials and no stop -- and so does a mid-sentence mention, so a render decides. A trailing `---` counts as closing the sentence and keeps a head out of this tier: it is the rule `pdfmd` leaves where a page break fell, so a head after one cannot be continuing a sentence from before it whatever the punctuation does. That moved a handful of findings corpus-wide into the fixable tiers, among them `...*ANSMN* 23, pp. 161-199 --- **Notes**`, where the stop is missing only because the bibliography entry had none. |
 | `GLUED-COMPOUND` | the head shares an emphasis run with the text after it, so the repair has to re-close the emphasis on both sides of the cut and then decide what the remainder is. Sometimes the remainder is a sub-head wanting promotion rather than un-emphasising: `**OBITUARY Dr Jarmila Štěpková (7.1.1926-12.10.1997)**`. |
 | `GLUED-HEADING-JOINED` | two heads in one heading with a conjunction between them -- `## Lists Received and Auction News` -- where the scan may well print one combined head, and a cut leaves a dangling `and`. |
 | `GLUED-END-INRUN` | the head ends the line, but the delimiter after it closes a run that opened earlier rather than one of the head's own. Taking it with the heading leaves that run unclosed and the rest of the file in bold: `**New Members** *UK Region European Region* **Revised Addresses Obituary**`. |
-| `GLUED-MID` | prose both sides and no emphasis run around the head. Not the dead end it looks: sampled, about four in five are real, and most of those are the compound shape `GLUED-PAIR` now handles. What is left is a bibliography entry (`...issued 1984) KM Obituary Nun Pere, NI 17, 73 (1984)...`) or a contents listing the reject rules missed. |
+| `GLUED-MID` | prose both sides and no emphasis run around the head. Not the dead end it looks: sampled, around half are real -- but see *Settling the review findings* below, and do not take a rate for this bucket from a sample. What is left is a bibliography entry (`...issued 1984) KM Obituary Nun Pere, NI 17, 73 (1984)...`) or a contents listing the reject rules missed. |
 | `BYLINE` | dropping the marker is a one-character edit, but deciding the line *is* a byline needs the page. `# AV` is as likely to be the metal as anyone's initials. |
 
 `fix` writes the first four and nothing else. It makes **one cut per line**: a
@@ -296,9 +296,9 @@ that carries on down the following source lines. ONS_171's `*References*
 Bartold, V. V. 1963. "Istoriia kul'turnoi zhizni Turkestana",` wraps onto
 `*Sochineniia,* t. 2, chast' 1, Moskva.`, and the repair left the
 bibliography's first entry split across two blocks in the middle of its
-title. The bug was invisible while the vocabulary was small (6 `GLUED-RUNIN`
-findings corpus-wide); `ARTICLE_HEADS` took that to 218, so it had to be
-fixed. **`detect_severed_paragraphs.py` is what catches this class of
+title. The bug was invisible while the vocabulary was small -- a handful of
+`GLUED-RUNIN` findings corpus-wide; `ARTICLE_HEADS` took that into the
+hundreds, so it had to be fixed. **`detect_severed_paragraphs.py` is what catches this class of
 mistake** — run it before and after a `fix` and require the count not to
 rise.
 
@@ -307,22 +307,21 @@ rise.
 Dotted initials (`# M.B.`, `# B.N.H.`) are distinctive enough to stand alone.
 Bare capitals (`# GPH`, `# SLG`) have exactly the shape of a catalogue's
 column heads and rarity grades, so three further tests apply, and between them
-they cut 249 candidates to 21:
+they cut the candidates by more than ten to one:
 
 - **vocabulary** -- the column heads (`REF`, `SIZE`, `MINT`, `AH`, `RY`, ...),
-  the rarity grades (77 `RRR` headings and 57 `RR` across the corpus), the
+  the rarity grades (`RRR`, `RR`, each set as a heading many times over), the
   bibliography sigla, and the short all-capitals strings that are words rather
   than initials (`NEWS`, `NOTE`, `COIN`).
 - **uniqueness within the file** -- a byline is a signature and appears once. A
   flattened table's cell text repeats; ONS_247 sets `RRR` as a heading dozens
   of times.
 - **density within the file** -- above four bare-capital candidates the file is
-  a catalogue, and every candidate in it is table debris. ONS_247 reports 54
-  and ONS_245 52; ONS_152 and ONS_153 reported one each, and both were real
-  bylines.
+  a catalogue, and every candidate in it is table debris. A catalogue reports
+  dozens; the two files that gave real bylines reported one each.
 
-**What the bucket turned out to hold.** Read against the scans, 21 `BYLINE`
-candidates gave **two** bylines: IS_003's `B.N.H.` and ONS_165's `SB`, each
+**What the bucket turned out to hold.** Read against the scan, every `BYLINE`
+candidate in the corpus gave just **two** bylines, each
 right-justified at the foot of the piece it signs. The rest were other
 things entirely, and three further rejects came out of reading them:
 
@@ -344,7 +343,7 @@ Two neighbouring shapes stay out of scope deliberately, because their fix is
 different:
 
 - **flattened table headers as headings** -- `# REF`, `# SIZE`, `# AH` and
-  similar, around 120 of them concentrated in ONS_166 and ONS_174-ONS_219.
+  similar, concentrated in the catalogue-heavy files.
   They come from catalogue tables `pdfmd` flattened and belong to
   `restructure-flattened-md`.
 - **bibliography sigla as headings** -- ONS_219 alone has eight (`HDSL`,
@@ -370,20 +369,22 @@ initials sign.
 ### The two counts, and the `sections` row
 
 ```
-detect_section_heads.py rows    ONS_185   # 9 findings that need a page
-detect_section_heads.py fixable ONS_185   # 8 that need nobody
+detect_section_heads.py rows    ONS_185   # the findings that need a page
+detect_section_heads.py fixable ONS_185   # the ones that need nobody
 ```
 
 Those are the screen's own two halves and their economics are opposite. `rows`
 is the `*-OPEN` tiers and the bylines, where cutting might sever a sentence and
 only the scan can say; `fixable` is a standing head set off in its own emphasis
-run, which `fix` cuts out mechanically. Corpus-wide it is **160 against 518**.
+run, which `fix` cuts out mechanically. Corpus-wide the second is much the
+larger of the two.
 
 `survey.py` measures both into the `sections` row of `docs/screens.tsv`, as
-`render` and `batch`. The screen had no row there until that was added, so
-those 518 appeared in no worklist and the corpus looked as though it held 8
-batchable findings in total. The screen never opens a PDF, so re-measuring all
-264 files costs about 30 seconds -- unlike `headings`, which rasterises every
+`render` and `batch`, which is where to read either one today. The screen had
+no row there until that was added, so the whole batchable half appeared in no
+worklist and the corpus looked as though it held a handful of batchable
+findings in total. The screen never opens a PDF, so re-measuring the corpus
+costs seconds -- unlike `headings`, which rasterises every
 page of every file.
 
 `fixable` doubles as the dry run `fix` has never had (#279): it prints what
@@ -420,10 +421,10 @@ and carries on". `apply` then stripped the delimiters and re-matched with
 and so could never match text with its delimiters removed. `[0]` on the empty
 list raised `IndexError`.
 
-That hit **7 of the corpus's 8 `GLUED-RUNHEAD` findings, in 5 files**, and
+That hit **nearly every `GLUED-RUNHEAD` finding in the corpus**, and
 `apply` builds the whole file before `main` writes it -- so one crash discarded
-28 findings' worth of good repairs with it, and a multi-file run died at the
-first of the five. Fixed in three places: `CLOSE_EMPH_RE` admits `[.:]`, so
+a whole file's worth of good repairs with it, and a multi-file run died at the
+first affected file. Fixed in three places: `CLOSE_EMPH_RE` admits `[.:]`, so
 these classify as `GLUED-END`/`GLUED-RUNIN`/`-OPEN` and never reach that
 branch; `apply` tries both matchers, with the delimiters put back for the
 second; and a finding it still cannot place is refused and re-screened rather
@@ -444,11 +445,11 @@ Odishi principality...` produced a heading with a whole Georgian bibliography
 entry inside it. `prose_of()` counts `str.isalnum()` instead, and changes
 exactly one verdict corpus-wide: that site, to the correct `GLUED-BOTH`.
 
-Measured after all three: **23 files rehearsed, 0 problems** -- no text lost,
-no unbalanced emphasis, no over-long heading. Before them the same 23 produced
-3 broken headings. Two of those 3 were not pre-existing: blanking the inline
-comments moved 17 findings from `GLUED-BOTH` to the correct `GLUED-END`, and
-defect 2 lived in that branch.
+Measured after all three: **a 23-file rehearsal with no problems at all** --
+no text lost, no unbalanced emphasis, no over-long heading. Before them the
+same files produced broken headings, and most of those were not pre-existing:
+blanking the inline comments moved findings from `GLUED-BOTH` to the correct
+`GLUED-END`, and defect 2 lived in that branch.
 
 One cosmetic residue is left and is not damage: `**Bibliography**: ...` cuts to
 `## Bibliography` over a body opening `: `. The colon is outside the head's
@@ -513,39 +514,39 @@ spaces would be the thing a reader sees.
 
 Two measured consequences, both corrections:
 
-- **9 false positives gone.** `**Notes** <!-- page-start page=21 -->` was
+- **False positives gone.** `**Notes** <!-- page-start page=21 -->` was
   reported `GLUED-RUNIN` because the page marker was being read as the prose
-  the head is glued to. 17 more were reclassified from a two-cut verdict
+  the head is glued to. More were reclassified from a two-cut verdict
   (`GLUED-BOTH*`) to the correct one-cut one (`GLUED-END*`), for the same
   reason on the other side.
-- **37 genuine folded heads recovered**, by bounding the contents-entry rule to
+- **Genuine folded heads recovered**, by bounding the contents-entry rule to
   `CONTENTS_ENTRY_LEN` characters. That rule rejects an entry ending in its
-  page number (`Obituary - Lance Dane (S. Bhandare) 1`), and over the corpus it
-  fires on 49 lines and is the only rule firing on 44 of them -- long prose
-  that merely ends in a footnote number, `p. 38` or `aged 64`. The three it is
-  really for are ONS_212's own contents page at 37, 46 and 53 characters; the
-  shortest it wrongly rejects alone is 92. Until the comments were blanked, a
+  page number (`Obituary - Lance Dane (S. Bhandare) 1`), and over the corpus
+  it was the only rule firing on almost every line it fired on -- long prose
+  that merely ends in a footnote number, `p. 38` or `aged 64`. The entries it
+  is really for are a contents page's own, which run to 37, 46 and 53
+  characters against `CONTENTS_ENTRY_LEN`; the shortest it wrongly rejects
+  alone is 92. Until the comments were blanked, a
   trailing `<!-- page-start -->` had been shielding some of those lines from
   the rule by accident.
 
-**These 37 are new findings on files whose `screens.tsv` row predates the
-change**, and the files were not edited, so `survey.py show --stale` will not
-flag them. The `headings` rows want a `survey.py run --refresh` -- **with
+**Those recovered heads are new findings on files whose `screens.tsv` row
+predates the change**, and the files were not edited, so `survey.py
+show --stale` will not flag them. The `headings` rows want a `survey.py run --refresh` -- **with
 `ONS_ARCHIVE_DIR` set**, or this screen reports that it could not reach the
 scan and the row is left exactly as it was (#300).
 
 ### What the last two buckets turned out to be
 
-**`GLUED-END-OPEN` was right every time.** All 12 that survived the
-text-layer and OCR routes were read on the page, and all 12 are heads --
-ONS_150, 162, 164, 167, 186, 187, 218, 224 (twice), 228, 229 and 230. The
-verdict exists because the prose before the head does not close a sentence,
+**`GLUED-END-OPEN` was right every time.** Every one that survived the
+text-layer and OCR routes was read on the page, across a dozen files, and
+every one is a head. The verdict exists because the prose before the head does not close a sentence,
 and in this corpus that turns out to mean the sentence ends in an ISBN, a
 price, an e-mail address, a row of asterisks, a contributor's name or a
 `---` -- not that the head is in doubt. None of them could be settled from a
 text layer: a finding is `-OPEN` largely because the PDF's own text layer
 glued the head too, so `locate_in_pdf` has no set-apart line to match. Crops
-anchored on the finding's own words settled all 12.
+anchored on the finding's own words settled every one of them.
 
 One of them was not a head at all and is now rejected by rule: ONS_112's
 references list ends a line `...The Trilingual coins, ONS News-` with
@@ -554,30 +555,29 @@ refused `News-letter` written on one line; it now refuses the hyphen at a
 line break too.
 
 **`GLUED-HEADING-JOINED` was wrong every time, and is no longer a finding.**
-All five were `## Lists Received and Auction News`, and ONS_197 page 3 sets
-exactly that, bold, on a single line above the numbered list; ONS_202's text
+Every one was `## Lists Received and Auction News`, and the scan sets exactly
+that, bold, on a single line above the numbered list; another issue's text
 layer has it the same way. The publisher combined the two sections under one
 head in that era. The Markdown is right, so the shape is now
 `reject:combined-head` rather than something for a reader to look at.
 
 ### Checking the findings against the scan
 
-Every one of the 45 findings `fix` would write across eleven files --
-ONS_150, 151, 155, 157, 159, 164, 166, 183, 190, 194 and 200 -- was checked
-against the scan, four ways, and all 45 are real heads. No false positive was
-found.
+Every finding `fix` would write across an eleven-file sweep was checked
+against the scan, four ways, and every one is a real head. No false positive
+was found. In descending order of how many each way settled:
 
-| How it was settled | n |
-|:--- |---:|
-| the text layer has the head on a line of its own, marked (underlined, capitals or bold) | 25 |
-| the text layer has it on a line of its own, unmarked -- a 12-to-27-character line standing alone is a head whatever the mark test says | 4 |
-| the text layer folded it the same way the Markdown did, and the head's own words are visible in the folded line (`...had ever Lists Received`, `By Nick Rhodes From the Editor`) | 8 |
-| the text layer extracts as garbage, so the page was rendered and read | 8 |
+| How it was settled |
+|:--- |
+| the text layer has the head on a line of its own, marked (underlined, capitals or bold) |
+| the text layer folded it the same way the Markdown did, and the head's own words are visible in the folded line (`...had ever Lists Received`, `By Nick Rhodes From the Editor`) |
+| the text layer extracts as garbage, so the page was rendered and read |
+| the text layer has it on a line of its own, unmarked -- a 12-to-27-character line standing alone is a head whatever the mark test says |
 
-The third row is the reason this screen exists. Where the PDF's own text layer
+The second row is the reason this screen exists. Where the PDF's own text layer
 lost the line break, `detect_headings.py` cannot see the head set apart in
 either direction, at any threshold -- there is no set-apart line in the
-geometry to find. The fourth row is worse: ONS_159, ONS_166 and ONS_183 have a
+geometry to find. The third row is worse: a run of these files has a
 broken `ToUnicode` map, so `page.get_text()` returns control
 characters and scrambled letters. Every text-layer screen in this repo is blind on those files --
 `detect_headings.py`, and `crop_sheets.py`'s anchor matching with it -- while
@@ -592,8 +592,8 @@ w = lambda t: re.findall(r'[A-Za-z0-9]+', t)
 w(old) == w(new)   # False means text was lost, duplicated, or split mid-word
 ```
 
-Over the whole corpus that is 163 cuts in 86 files with the word stream
-preserved in every one. It is worth running, not a formality: it caught the
+Over the whole corpus every cut made so far preserved the word stream. It is
+worth running, not a formality: it caught the
 cut column being measured against the line with its `## ` stripped and then
 used against the line with it still on, which turned `## ONS News Obituaries`
 into `## ONS Ne` plus `### ws Obituaries` in three files.
@@ -617,9 +617,9 @@ own -- `CONFIRMED` when it is also marked, `OWN-LINE` when it is not, and an
 `rows` emits those two and nothing else; `fix --corroborated` then cuts the
 named head on the named line, and only that.
 
-Measured over the corpus: of 61 `-OPEN` findings, 25 settled this way, 21 sit
-in files whose text layer is broken (ONS_160-ONS_185), 13 matched no line,
-and the rest need a page.
+Measured over the corpus, this route settles a little under half of the
+`-OPEN` findings. Roughly as many again sit in the run of files whose text
+layer is broken, some match no line at all, and the rest need a page.
 
 Three things to know before trusting it:
 
@@ -644,12 +644,11 @@ nothing about another on the same line.
 head's text is set apart *somewhere in the PDF* -- not whether *this
 occurrence* is a head. For an `-OPEN` finding the two coincide, because
 that finding already sits where a head would sit. For `GLUED-MID` they come
-apart, and the answers are worse than useless: run against the 20 `GLUED-MID`
-findings it returned `CONFIRMED` or `OWN-LINE` for ONS_151, ONS_179, ONS_204
-and both of ONS_245's, every one of which is a citation or a contents entry
-whose words also appear as a real head elsewhere in the same issue. ONS_151's
-match even named the wrong page -- the real line is on page 1, the match
-reported page 2.
+apart, and the answers are worse than useless: run against the `GLUED-MID`
+findings it returned `CONFIRMED` or `OWN-LINE` on several, every one of which
+is a citation or a contents entry whose words also appear as a real head
+elsewhere in the same issue. One of those matches even named the wrong
+page -- the real line is on page 1, the match reported page 2.
 
 What settles a `GLUED-MID` is a crop anchored on the finding's *own*
 surrounding words, which is what `crop_sheets.py` does, or the page read
@@ -660,25 +659,25 @@ detect_section_heads.py rows ONS_151 > rows.tsv
 python3 .claude/skills/shared/crop_sheets.py sheets --rows rows.tsv --out mid
 ```
 
-Read against the scan, the 27 `GLUED-MID` findings came out about half real.
-Do not take a rate from a sample of this bucket: an earlier sample of twelve
-gave four in five, because it was drawn while the compound `**ONS NEWS
+Read against the scan, the `GLUED-MID` findings came out about half real.
+Do not take a rate from a sample of this bucket: an earlier sample gave four
+in five, because it was drawn while the compound `**ONS NEWS
 <Head>**` shape was still in it and `GLUED-PAIR` has since taken that out.
 
 #### When the text layer is broken
 
-ONS_160 to ONS_185 carry a broken `ToUnicode` map: `page.get_text()` returns
-control characters and scrambled letters, and every text-layer screen in this
-repo is blind on them -- `detect_headings.py`, `crop_sheets.py`'s anchor
-matching, and the check above. Those files hold 21 of the 61 `-OPEN`
-findings, a third of them, so they are not a corner case.
+A run of consecutive issues carries a broken `ToUnicode` map:
+`page.get_text()` returns control characters and scrambled letters, and every
+text-layer screen in this repo is blind on them -- `detect_headings.py`,
+`crop_sheets.py`'s anchor matching, and the check above. Those files hold
+something like a third of all `-OPEN` findings, so they are not a corner case.
 
 The fallback reads the page image with tesseract, through PyMuPDF's
 `get_textpage_ocr`. Two things follow from that:
 
 - **OCR reports no bold**, so the mark test is reduced to capitals and the
   verdict is almost always `OWN-LINE-OCR`. That is the signal Phase A found
-  decisive anyway. Checked against a render: ONS_160 page 6 sets
+  decisive anyway. Checked against a render: one such page sets
   `New and Recent Publications` bold on a line of its own, exactly where the
   OCR placed it, and the OCR called it `plain`.
 - **OCR is slow**, about seven seconds a page, so re-reading a fifty-page
@@ -694,13 +693,17 @@ exact wording on a short line of its own.
 
 ### How much of the corpus this is
 
-Measured over `jons/` as it stands: nothing left for `fix` to write, and 125
-findings reported for a reader -- 35 `GLUED-COMPOUND`, 34 `GLUED-END-OPEN`,
-27 `GLUED-MID`, 21 `BYLINE`, 5 `GLUED-HEADING-JOINED`, and one each of
-`GLUED-RUNIN-PREFIX`, `GLUED-BOTH-OPEN` and `GLUED-END-INRUN`. It reported
-164 writable findings when it was written; those were swept over six batches,
-`GLUED-PAIR` took 16 more, and `corroborate_heads.py` settled 25 of the
-`-OPEN` findings against the scan.
+No figure for that is written here; the `sections` row of `docs/screens.tsv`
+carries it, split into what a batch can write and what a reader must settle,
+with the date it was measured beside it. `detect_section_heads.py fixable`
+re-measures the first half for a file and `rows` the second.
+
+What is worth recording is the shape of what is left rather than its size.
+The writable tier has been swept to nothing over a series of batches, with
+`GLUED-PAIR` and `corroborate_heads.py` each taking a share of what the
+sweeps could not; everything still reported is a verdict a reader has to
+settle, and `GLUED-COMPOUND`, `GLUED-END-OPEN` and `GLUED-MID` are most of
+it, in that order.
 
 The same discipline as the rest of this skill applies, and for the same
 reason: read `scan` before running `fix`, and never sweep `fix` across the
@@ -708,26 +711,26 @@ corpus.
 
 **What the vocabulary cannot reach.** A section head this screen knows is one
 the newsletters print issue after issue. An article's *own* sub-heads are
-arbitrary -- ONS_152's bibliography divides into `Numismatic Monographs:`,
-`Articles on Islamic numismatics:`, `Annual Work Reports:` and four more, each
-bold and set apart on the page, two of them folded into the end of the
+arbitrary -- one issue's bibliography divides into `Numismatic Monographs:`,
+`Articles on Islamic numismatics:`, `Annual Work Reports:` and several more,
+each bold and set apart on the page, two of them folded into the end of the
 paragraph above. No vocabulary reaches those, and `detect_headings.py`
-reported only two of the seven, both as `LOST`, because the fuzzy match wants
+reported only a couple of them, both as `LOST`, because the fuzzy match wants
 the head to account for most of its Markdown line and these lines are long
 paragraphs. They were restored by hand. Between the two screens there is
 still a gap here, and it is the harder half of the problem.
 
 ### Working that gap by hand
 
-ONS_165 hid **33 heads** in it and `scan` reported none of them. Two cheap
-passes find them, and neither needs a render where the text layer is clean.
+One file hid **dozens of heads** in it and `scan` reported none of them. Two
+cheap passes find them, and neither needs a render where the text layer is clean.
 
 **1. Build the head inventory from the PDF.** Dump the text layer line by
 line with `page.get_text("dict")`, printing `y`, `x0-x1`, the span's bold
 fraction (`flags & 1<<4`) and the text. A head is a short line standing
-alone; `b=1.00` confirms it, but **plain heads are common** — ONS_165 sets
-`References` bold on nine pages and plain on two, so a bold test alone
-would have found most of them and trusted the wrong ones.
+alone; `b=1.00` confirms it, but **plain heads are common** — that file sets
+`References` bold on most of its pages and plain on the rest, so a bold test
+alone would have found most of them and trusted the wrong ones.
 
 **2. Match the inventory against the Markdown by line tails.** The defect is
 a head glued to the *end* of a long line, so look for an emphasis run at
@@ -738,7 +741,7 @@ end-of-line on a line over about 80 characters:
 ```
 
 Run it both with and without a skip for lines that *start* with `*` —
-ONS_165's `**Farghana.**` hid at the end of a bibliography line that opens
+its `**Farghana.**` hid at the end of a bibliography line that opens
 with an italic title. Then match a bare trailing word as well, for heads
 whose emphasis the OCR dropped entirely, and reject the ones that are
 sentence-final words rather than heads by reading the tail.
@@ -748,8 +751,8 @@ Two traps:
 - **Expect the screen's count to go UP after the fix.** This is the
   `OVERSET` mechanism described above, in bulk: a head neither screen can see
   never reaches the PDF→Markdown pass, so each correct `##` you write falls
-  through to it and reports `OVERSET`. All 15 of ONS_165's `OVERSET` findings
-  were false positives — a short head is matched against the whole file, so
+  through to it and reports `OVERSET`. Every `OVERSET` finding that file then reported
+  was a false positive — a short head is matched against the whole file, so
   `### Kesh` matched `Arendsa, Tashkent` eight pages away. Measure the
   `screens.tsv` row with `rows`, not with a count of findings "to fix".
 - **A marker on a heading line makes it unmatchable.** `page_markers.py`'s
@@ -850,7 +853,7 @@ w = lambda t: re.findall(r'[A-Za-z0-9]+', t)
 w(old) == w(new)   # False means text was lost, duplicated, or split mid-word
 ```
 
-Across a 53-file sweep this caught the one mid-word split immediately. It does
+Across a corpus-wide sweep this caught the one mid-word split immediately. It does
 **not** catch a cut made at a legitimate word boundary in the wrong place --
 the emphasis markers of #324 are not `[A-Za-z0-9]`, so a split straight
 through `**...**` passes this check unchanged. Count the markers too:

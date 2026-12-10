@@ -26,8 +26,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import mlx.core as mx  # noqa: E402
 from batch_ocr import (  # noqa: E402
-    DEVICE_CHARS, TABLE_LABELS, CycleStop, NoRepeatNGram, degenerate_blocks, page_of,
-    tail_period, tally)
+    BLOCK_LABEL_RE, DEVICE_CHARS, TABLE_LABELS, CycleStop, NoRepeatNGram,
+    degenerate_blocks, page_of, tail_period, tally)
 
 FAILED = []
 VOCAB = 400
@@ -42,9 +42,20 @@ def ck(name, got, want):
         print(f"  PASS  {name}")
 
 
-def run_cycle_stop(generated, armed=True, newline=NEWLINE, period_max=6, min_cycles=8):
+# Enough of a tokenizer for the one question CycleStop asks it: what does the cycling
+# tail say? 301/302 are pdfmd's escaped asterisk as the two tokens the model emits it in.
+ORNAMENT = {301: "\\", 302: "*"}
+RULE = [301, 302]
+
+
+def decode_ids(ids):
+    return "".join(ORNAMENT.get(i, "x") for i in ids)
+
+
+def run_cycle_stop(generated, armed=True, newline=NEWLINE, period_max=6, min_cycles=8,
+                   device_min=None, decode=None):
     """Drive CycleStop as mlx_vlm does: prompt first, then prompt plus what was generated."""
-    guard = CycleStop(newline, period_max, min_cycles)
+    guard = CycleStop(newline, period_max, min_cycles, device_min, decode)
     guard.armed = armed
     prompt = mx.array([5] * 10)
     guard(prompt, mx.zeros((1, VOCAB)))  # the first call only records the prompt length
@@ -95,6 +106,30 @@ def main():
     ck("no newline token: off, not broken",
        (len(guard.stops), bool(mx.all(logits == 0.0).item())), (0, True))
 
+    print("== CycleStop: a rule the page prints is not a derail at eight cycles ==")
+    # The ornament rule between items of the news column is a period-2 cycle of `\*`.
+    # Held to min_cycles it was cut at eight asterisks, every time, in every file that
+    # prints one -- and the finished-text scan, which exempts the same unit, then saw
+    # nothing to report (issue #313).
+    guard, logits = run_cycle_stop(RULE * 8, device_min=20, decode=decode_ids)
+    ck("a printed rule x8 is held", len(guard.stops), 0)
+    ck("the hold is recorded once, with its period", guard.held, [(16, 2)])
+    ck("nothing is forced while it is held", bool(mx.all(logits == 0.0).item()), True)
+    ck("x19 is still the page", len(run_cycle_stop(RULE * 19, device_min=20,
+                                                   decode=decode_ids)[0].stops), 0)
+    ck("x20 is a derail after all", len(run_cycle_stop(RULE * 20, device_min=20,
+                                                       decode=decode_ids)[0].stops), 1)
+    ck("a derail is still stopped at min_cycles",
+       len(run_cycle_stop([1, 2] * 8, device_min=20, decode=decode_ids)[0].stops), 1)
+    ck("no decoder: the device test is skipped, not assumed",
+       len(run_cycle_stop(RULE * 8, device_min=20)[0].stops), 1)
+    ck("device_min below cycle_min cannot lower the bar",
+       len(run_cycle_stop(RULE * 8, device_min=4, decode=decode_ids)[0].stops), 1)
+    # The window widened to period_max * device_min to make the re-test possible. What
+    # must not widen is what the detector *requires* before it may act -- #309's defect.
+    ck("widening the window did not delay the stop",
+       run_cycle_stop([1, 2] * 8, device_min=20, decode=decode_ids)[0].stops, [(16, 2)])
+
     print("== NoRepeatNGram: unchanged, but says where it fired ==")
     guard = NoRepeatNGram(3, 64)
     prompt = mx.array([5] * 4)
@@ -132,6 +167,27 @@ def main():
     found = scan("<PAGE>" + block("ok") + "<PAGE>" + block("क." * 19))
     ck("names the page and the block", [(f.page, f.label, f.cycles) for f in found],
        [(2, "text", 19)])
+
+    # The model writes some heads without their <BLOCK>, and some with a space before the
+    # bbox. Either one used to be invisible to the scan, so the block's body was charged
+    # to the block before it -- which is how IS_005's empty table rows were reported as a
+    # `text` block's derail, three findings in a .suspect file that named no defect (#313).
+    ck("a head with no <BLOCK> is still a head",
+       len(scan("<PAGE>" + block("ok") + "<PAGE>table[0, 0, 999, 999]<FORK>"
+                + "<tr>" + "</td><td>" * 18)), 0)
+    ck("a head with a space before its bbox keeps its own bbox",
+       [f.bbox for f in scan("<BLOCK>text [1, 2, 3, 4]<FORK>" + "क." * 19)],
+       ["1, 2, 3, 4"])
+    ck("<FORK> is what anchors a head, so prose cannot start one",
+       len(scan(block("the table of weights " + "क." * 19))), 1)
+
+    print("== BLOCK_LABEL_RE: what the arm tracker reads from the stream ==")
+    ck("a label after <BLOCK>",
+       BLOCK_LABEL_RE.findall("<PAGE><BLOCK>text[1, 2]<FORK>ab"), ["text"])
+    ck("a label after <PAGE>, when <BLOCK> is missing",
+       BLOCK_LABEL_RE.findall("x\n<PAGE>table[0, 0]<FORK><table>"), ["table"])
+    ck("the last head in the window wins",
+       BLOCK_LABEL_RE.findall("<BLOCK>table[1]<FORK>q<BLOCK>text[2]<FORK>")[-1], "text")
 
     if args.corpus:
         print(f"== sweep of {args.corpus} ==")

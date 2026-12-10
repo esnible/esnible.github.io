@@ -27,7 +27,9 @@ Three mechanisms watch for the model derailing into a loop (see issue #309):
     disarmed inside table blocks, where an empty row genuinely is a short repeating unit
     (`</td><td>` eighteen times over) and truncating it would destroy the table -- which
     means the block head has to be read as the model writes it, `<BLOCK>` dropped and all
-    (see BLOCK_HEAD_RE).
+    (see BLOCK_HEAD_RE). A cycle whose repeating unit is something the page *prints* -- a
+    rule of ornament asterisks, a row of leader dots -- is held to --device-min cycles
+    instead, the same threshold the finished-text scan gives it (issue #313).
   * A sliding-window no-repeat n-gram guard, as before, like Baidu's SGLang client
     (ngram_size=35, window 1024 for multi-page batches, 128 for a single page). It is a
     backstop only: it cannot act until 35 generated tokens are in the window, and it
@@ -146,7 +148,8 @@ RETRY_TEMPERATURES = (0.0, 0.3, 0.6)
 SEED = 20260309  # recorded in the log, so a retry is different but still reproducible
 
 Finding = namedtuple("Finding", "page label bbox unit cycles")
-Run = namedtuple("Run", "text got tokens prompt_tokens finish banned_at stops looped seed temperature")
+Run = namedtuple(
+    "Run", "text got tokens prompt_tokens finish banned_at stops held looped seed temperature")
 
 
 class NoRepeatNGram:
@@ -204,7 +207,7 @@ def tail_period(seq, period_max, min_cycles):
 
 
 class CycleStop:
-    """End the block as soon as the model starts cycling on a short unit.
+    r"""End the block as soon as the model starts cycling on a short unit.
 
     The n-gram guard cannot act until NGRAM_SIZE generated tokens exist, and it acts by
     banning the token that completes the repeat -- which forces a *different* token out,
@@ -219,18 +222,49 @@ class CycleStop:
 
     `armed` is set from the label of the block being generated: inside a table an empty
     row really is a short repeating unit, and truncating it would destroy the table.
+
+    A unit the *page* prints is held to device_min cycles rather than min_cycles -- the
+    threshold the finished-text scan already gives it, so the two halves of the guard
+    agree about what typography is (issue #313). The newsletter sets a rule of ornament
+    asterisks between items of its news column; pdfmd writes that as `\*` repeated, a
+    period-2 token cycle, and at min_cycles 8 this processor cut every such rule in the
+    corpus to exactly eight asterisks -- forcing the newline between the ninth pair's
+    escape and its asterisk, so the line ends on a lone `\`. Eight cycles in, a printed
+    rule and a runaway are the same tail; what separates them is how far the cycle keeps
+    going, which is knowable only by letting a device run on. `decode` is what turns the
+    cycling tail back into text to ask the question; without one the device test is
+    skipped and every cycle is held to min_cycles, as before.
     """
 
-    def __init__(self, newline_id, period_max, min_cycles):
+    def __init__(self, newline_id, period_max, min_cycles, device_min=None, decode=None):
         self.newline_id = newline_id
         self.period_max = period_max
         self.min_cycles = min_cycles
+        # A device is never *easier* to stop than anything else, whatever the flags say.
+        self.device_min = max(min_cycles, device_min or min_cycles)
+        self.decode = decode
         self.prompt_len = None
         self.armed = True
         self.stops = []  # (generated-token offset, period) of each stop
+        self.held = []   # (offset, period) of each device cycle allowed to go on
+        self._held_to = None  # the last offset held, so a run records one entry, not one per token
 
     def clone(self):
-        return CycleStop(self.newline_id, self.period_max, self.min_cycles)
+        return CycleStop(self.newline_id, self.period_max, self.min_cycles,
+                         self.device_min, self.decode)
+
+    def _is_device_cycle(self, seq, period):
+        """A device the page prints, not yet long enough to be a derail even for a device.
+
+        Asked only once a cycle has been found, so the decode costs a handful of calls per
+        request rather than one per token. Only `period` has to be re-tested at the higher
+        count: a shorter period would already have been returned at min_cycles.
+        """
+        if self.decode is None:
+            return False
+        if not is_device(self.decode(seq[-period:])):
+            return False
+        return tail_period(seq, period, self.device_min) is None
 
     def __call__(self, tokens, logits):
         total = tokens.size
@@ -239,17 +273,25 @@ class CycleStop:
             return logits
         if not self.armed or self.newline_id is None:
             return logits
-        # Hand over as much of the tail as the longest period could need and let
-        # tail_period decide. Demanding period_max * min_cycles tokens up front would
-        # rebuild the very warm-up window that makes the n-gram guard useless here: a
-        # period-2 loop is already eighteen cycles old by then.
-        start = max(self.prompt_len, total - self.period_max * self.min_cycles)
+        # Hand over as much of the tail as the longest period could need at the *device*
+        # threshold and let tail_period decide. This widens what the detector may look at;
+        # it does not raise what it requires. Demanding period_max * min_cycles tokens
+        # before acting would rebuild the very warm-up window that makes the n-gram guard
+        # useless here: a period-2 loop is already eighteen cycles old by then.
+        start = max(self.prompt_len, total - self.period_max * self.device_min)
         if total - start < self.min_cycles:  # too early for even a period-1 cycle
             return logits
-        period = tail_period(tokens[start:].tolist(), self.period_max, self.min_cycles)
+        seq = tokens[start:].tolist()
+        period = tail_period(seq, self.period_max, self.min_cycles)
         if period is None:
             return logits
-        self.stops.append((total - self.prompt_len, period))
+        offset = total - self.prompt_len
+        if self._is_device_cycle(seq, period):
+            if self._held_to != offset - 1:  # a new run, not the one still going
+                self.held.append((offset, period))
+            self._held_to = offset
+            return logits
+        self.stops.append((offset, period))
         # Force the newline outright rather than masking around the other processor: if
         # the n-gram guard has banned the newline itself, masking would leave nothing.
         forced = mx.full(logits.shape, -float("inf"), dtype=logits.dtype)
@@ -306,7 +348,7 @@ class OCR:
         self.repeat_min = repeat_min
         self.device_min = device_min
         self.attempts = attempts
-        self.model = self.processor = self.newline_id = None
+        self.model = self.processor = self.tokenizer = self.newline_id = None
 
     def findings(self, text):
         return degenerate_blocks(text, self.repeat_min, self.device_min)
@@ -318,7 +360,7 @@ class OCR:
         which is worth saying out loud rather than silently falling back to the n-gram
         guard's 18 cycles of junk.
         """
-        tokenizer = getattr(self.processor, "tokenizer", self.processor)
+        tokenizer = self.tokenizer
         try:
             ids = tokenizer.encode("\n", add_special_tokens=False)
         except TypeError:
@@ -340,15 +382,17 @@ class OCR:
         if self.model is None:  # load lazily, so a run with nothing to do starts instantly
             print(f"Loading {MODEL} ...", flush=True)
             self.model, self.processor = load(MODEL)
+            self.tokenizer = getattr(self.processor, "tokenizer", self.processor)
             self.newline_id = self._find_newline()
         ngram = NoRepeatNGram(NGRAM_SIZE, 1024 if len(pages) > 1 else 128)
-        cycle = CycleStop(self.newline_id, self.period_max, self.cycle_min)
+        cycle = CycleStop(self.newline_id, self.period_max, self.cycle_min,
+                          self.device_min, self.tokenizer.decode)
         temperature = RETRY_TEMPERATURES[min(attempt, len(RETRY_TEMPERATURES) - 1)]
         seed = SEED + attempt
         mx.random.seed(seed)  # so a retry differs from the attempt before but still repeats
         prompt = apply_chat_template(self.processor, self.model.config, PROMPT, num_images=len(pages))
-        tokenizer = getattr(self.processor, "tokenizer", self.processor)
-        tokenizer.stopping_criteria.reset(self.model.config.eos_token_id)  # as generate() does
+        # as generate() does
+        self.tokenizer.stopping_criteria.reset(self.model.config.eos_token_id)
 
         text, last, looped, pending, page_at = "", None, False, "", []
         for response in stream_generate(
@@ -391,6 +435,7 @@ class OCR:
             finish=last.finish_reason if last else None,
             banned_at=[(o, page_of(o, page_at)) for o in ngram.banned_at],
             stops=[(o, p, page_of(o, page_at)) for o, p in cycle.stops],
+            held=[(o, p, page_of(o, page_at)) for o, p in cycle.held],
             looped=looped,
             seed=seed,
             temperature=temperature,
@@ -417,6 +462,10 @@ def describe(run, span, n_pages):
     if run.stops:
         where = ", ".join(f"p{pg} period {per}" for _, per, pg in run.stops)
         bits.append(f"cycle stops {len(run.stops)} ({where})")
+    if run.held:
+        # Worth a line of its own: it is the only evidence in the log that a printed rule
+        # reached the page intact rather than being silently cut at --cycle-min.
+        bits.append(f"devices held {len(run.held)} ({tally(pg for _, _, pg in run.held)})")
     bits.append("abandoned as a loop" if run.looped else f"finish {run.finish}")
     return ", ".join(bits)
 
@@ -591,8 +640,9 @@ def main():
                          "(default: 6)")
     ap.add_argument("--device-min", type=int, default=20,
                     help="repeats of a unit made only of dots, asterisks, dashes or spaces "
-                         "that count as a derail; a short row of them is printed typography "
-                         "(default: 20)")
+                         "that count as a derail; a short row of them is printed typography. "
+                         "Used by both halves of the guard -- the cycle detector holds such "
+                         "a unit to this instead of --cycle-min (default: 20)")
     ap.add_argument("--attempts", type=int, default=3,
                     help="attempts at a page that derails, each sampling differently (default: 3)")
     args = ap.parse_args()

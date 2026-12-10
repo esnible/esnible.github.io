@@ -49,7 +49,7 @@ fires, take its `--per-sheet` suggestion or crop the one band you need.
 | `UNCOVERED` | a region of a `COVERED` page that no marker's `rect=` overlaps — always shown, never counted into `MISSING` or the exit status |
 | `RULED` | unmarked, but the ink is mostly thin straight rules — a bordered table or frame, `detect-missing-tables`' job (shown with `-v`, not counted) |
 
-Each region prints a `rect=x0,y0,x1,y1` in PDF points, ready for `detect_script_garble.py render <STEM> --page N --clip x0 y0 x1 y1` (write the four numbers out; zsh does not split a variable). Exit status is 1 when anything is `MISSING`, and **2** when the scan or the Markdown could not be reached -- a third thing beside 0 for a clean file, because this screen reads the scan's own pixels and has no opinion whatever without it. Exiting 0 on a missing `$ONS_ARCHIVE_DIR` is what let `survey.py` record `figures 0` with the day's date for 260 of 265 files (#300). Pages are 0-based, as in every `page=N` marker. The script needs PyMuPDF and numpy, and reads PDFs from `$ONS_ARCHIVE_DIR`. A full `--all` run takes about 2.5 minutes.
+Each region prints a `rect=x0,y0,x1,y1` in PDF points, ready for `detect_script_garble.py render <STEM> --page N --clip x0 y0 x1 y1` (write the four numbers out; zsh does not split a variable). Exit status is 1 when anything is `MISSING`, and **2** when the scan or the Markdown could not be reached -- a third thing beside 0 for a clean file, because this screen reads the scan's own pixels and has no opinion whatever without it. Exiting 0 on a missing `$ONS_ARCHIVE_DIR` is what let `survey.py` record `figures 0` with the day's date for all but a handful of the corpus's files (#300). Pages are 0-based, as in every `page=N` marker. The script needs PyMuPDF and numpy, and reads PDFs from `$ONS_ARCHIVE_DIR`. A full `--all` run takes a few minutes.
 
 ## Accuracy
 
@@ -78,9 +78,9 @@ the OCR layer missed — and nothing here separates the two, because the text
 the layer missed has no word boxes either, so counting words inside a region
 tells you nothing.
 
-Corpus-wide it reports **61 regions on 27 pages across 18 files**, 31 of them
-at the page-scale threshold the `MISSING` verdict uses. Four of those pages
-were rendered:
+Corpus-wide it reports a few dozen regions, on pages in a couple of dozen
+files -- about half of them at the page-scale threshold the `MISSING` verdict
+uses. Five of those pages were rendered:
 
 | page | what it was |
 |:--- |:--- |
@@ -96,7 +96,11 @@ rects.
 
 So: adding `rect=` to a marker buys recall on its page and costs some noise
 there. Worth doing on a file you are working through; not worth a corpus-wide
-campaign. 44% of the corpus's 2,378 markers carry one today.
+campaign. A little under half the corpus's `figure` and `script-*` markers
+carry one, and the share moves slowly in both directions as markers and rects
+are added -- which is why no figure for it is written here. Count the two
+yourself if you need the number; a share written down here would only be the
+day it was taken.
 
 ## Acting on a MISSING page
 

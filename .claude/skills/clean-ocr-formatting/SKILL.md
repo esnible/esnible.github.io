@@ -43,13 +43,14 @@ The user names a Markdown file, usually under `jons/`. If no path is given, ask 
 
    **What the asterisks were doing to the rendered page**, before this script
    existed: CommonMark will not close a span on a space, so `*word *` renders
-   as the literal text `*word *`, and **35,868 asterisks reached the rendered
-   corpus** that way across 153 files. The degenerate spans were worse than
-   literal -- `* *` alone on a line renders as a bullet list whose item is
-   `*`, and `**  **` as a horizontal rule, so 13 files carried 23 rules nobody
-   set. After the pass: 4,802 asterisks left, and those are a different
-   defect (a row of `***********` the newsletter really prints as a divider,
-   and stray `*` standing in for a superscript footnote marker -- `fix-ocr`'s).
+   as the literal text `*word *`, and **tens of thousands of asterisks reached
+   the rendered corpus** that way, across most of its files. The degenerate
+   spans were worse than literal -- `* *` alone on a line renders as a bullet
+   list whose item is `*`, and `**  **` as a horizontal rule, so a dozen-odd
+   files carried horizontal rules nobody set. A residue is left after the pass,
+   and it is a different defect (a row of `***********` the newsletter really
+   prints as a divider, and stray `*` standing in for a superscript footnote
+   marker -- `fix-ocr`'s).
 
    **Why merging is safe.** `<em>a</em> <em>b</em>` and `<em>a b</em>` set the
    same words in the same face, so the merge cannot change what a reader
@@ -60,8 +61,8 @@ The user names a Markdown file, usually under `jons/`. If no path is given, ask 
 
    Every write is checked: the line's text with all markers removed and
    whitespace collapsed has to come out identical, or the line is left alone
-   and reported `REFUSED`. Over the corpus it merged 13,815 lines in 113 files
-   with no refusals and no text changed.
+   and reported `REFUSED`. Over the corpus it merged thousands of lines across
+   most of its files, with no refusals and no text changed.
 
    It will not touch a span holding `[`, `]`, `<`, `>`, `|` or a backtick
    (`*[figure]*` is `detect-missing-figures`' marker and `*Obv.* *[figure]*`
@@ -120,10 +121,10 @@ The user names a Markdown file, usually under `jons/`. If no path is given, ask 
    leaves a `(` open is not a line that ended, and a continuation that opens by
    closing it is not a paragraph that began — the two halves have to agree
    before the rule fires, which is what keeps a `)` the OCR dropped elsewhere
-   out of it. Corpus-wide it finds **370 breaks in 83 files**, not one of which
-   any other rule reported; a sample of 18 read against the page came back
-   17 right, and the one wrong was `***Reviews***` run on to a members-news
-   list, which is now suppressed as a bold title (the guard had only ever
+   out of it. Corpus-wide it finds **hundreds of breaks**, not one of which
+   any other rule reported; a sample read against the page came back right in
+   all but one case, and the one wrong was `***Reviews***` run on to a
+   members-news list, which is now suppressed as a bold title (the guard had only ever
    matched two asterisks). This was the defect ONS_109's
    `...of the same date (AH` / `1200/Ry.4). The coin shows...` sat on through
    four passes: the all-capitals `AH` is deliberately not read as a word, so
@@ -154,23 +155,25 @@ The user names a Markdown file, usually under `jons/`. If no path is given, ask 
    block, 47 to 68 characters each, while the rest of the file is a whole
    paragraph to a line at 200 to 950. In the first regime a `\n\n` carries no
    information at all and every tail rule is reading tea leaves; the column
-   width is the only evidence on offer. ONS_171 screened **clean** while
-   carrying nine severed paragraphs, and `--loose` answered with 202 WARNs.
-   It now reports six findings, all six cuts.
+   width is the only evidence on offer. One file screened **clean** while
+   carrying nine severed paragraphs, and `--loose` could only answer with a
+   couple of hundred WARNs. The margin rule reports a handful there, and every
+   one of them is a real cut.
 
    The width is measured off the file (the modal line length over a 40-line
    window, not a percentile — a percentile is dragged up by the blocks where
    `pdfmd` did join two lines), so it travels from typewritten single columns
-   to printed three-column pages. Corpus-wide: **624 findings in 135 files,
-   median 2 to a file**, and a read of 42 found 13 cuts. At 42% this is a
-   WARN that sends you to the scan, never a fix.
+   to printed three-column pages. Corpus-wide it is a few hundred findings, a
+   couple to a file at the median, and a read of a sample found a real cut in
+   fewer than half. At that precision this is a WARN that sends you to the
+   scan, never a fix.
 
    **It only speaks when the line is running prose.** A plate caption, a
    catalogue row of weights and die axes, a masthead line all sit one to a
    block legitimately and all reach the margin as readily as prose. The gate
    is three tests — no emphasis markup, at least seven words, at most three
-   numbers — and it is doing most of the work: without it the rule reports
-   5723 breaks and is unusable.
+   numbers — and it is doing most of the work: without it the rule reports an
+   order of magnitude more breaks and is unusable.
 
    **Two shapes get through that gate, and `attributed_entry` takes them
    out.** The newsletter contents list and the article byline are both a
@@ -178,10 +181,10 @@ The user names a Markdown file, usually under `jons/`. If no path is given, ask 
    `by R. C. Senior`, `(I. Paghava)` — so every test above passes and the
    line below, the next title or the article itself, reads as the sentence
    resuming. Together with the bibliography entry (`Schjoth, Fr., The
-   currency of ...` opening the continuation) they were two thirds of
-   everything the rule got wrong. Suppressing them took 783 findings to 624
-   and lifted a read of 42 from 31% to 42%; a read of 30 of the 159
-   suppressed found no cut among them.
+   currency of ...` opening the continuation) they were most of
+   everything the rule got wrong. Suppressing them cut the finding count by a
+   fifth and lifted the sampled precision by a third; a read of a sample of
+   the suppressed lines found no cut among them.
 
    The three tests are each narrower than they look, and deliberately:
 
@@ -196,10 +199,10 @@ The user names a Markdown file, usually under `jons/`. If no path is given, ask 
 
    **`paren-far` is where it stops being mechanical.** Beyond ~250 characters
    the opener and the closer are usually unrelated — a stray `)` down the page
-   meeting a `(` the OCR dropped half a paragraph earlier (ONS_174, ONS_201,
-   ONS_202). Seven of the 370 land there and `fix` refuses them.
+   meeting a `(` the OCR dropped half a paragraph earlier. A handful land
+   there and `fix` refuses them.
 
-   **`fake-list` keeps precedence over `paren-split`.** Five breaks match both
+   **`fake-list` keeps precedence over `paren-split`.** A few breaks match both
    — `(M. 287` / `- 298)`, `(November 1991` / `- January 1992)` — and the
    bracket does not change what has to happen: a `- ` renders as a bullet
    whether or not the blank line goes, so they stay in the label that sends
@@ -253,16 +256,17 @@ The user names a Markdown file, usually under `jons/`. If no path is given, ask 
    The rule now earns the finding: the line above must end mid-clause, the
    item must have no sibling item beside it, and the number must not be `1`
    (a real list restarts at 1; a running citation does not — that one test is
-   what keeps ONS_200's `1. The palaeography ...` and four more like it out,
-   and it holds the `1.` cases back for `--loose`). Corpus-wide:
-   **99 findings in 40 files**, 86 of them corroborated without reading
-   anything — 45 open on a number within 30 of one at the end of the line
-   above, 36 on a year, 5 on a lower-case word.
+   what keeps a real `1. The palaeography ...` and others like it out,
+   and it holds the `1.` cases back for `--loose`). Corpus-wide it is
+   **around a hundred findings**, the large majority corroborated without
+   reading anything — most open on a number within 30 of one at the end of
+   the line above, the rest on a year or a lower-case word.
 
    Four tails count as ending mid-clause, and the corpus splits almost evenly
-   between the first three: a comma or semicolon (35), a function word (28),
-   a number cut at its dash (28), and a **month name** with a four-figure
-   year opening the continuation (8). The month tail is the only one of the
+   between the first three — a comma or semicolon, a function word, and a
+   number cut at its dash — while the fourth, a **month name** with a
+   four-figure year opening the continuation, is much the rarest of them. The
+   month tail is the only one of the
    four that is mechanical rather than a judgement about English — `...
    issued on 20 December` / `1999. Circulating coins ...` cannot be a
    sentence that ended, because a date needs its year. `May` is the one
@@ -275,10 +279,10 @@ The user names a Markdown file, usually under `jons/`. If no path is given, ask 
    the break, and put the number back as the citation printed it. Then rerun
    `scripts/fix_list_starts.rb`, which will have nothing left to stamp.
 
-   Four of the 99 are not this bug: ONS_162's `28. Palmer 1993` is a real
+   A few of them are not this bug at all: `28. Palmer 1993` is a real
    footnote item whose *previous* item was cut (collapsing would glue two
-   notes together), ONS_197's `83.` is another note boundary, and ONS_182's
-   and OP_014's are garble. Read before collapsing, as always.
+   notes together), another file's `83.` is a note boundary the same way, and
+   two more are garble. Read before collapsing, as always.
 
    **`grep -n '{: start=' jons/<STEM>.md` is a wider net than the rule, and
    costs nothing.** The repo's own tidy-up is what makes it work: because
@@ -291,9 +295,9 @@ The user names a Markdown file, usually under `jons/`. If no path is given, ask 
    ended `1335.`, and a line ending in a full stop is never flagged, by
    design.
 
-   A legitimate list keeps its IAL too (ONS_165's p18 endnotes are
-   `{: start="6"}`, and `restore-lists` counts 1,510 IALs across 166 files),
-   so the grep is a **worklist, not a verdict** — read each hit, and the tell
+   A legitimate list keeps its IAL too (a page of endnotes carries
+   `{: start="6"}`, and `restore-lists` counts legitimate IALs across most of
+   the corpus), so the grep is a **worklist, not a verdict** — read each hit, and the tell
    that it is the defect is the line *above* ending mid-clause. Run it
    alongside `scan`, read each junction off the scan, repair, then rerun
    `fix_list_starts.rb`: it should report `total: 0`, with the only IALs left
@@ -319,14 +323,14 @@ The user names a Markdown file, usually under `jons/`. If no path is given, ask 
      reason; if one slips through, don't collapse it.
 
    **The corpus sweep is a worklist, not a batch job.** `scan jons/*.md`
-   reports ~2800 `severed` findings. Hand-checking 126 of them in the files
-   with three or fewer (and three random samples of 30 before that) put the
-   rule's precision at **about 75-80%** -- so `fix` run across the whole
-   corpus would collapse several hundred breaks that were never cut. Do not
-   do it. Work file by file, read each finding, and collapse what you have
-   read. Precision also tracks the file: the light files are mostly running
-   prose and scan ~89% true, while the heaviest (ONS_210 with 201 findings,
-   ONS_171 with 137) are heavy *because* their footnote apparatus and
+   reports `severed` findings in the thousands. Hand-checking a sample of
+   them in the files with three or fewer, and three random samples before
+   that, put the rule's precision at **around four in five** -- so `fix` run
+   across the whole corpus would collapse hundreds of breaks that were never
+   cut. Do not do it. Work file by file, read each finding, and collapse what
+   you have read. Precision also tracks the file: the light files are mostly
+   running prose and scan close to nine in ten true, while the heaviest are
+   heavy *because* their footnote apparatus and
    bibliographies are flattened, which is where the rule is weakest.
 
    The false positives that remain are the ones no regex settles, and each
@@ -406,8 +410,8 @@ The user names a Markdown file, usually under `jons/`. If no path is given, ask 
    encoding. It used to exit 0, so `survey.py` recorded `boundaries 0` for
    every file that had no second encoding and the `0` had to be read twice
    (#300). Now there is no row for those files; `survey.py show --unmeasured`
-   lists them. Where there *is* one, `scan` takes about 15 seconds on a 500 KB
-   file, and needs no PDF and no render.
+   lists them. Where there *is* one, `scan` takes seconds rather than minutes
+   even on the largest file here, and needs no PDF and no render.
 
    | Tier | What it means | What to do |
    |:--- |:--- |:--- |
@@ -453,23 +457,23 @@ The user names a Markdown file, usually under `jons/`. If no path is given, ask 
    balanced looked open and the finding was refused. ONS_169's Tibetan
    bibliography marks every entry taken from Gabrisch's earlier compilation
    with a leading `*`, which reaches the Markdown as `\*1.27 **Bruce II,**
-   ...`: 16 of that file's 19 refusals were that one character, and each is
-   a real annotation block the second encoding sets on its own.
+   ...`: nearly every refusal that file reported was that one character, and
+   each is a real annotation block the second encoding sets on its own.
 
    `inside_open_run` now drops escapes before counting, which is the one
-   line `block = re.sub(r"\\.", "", block)`. Measured over the 20 files
-   that have a second encoding, in a sandbox against the unpatched script:
-   **refusals 110 -> 40, 73 cuts gained and 3 withheld.** Every one of the
-   73 is an escape and nothing else: 58 an escaped `\*`, and 15 an escaped
+   line `block = re.sub(r"\\.", "", block)`. Measured over every file that
+   had a second encoding at the time, in a sandbox against the unpatched
+   script: **refusals fell by nearly two thirds, dozens of cuts were gained
+   and three were withheld.** Every gained cut is an escape and nothing
+   else: mostly an escaped `\*`, the rest an escaped
    `\_`, which is the same bug one character over, since the guard tests
-   `block.count("_") % 2` too. The 3 withheld are the change earning its
+   `block.count("_") % 2` too. The three withheld are the change earning its
    keep in the other direction -- each
    block holds a `\*` *and* an odd net count, so the run really is open and
-   the raw count was masking it (ONS_220's `\*Album auction 17 ...` twice,
-   ONS_164 once). Backstops across all 20: `detect_severed_paragraphs`
-   identical file for file, token multiset and asterisk count preserved
-   everywhere, doubled-blank count unmoved. ONS_197 alone goes 31 refusals
-   to 5.
+   the raw count was masking it. Backstops across every file:
+   `detect_severed_paragraphs` identical file for file, token multiset and
+   asterisk count preserved everywhere, doubled-blank count unmoved. On the
+   worst-affected file refusals fell by more than six to one.
 
    **Verify the pass with counts, never with a diff dump.** A boundary pass is
    a whitespace-only change, and that is a property you can check exactly:
@@ -495,8 +499,8 @@ The user names a Markdown file, usually under `jons/`. If no path is given, ask 
    of every screen. (That site turned out to be two defects at once -- see
    the next paragraph, which is about the other one.) Two cheap checks close
    the doubling: count `\n\s*\n\s*\n` before and after and
-   require it not to rise -- **not** that it be 0, which it is not: 39 runs
-   in 24 files predate any of this -- and audit the boundaries by aligning
+   require it not to rise -- **not** that it be 0, which it is not: a number
+   of them predate any of this -- and audit the boundaries by aligning
    the two token streams with `difflib` and asserting that every block
    boundary of the pre-pass file is still a boundary in the new one, except
    the ones you removed on purpose. That audit is what found it.
@@ -580,12 +584,14 @@ The user names a Markdown file, usually under `jons/`. If no path is given, ask 
    **It leaves kramdown work behind, and that has to be finished.** Numbered
    bibliography and footnote entries that were mid-paragraph are now at line
    starts, where kramdown reads them as ordered-list items and renumbers them
-   from 1. On ONS_171 the pass turned 11 of those warnings into 28. Run
+   from 1. On the file this was worked out on the pass more than doubled
+   those warnings. Run
    `scripts/fix_list_starts.rb --fix jons/<STEM>.md` afterwards and re-run
    `lint_structure.py`; it took the file to 0 errors and 1 warning.
 
-   On ONS_171 against its `.ou.md`: **229 CLEAN findings** (`HEAD` 15,
-   `BYLINE` 1, `LIST` 54, `BIBL` 51, `PROSE` 108) and 127 `OPEN`. A block of
+   On that same file against its `.ou.md` the screen reported a couple of
+   hundred `CLEAN` findings and about half as many `OPEN`, spread over all
+   four classes with `PROSE` much the largest. A block of
    18 `LIST` findings was read against page 62 of the scan, which prints
    `LIST OF THE RULERS OF THE KHĪVA KHĀNATE` as a hanging-indent list of 26
    entries that our Markdown holds as one paragraph: all 18 were real.

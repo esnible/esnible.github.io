@@ -12137,3 +12137,16 @@ Shīraz
 Tarīkh
 Yazīd
 Āthīr
+
+# terms restored from the ONS_202 scan
+Battūtah
+Gyulistan
+huseyn
+Mīrzā
+Naʿlband
+otnosheniy
+Radzhabli
+siba
+Sulamī
+zeitgenössischer
+Ḥamza

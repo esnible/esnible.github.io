@@ -10288,3 +10288,9 @@ Delvī
 Habshī
 Srīhat
 Udaujī
+
+# terms restored from the ONS_202 scan
+Bourdillon
+Ittivritta
+tatra
+Vijayasenasa

@@ -10281,3 +10281,16 @@ Letture
 MDAFAI
 Mythologia
 Phags
+
+# Transliterations restored from the ONS_202 scan (macron house style)
+Ahmadshahī
+Delvī
+Habshī
+Srīhat
+Udaujī
+
+# terms restored from the ONS_202 scan
+Bourdillon
+Ittivritta
+tatra
+Vijayasenasa

@@ -12,8 +12,8 @@ Pages in a document directory DIR are grouped by their tens digit:
 
 Each batch is OCR'd into DIR/DIR.<n>.part, and the parts are then concatenated into
 DIR/DIR.ou.txt. Existing .part files are kept, so re-running resumes where it left off;
-delete a .part file to redo that batch. Token counts and warnings for each batch are
-written to DIR/DIR.<n>.log.
+--redo is what overrides that, batch by batch (see below). Token counts and warnings for
+each batch are written to DIR/DIR.<n>.log.
 
 All output is written inside DIR itself, beside the page PNGs -- there is no separate
 output directory. DIR is looked for under --root, which defaults to ~/personal/ocr-junk,
@@ -41,6 +41,42 @@ Three mechanisms watch for the model derailing into a loop (see issue #309):
     two let through; the page is redone, and a batch that still has one when the retries
     run out is recorded in DIR/DIR.<n>.suspect instead of being reported clean.
 
+Redoing a batch that already has a part (issue #323). The corpus accumulates parts
+written by every vintage of this script, and the fixes above change what the same pages
+come back as -- but deleting the parts wholesale would throw away good inference to
+re-buy it at a dozen seconds a page, and nothing declares most of them wrong. So --redo
+asks which parts carry the signature of a defect this script no longer has, and redoes
+those:
+
+    --redo none    keep every part that exists (the default, and what every run did
+                   before this flag existed)
+    --redo stale   redo the parts whose own output says a fixed defect damaged them
+    --redo all     redo every batch of the volumes named; refused without volumes, since
+                   that is the whole corpus
+
+A part is stale on either of two signatures, both read off the text with no inference:
+
+  * A device run cut at --cycle-min. Until issue #313 the cycle detector ended the block
+    on a printed rule of asterisks or a row of leader dots, so the block body stops at
+    exactly --cycle-min cycles of it and the rest of the block is missing. The text says
+    where; the batch's .log corroborates with a `cycle stops` entry, which a run since the
+    fix writes as `devices held` instead (see stop_recorded).
+  * A degenerate block that no .suspect file records. Since issue #312 a derail surviving
+    every retry is written to DIR/DIR.<n>.suspect, so a finding in the text with no
+    .suspect beside it means the part predates that rule and has never been retried.
+
+A derail that *is* recorded in a .suspect is deliberately not stale: three temperatures
+have already failed on that page, so a redo buys nothing. --dry-run lists what a redo
+would do, those included, and loads no model. The part a redo displaces is kept as
+DIR/DIR.<n>.part.prev, so replacing good inference with worse is reversible.
+
+Rebuilding a volume's output orphans any `boundary-ok` verdict written against it -- the
+finding such a marker excuses lives in the other encoding, so a fresh one can retire the
+finding and leave the marker stale. A redo of a volume whose jons/<STEM>.md holds one is
+therefore refused; --allow-orphans accepts the consequence, and the repair is the
+documented one: delete the orphaned marker, put the reading in the commit message, and
+re-measure the file's row.
+
 A page that derails is redone on its own, up to --attempts times, each attempt sampling
 differently from the last (see RETRY_TEMPERATURES) -- a deterministic retry of a
 deterministic failure is a no-op. The pages before it are kept and a new request
@@ -53,6 +89,9 @@ Usage:
     uv run tools/batch_ocr.py ../elsewhere/ONS_197   # an explicit path, used as given
     uv run tools/batch_ocr.py --root /some/dir
     uv run tools/batch_ocr.py --cycle-min 6 ONS_137   # stop a cycle sooner
+    uv run tools/batch_ocr.py --redo stale --dry-run  # what a redo would do; no model loaded
+    uv run tools/batch_ocr.py --redo stale            # redo only the parts a fix invalidated
+    uv run tools/batch_ocr.py --redo all ONS_190      # redo every batch of one volume
 
 Dependencies are declared in the PEP 723 header above, so uv builds the environment on
 the first run. Nothing needs installing by hand, and no virtualenv is created inside the
@@ -327,6 +366,155 @@ def degenerate_blocks(text, repeat_min, device_min):
     return out
 
 
+def tail_device_cycles(s, cycles, unit_max=12):
+    r"""Does s end in exactly `cycles` repeats of a unit the page prints? The unit, or None.
+
+    The text counterpart of `tail_period`, asked of a finished block rather than of the
+    tokens as they stream, and asked for one exact count: `cycles` and not one more. A
+    longer run is not an answer, because what is being looked for is a run something
+    *stopped* -- a run of twenty is a rule the page prints, and a run of nine is a run
+    nothing cut at eight.
+
+    Every unit length is tried, not only the shortest. `tail_period` can take the shortest
+    and be right, because distinct tokens make the period unambiguous; in text a row of
+    leader dots is ` ...` repeated, whose shortest repeating tail is the `.` inside one
+    group -- which answers 3 where the question is 8.
+
+    Trying them all is what makes the primitive test necessary. Any run of 8n units is
+    also exactly 8 units of n of them, so without it a 16-asterisk rule that the model
+    wrote out in full answers yes to `\*\*` x8 -- which is how ONS_212 and ONS_216 came to
+    be nominated for a redo by a rule that neither was damaged by.
+    """
+    for p in range(1, unit_max + 1):
+        if len(s) < cycles * p:
+            return None  # longer units need even more text; none can match
+        unit = s[-p:]
+        if s[-cycles * p:] != unit * cycles:
+            continue
+        if len(s) >= (cycles + 1) * p and s[-(cycles + 1) * p:] == unit * (cycles + 1):
+            continue  # the run goes on past `cycles`, so nothing ended it here
+        if any(unit == unit[:q] * (p // q) for q in range(1, p) if p % q == 0):
+            continue  # the unit is itself a repeat; the shorter one was already asked about
+        if is_device(unit):
+            return unit
+    return None
+
+
+def cut_devices(text, cycle_min):
+    r"""Lines a cycle of printed typography ends at exactly cycle_min cycles (issue #313).
+
+    The cycle detector ends a block by forcing a newline, and until #313 it did that to
+    anything repeating, the page's own typography included: every rule of ornament
+    asterisks and every row of leader dots in reach was cut to exactly --cycle-min cycles,
+    and whatever the block was going on to say was lost with it. The finished-text scan
+    cannot see this -- it exempts the same unit as typography, which at that length is
+    what it is -- so the only trace is the length itself, at the end of a block.
+
+    What is looked at is the end of every line of a non-table block, not only the end of
+    the block. Forcing the newline is meant to end the block, and usually does -- but the
+    model is free to carry straight on inside the same one, and in ONS_094-095 batch 0 it
+    did: two sentences break off at eight leader dots and the next paragraph follows them
+    in the same block, so a test anchored on the block's end saw nothing. Table blocks are
+    skipped because the detector is disarmed inside one, so no cut there is its doing.
+
+    pdfmd's escape is why a trailing `\` is dropped first: the newline was forced between
+    the ninth pair's escape and its asterisk, so the line ends on a backslash escaping
+    nothing.
+
+    A line that is nothing but the run is not reported, and this is the one place the
+    question asked is narrower than "was this cut": a block holding only a rule of
+    asterisks loses nothing when the rule is cut but the rest of the rule, while a line
+    with prose in front of the run was interrupted in the middle of saying something and
+    what it was going to say is gone. The first is a shorter ornament, the second is
+    missing text, and only the second is worth a batch of inference. ONS_191's `* * * ...`
+    is the case: nine asterisks in a block of their own, written after the fix, which the
+    run-length test alone cannot tell from a rule stopped at eight.
+    """
+    heads = list(BLOCK_HEAD_RE.finditer(text))
+    out = []
+    for i, m in enumerate(heads):
+        if m.group(1) in TABLE_LABELS:
+            continue
+        body = text[m.end():heads[i + 1].start() if i + 1 < len(heads) else len(text)]
+        page = text.count("<PAGE>", 0, m.start())
+        for line in body.split("\n"):
+            tail = line[:-1] if line.endswith("\\") else line
+            unit = tail_device_cycles(tail, cycle_min)
+            if unit is None:
+                continue
+            kept = tail[:len(tail) - len(unit) * cycle_min]
+            if not kept.strip() or is_device(kept):
+                continue
+            out.append(Finding(page, m.group(1), m.group(2) or "", unit, cycle_min))
+    return out
+
+
+CYCLE_STOP_RE = re.compile(r"cycle stops (\d+)")
+
+
+def stop_recorded(log_path):
+    """Did this batch's log record a cycle stop -- what a cut device leaves there?
+
+    Corroboration, because the length alone is ambiguous: before #313 the detector cut
+    every printed rule to --cycle-min cycles, and after it a rule the page really does
+    print that long reads identically. A run since the fix holds such a unit and writes
+    `devices held`, so a `cycle stops` entry is evidence of the vintage as much as of the
+    event. A batch with no log cannot corroborate anything, and that is not held against
+    it -- the text is then the whole of what there is to go on.
+    """
+    if not log_path.exists():
+        return True
+    return any(int(n) > 0 for n in CYCLE_STOP_RE.findall(log_path.read_text(errors="replace")))
+
+
+def stale_reason(doc_dir, n, cycle_min, repeat_min, device_min):
+    """Why the part kept for batch n is stale, as a line to print, or None to keep it.
+
+    Both signatures are read off the part's own text (issue #323); neither consults a
+    timestamp or a version, because the parts outlived the runs that wrote them and the
+    file dates say when a volume was last touched, not which script touched it.
+    """
+    name = doc_dir.name
+    text = (doc_dir / f"{name}.{n}.part").read_text(errors="replace")
+    cuts = cut_devices(text, cycle_min)
+    if cuts and stop_recorded(doc_dir / f"{name}.{n}.log"):
+        return (f"{len(cuts)} device run(s) cut at {cycle_min} cycles "
+                f"({tally(f.page for f in cuts)})")
+    derails = degenerate_blocks(text, repeat_min, device_min)
+    if derails and not (doc_dir / f"{name}.{n}.suspect").exists():
+        return (f"{len(derails)} degenerate block(s) no .suspect records "
+                f"({tally(f.page for f in derails)})")
+    return None
+
+
+JONS_DIR = Path(__file__).resolve().parent.parent / "jons"
+MARKER_RE = re.compile(r"<!--\s*boundary-ok\b")
+
+
+def markers_at_risk(dirs, jons=JONS_DIR):
+    """{volume: marker count} for the volumes a redo would leave holding an orphaned verdict.
+
+    A `boundary-ok` marker sits in our Markdown but excuses a finding that lives in the
+    other encoding of the same pages, so rebuilding that encoding can retire the finding
+    and leave the marker stale -- which is not a mistake, and not something to discover
+    later from a lint. Cheap to check: a grep of two files today, and of as many as carry
+    a verdict tomorrow.
+    """
+    if not jons.is_dir():
+        print(f"WARNING: no {jons}, so boundary-ok markers were not checked",
+              file=sys.stderr, flush=True)
+        return {}
+    at_risk = {}
+    for d in dirs:
+        f = jons / f"{d.name}.md"
+        if not f.exists():
+            continue
+        found = len(MARKER_RE.findall(f.read_text(errors="replace")))
+        if found:
+            at_risk[d.name] = found
+    return at_risk
+
+
 def batches(doc_dir):
     """{batch number: [page paths in order]} grouped by the tens digit of the page number."""
     groups = defaultdict(list)
@@ -570,13 +758,50 @@ def ocr_pages(ocr, pages, log):
     return "".join(out), bad, residual
 
 
-def run_batch(ocr, doc_dir, n, pages):
+def run_batch(ocr, doc_dir, n, pages, redo="none", dry_run=False):
+    """OCR one batch, unless a part for it is already there and --redo does not displace it.
+
+    Returns the number of pages OCR'd, or that a --dry-run would have OCR'd.
+    """
     name = doc_dir.name
     part = doc_dir / f"{name}.{n}.part"
     suspect = doc_dir / f"{name}.{n}.suspect"
     if part.exists() and part.stat().st_size > 0:
-        print(f"  {part.name}: exists, skipping", flush=True)
-        return
+        if redo == "all":
+            why = "--redo all"
+        elif redo == "stale":
+            why = stale_reason(doc_dir, n, ocr.cycle_min, ocr.repeat_min, ocr.device_min)
+        else:
+            why = None
+        if why is None:
+            if suspect.exists() and dry_run:
+                # Named rather than passed over in silence: a surviving derail is the one
+                # thing here a redo cannot fix, and the reason it is being left alone is
+                # worth seeing beside what is being redone (issue #323). Whether the text
+                # still shows it is worth saying too: a .suspect written by an older scan
+                # can name blocks that scan was wrong about -- IS_005's table rows, which
+                # #313 stopped reporting -- and that file is now the only thing saying so.
+                left = ocr.findings(part.read_text(errors="replace"))
+                print(f"  {part.name}: exists, kept -- " + (
+                    f"{len(left)} degenerate block(s) {suspect.name} records; three "
+                    f"temperatures already failed there" if left else
+                    f"{suspect.name} is left over from a scan since retired, and the text "
+                    f"has no derail in it now"), flush=True)
+            elif not dry_run:
+                print(f"  {part.name}: exists, skipping", flush=True)
+            # A dry run over the whole corpus says nothing about the hundreds of parts it
+            # would leave alone; what it would do is the point, and has to be readable.
+            return 0
+        print(f"  {part.name}: {'would redo' if dry_run else 'redoing'} -- {why}", flush=True)
+        if dry_run:
+            return len(pages)
+        # The part being displaced is kept: a redo is the model's second word on these
+        # pages, not necessarily its better one, and #323's whole premise is that good
+        # inference is not to be thrown away.
+        part.replace(part.with_suffix(".part.prev"))
+    elif dry_run:
+        print(f"  {part.name}: absent, would OCR {len(pages)} page(s)", flush=True)
+        return len(pages)
 
     print(f"  {part.name}: OCR {pages[0].name} .. {pages[-1].name} ({len(pages)} pages)", flush=True)
     log = [f"pages: {pages[0].name} .. {pages[-1].name} ({len(pages)})"]
@@ -605,17 +830,22 @@ def run_batch(ocr, doc_dir, n, pages):
     tmp = part.with_suffix(".part.tmp")
     tmp.write_text(text)
     os.replace(tmp, part)
+    return len(pages)
 
 
-def process_dir(ocr, doc_dir):
+def process_dir(ocr, doc_dir, redo="none", dry_run=False):
+    """Returns (batches OCR'd, pages OCR'd) -- or what a --dry-run would have done."""
     print(f"{doc_dir.name}:", flush=True)
     groups = batches(doc_dir)
-    for n, pages in groups.items():
-        run_batch(ocr, doc_dir, n, pages)
+    done = [run_batch(ocr, doc_dir, n, pages, redo, dry_run) for n, pages in groups.items()]
+    if dry_run:
+        # No join: the .ou.txt downstream reads must keep matching the parts on disk.
+        return sum(1 for d in done if d), sum(done)
     parts = [doc_dir / f"{doc_dir.name}.{n}.part" for n in groups]
     out = doc_dir / f"{doc_dir.name}.ou.txt"
     out.write_text("".join(p.read_text() for p in parts))
     print(f"  {out.name}: joined {len(parts)} parts", flush=True)
+    return sum(1 for d in done if d), sum(done)
 
 
 def main():
@@ -645,6 +875,16 @@ def main():
                          "a unit to this instead of --cycle-min (default: 20)")
     ap.add_argument("--attempts", type=int, default=3,
                     help="attempts at a page that derails, each sampling differently (default: 3)")
+    ap.add_argument("--redo", choices=("none", "stale", "all"), default="none",
+                    help="which batches that already have a .part to OCR again: none (default), "
+                         "stale (only those whose text carries a fixed defect's signature -- a "
+                         "device run cut at --cycle-min, or a derail no .suspect records), or "
+                         "all (every batch of the volumes named)")
+    ap.add_argument("--dry-run", action="store_true",
+                    help="say what would be OCR'd and stop; loads no model")
+    ap.add_argument("--allow-orphans", action="store_true",
+                    help="redo a volume even though a boundary-ok marker in its jons/ file is "
+                         "written against the output being replaced")
     args = ap.parse_args()
     if args.attempts < 1:
         sys.exit("--attempts must be at least 1")
@@ -663,10 +903,33 @@ def main():
         if not dirs:
             sys.exit(f"No subdirectories with page_0001.png in {root}")
 
+    if args.redo == "all" and not args.dirs:
+        sys.exit("--redo all needs the volumes named: unnamed, it is the whole of --root")
+    at_risk = markers_at_risk(dirs) if args.redo != "none" and not args.allow_orphans else {}
+    if at_risk:
+        named = ", ".join(f"{v} ({n} marker{'' if n == 1 else 's'})"
+                          for v, n in sorted(at_risk.items()))
+        note = (f"a redo would orphan a boundary-ok verdict in: {named}\n"
+                f"Those markers excuse a finding in the output being replaced, so a fresh one "
+                f"can retire the finding and leave the marker stale. Leave the volume out, or "
+                f"pass --allow-orphans and then delete the orphaned marker, put the reading in "
+                f"the commit message, and re-measure the file's row.")
+        # A dry run changes nothing, so it reports the risk rather than refusing to look.
+        if args.dry_run:
+            print("WARNING: " + note, file=sys.stderr, flush=True)
+        else:
+            sys.exit(note[0].upper() + note[1:])
+
     ocr = OCR(args.max_tokens, args.loop_limit, args.cycle_limit, args.cycle_period_max,
               args.cycle_min, args.repeat_min, args.device_min, args.attempts)
+    n_batches = n_pages = 0
     for d in dirs:
-        process_dir(ocr, d)
+        b, pg = process_dir(ocr, d, args.redo, args.dry_run)
+        n_batches += b
+        n_pages += pg
+    if args.dry_run:
+        print(f"\n{n_batches} batch(es), {n_pages} page(s) to OCR across "
+              f"{len(dirs)} volume(s)", flush=True)
 
 
 if __name__ == "__main__":

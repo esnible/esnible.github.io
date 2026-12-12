@@ -13,7 +13,10 @@
   them in.
 - `docs/running-a-pass.md` — how to arrange a pass so it doesn't cost a
   million tokens: eye reads go in subagents, **verify with counts and
-  tallies, never with a diff dump**, build the candidate inventory once.
+  tallies, never with a diff dump**, build the candidate inventory once and
+  read the spans from it, **open a skill's `references/` page only when its
+  screen fires**, and splice a backslash-bearing span by index rather than by
+  a string literal.
 - `docs/ocr-conventions.md` — what a reading gets written back under:
   fidelity to the source, footnote apparatus, masthead structure.
 - `docs/pdf-sources.md` — which issues are born-digital rather than scanned,

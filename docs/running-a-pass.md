@@ -28,6 +28,23 @@ That single fact drives the rest of this page. Everything here is a way of
 keeping something out of the deciding context, or of getting it out again
 once it has served its purpose.
 
+## Load a skill's argument only when its screen fires
+
+The pages a pass reads *before* it starts are a fixed cost: paid before any
+finding exists, and paid again every time a long conversation compacts and the
+skills are re-injected. Since #348 the largest skills keep their hard
+constraints, marker vocabulary, verdict tables, workflow and commands in
+`SKILL.md`, and hold the per-verdict argument -- the thresholds, the measured
+history, the worked cases -- in a `references/` directory behind a trigger
+table.
+
+So **run the screens before reading the argument.** Every screen in the usual
+cluster reads the Markdown alone, or a second encoding already on disk, so the
+whole set costs no render; and each reference names the finding that should
+send you to it. On a file where four verdicts report zero, four of those pages
+are a cost you never pay. Reading a skill end to end, references included,
+pays for every defect the file might have before knowing which ones it does.
+
 ## Eye reads go in subagents
 
 The turns that need to look at a page are not the turns that need to hold the
@@ -48,6 +65,10 @@ file. Split them.
 A whole-page render goes to a subagent too, for the questions a crop cannot
 answer: whether a block is complete, how a table is ruled, which footnote
 digit is printed.
+
+Their images die with them instead of riding in context for the rest of the
+pass, which is the whole point: on the ONS_202 pass, routing every eye read
+this way left essentially no page images in the deciding context at all.
 
 Two readers on the same token is cheap and worth it for anything that changes
 a word corpus-wide or restores a source typo. That is what settled ONS_162's
@@ -78,6 +99,33 @@ and tallies, not a diff dump. The ones worth measuring on a `fix` that moves
 emphasis or structure are the word count, the emphasis balance per line, and
 the number of headings.
 
+## Splice by index, not by a string literal
+
+On a file whose damaged spans carry backslashes -- an escaped `\*` or `\[`,
+which `pdfmd` leaves wherever the page printed the character literally -- do
+not write the span as a literal in Python, Ruby or a shell quote and match on
+it. Every layer between the file and the match has its own opinion about a
+backslash, and the failure mode is the expensive one: the script echoes a few
+hundred tokens of itself plus a traceback into the deciding context, and the
+rewrite echoes both again.
+
+Locate the span by an anchor containing no backslash, slice by index, and make
+the script prove the slice before it writes. The bytes come from the candidate
+inventory, which is the other reason to build one (*Build the inventory once*,
+below):
+
+```python
+old = inventory[1418]["span"]       # the exact bytes, read from the inventory
+i   = text.index("an anchor with no backslash in it")
+j   = i + len(old)
+assert text[i:j] == old             # prove the slice before writing anything
+text = text[:i] + new + text[j:]
+```
+
+The signal arrives at the first failure, not the third; on ONS_202 three
+rewrites were paid for before the switch. Start here whenever the inventory
+shows a backslash in the span.
+
 ## Verify with counts, never with a diff dump
 
 A diff is the most expensive way to prove a change and among the weakest.
@@ -105,12 +153,26 @@ The same applies to a screen: measure the `screens.tsv` row with `rows`,
 and check that the count moved rather than that one finding vanished from one
 bucket.
 
+This is not only the cheaper proof, it is the one that works. On ONS_202 the
+line invariant, a word multiset and the screen deltas between them caught two
+real bugs that a reading of the diff had already passed over.
+
 ## Build the inventory once
 
 Put the candidate inventory in a `scratchpad/` file and address it by line
 range from then on. The ONS_171 pass printed the same site list four
 different ways — inventory, rows file, "exact spans", tally — about 8k tokens
 of near-duplicate, all of it resident for every turn afterwards.
+
+**Then read the bytes from the inventory, not from the corpus file.** Give it a
+column for the exact span as well as the line number, fill it in one sweep at
+the start, and have every later step read that. Re-fetching a line to look at
+it again is the single biggest avoidable cost on a pass, and it is easy to
+underestimate, because this corpus's lines are not line-sized: `pdfmd`
+flattens a whole printed paragraph onto one line, so "just grab a few lines to
+check" is a paragraph-sized read, repeated once per step that touches the
+site. The ONS_202 pass pulled the same half-dozen lines back several times
+each, for want of one place holding line number and exact bytes together.
 
 Batch exploratory greps, and batch the verification screens, into single
 calls for the same reason.
@@ -204,6 +266,15 @@ conventions, which is three startups paid for one answer.
 Cut the *number* of readers, not the detail of the brief. The long per-site
 briefs earned their keep — they are what produced per-site verdicts and
 caught a wrong reading that the worklist had carried forward.
+
+The same arithmetic applies to *questions* and not only to page ranges, and
+that is the easier one to get wrong. A reader spawned to settle one question
+about one page re-pays the entire briefing — the file's conventions, the render
+commands, the reply format, the "report what you can see and nothing else"
+discipline — to return one line of answer. The ONS_202 pass spawned readers by
+the dozen for exactly that reason. Brief one reader for several pages, or for
+several questions about one page, and hand it the same images: same isolation,
+a fraction of the briefings.
 
 ## A handback is a claim, not a result
 

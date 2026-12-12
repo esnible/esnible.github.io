@@ -1,8 +1,8 @@
-# The boundary screen's oracle, its guards, and its alignment
+# The boundary screen's oracle, its guards, its alignment, and its verdicts
 
 <!-- Moved out of SKILL.md so a pass pays for it only when the label that needs it appears. Nothing here is deleted: it is the argument behind a label, the thresholds, and the files that forced them. -->
 
-**Reached from** a refusal you did not expect from `detect_lost_boundaries.py`, a finding you think it should have reported, or any change to `inside_open_run` or the seam test.
+**Reached from** a refusal you did not expect from `detect_lost_boundaries.py`, a finding you think it should have reported, any change to `inside_open_run` or the seam test, or a `CLEAN` finding you mean to reject -- before writing a `boundary-ok` marker, or when one reports `STALE`.
 
 ## Why a second OCR, and what it is not being asked
 
@@ -64,3 +64,77 @@ multi-line `<!-- source-typo -->` note; `<sup>` and `</sup>` are *words* to
 a tokeniser and put phantom `sup` tokens into a seam; and the text used to
 decide `CLEAN` has to run to the start of the next token, or it stops
 short of the full stop that is the whole point of the test.
+
+## A revert does not settle a finding
+
+ONS_169's Truman cut came back. Reverting it was the whole of the last pass's
+response, and that was not enough, because the site is not only a doubled
+blank line -- it is a `CLEAN` finding that is *wrong*, and this screen holds
+no state of its own. The next pass's `fix` re-inserted it immediately, which
+is how the second revert came to be needed. That is what the `boundary-ok`
+marker is for: it leaves the file in a state where running the pass again is
+safe, which it could not be before.
+
+**Why a wrong finding scores `CLEAN`** is `SENTENCE_END_RE`, and the reason is
+a good one almost everywhere: the prose before the cut ends `was (sic) ---`,
+and `---` is admitted there as the horizontal rule `pdfmd` leaves where a page
+break fell, which is a stronger block boundary than any full stop. Here the
+page break fell *mid-sentence* -- the continuation carries the file's own
+`<!-- page-start page=40 -->` -- so the sentence runs straight across the rule
+and a blank line severs it. Nothing mechanical separates that from the
+ordinary case; only the page does.
+
+Until the verdict reached `screens.tsv`, a file whose findings had every one
+of them been read and rejected was recorded `0 0 0` -- the row a file with no
+findings gets -- and the render that bought the verdict was invisible to the
+next pass.
+
+**There is no `boundary-deferred`.** A finding nobody could settle belongs on
+the report, which is where it already is. The marker is for a verdict, not for
+an attempt.
+
+## Which line of a doubled pair the severed screen names
+
+`fix` can insert its blank where the block already broke a physical line,
+leaving `\n\n\n`. The severed screen then reports the *first* of the pair, so
+deleting "the blank line the screen named" removes the spare and leaves the
+cut standing -- and every count a boundary pass is verified with still
+balances: `re.split(r"\n\s*\n")` collapses the pair, so the block count does
+not notice, and the token multiset never would. On ONS_169 that cost a revert
+of a cut through `...the five trade mission members was (sic)` / `scheduled to
+meet President Truman`, which then sat in the file through a full clean sweep
+of every screen. (That site was two defects at once; the other one is the
+section above.) The `difflib` boundary audit is what found it.
+
+## Three things orphan a marker, and one is not a mistake
+
+- **The standalone-comment slip.** `load` blanks a comment to spaces of the
+  same length and leaves its newlines where they were, so a marker alone on
+  its own line, or wrapped over two, becomes a blank line and splits the very
+  block it was scoping itself to. It is then `STALE`, which is the one failure
+  this mechanism can have.
+- **A later edit to the junction**, which changes the text the marker is keyed
+  on, so the verdict needs re-reading.
+- **The second encoding being rebuilt under it** -- and this one is not a
+  mistake at all. The marker is keyed on *our* text, which is the right choice
+  for surviving a pass that moves lines, but the finding it settles is keyed
+  on the other encoding, and that file is regenerated whenever its `.part`s
+  are re-OCR'd. A verdict written against one OCR of a page can wake up with
+  nothing to settle, and the file then fails its own screen with the Markdown
+  untouched.
+
+  ONS_137 carried two of these. Both rejected a finding on printed p.12
+  (`shown|Peculiar`, `coin|Small`) as a forced wrap at the column measure,
+  both were measured into `screens.tsv`, and both were already `STALE` in the
+  commit that added them -- the pass had been run against the pre-remediation
+  `.ou.md`, and by the time it was committed that page had been re-OCR'd and
+  the two findings were gone. A third re-OCR, the one that fixed the page's
+  runaway `\text {  $` loop (issue #309), left them gone.
+
+  Read it as corroboration rather than as a loss: the verdict said there is no
+  block boundary here, and the two later encodings agree by not claiming one.
+  So the repair is to **delete the marker** -- there is nothing left for it to
+  suppress, and keeping it means `scan` never exits 0 again -- and to
+  re-measure, which takes `excepted` down with it. Put the reading in the
+  commit message, where it stays findable; do not reword the marker to match,
+  because there is no finding to match.

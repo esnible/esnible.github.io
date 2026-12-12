@@ -149,8 +149,8 @@ RAW_BLOCKS = {
     "CJK": "\u4e00-\u9fff\u3400-\u4dbf",        # Unified + Extension A
     # Greek + Greek Extended. The capitals pdfmd reads as Latin lookalikes
     # are this screen's worst blindness, and Greek Extended carries the
-    # polytonic forms the corpus quotes. See SKILL.md, "Two block sets, and
-    # what one list cost".
+    # polytonic forms the corpus quotes. See references/block-sets.md,
+    # "Two block sets, and what one list cost".
     "Greek": "\u0370-\u03ff\u1f00-\u1fff",
     "Kharoshthi": "\U00010a00-\U00010a5f",
     "Tibetan": "\u0f00-\u0fff",

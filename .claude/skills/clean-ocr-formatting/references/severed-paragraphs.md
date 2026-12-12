@@ -1,0 +1,251 @@
+# The severed-paragraph labels, and what each one rests on
+
+<!-- Moved out of SKILL.md so a pass pays for it only when the label that needs it appears. Nothing here is deleted: it is the argument behind a label, the thresholds, and the files that forced them. -->
+
+**Reached from** a `paren-split` / `paren-far`, `margin-cut`, `fake-list` or `fake-ol` label in `detect_severed_paragraphs.py scan`, or a corpus sweep you are tempted to batch.
+
+## Why a script and not the old regex
+
+**Why a script and not the old regex.** This step used to screen with
+`perl -0777 -pe 's/([a-z,;:])\n\n([a-z])/$1\n$2/g'`, which only fires when
+the text *after* the break starts lowercase. On ONS_047, ONS_049, ONS_050
+and ONS_051 that matched none of the real breaks — the continuations began
+with a capitalised proper noun (`Piastres`, `Maharajah`), a year (`1716`),
+or an OCR'd dash (`- Hebert`). What those cases share is the line *before*
+the break: it stops mid-clause with no terminal punctuation. That is what
+the script tests, so the fix no longer depends on how the continuation
+happens to be capitalised.
+
+
+## The unclosed bracket, `margin-cut`, and `fake-list`
+
+**An unclosed bracket is the one mechanical proof here.** Every other rule
+is a judgement about English and carries the error rate of one. A line that
+leaves a `(` open is not a line that ended, and a continuation that opens by
+closing it is not a paragraph that began — the two halves have to agree
+before the rule fires, which is what keeps a `)` the OCR dropped elsewhere
+out of it. Corpus-wide it finds **hundreds of breaks**, not one of which
+any other rule reported; a sample read against the page came back right in
+all but one case, and the one wrong was `***Reviews***` run on to a
+members-news list, which is now suppressed as a bold title (the guard had only ever
+matched two asterisks). This was the defect ONS_109's
+`...of the same date (AH` / `1200/Ry.4). The coin shows...` sat on through
+four passes: the all-capitals `AH` is deliberately not read as a word, so
+the function-word rule could not see it, and the continuation opens on a
+digit, which is `--loose` only and off by default.
+
+**OCR debris elsewhere in the line used to blind it.** The rule stands
+down whenever a line holds a closer with nothing to match, on the sound
+ground that the bracket count is then untrustworthy. But a `[` or `]` a
+word runs straight through is not a bracket at all — it is the OCR's
+reading of a letter, which pdfmd escapes because Markdown would take it
+for link syntax. ONS_171's `Khari\]ite` (for `Kharijite`) sat sixty
+characters up the line from a textbook `paren-split`, `(Tabari` /
+`II.647 = tr. XXI.8),`, and cost the file the finding. `mask_garble`
+reads through those first. It pairs the brackets off before masking
+anything, because a scholarly restoration mid-word — ONS_230's
+`kidara kusha\[na\]/` — has letters hard against its opener too, and
+masking half of a matched pair orphans the other half and stands the
+rule down just the same. Round brackets are never read through: `D (ii)l`
+and `(1)41` are real labels whose closer a letter or digit follows.
+
+**`margin-cut` proves the cut from the page, not from the words.** Every
+other rule reads the English at the break and carries the error rate of a
+judgement about English. This one reads line *lengths*: a paragraph's last
+line stops where the sentence stopped, and a line `pdfmd` cut stops where
+the column did. It matters because `pdfmd` does not read a file one way
+throughout — ONS_171's lines 18-82 come back one physical scan line to a
+block, 47 to 68 characters each, while the rest of the file is a whole
+paragraph to a line at 200 to 950. In the first regime a `\n\n` carries no
+information at all and every tail rule is reading tea leaves; the column
+width is the only evidence on offer. One file screened **clean** while
+carrying nine severed paragraphs, and `--loose` could only answer with a
+couple of hundred WARNs. The margin rule reports a handful there, and every
+one of them is a real cut.
+
+The width is measured off the file (the modal line length over a 40-line
+window, not a percentile — a percentile is dragged up by the blocks where
+`pdfmd` did join two lines), so it travels from typewritten single columns
+to printed three-column pages. Corpus-wide it is a few hundred findings, a
+couple to a file at the median, and a read of a sample found a real cut in
+fewer than half. At that precision this is a WARN that sends you to the
+scan, never a fix.
+
+**It only speaks when the line is running prose.** A plate caption, a
+catalogue row of weights and die axes, a masthead line all sit one to a
+block legitimately and all reach the margin as readily as prose. The gate
+is three tests — no emphasis markup, at least seven words, at most three
+numbers — and it is doing most of the work: without it the rule reports an
+order of magnitude more breaks and is unusable.
+
+**Two shapes get through that gate, and `attributed_entry` takes them
+out.** The newsletter contents list and the article byline are both a
+title that runs the full width of the column and closes on who wrote it —
+`by R. C. Senior`, `(I. Paghava)` — so every test above passes and the
+line below, the next title or the article itself, reads as the sentence
+resuming. Together with the bibliography entry (`Schjoth, Fr., The
+currency of ...` opening the continuation) they were most of
+everything the rule got wrong. Suppressing them cut the finding count by a
+fifth and lifted the sampled precision by a third; a read of a sample of
+the suppressed lines found no cut among them.
+
+The three tests are each narrower than they look, and deliberately:
+
+- `by` needs **two** name tokens. `a paper published by John` / `Smith in
+  1980` is a cut and offers one.
+- a bracketed author needs an **initial with its stop**. ONS_184's
+  obituary runs `by his wife Joyce, Sister Susan (Glenn)` into `Benton and
+  children`, and a bare `(Glenn)` is a maiden name, not an attribution.
+- a bibliography entry needs the **abbreviation** after the surname's
+  comma. ONS_203's `Mudra, Vol. I, Coin` / `Study Circle, Calcutta` is a
+  cut, and `Surname, Capital` alone would have claimed it.
+
+**`paren-far` is where it stops being mechanical.** Beyond ~250 characters
+the opener and the closer are usually unrelated — a stray `)` down the page
+meeting a `(` the OCR dropped half a paragraph earlier. A handful land
+there and `fix` refuses them.
+
+**`fake-list` keeps precedence over `paren-split`.** A few breaks match both
+— `(M. 287` / `- 298)`, `(November 1991` / `- January 1992)` — and the
+bracket does not change what has to happen: a `- ` renders as a bullet
+whether or not the blank line goes, so they stay in the label that sends
+you to the scan.
+
+**`fake-list` needs the scan, so `fix` refuses it.** An unordered marker
+interrupts a paragraph even without the blank line, so collapsing the break
+alone leaves the bullet rendering. The dash is standing in for something
+the OCR dropped, and only the page shows what. Read it off the render, then
+decide the break separately — the two questions are independent, and the
+answer differs even within one file:
+
+| On the scan | Then the blank line |
+|:--- |:--- |
+| ONS_049 `...Bombay - 'The Sultans of Gujerat, 1935"` / `- are coins struck in...` → an **em dash** mid-sentence | was a cut: collapse it |
+| ONS_051 `...regarding Chinese coins. Raymond` / `- Hebert of 6305...` → the **initial** of `Raymond J. Hebert` | was a cut: collapse it |
+| ONS_051 `Recent Publications`: `- W. Wiggins` → `K. W. Wiggins`, `- B. Coole` → `A. B. Coole`, `- H. Major` → `W. H. Major` | is a real entry boundary: **keep it**, fix only the marker |
+
+A whole bibliography can be initials read as dashes, so expect runs of
+these rather than one. Do **not** guess the initial from numismatic
+general knowledge: of five guessed from context before the page was
+rendered, `S. K. Bhatt`, `B. N. Mukherjee`, `K. W. Wiggins` and
+`A. B. Coole` were right but `W. H. Major` was not, and ONS_049's
+`K. Wiggins` is not the `K. W. Wiggins` of the same society's masthead.
+Render the page (`detect-missing-figures`' or `transcribe-foreign-script`'s
+render helper) and read it.
+
+An em dash restored at the start of a line is safe to leave there — `—` is
+not a Markdown bullet marker, so only `-`, `*` and `+` need moving.
+
+## `fake-ol`, and the grep that is wider than the rule
+
+
+**`fake-ol` is the same bug one character over, and it was invisible until
+ONS_165.** The break cuts a citation, and the continuation happens to open
+on the next number in it, which kramdown reads as a list marker:
+
+```
+...cited on coins of AH 448-449 Barskhan (Kochnev 1997, 282/1248,
+
+{: start="1252"}
+1252. And it was Shams al-Daula Arslan-tegīn Nasr, to whom ...
+```
+
+Two guards had kept every one of these off the report. The script skipped
+`N.` continuations outright — a defensible call, since most really are a
+list — and `scripts/fix_list_starts.rb` stamps the false list with
+`{: start="1252"}`, which `is_prose` rejects, so the gap was no longer pure
+blank and the pair never reached a rule at all. The repo's own tidy-up had
+made the defect well-formed. ONS_165 carried ten of them through a
+clean-ocr pass, a fix-ocr pass and a restore-lists pass without a single
+screen saying a word.
+
+The rule now earns the finding: the line above must end mid-clause, the
+item must have no sibling item beside it, and the number must not be `1`
+(a real list restarts at 1; a running citation does not — that one test is
+what keeps a real `1. The palaeography ...` and others like it out,
+and it holds the `1.` cases back for `--loose`). Corpus-wide it is
+**around a hundred findings**, the large majority corroborated without
+reading anything — most open on a number within 30 of one at the end of
+the line above, the rest on a year or a lower-case word.
+
+Four tails count as ending mid-clause, and the corpus splits almost evenly
+between the first three — a comma or semicolon, a function word, and a
+number cut at its dash — while the fourth, a **month name** with a
+four-figure year opening the continuation, is much the rarest of them. The
+month tail is the only one of the
+four that is mechanical rather than a judgement about English — `...
+issued on 20 December` / `1999. Circulating coins ...` cannot be a
+sentence that ended, because a date needs its year. `May` is the one
+ambiguous month name (`the date may` / `1983. ...`) and the function-word
+list already holds it, so those are claimed by the earlier test.
+
+`fix` refuses it, and not only because the number needs the scan: the
+`{: start=}` line has to be deleted along with the break, and `fix` can
+only ever collapse a newline. Repair it by hand — remove the IAL, collapse
+the break, and put the number back as the citation printed it. Then rerun
+`scripts/fix_list_starts.rb`, which will have nothing left to stamp.
+
+A few of them are not this bug at all: `28. Palmer 1993` is a real
+footnote item whose *previous* item was cut (collapsing would glue two
+notes together), another file's `83.` is a note boundary the same way, and
+two more are garble. Read before collapsing, as always.
+
+**`grep -n '{: start=' jons/<STEM>.md` is a wider net than the rule, and
+costs nothing.** The repo's own tidy-up is what makes it work: because
+`fix_list_starts.rb` stamps every false list with an IAL, each instance
+leaves a marker that survives the conditions which blind the screen. On
+ONS_165 the screen found 8 of the 10; the grep found all 10. The two it
+missed show what those conditions are — one had a
+`<!-- script-ok ... -->` marker on its own line between the two halves, so
+the gap was not pure blank and no rule was reached; the other's line above
+ended `1335.`, and a line ending in a full stop is never flagged, by
+design.
+
+A legitimate list keeps its IAL too (a page of endnotes carries
+`{: start="6"}`, and `restore-lists` counts legitimate IALs across most of
+the corpus), so the grep is a **worklist, not a verdict** — read each hit, and the tell
+that it is the defect is the line *above* ending mid-clause. Run it
+alongside `scan`, read each junction off the scan, repair, then rerun
+`fix_list_starts.rb`: it should report `total: 0`, with the only IALs left
+belonging to real lists. Across ONS_165's ten the printed junction was
+always a `)` or a `,` where the OCR had put a full stop, and the *number*
+was never wrong — so what actually needs reading off the page is the
+punctuation.
+
+
+## What the sweep is worth, and what it still gets wrong
+
+**The corpus sweep is a worklist, not a batch job.** `scan jons/*.md`
+reports `severed` findings in the thousands. Hand-checking a sample of
+them in the files with three or fewer, and three random samples before
+that, put the rule's precision at **around four in five** -- so `fix` run
+across the whole corpus would collapse hundreds of breaks that were never
+cut. Do not do it. Work file by file, read each finding, and collapse what
+you have read. Precision also tracks the file: the light files are mostly
+running prose and scan close to nine in ten true, while the heaviest are
+heavy *because* their footnote apparatus and
+bibliographies are flattened, which is where the rule is weakest.
+
+The false positives that remain are the ones no regex settles, and each
+belongs to someone else:
+
+- a comma OCR'd from a full stop at a real paragraph end (`weighing
+  approximately 1.0 grams,` / `The normal obverse consists of ...`) --
+  indistinguishable from a cut, because `However,` + a capital is a true
+  positive with the same shape. `fix-ocr` owns the comma.
+- a footnote marker OCR'd as quotes, so the line reads as ending on a
+  preposition (`seems to be called for"'"`). The sentence did end.
+- prose whose continuation is the *next* block but one, because the
+  apparatus got between them.
+- a severed heading (`The coin shown in` / `The Reverse`) --
+  `restore-headings`.
+
+`is_entry_boundary` already suppresses the classes that *are* mechanical,
+all of them found by sweeping the corpus: a continuation that opens a
+numbered note (`8 For illustrations`, `52Album 1976`) or a footnote-marker
+glyph (`"^`, `©`, `*'^*`); a lettered list item (`a) Flowered silver
+lumps`); a coin-description field (`Rev. Temple containing`, `Weight
+3.31 g.`); and the officers masthead, where two `Label:` groups in a line
+mark it as the flattened directory `restructure-flattened-md` owns. Two
+tail words also came out of `FUNCTION_TAILS` -- see the note there on
+`above`, `below` and `each`.

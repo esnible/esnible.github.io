@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["mlx-vlm==0.7.11"]
 # ///
-"""Checks for the loop detection batch_ocr.py grew in issue #309.
+"""Checks for the loop detection batch_ocr.py grew in issues #309, #313 and #323.
 
 The defect #309 describes was not that the guard malfunctioned -- it fired exactly on
 schedule -- but that nothing afterwards noticed what it had let through. So the pieces
@@ -13,21 +13,29 @@ pure function of text.
     uv run tools/test_batch_ocr.py
     uv run tools/test_batch_ocr.py --corpus ~/personal/ocr-junk   # also sweep real .part files
 
+The same goes for the rule that decides whether a part already on disk is stale (#323):
+it reads the part's text and the files beside it, so a temporary directory is a whole
+batch as far as it is concerned.
+
 The sweep is the test that matters most, and the one that cannot live in the repository:
-it needs the OCR working directory. It reports what the scan flags; with --expect it also
-asserts that the named batches are among them.
+it needs the OCR working directory. It reports what the scan flags and what the stale rule
+would redo; with --expect it also asserts that the named batches are among the flagged.
 """
 import argparse
 import glob
 import os
+import pathlib
+import re
 import sys
+import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import mlx.core as mx  # noqa: E402
 from batch_ocr import (  # noqa: E402
-    BLOCK_LABEL_RE, DEVICE_CHARS, TABLE_LABELS, CycleStop, NoRepeatNGram,
-    degenerate_blocks, page_of, tail_period, tally)
+    BLOCK_LABEL_RE, DEVICE_CHARS, TABLE_LABELS, CycleStop, NoRepeatNGram, Run,
+    cut_devices, degenerate_blocks, markers_at_risk, page_of, run_batch, split_pages,
+    stale_reason, stop_recorded, tail_device_cycles, tail_period, tally)
 
 FAILED = []
 VOCAB = 400
@@ -65,6 +73,31 @@ def run_cycle_stop(generated, armed=True, newline=NEWLINE, period_max=6, min_cyc
 
 def block(body, label="text"):
     return f"<BLOCK>{label}[1, 2, 3, 4]<FORK>{body}"
+
+
+class StubOCR:
+    """Enough of OCR for run_batch to be driven without the model: one fixed reading.
+
+    run_batch's own job is a decision and some bookkeeping -- keep the part or displace
+    it, where the displaced one goes, what the return value counts -- and none of that
+    needs inference to check. `calls` is how a dry run is held to writing nothing.
+    """
+
+    max_tokens, attempts, cycle_min, repeat_min, device_min = 32768, 3, 8, 6, 20
+
+    def __init__(self, reading):
+        self.reading = reading
+        self.calls = 0
+
+    def findings(self, text):
+        return degenerate_blocks(text, self.repeat_min, self.device_min)
+
+    def run(self, pages, attempt=0):
+        self.calls += 1
+        text = self.reading * len(pages)
+        return Run(text=text, got=split_pages(text), tokens=99, prompt_tokens=9,
+                   finish="stop", banned_at=[], stops=[], held=[], looped=False,
+                   seed=1, temperature=0.0)
 
 
 def main():
@@ -189,6 +222,112 @@ def main():
     ck("the last head in the window wins",
        BLOCK_LABEL_RE.findall("<BLOCK>table[1]<FORK>q<BLOCK>text[2]<FORK>")[-1], "text")
 
+    print("== tail_device_cycles: exactly that many cycles of something the page prints ==")
+    ck("eight cycles of a two-character unit", tail_device_cycles(" ." * 8, 8), " .")
+    ck("nine is not eight: nothing ended that run", tail_device_cycles(" ." * 9, 8), None)
+    ck("seven is not eight either", tail_device_cycles(" ." * 7, 8), None)
+    ck("a longer unit, where the shortest tail would answer three",
+       tail_device_cycles("Around: " + " ..." * 8, 8), " ...")
+    ck("a unit that is itself a repeat is not an answer",
+       tail_device_cycles("\\*" * 16, 8), None)
+    ck("the escaped ornament, read through the escape",
+       tail_device_cycles("rule " + "\\*" * 8, 8), "\\*")
+    ck("a unit the page does not print", tail_device_cycles(" x" * 8, 8), None)
+    ck("prose in front does not matter", tail_device_cycles("the letters" + " ." * 8, 8), " .")
+
+    print("== cut_devices: a block interrupted mid-sentence by the old cycle detector ==")
+    cut = lambda t: cut_devices(t, 8)
+    ck("a run of eight ending the line", len(cut(block("the letters are" + " ." * 8))), 1)
+    ck("the unit and the count are reported",
+       [(f.unit, f.cycles) for f in cut(block("the letters are" + " ." * 8))], [(" .", 8)])
+    ck("nine cycles: the page printed it", len(cut(block("the letters are" + " ." * 9))), 0)
+    ck("the run must end the line",
+       len(cut(block("the letters are" + " ." * 8 + " and then some"))), 0)
+    # ONS_094-095 batch 0: the newline was forced, the block did not end, and the next
+    # paragraph followed the dots inside the same block. A test anchored on the block's
+    # end saw nothing; two sentences are missing their ends.
+    ck("a cut in the middle of a block, not only at its end",
+       len(cut(block("the letters are" + " ." * 8 + "\n( or earlier) name of the mint town"))), 1)
+    ck("a line that is nothing but the rule lost nothing but rule",
+       len(cut(block("* " * 8))), 0)
+    ck("nor one that is nothing but the escaped rule", len(cut(block("\\*" * 8))), 0)
+    ck("a sixteen-asterisk rule written out in full is not a cut eight",
+       len(cut(block("rule: " + "\\*" * 16))), 0)
+    ck("a table block is not the detector's doing",
+       len(cut(block("x" + " ." * 8, label="table"))), 0)
+    ck("a repeat that is not typography is degenerate_blocks' business",
+       len(cut(block("the legend reads" + " क" * 8))), 0)
+    found = cut("<PAGE>" + block("ok") + "<PAGE>" + block("Around: " + " -" * 8))
+    ck("names the page and the block", [(f.page, f.label) for f in found], [(2, "text")])
+
+    print("== stale_reason: the part's own output says which batch_ocr wrote it ==")
+    with tempfile.TemporaryDirectory() as tmp:
+        d = pathlib.Path(tmp) / "ONS_999"
+        d.mkdir()
+
+        def wrote(n, text, log=None, suspect=None):
+            (d / f"ONS_999.{n}.part").write_text(text)
+            if log is not None:
+                (d / f"ONS_999.{n}.log").write_text(log)
+            if suspect is not None:
+                (d / f"ONS_999.{n}.suspect").write_text(suspect)
+            return stale_reason(d, n, 8, args.repeat_min, args.device_min)
+
+        cut_text = block("the letters are" + " ." * 8)
+        ck("a cut, with the stop recorded in the log",
+           bool(wrote(0, cut_text, "cycle stops 1 (p1 period 1)")), True)
+        ck("a cut whose log records no stop is a rule the page prints",
+           wrote(1, cut_text, "request p1: guard blocked 0, finish stop"), None)
+        ck("a cut with no log to ask is taken at the text's word",
+           bool(wrote(2, cut_text)), True)
+        ck("a cut says how many and where", wrote(6, "<PAGE>" + cut_text, "cycle stops 1"),
+           "1 device run(s) cut at 8 cycles (p1 x1)")
+        derail = block("क." * 19)
+        ck("a derail no .suspect records: written before that rule existed",
+           bool(wrote(3, derail, "cycle stops 0")), True)
+        ck("a derail a .suspect records is left alone: the retries are spent",
+           wrote(4, derail, "x", "ONS_999.4\t1\ttext[]\t'क.'\tx19\n"), None)
+        ck("a clean part is not stale", wrote(5, block("ordinary prose"), "x"), None)
+        ck("stop_recorded: a missing log cannot corroborate, and is not held against it",
+           stop_recorded(d / "ONS_999.9.log"), True)
+
+    print("== markers_at_risk: the verdicts a redo would orphan ==")
+    with tempfile.TemporaryDirectory() as tmp:
+        jons = pathlib.Path(tmp)
+        (jons / "ONS_137.md").write_text("Weight 3.45g <!-- boundary-ok 1972.2|Weight reason=x -->")
+        (jons / "ONS_200.md").write_text("no verdict here")
+        vols = [pathlib.Path("/anywhere") / v for v in ("ONS_137", "ONS_200", "ONS_999")]
+        ck("the volume holding one, and how many", markers_at_risk(vols, jons), {"ONS_137": 1})
+        ck("no jons directory: a warning, not a crash",
+           markers_at_risk(vols, jons / "nope"), {})
+
+    print("== run_batch: what a redo displaces is kept, and a dry run OCRs nothing ==")
+    with tempfile.TemporaryDirectory() as tmp:
+        d = pathlib.Path(tmp) / "ONS_999"
+        d.mkdir()
+        pages = [d / "page_0001.png"]
+        pages[0].write_bytes(b"")
+        part, prev = d / "ONS_999.0.part", d / "ONS_999.0.part.prev"
+        part.write_text("<PAGE>" + block("the letters are" + " ." * 8))
+        (d / "ONS_999.0.log").write_text("cycle stops 1 (p1 period 1)")
+        ocr = StubOCR("<PAGE>" + block("the letters are A and B, read in full"))
+        ck("--redo none keeps the part, model untouched",
+           (run_batch(ocr, d, 0, pages), ocr.calls), (0, 0))
+        ck("--dry-run says the page but OCRs nothing",
+           (run_batch(ocr, d, 0, pages, "stale", True), ocr.calls), (1, 0))
+        ck("--redo stale OCRs it", (run_batch(ocr, d, 0, pages, "stale"), ocr.calls), (1, 1))
+        ck("the new reading is the part now", "read in full" in part.read_text(), True)
+        ck("the displaced part is kept beside it",
+           "the letters are" + " ." * 8 in prev.read_text(), True)
+        ck("and it is not stale any more",
+           (run_batch(ocr, d, 0, pages, "stale"), ocr.calls), (0, 1))
+        ck("--redo all redoes it regardless",
+           (run_batch(ocr, d, 0, pages, "all"), ocr.calls), (1, 2))
+        part.unlink()
+        ck("a batch with no part at all is work a dry run counts without doing",
+           (run_batch(ocr, d, 0, pages, "none", True), ocr.calls, part.exists()),
+           (1, 2, False))
+
     if args.corpus:
         print(f"== sweep of {args.corpus} ==")
         paths = sorted(glob.glob(os.path.join(os.path.expanduser(args.corpus), "*", "*.part")))
@@ -207,6 +346,19 @@ def main():
            sorted({f.label for v in flagged.values() for f in v} & TABLE_LABELS), [])
         if args.expect:
             ck("every expected batch flagged", sorted(set(args.expect) - set(flagged)), [])
+
+        # What `--redo stale` would pick out of the same parts, which is a smaller thing:
+        # a derail recorded in a .suspect has had its three temperatures and is not stale.
+        stale = {}
+        for path in paths:
+            m = re.fullmatch(r"(.+)\.(\d+)\.part", os.path.basename(path))
+            why = stale_reason(pathlib.Path(os.path.dirname(path)), int(m.group(2)),
+                               8, args.repeat_min, args.device_min)
+            if why:
+                stale[m.group(0)[:-len(".part")]] = why
+        print(f"  {len(stale)} of {len(paths)} parts stale, which --redo stale would redo")
+        for stem in sorted(stale):
+            print(f"    {stem:16} {stale[stem]}")
 
     print(("\nFAILED: " + ", ".join(FAILED)) if FAILED else "\nall checks passed")
     return 1 if FAILED else 0

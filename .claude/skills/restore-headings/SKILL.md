@@ -296,6 +296,16 @@ here.
 - **Keyed on text, never on a line number.** Every later pass moves lines: the
   ONS_169 pair this was written for had already moved from line 339 to 341
   between the issue being filed and the fix landing.
+- **Either placement reads**: appended to the line it excuses, as above, or on
+  its own line immediately above it. Both screens blank every `<!-- ... -->`
+  to spaces before they classify or match a line (see below), so a marker
+  cannot change the text it is a verdict about. `detect_headings.py` did not
+  blank, until #343, and appending the marker there was a trap: the head's own
+  line no longer matched the scan line it came from, so the finding the marker
+  was written for was *deleted* rather than settled -- the set-apart count
+  fell with it, which was the only tell -- and the marker then reported
+  `STALE -- names no finding` on stderr in every mode, `fix` included,
+  forever.
 - **`detect_section_heads.py` owns the markers with no `page=`**, and
   `detect_headings.py` those with one (0-based, as every `page=` in this
   corpus). The two share the name and the `headings` row of `screens.tsv`, and
@@ -321,9 +331,9 @@ What the markers cannot hold is a verdict about a whole *class*; that goes in
 
 ### Inline comments are blanked before a line is classified
 
-`detect_section_heads.py` replaces every `<!-- ... -->` with spaces of the same
-length before classifying -- blanked, not removed, so every column a finding
-carries still indexes the raw line that `apply` cuts.
+Both screens replace every `<!-- ... -->` with spaces of the same length
+before classifying -- blanked, not removed, so every column a finding carries
+still indexes the raw line that `apply` cuts and `report` prints.
 
 It has to, or `head-ok` defeats itself: a marker naming `Bibliography` contains
 the word `Bibliography`, and a screen reading the comment reports the
@@ -331,12 +341,27 @@ retirement as a fresh finding. `lint_structure.py` had the same blindness --
 it treated a comment as something that only ever *starts* a line, where this
 corpus writes them inline -- and #280 is now fixed: its `visible()` removes
 every comment span and its prose rules read that instead. The two differ in
-one way worth knowing if you borrow either. This screen *blanks* a comment,
-because its findings carry a column that `apply` cuts by; `lint_structure.py`
+one way worth knowing if you borrow either. These screens *blank* a comment,
+because their findings carry a column that `apply` cuts by; `lint_structure.py`
 *removes* one, because its findings only quote the line back and a run of
 spaces would be the thing a reader sees.
 
-Two measured consequences, both corrections:
+On `detect_headings.py` blanking buys something the other screen never needed,
+and #343 is what it cost not to have it. Every finding there is a line of the
+scan matched against a line of the Markdown, fuzzily, because the two were
+OCR'd separately -- so a comment left in the Markdown line is garble added to
+one side of that comparison. It pushed matches three ways, each silent: the
+line stopped matching at all, and a head present in the Markdown was reported
+`LOST` -- the tier that buys a page render -- or, where the scan's line was
+not marked as a head either, reported as nothing at all and dropped from the
+candidate count; a head genuinely folded onto the end of a line matched the
+*wrong* line, so `fix` would have cut a line the page sets as prose; and a
+line that is wholly a bold span came back `OVERSET-EMPH` instead of `OVERSET`,
+because `unmark` saw the comment's `-->` where the closing `**` should be and
+read the span as unclosed. A page marker is appended to a line all over this
+corpus, so none of the three was rare.
+
+On `detect_section_heads.py`, two measured consequences, both corrections:
 
 - **False positives gone.** `**Notes** <!-- page-start page=21 -->` was
   reported `GLUED-RUNIN` because the page marker was being read as the prose

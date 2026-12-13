@@ -335,6 +335,29 @@ def is_head(line, underline=UNDERLINE, margin=MARGIN, bold=BOLD):
 
 # --- matching -------------------------------------------------------------
 
+COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
+
+
+def blank_comments(line):
+    """The line with every HTML comment replaced by spaces of equal length.
+
+    `detect_section_heads.py` has always done this before classifying, and
+    this screen did not -- so a `head-ok` appended to the head's own line
+    changed the text that `locate_in_md` matches against the scan, the match
+    failed, and the finding the marker was written to settle stopped being
+    reported at all. It looked settled and was two defects: a candidate
+    deleted by text mutation rather than by verdict, and a marker then
+    reported `STALE` forever, since the finding it names no longer exists.
+    #343. Both placements now work -- appended to the head, or on its own
+    line above it.
+
+    Blanked, not removed, so that every column a finding carries still points
+    at the same character: `apply` cuts `FOLDED` by column against the raw
+    line, which is the same reason the sibling blanks rather than removes.
+    """
+    return COMMENT_RE.sub(lambda m: " " * len(m.group(0)), line)
+
+
 def normalize(text):
     """Lowercase alphanumerics, plus a map back to columns in the original."""
     chars, cols = [], []
@@ -726,6 +749,11 @@ def settle(found, md_text, md_lines, stem):
 
 def analyse(pdf_lines, md_lines, min_ratio=RATIO, underline=UNDERLINE,
             margin=MARGIN, bold=BOLD):
+    # Matched and classified with the inline comments blanked out: a marker's
+    # own words are neither the scan's text nor the Markdown's. Lengths are
+    # preserved, so every column a finding carries still indexes the raw line
+    # that `apply` cuts and `report` prints. See `blank_comments` (#343).
+    md_lines = [blank_comments(l) for l in md_lines]
     # `seen` keeps a running head that repeats on every page of a long table
     # ("APPENDIX 1 (Continued)") from being reported once per page against the
     # single Markdown line it all collapsed into.

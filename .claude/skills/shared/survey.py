@@ -18,8 +18,9 @@ screens the table says have something on it.
     survey.py show --screen figures      # the worklist for one screen
     survey.py show --file ONS_181        # outstanding on one file, in the
                                          #   order the skills go in
-    survey.py show --stale               # rows their file has outrun
-    survey.py run --stale                # re-measure just those
+    survey.py show --stale               # rows their file, or something
+                                         #   their screen reads, has outrun
+    survey.py run --stale                # re-measure just those rows
     survey.py show --unmeasured          # file/screen pairs with no row
     survey.py triage                     # where the next page read pays best
     survey.py triage --scans             # ... among scanned paper only
@@ -61,6 +62,18 @@ of writing, 129 of 264 files had been edited since they were last measured.
 ONS_162's row still read `punctuation 195` three weeks after the punctuation
 had been fixed; the true count was 19. Git metadata is free, and re-measuring
 to discover the same thing would cost the hours `--stale` exists to save.
+
+A count is worth what neither the file **nor the screen's other inputs** have
+done since, and `--stale` reads both. A word added to a project dictionary for
+one file's pass changes what cspell knows for the whole corpus; a row added to
+`docs/exceptions.tsv` retires findings everywhere it applies; an edit to a
+screen's own source changes what it reports about every file. Until #365 none
+of that could make a row stale, so most of the table had been measured
+before the last edit to something it depends on, while `--stale` reported
+only the one file whose Markdown had moved. The two kinds are told apart
+wherever they are printed, because they are different claims: a file edit
+means the text the screen read is gone, a shared-input edit means the same
+text would be judged differently today.
 """
 import argparse
 import csv
@@ -340,6 +353,172 @@ SCREENS = {
 }
 
 
+# --------------------------------------------------------------------------
+# What a count is worth: the inputs behind it
+#
+# `last_edited()` asks git when a file's Markdown last changed, and for a long
+# time that was the whole of staleness. It is not. A screen compares the
+# Markdown against something, and when the something moves the count moves
+# with it while the file holds still -- a row whose inputs went out from under
+# it, carrying an old count under a date that invites nobody to re-measure.
+# #365 is where the size of that was measured, and it was most of the table.
+#
+# Three kinds of shared input, each invalidating in its own direction:
+#
+# * **The spelling oracle** -- `cspell.config.yaml` and the three project word
+#   lists it loads. A word added for one file's pass is a word cspell knows
+#   corpus-wide from then on, so every screen that asks it reports one finding
+#   fewer wherever that word appears. This is how #365 surfaced: counts moved
+#   with no edit to their Markdown, and the screen's previous revision
+#   reported the same new numbers, so its code was not the cause.
+# * **The verdict tables** -- `docs/exceptions.tsv`, and for `unmasked`
+#   `docs/dictionary-entries.tsv`. A row added there retires findings, so a
+#   count taken before it reads high; a row narrowed or removed leaves one
+#   that reads low.
+# * **The screen's own source**, which `script_inputs()` derives rather than
+#   declares. restore-headings' SKILL.md had been carrying this case by hand:
+#   a widened rule recovered heads on files nobody had edited, so those
+#   `headings` rows were wrong and `show --stale` could not say so.
+#
+# What is deliberately *not* an input is this file. `run_screen()` does count
+# the lines a screen prints, so an edit here can move a number -- but every
+# row in the table would then be stale on every edit to the tool that reports
+# staleness, which is a signal nobody can act on. A change to the *schema*
+# already has its own answer in `load()`: a column a row predates reads as
+# "nobody asked", not as a zero.
+# --------------------------------------------------------------------------
+
+# cspell reads the three word lists through its config, so an edit to either
+# changes the same answers. Named together because no screen depends on one
+# without the other.
+CSPELL = ("cspell.config.yaml", "dictionaries")
+
+# Only what a screen reads *when it measures*. Living in the same script is
+# not enough: `detect_script_garble.py` shells out to cspell for `stoplist`
+# and `spellcheck` and never for `rows`, so its `GREEK` verdict depends on the
+# `GREEK_KNOWN` baked into its source rather than on the word lists that
+# generated it -- a dictionary edit does not move that row, and a regeneration
+# does. `variants` is the same distinction one flag down: `--only VARIANT`
+# leaves out `PUNCT`, which is the one label of `glyphs` that asks cspell.
+READS = {
+    "glyphs":   CSPELL + ("docs/exceptions.tsv",),
+    "words":    CSPELL + ("docs/exceptions.tsv",),
+    "variants": ("docs/exceptions.tsv",),
+    "headings": ("docs/exceptions.tsv",),
+    "sections": ("docs/exceptions.tsv",),
+    "eaten":    ("docs/exceptions.tsv",),
+    "unmasked": ("dictionaries", "docs/dictionary-entries.tsv"),
+}
+_INPUTS = {}
+
+
+def script_inputs(name):
+    """Repo-relative paths whose edit can change what screen `name` counts.
+
+    The screen's own source and the repo-local modules it imports, read out of
+    the imports rather than declared: a declaration drifts the moment a screen
+    grows a dependency, and the drift is invisible -- the row stays fresh and
+    the count is wrong. Then whatever `READS` says that screen consults.
+    """
+    if name in _INPUTS:
+        return _INPUTS[name]
+    spec = SCREENS[name]
+    queue = [SKILLS / cmd[0]
+             for cmd in (spec.get("rows"), spec.get("batch")) if cmd]
+    me, seen = Path(__file__).resolve(), []
+    while queue:
+        path = queue.pop()
+        rel = path.relative_to(ROOT).as_posix()
+        # This file is not one of a screen's inputs: see the section above.
+        if rel in seen or path == me or not path.exists():
+            continue
+        seen.append(rel)
+        src = path.read_text(encoding="utf-8", errors="replace")
+        for mod in sorted(set(re.findall(
+                r"^\s*(?:import|from)\s+([A-Za-z_]\w*)", src, re.M))):
+            # A screen's modules sit beside it or in shared/; anything else
+            # that matches is the standard library and has no path here.
+            for folder in (path.parent, SKILLS / "shared"):
+                if (folder / f"{mod}.py").exists():
+                    queue.append(folder / f"{mod}.py")
+    _INPUTS[name] = tuple(sorted(seen)) + READS.get(name, ())
+    return _INPUTS[name]
+
+
+def git_dates(paths):
+    """{path: the newest commit date touching it}, in one `git log`.
+
+    One call, for `last_edited()`'s reason: twenty-odd screens over a handful
+    of shared files is still dozens of calls, paid on every read of the table.
+    A path git has never seen gets no entry rather than an old date -- an
+    untracked word list has no date to be newer than anything, and must not
+    read as 1970.
+    """
+    paths = sorted(set(paths))
+    if not paths:
+        return {}
+    out = subprocess.run(
+        ["git", "log", "--name-only", "--format=%cs", "--", *paths],
+        cwd=ROOT, capture_output=True, text=True).stdout
+    newest, date = {}, None
+    for line in (l.strip() for l in out.splitlines()):
+        if len(line) == 10 and line[:2] == "20" and line[4] == "-":
+            date = line
+        elif line:
+            for p in paths:
+                # A declared path may be a directory (`dictionaries`), so the
+                # file git names is matched by prefix as well as outright.
+                if line == p or line.startswith(p.rstrip("/") + "/"):
+                    newest.setdefault(p, date)   # newest-first: first wins
+    return newest
+
+
+def input_edited():
+    """{screen: (path, date)}: the newest edit to anything a screen reads
+    besides the Markdown, and which of its inputs that was."""
+    per = {name: script_inputs(name) for name in SCREENS}
+    dates = git_dates([p for paths in per.values() for p in paths])
+    out = {}
+    for name, paths in per.items():
+        dated = [(dates[p], p) for p in paths if p in dates]
+        if dated:
+            date, path = max(dated)
+            out[name] = (path, date)
+    return out
+
+
+def staleness(table):
+    """{(file, screen): (kind, path, date)} for every row an edit has outrun.
+
+    Two kinds, and they make different claims:
+
+    * **`file`** -- `jons/<STEM>.md` was edited after the row was measured.
+      The text the screen read is gone, so the count could be anything in
+      either direction, a `0` included: a file is as likely to have acquired
+      findings as to have lost them.
+    * **`input`** -- the Markdown held still and something else the screen
+      reads moved (the section above `READS` says which things, and why each
+      one moves a count). The text is the same; what has changed is how it
+      would be judged differently today, so the count is wrong by
+      whatever that change was worth -- a finding or two apiece in the
+      rows that surfaced #365, where the arithmetic is.
+
+    A row outrun by both is reported as `file`: it is the stronger claim, and
+    the re-measure that answers it is the same either way.
+    """
+    edited, inputs = last_edited(), input_edited()
+    marks = {}
+    for (f, sc), row in table.items():
+        when = row["measured"]
+        if edited.get(f, "") > when:
+            marks[(f, sc)] = ("file", f"{MD_DIR.name}/{f}.md", edited[f])
+            continue
+        path, date = inputs.get(sc, (None, ""))
+        if date > when:
+            marks[(f, sc)] = ("input", path, date)
+    return marks
+
+
 # `# excepted N <stem>`: a screen saying how many of its findings carry a
 # verdict already settled in `docs/exceptions.tsv`. Those findings are kept out
 # of the worklist -- an exception that still bought a page crop would buy
@@ -510,18 +689,30 @@ def last_edited():
     return seen
 
 
-def stale_rows(table):
-    """Rows whose file was edited after the row was measured.
+def stale_rows(table, kinds=("file",)):
+    """Rows an edit has outrun, of the `staleness()` kinds asked for.
 
     A measurement is only worth what the file has not done since. ONS_162's
     row read `punctuation 195` three weeks after the punctuation had been
     fixed -- the true count was 19. This is git metadata, so it costs
     nothing; re-measuring to find out would cost the hours it is meant to
     save.
+
+    `kinds` is why there is an argument at all, and the default is a
+    judgement rather than an oversight. `--stale` asks for both kinds, since
+    both are rows whose counts are wrong and both are answered by the same
+    re-measure. `rank()` and `free_wins()` take the default and hold back only
+    the file-stale ones: a file edit leaves the count unbounded, while a
+    dictionary word or an `exceptions.tsv` row moves it by what that change
+    was worth -- a correction below the first significant figure of a score
+    `rank()` already says not to read past. Excluding both would empty the
+    ranking on the day a word is added, which is the day somebody is working
+    the corpus hardest. Those rows get a line of their own in `triage`
+    instead, and stay in the ranking.
     """
-    edited = last_edited()
-    return [r for r in table.values()
-            if r["file"] in edited and edited[r["file"]] > r["measured"]]
+    marks = staleness(table)
+    return [r for key, r in table.items()
+            if marks.get(key, ("",))[0] in kinds]
 
 
 def cmd_run(args):
@@ -545,27 +736,47 @@ def cmd_run(args):
             sys.exit(f"--all found no scan for any of "
                      f"{len(list(MD_DIR.glob('*.md')))} file(s) in {MD_DIR}: "
                      f"looked in {PDF_DIR}. Set ONS_ARCHIVE_DIR.")
-    if args.stale:
-        stale = sorted({r["file"] for r in stale_rows(load())})
-        stems = [s for s in stems if s in stale] if stems or args.all else stale
-        args.refresh = True        # a stale row is already in the table
-        if not stems:
-            print("nothing stale: every measurement is newer than its file")
-            return 0
-        print(f"-- {len(stems)} file(s) edited since they were measured")
-    if not stems:
-        sys.exit("give one or more stems, or --all, or --stale")
+    # Resolved before --stale below, so the count that run prints is a count
+    # of what this run will actually ask about: --stale and --screens narrow
+    # the same set from two directions.
     unknown = [s for s in (args.screens.split(",") if args.screens else [])
                if s not in SCREENS]
     if unknown:
         sys.exit(f"no such screen: {', '.join(unknown)}. "
                  f"Have: {', '.join(SCREENS)}")
     screens = args.screens.split(",") if args.screens else list(SCREENS)
+    pairs = None
+    if args.stale:
+        marks = {k: v for k, v in staleness(load()).items()
+                 if k[1] in set(screens)}
+        stale = sorted({f for f, _sc in marks})
+        stems = [s for s in stems if s in stale] if stems or args.all else stale
+        args.refresh = True        # a stale row is already in the table
+        if not stems:
+            print("nothing stale: every measurement is newer than its file "
+                  "and than everything its screen reads")
+            return 0
+        # Scoped to the rows, not to their files: see `todo` below.
+        pairs = {k for k in marks if k[0] in set(stems)}
+        own = sum(1 for k in pairs if marks[k][0] == "file")
+        print(f"-- {len(pairs)} row(s) across {len(stems)} file(s) outrun by "
+              f"an edit: {own} by their own Markdown,\n"
+              f"-- {len(pairs) - own} by something their screen reads -- a "
+              f"word list, a verdict table, or its own source")
+    if not stems:
+        sys.exit("give one or more stems, or --all, or --stale")
     table = load()
     done, asked, measured, permanent = 0, 0, 0, 0
     for stem in stems:
+        # With --stale, refresh the rows an edit actually outran and not
+        # every screen of their files. Before #365 one edited file re-ran the
+        # rendering screens too -- minutes a file, for rows nothing had
+        # invalidated; now a dictionary edit refreshes the rows that read a
+        # dictionary. A gap is filled in either mode: a screen with no row
+        # has never been asked, whatever made the others stale.
         todo = [s for s in screens
-                if args.refresh or (stem, s) not in table]
+                if (stem, s) not in table
+                or (args.refresh and (pairs is None or (stem, s) in pairs))]
         if not todo:
             continue
         got = []
@@ -743,11 +954,15 @@ def cmd_show(args):
               f"-- under {SECOND_DIR}: nothing to measure, now or later. "
               f"{len(gaps) - no_oracle} are a backlog.")
         return 0
+    marks = {}
     if args.stale:
         # every stale row, including those measured as clean: a file edited
         # since it was measured may have acquired findings as well as lost
-        # them, and "0" from before the edit is not evidence of anything
-        rows = stale_rows(table)
+        # them, and "0" from before the edit is not evidence of anything.
+        # Both kinds, because both counts are wrong and one re-measure
+        # answers either (#365).
+        marks = staleness(table)
+        rows = stale_rows(table, ("file", "input"))
     else:
         rows = [r for r in table.values() if int(r["rows"]) or int(r["batch"])]
     if args.screen:
@@ -764,18 +979,51 @@ def cmd_show(args):
                                  else len(ORDER), r["file"]))
     else:
         rows.sort(key=lambda r: (-int(r["rows"]), -int(r["batch"]), r["file"]))
+    if args.stale:
+        # The file edits first. Both kinds are listed, but a row whose text
+        # has moved is the stronger claim, and `--top` cuts the tail.
+        rows.sort(key=lambda r: (marks[(r["file"], r["screen"])][0] != "file",
+                                 r["file"], r["screen"]))
     print(f"{'file':22} {'screen':9} {'render':>6} {'batch':>6} {'exc':>4}"
-          f"  measured")
+          f"  measured" + ("  outrun by" if args.stale else ""))
     for r in rows[:args.top]:
         note = f"  <- {PHASE[r['screen']]}" if args.file and not args.screen \
                and r["screen"] in PHASE else ""
+        if args.stale:
+            _kind, what, when = marks[(r["file"], r["screen"])]
+            note = f"  {what} {when}"
         print(f"{r['file']:22} {r['screen']:9} {r['rows']:>6} {r['batch']:>6}"
               f" {r['excepted']:>4}  {r['measured']}{note}")
     if args.stale:
         files = sorted({r["file"] for r in rows})
+        own = sum(1 for r in rows
+                  if marks[(r["file"], r["screen"])][0] == "file")
         print(f"-- {len(rows)} stale row(s) across {len(files)} file(s); "
               f"their counts predate the edits and cannot be trusted")
-        print("-- refresh them with: survey.py run --stale")
+        print(f"-- {own} outrun by their own Markdown: the text the screen "
+              f"read is gone, so the count\n"
+              f"-- could be anything, a 0 included. {len(rows) - own} by "
+              f"something else their screen\n"
+              f"-- reads -- a word list, a verdict table, or its own source: "
+              f"the same text, judged\n"
+              f"-- differently today (#365).")
+        # Grouped by what moved, because that is the actionable half: one
+        # edit to one screen's source can account for a third of the table,
+        # and the re-measure is then one `--screens` away rather than a
+        # corpus-wide re-run of everything.
+        moved = {}
+        for r in rows:
+            kind, what, when = marks[(r["file"], r["screen"])]
+            if kind == "input":
+                moved.setdefault((what, when), set()).add(r["screen"])
+        for (what, when), screens in sorted(
+                moved.items(), key=lambda kv: -len(kv[1])):
+            n = sum(1 for r in rows
+                    if marks[(r["file"], r["screen"])][1] == what)
+            print(f"--   {what} {when}: {n} row(s), "
+                  + ",".join(sorted(screens)))
+        print("-- refresh them with: survey.py run --stale   "
+              "# just these rows, not every screen of their files")
         return 0
     exc = sum(int(r["excepted"]) for r in rows)
     print(f"-- {len(rows)} row(s) with work; "
@@ -1279,7 +1527,14 @@ def cmd_triage(args):
     table = load()
     if not table:
         sys.exit(f"nothing measured yet: run `survey.py run --all` ({TABLE})")
+    marks = staleness(table)
     stale = {(r["file"], r["screen"]): r for r in stale_rows(table)}
+    # The rows a *shared* input outran, held apart from `stale` and left in
+    # the ranking -- `stale_rows()`'s docstring has the reasoning. What
+    # triage owes them is a line saying how many and how to refresh them,
+    # because nothing else in this output would show a count that is wrong by
+    # a dictionary word. #365.
+    shared = {k: v for k, v in marks.items() if v[0] == "input"}
     # `table` is narrowed below by --scans/--digital, and the gap count must
     # not be: a row the filter removed is a row that exists. Hold the whole
     # table and the files in view separately, and ask each of them for what it
@@ -1314,6 +1569,7 @@ def cmd_triage(args):
         unknown = sorted({f for f, _sc in table} - set(sources))
         table = {k: r for k, r in table.items() if k[0] in keep}
         stale = {k: r for k, r in stale.items() if k[0] in keep}
+        shared = {k: v for k, v in shared.items() if k[0] in keep}
         print(f"-- {want.upper()} ONLY: {len(keep)} of {len(sources)} "
               f"classified file(s) ({SOURCES.name}). The rest are left out "
               f"entirely,\n"
@@ -1365,6 +1621,7 @@ def cmd_triage(args):
         in_view = keep
         table = {k: r for k, r in table.items() if k[0] in keep}
         stale = {k: r for k, r in stale.items() if k[0] in keep}
+        shared = {k: v for k, v in shared.items() if k[0] in keep}
         band = (f"{lo}-{hi}" if lo is not None and hi is not None
                 else (f"{lo}+" if hi is None else f"up to {hi}"))
         print(f"-- {band} DPI ONLY: {len(keep)} file(s), by the scan's own "
@@ -1416,6 +1673,17 @@ def cmd_triage(args):
         elif here:
             print(f"-- {args.file}: all {len(here)} row(s) are newer than the "
                   f"file's last edit.\n")
+        theirs = sorted(sc for f, sc in shared if f == args.file)
+        if theirs:
+            print(f"!! {args.file}: {len(theirs)} row(s) were measured before "
+                  f"something their screen reads\n"
+                  f"!! last changed -- a word list, a verdict table, or the "
+                  f"screen's own source. The\n"
+                  f"!! text is the same, so they are still read below, but "
+                  f"each count is off by\n"
+                  f"!! whatever that change was worth:\n"
+                  f"!!     survey.py run {args.file} --stale\n"
+                  f"!! inputs moved under: " + " ".join(theirs) + "\n")
     else:
         if stale:
             files = sorted({f for f, _sc in stale})
@@ -1425,6 +1693,19 @@ def cmd_triage(args):
                   f"the ranking below, so\n"
                   f"!! a file with stale rows scores lower than it should. "
                   f"Refresh them first:\n"
+                  f"!!     survey.py run --stale          "
+                  f"# survey.py show --stale to see them")
+        if shared:
+            files = sorted({f for f, _sc in shared})
+            print(f"!! {len(shared)} further row(s), across {len(files)} "
+                  f"file(s), were measured before\n"
+                  f"!! something their screen reads last changed -- a word "
+                  f"list, a verdict table, or\n"
+                  f"!! its own source. Those stay IN the ranking, since a "
+                  f"shared input moves a count\n"
+                  f"!! by what the change was worth and not without bound, "
+                  f"and the same command\n"
+                  f"!! refreshes them:\n"
                   f"!!     survey.py run --stale          "
                   f"# survey.py show --stale to see them")
         # Against `measured`, not `table`: `unmeasured` reports the pairs a
@@ -1698,14 +1979,16 @@ def main():
     r.add_argument("--refresh", action="store_true",
                    help="re-measure files already in the table")
     r.add_argument("--stale", action="store_true",
-                   help="only files edited since they were measured "
-                        "(implies --refresh)")
+                   help="only the rows an edit has outrun -- their own "
+                        "Markdown, or a word list, verdict table or screen "
+                        "source they read (implies --refresh)")
     r.set_defaults(func=cmd_run)
     s = sub.add_parser("show", help="read the table")
     s.add_argument("--screen")
     s.add_argument("--file")
     s.add_argument("--stale", action="store_true",
-                   help="only rows whose file was edited after measurement")
+                   help="only rows outrun by an edit: to their file, or to "
+                        "something their screen reads")
     s.add_argument("--unmeasured", action="store_true",
                    help="file/screen pairs with no row at all -- never "
                         "measured, which is not the same as measured at 0")

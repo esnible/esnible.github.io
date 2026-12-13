@@ -86,13 +86,20 @@ sends somebody confidently at work that is already done. So the stale count is
 the first line of output in both modes, and it is the first thing to say out
 loud.
 
-Two properties of staleness that change how it has to be reported:
+Three properties of staleness that change how it has to be reported:
 
 - **A stale `0` is not evidence of anything.** A file edited since it was
   measured is as likely to have *acquired* findings as lost them, so `show
   --stale` lists rows measured clean too, and so must any reading of them.
 - **Finding stale rows is free** — one `git log`, no rendering — so there is no
   cost argument for skipping the check, ever.
+- **Two kinds, and they are different claims (#365).** A row is outrun either
+  by *its own text* — the Markdown was edited, so the count could be anything —
+  or by a *shared input*: a word list, a verdict table, or the screen's own
+  source moved while the file held still, so the same text would be judged
+  differently today. Say which kind when reporting a count; `triage` prints
+  them as separate banners and `show --stale` names the path in an `outrun by`
+  column.
 
 `triage` excludes stale rows from the ranking by *row*, not by file, because a
 file is not all-or-nothing: its remaining rows are still measurements. A file
@@ -101,6 +108,14 @@ many of its rows were held back. In file mode, where some of a file's rows are
 stale, the prose reading covers only the trustworthy ones and says so — the
 numbers are a floor and the corpus rank is meaningless until
 `survey.py run <STEM> --stale` has been run.
+
+Only the *file*-stale rows are held back that way. A shared-input row stays in
+the ranking, because a dictionary word or an `exceptions.tsv` row moves a count
+by what that change was worth rather than without bound — and holding them back
+would empty the ranking on the day a word is added, which is the day somebody
+is working the corpus hardest. `stale_rows()`'s docstring carries that
+reasoning. Report them as a caveat on the numbers, with the refresh command,
+not as a reason to withhold the reading.
 
 ## The ranking: findings per page opened
 
@@ -284,7 +299,8 @@ nothing — not that the file is clean.
 
 ## What a good answer looks like
 
-- The stale count first, with `survey.py run --stale` if it is large.
+- The stale count first, with `survey.py run --stale` if it is large, and the
+  two kinds told apart: text that moved, against inputs that moved under it.
 - The batchable findings next, named as needing no render.
 - Then the ranking, three to ten files, with the leading screens and one
   sentence on why that order is the order.

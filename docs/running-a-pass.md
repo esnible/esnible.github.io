@@ -295,6 +295,52 @@ message and accumulates six. A new screen that opens a scan wants that call
 too, and `quiet()` is idempotent, so a screen that imports another one's
 module does not have to care who called it first.
 
+### And a row is only as fresh as the inputs behind it
+
+The three states above are about whether a row exists, and the section before
+them about how much of the file its oracle could see. This one is about the
+date. `--stale` used to ask git a single question -- when did
+`jons/<STEM>.md` last change? -- so a row went stale when its Markdown moved
+and at no other time. But a screen compares that Markdown against something,
+and the something moves too: the project dictionaries and `cspell.config.yaml`
+behind every screen that asks cspell whether a word is a word,
+`docs/exceptions.tsv` behind every screen that retires a settled verdict, and
+the screen's own source. Issue #365 is the third route to #300's defect -- in
+#300 a screen that could not reach its inputs wrote a `0`, in #316 a screen's
+own diagnostics were counted as findings, and here a row's inputs moved while
+the file held still.
+
+A word added to a dictionary during one file's pass is the clearest case, and
+the one nobody thinks to look for: cspell knows that word corpus-wide from
+then on, so every count drawn from a spelling question is lower than the table
+says, on files nobody has touched. An `exceptions.tsv` row cuts the same way,
+and narrowing or removing one cuts the other. An edit to a screen's own source
+changes what it reports about every file at once -- `restore-headings`'
+SKILL.md used to carry that case in prose, because nothing in the table could.
+
+So `--stale` reads both kinds now, and says which:
+
+```sh
+survey.py show --stale    # the `outrun by` column: which input, and its date
+survey.py run --stale     # re-measures the stale rows, not their whole files
+```
+
+Three habits go with it:
+
+* **Read the footer before planning the refresh.** It groups the stale rows by
+  what moved, and one edit to one screen's source routinely accounts for most
+  of them -- which puts the re-measure a `--screens` away rather than a
+  corpus-wide re-run of everything.
+* **`run --stale` is scoped to rows, not to files.** A file whose dictionary
+  moved refreshes the rows that read a dictionary; its rendering screens are
+  left alone. Spend the renders where an edit actually landed. A screen with
+  no row at all is still filled in, in either mode.
+* **A shared-input row stays in `triage`'s ranking and a file-stale row does
+  not**, because they differ in how wrong the count can be: a file edit leaves
+  it unbounded in either direction, a dictionary word or a verdict row moves
+  it by what that change was worth. `triage` prints a line for each kind, so
+  read which one it is before deciding the number is unusable.
+
 ## Group readers per article cluster, not per page range
 
 Every reader carries a fixed startup cost: its own system prompt, plus a

@@ -271,3 +271,18 @@ finding to settle — but a file whose count covers a fraction of its text is a
 file whose pages are worth opening, which is the opposite of what a low count
 used to say. `survey.py show --file <STEM>` prints it; `docs/running-a-pass.md`
 has the habits that follow.
+
+And once more at the level of the *date*, which #365 is: a row that exists,
+whose oracle covered the whole file, can still have been measured against
+inputs that have since moved. `survey.py` asked git only when the Markdown
+last changed, so a row went stale when its own text moved and at no other
+time — while a word added to a dictionary changes what cspell knows for the
+whole corpus, a row added to or removed from `docs/exceptions.tsv` changes
+which findings are retired everywhere it applies, and an edit to a screen's
+own source changes what it reports about every file. `--stale` now compares a
+row's date against all of those as well, names the input that moved in an
+`outrun by` column, and `survey.py run --stale` re-measures the rows an edit
+outran rather than every screen of their files. The two kinds are reported
+apart because they are different claims — text that moved leaves a count
+unbounded, an input that moved leaves it wrong by what the change was worth —
+and `docs/running-a-pass.md` has the habits that follow from that.

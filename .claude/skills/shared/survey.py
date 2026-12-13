@@ -739,9 +739,48 @@ def blind_share(row):
     return n, total, (n / total if total else 0.0)
 
 
+def _atomic_write(path, write):
+    """Call `write(tmp)` on a temporary beside `path`, then rename it over.
+
+    Atomically, because the alternative was measured: opening the real path
+    for writing truncates it, so a row the writer cannot serialise destroys
+    the measurement already on disk on its way to the traceback. For
+    `pdf-sources.tsv` that was six and a half minutes of page-opening; for
+    `screens.tsv` it is every render a pass has ever paid for, and nothing
+    rebuilds it but running every screen over every file again.
+
+    The two tables share this and not their serialisers. `_write_table`
+    sends `FIELDS` straight through; `_write_sources` maps `kind` to the
+    `class` column and `.get`s `dpi` for a row written before it existed.
+    Folding those together would put a branch inside the row loop for the
+    sake of six shared lines, so only the wrapper is shared.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tsv.tmp")
+    try:
+        write(tmp)
+    except Exception:
+        # The row that cannot be serialised is the whole reason for the
+        # temporary file, so it must not also leave one behind: `docs/` is in
+        # the repository and an untracked `*.tsv.tmp` is somebody else's
+        # puzzle later.
+        tmp.unlink(missing_ok=True)
+        raise
+    tmp.replace(path)
+
+
 def save(table):
-    TABLE.parent.mkdir(parents=True, exist_ok=True)
-    with TABLE.open("w", encoding="utf-8", newline="") as fh:
+    """Write the whole table, via a temporary file: see `_atomic_write`.
+
+    `cmd_run` calls this inside the per-file loop, so a run over the corpus
+    rewrites the table once per stem -- a few hundred windows rather than
+    one, which is what made the unguarded write worth closing (#374).
+    """
+    _atomic_write(TABLE, lambda tmp: _write_table(tmp, table))
+
+
+def _write_table(path, table):
+    with path.open("w", encoding="utf-8", newline="") as fh:
         out = csv.DictWriter(fh, FIELDS, delimiter="\t", lineterminator="\n")
         out.writeheader()
         for key in sorted(table):
@@ -1445,25 +1484,8 @@ def in_dpi_band(d, lo=None, hi=None):
 
 
 def save_sources(rows):
-    """Write the whole table, via a temporary file.
-
-    Atomically, because the alternative was measured: opening the real path
-    for writing truncates it, so a row this function cannot serialise
-    destroys the measurement already on disk -- six and a half minutes of
-    page-opening -- on its way to the traceback.
-    """
-    SOURCES.parent.mkdir(parents=True, exist_ok=True)
-    tmp = SOURCES.with_suffix(".tsv.tmp")
-    try:
-        _write_sources(tmp, rows)
-    except Exception:
-        # The row that cannot be serialised is the whole reason for the
-        # temporary file, so it must not also leave one behind: `docs/` is in
-        # the repository and an untracked `pdf-sources.tsv.tmp` is somebody
-        # else's puzzle later.
-        tmp.unlink(missing_ok=True)
-        raise
-    tmp.replace(SOURCES)
+    """Write the whole table, via a temporary file: see `_atomic_write`."""
+    _atomic_write(SOURCES, lambda tmp: _write_sources(tmp, rows))
 
 
 def _write_sources(path, rows):

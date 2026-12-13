@@ -23,6 +23,9 @@ screens the table says have something on it.
     survey.py show --unmeasured          # file/screen pairs with no row
     survey.py triage                     # where the next page read pays best
     survey.py triage --scans             # ... among scanned paper only
+    survey.py triage --scans --dpi-max 150
+                                         # ... among the low-resolution scans,
+                                         #   where only an eye settles anything
     survey.py triage --file ONS_181      # the same file view, read out loud
     survey.py sources --all              # classify every PDF: scan, digital
                                          #   or plate-only. Minutes, once.
@@ -101,6 +104,16 @@ SOURCE_FIELDS = ("file", "class", "pages", "scanned", "digital", "plate",
 # reads this table rather than keeping a second opinion.
 TEXT_FLOOR = 200
 IMAGE_FLOOR = 0.6
+# At or under this many dpi, a screen that reads pixels is reading a page that
+# may not hold the evidence, so its silence is weak -- `triage` says so beside
+# the file and `--dpi-min` / `--dpi-max` select on it. The figure is where the
+# distribution puts it rather than a judgement: among `class=scan` files the
+# measured resolutions run 72, 77, 96, 144, 150 and then jump to 297, so any
+# cut between 151 and 296 splits the same two populations, and 150 is the top
+# of the low band that actually exists. Re-derive it from the column rather
+# than trusting this line (`cut -f2,7 docs/pdf-sources.tsv | sort -u`): a
+# rescan moves a file between the bands and nothing here would notice.
+DPI_WEAK = 150
 
 # Each screen: the command that writes `crop_sheets.py` rows for it, and the
 # command (if any) that writes an `apply_edits.py` batch instead.
@@ -1002,6 +1015,40 @@ def load_sources():
     return rows
 
 
+def scan_dpi(sources, stem):
+    """The scan's own resolution from `pdf-sources.tsv`, or None.
+
+    Three answers, and the caller has to keep them apart, because they are the
+    same distinction `screens.tsv` draws one column over:
+
+    * a number -- measured, and the ceiling on every screen that reads pixels;
+    * `0` -- measured, and no page carried a covering raster, which is what a
+      born-digital file looks like from this angle. Not a low resolution: a
+      file with no scan is not a bad scan, so the `--dpi-*` filters leave it
+      out rather than sorting it below 72;
+    * `None` -- no row, or a row written before the column existed. Nobody
+      measured. `docs/pdf-sources.md`, "The scan's own resolution".
+    """
+    raw = (sources.get(stem, {}).get("dpi") or "").strip()
+    return int(raw) if raw.isdigit() else None
+
+
+def in_dpi_band(d, lo=None, hi=None):
+    """Whether a `scan_dpi` answer falls inside `[lo, hi]`; 0 and None do not.
+
+    The rule lives here rather than in the loop that filters, because it is
+    one rule and it is the easy thing to get wrong: neither `0` nor `None` is
+    a low resolution. A `0` is a file with no covering raster -- there is no
+    scan to out-resolve -- and `None` is a file nobody has measured. Sorting
+    either of them below 72 would answer a question about scan quality with a
+    file that has no scan, so both are reported and left out. Either bound
+    may be None, which does not constrain that end.
+    """
+    if not d:
+        return False
+    return (lo is None or d >= lo) and (hi is None or d <= hi)
+
+
 def save_sources(rows):
     """Write the whole table, via a temporary file.
 
@@ -1251,12 +1298,17 @@ def cmd_triage(args):
     # would answer a question about one file by pretending it does not exist.
     want = None if args.file else \
         ("scan" if args.scans else ("digital" if args.digital else None))
+    # One read of a TSV, opening no PDF, so it happens whether or not a filter
+    # asked for it: the `dpi` column below is printed for every ranked file,
+    # and a reader who has to pass a flag to see why a file is where it is
+    # will not pass it.
+    sources = load_sources()
+    lo, hi = (None, None) if args.file else (args.dpi_min, args.dpi_max)
+    if (want or lo is not None or hi is not None) and not sources:
+        sys.exit(f"no source measurement yet ({SOURCES}): run "
+                 f"`survey.py sources --all` once -- it opens every page "
+                 f"of every PDF, so about 90 seconds for the corpus.")
     if want:
-        sources = load_sources()
-        if not sources:
-            sys.exit(f"no source classification yet ({SOURCES}): run "
-                     f"`survey.py sources --all` once -- it opens every page "
-                     f"of every PDF, so about 90 seconds for the corpus.")
         keep = {f for f, r in sources.items() if r["kind"] == want}
         in_view = keep
         unknown = sorted({f for f, _sc in table} - set(sources))
@@ -1288,6 +1340,62 @@ def cmd_triage(args):
                      else "") + ".")
         if not table:
             sys.exit(f"no {want} file has a row with work in {TABLE}")
+
+    # Resolution narrows the same way the class does, and for the same reason
+    # it is a filter rather than a weight: see "Resolution is reported, not
+    # weighted" in triage-corpus/SKILL.md. A band is a way of asking for one
+    # kind of work -- the low-resolution scans, where only an eye will ever
+    # settle anything, or the high-resolution ones, where a screen's silence
+    # can be believed and a second encoding is worth building.
+    if lo is not None or hi is not None:
+        if lo is not None and hi is not None and lo > hi:
+            sys.exit(f"--dpi-min {lo} is above --dpi-max {hi}: no file can "
+                     f"match")
+        keep, flat, nodpi = set(), [], []
+        for f in sorted({f for f, _sc in table}):
+            d = scan_dpi(sources, f)
+            if d is None:
+                nodpi.append(f)
+            elif not d:
+                flat.append(f)
+            elif in_dpi_band(d, lo, hi):
+                keep.add(f)
+        # `keep` is drawn from `table`, which the class filter has already
+        # narrowed, so this intersects with `in_view` by construction.
+        in_view = keep
+        table = {k: r for k, r in table.items() if k[0] in keep}
+        stale = {k: r for k, r in stale.items() if k[0] in keep}
+        band = (f"{lo}-{hi}" if lo is not None and hi is not None
+                else (f"{lo}+" if hi is None else f"up to {hi}"))
+        print(f"-- {band} DPI ONLY: {len(keep)} file(s), by the scan's own "
+              f"resolution ({SOURCES.name}). The\n"
+              f"-- rest are left out entirely, counts below included.")
+        # The two filters are one axis each, and a resolution is not a class:
+        # a born-digital file carrying 144dpi plates is in this band without
+        # being the kind of work the band was asked for.
+        mixed = sum(1 for f in keep
+                    if sources.get(f, {}).get("kind") == "digital")
+        if mixed:
+            print(f"-- {mixed} of them are born-digital, where the text layer "
+                  f"is the authority and the\n"
+                  f"-- resolution bounds nothing: a band is a resolution, not "
+                  f"a class. Add --scans for\n"
+                  f"-- scanned paper only.")
+        if flat:
+            print(f"-- {len(flat)} file(s) measured 0 dpi -- no page carries "
+                  f"a covering raster at all -- and are\n"
+                  f"-- left out of both bands: a file with no scan is not a "
+                  f"bad scan. --digital asks for\n"
+                  f"-- the class; this asks for the resolution.")
+        if nodpi:
+            print(f"!! {len(nodpi)} file(s) have no dpi measured and are left "
+                  f"out on no evidence: "
+                  + " ".join(nodpi[:6])
+                  + (f" ... (+{len(nodpi) - 6})" if len(nodpi) > 6 else "")
+                  + f"\n!! Run `survey.py sources --all`.")
+        if not table:
+            sys.exit(f"no file in that dpi band has a row with work in "
+                     f"{TABLE}")
 
     # Said first, and before any number is interpreted. A ranking drawn from
     # rows their file has outrun is worse than no ranking: it sends somebody
@@ -1374,15 +1482,16 @@ def cmd_triage(args):
                       f"reporting any of it clean.")
 
     if args.file:
-        return triage_file(args, table, stale)
+        return triage_file(args, table, stale, sources)
 
     free_wins(table, stale, None)
     ranked, skipped = rank(table, stale)
     print(f"\nVALUE PER PAGE READ -- render findings / pages of scan. "
           f"See rank() for the reasoning.")
-    print(f"{'file':22} {'pages':>5} {'render':>7} {'/page':>6} {'scr':>4}  "
-          f"leading screens")
+    print(f"{'file':22} {'pages':>5} {'dpi':>5} {'render':>7} {'/page':>6} "
+          f"{'scr':>4}  leading screens")
     orph = orphaned(table)
+    weak = []
     for score, f, total, pages, src, screens in ranked[:args.top]:
         lead = ", ".join(f"{sc} {n}" for sc, n in
                          sorted(screens.items(), key=lambda kv: -kv[1])[:3])
@@ -1390,7 +1499,20 @@ def cmd_triage(args):
         held = sum(1 for _f, sc in stale if _f == f)
         # The score counts these, so say which part of it cannot be started.
         dead = sum(n for sc, n in screens.items() if (f, sc) in orph)
-        print(f"{f:22} {pages:>4}{mark} {total:>7} {score:>6.1f} "
+        # Printed, never multiplied in. An empty cell is "nobody measured" and
+        # a `0` is "no raster page", exactly as in the table it comes from.
+        d = scan_dpi(sources, f)
+        # The warning below is about pixels being the only witness, so it is
+        # not said of a born-digital file: there the text layer is
+        # authoritative, a finding is a question about extraction rather than
+        # about reading, and the resolution of whatever images the file does
+        # carry bounds none of that. The number is still printed -- its plate
+        # pages are that resolution -- but it is not evidence of blindness.
+        # `docs/pdf-sources.md`, "What it changes".
+        if d and d <= DPI_WEAK and sources.get(f, {}).get("kind") != "digital":
+            weak.append(f"{f} {d}")
+        print(f"{f:22} {pages:>4}{mark} {'' if d is None else d:>5} "
+              f"{total:>7} {score:>6.1f} "
               f"{len(screens):>4}  {lead}"
               + (f"  (+{held} stale, not counted)" if held else "")
               + (f"  [+{dead} needs the oracle rebuilt]" if dead else ""))
@@ -1422,6 +1544,20 @@ def cmd_triage(args):
               f"-- `words` count is a sample rather than a reading of the "
               f"whole text (#362):\n"
               f"--   " + ", ".join(loud))
+    if weak:
+        print(f"-- these are {DPI_WEAK} dpi or under, which is the ceiling on "
+              f"every screen that reads pixels\n"
+              f"-- and on anything a second encoding could ever have found "
+              f"(docs/pdf-sources.md, \"The\n"
+              f"-- scan's own resolution\"):\n"
+              + "".join(f"--   " + ", ".join(weak[i:i + 4]) + "\n"
+                        for i in range(0, len(weak), 4))
+              + f"-- So their counts are a floor and their silences are "
+              f"weak: a low `words` or `glyphs`\n"
+              f"-- count here is not a clean file, and only a page read will "
+              f"settle it. Resolution is\n"
+              f"-- NOT in the score -- triage-corpus/SKILL.md, \"Resolution "
+              f"is reported, not weighted\".")
     print("-- a clean screen is weak evidence: the blind spots this table "
           "cannot see are listed\n"
           "-- in .claude/skills/triage-corpus/SKILL.md, \"What the table "
@@ -1429,7 +1565,7 @@ def cmd_triage(args):
     return 0
 
 
-def triage_file(args, table, stale):
+def triage_file(args, table, stale, sources):
     """One file, in dependency order, with the order read out in prose."""
     stem = args.file
     show = argparse.Namespace(file=stem, screen=None, stale=False,
@@ -1489,6 +1625,34 @@ def triage_file(args, table, stale):
               + (f", {place} of {len(ranked)} in the corpus" if place else ""))
     elif not pages:
         print(f"-- no page count ({src}), so no value-per-page-read score")
+    # After the score and before the phases: it changes how every count above
+    # should be read, and it changes none of them.
+    dpi = scan_dpi(sources, stem)
+    kind = sources.get(stem, {}).get("kind", "")
+    if dpi and kind == "digital":
+        print(f"-- born-digital, with its images at {dpi} dpi: the text layer "
+              f"is the authority here, so\n"
+              f"-- that resolution bounds nothing above it. "
+              f"docs/pdf-sources.md, \"What it changes\".")
+    elif dpi and dpi <= DPI_WEAK:
+        print(f"-- the scan itself is {dpi} dpi. That is the ceiling on every "
+              f"screen that reads pixels\n"
+              f"-- and on any second encoding of these pages, so the counts "
+              f"above are a FLOOR and a low\n"
+              f"-- one is not a clean file -- only a page read settles what "
+              f"the pixels cannot carry.\n"
+              f"-- docs/pdf-sources.md, \"The scan's own resolution\".")
+    elif dpi:
+        print(f"-- the scan itself is {dpi} dpi, enough for a screen's "
+              f"silence to be worth something.")
+    elif dpi == 0:
+        print(f"-- no page here carries a covering raster (0 dpi): there is "
+              f"no scan to out-resolve.")
+    else:
+        print(f"-- no dpi measured for this file ({SOURCES.name}), so nothing "
+              f"here says how much of its\n"
+              f"-- damage a screen could have found: `survey.py sources "
+              f"{stem}`.")
 
     # The phases, in ORDER, with the screens that actually have work in each.
     # Their names and their order are not restated here -- `docs/skill-list.md`
@@ -1557,6 +1721,15 @@ def main():
                         "the born-digital quarter of the corpus")
     t.add_argument("--digital", action="store_true",
                    help="the complement of --scans: born-digital files only")
+    t.add_argument("--dpi-min", type=int, metavar="N",
+                   help="rank only files whose scan is N dpi or better -- "
+                        "where a screen's silence is worth something, and "
+                        "where a second encoding is worth building")
+    t.add_argument("--dpi-max", type=int, metavar="N",
+                   help="the low-resolution scans: N dpi or under, where only "
+                        "a page read will ever settle anything. Files "
+                        "measured at 0 dpi (no raster page) are in neither "
+                        "band")
     t.set_defaults(func=cmd_triage)
     p = sub.add_parser("sources", help="measure which files are scanned "
                                        "paper and which are born-digital")

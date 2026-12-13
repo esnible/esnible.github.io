@@ -297,170 +297,6 @@ grep -nE '\b[a-z]{1,4}[0-9][a-z]{1,4}\b' "<path>"
 ONS_162 had two hits and both were real. Expect few, and expect them to have
 survived everything else.
 
-### A diacritic read as a capital, a digit read as a letter
-
-```
-python3 .claude/skills/fix-ocr/scripts/detect_confused_glyphs.py scan <STEM>
-python3 .claude/skills/shared/survey.py show --screen glyphs      # the worklist
-```
-
-Seven shapes with one cause: the OCR read a diacritic, a digit, a bracket, a
-dash or a letter as something else, and landed somewhere no spellcheck can
-follow — `al-JalTl` for `al-Jalīl`, `K6ln` for `Köln`, `1010-1 Oil` for
-`1010-1011`, `AD 17191748` for `AD 1719-1748`, `t)pe` for `type`, `sei/ed` for
-`seized`. This is the `glyphs` row
-of `docs/screens.tsv`; it needs no render, and it exits non-zero while
-anything is outstanding, which is why Verification leans on it as the gate.
-It is one of the largest screens in the repo by finding count -- read the row
-rather than a figure here -- and the shape of it is what matters: on ONS_162,
-a file that had already
-been through a full fix-ocr pass, 61 of its 67 `CAPITAL` hits were real
-defects every other screen had walked past.
-
-What each of the seven labels means, which digit decodes to which letter, how
-to tell a systematic diacritic confusion from a few spots, and how to retire a
-finding the scan shows is really printed:
-[`references/confused-glyphs.md`](references/confused-glyphs.md).
-
-**A marker on a table row goes inside the last cell, before the closing
-pipe.** On a prose line a `glyph-ok` comment is appended at the end, and that
-is correct; do the same on a pipe-table row and kramdown reads it as one more
-cell, then pads every other row in the table to match — the table renders with
-a blank extra column and a blank extra header, invisibly, because the comment
-produces no ink. No screen here reports it: `lint_structure.py` checks a
-table's separator row and its neighbours, not that its rows agree on a column
-count. Write `| … above bust <!-- glyph-ok … --> |`, not
-`| … above bust | <!-- glyph-ok … -->`. The marker stays on the same line
-either way, which is all the line-scoped marker regexes require. See
-`docs/ocr-conventions.md`, *Where a marker goes*.
-
-**`PUNCT` is the one label that proposes a word, and the one that shells out.**
-A letter whose ink survived but whose letterhood did not — `Khari]ite` for
-`Kharijite`, `ha^e` for `have`, `gi\en` for `given`, and in ONS_171 a `/` that
-is a `z` twenty-odd times (`Khwari/m`, `Chingi/id`, `A/raqites`). This is the
-sharpest case of the blindness the whole screen is about: every word screen in
-the repo splits on non-letters, so cspell never sees the damaged word *as a
-word* — it reads `Ya/id` as `Ya` plus `id`, `^vaz` as `vaz`. Measured on
-ONS_171, cspell reports 713 unknowns there and not one of them is `Ya`, `Gha`,
-`vaz`, `onh`, `pei` or `tratarasa`.
-
-The test is to **join, not split**: drop the odd character, try each letter in
-its slot, keep the readings that spellcheck — and count them, because the count
-is the confidence. One or two readings is a defect; twenty is a legitimate
-slash between two words, since cspell splits camelCase and passes
-`VenadTravancore`. Splitting instead was measured and fails: `Gha`, `Khwari`
-and `Chingi` all spellcheck alone, so a both-fragments-unknown test found 1 of
-ONS_171's 20 slashes. cspell is the oracle,
-so this label runs a subprocess; the whole run asks once rather than once per
-file, and `--skip PUNCT` gives a pass that touches nothing but the Markdown.
-
-### The words a second OCR of the same PDF reads differently
-
-```
-python3 .claude/skills/fix-ocr/scripts/detect_word_disagreements.py scan <STEM>
-python3 .claude/skills/shared/survey.py show --screen words      # the worklist
-```
-
-`clean-ocr-formatting`'s `detect_lost_boundaries.py` aligns our encoding
-against a second OCR of the same scan and says in as many words that it does
-*not* trust that second encoding about words, only about layout. This is the
-other half: trust it about words, in the one direction where the disagreement
-is informative. It finds the confusions whose evidence is not in the Markdown
-at all — a capital read as another capital, a stroke slip that leaves a
-plausible word standing:
-
-```
-Pconomically                    -> Economically            (E read as P)
-The thii d (Qunghi at) pei lod  -> The third (Qunghrat) period
-168 (m F-nglish)                -> 168 (in English)
-albumf§sonic net                -> album@sonic.net
-35. *IE* / 36. /E / 37. *K.*    -> Æ
-```
-
-A bare diff is useless — ONS_171 yields 3,211 token disagreements, because two
-engines reading a page of Russian bibliography disagree constantly and neither
-is right. What is informative is a disagreement where *our* side carries the
-mark of damage. Five tiers say so, and the script's docstring has each one at
-length:
-
-| tier | our side | ONS_171 |
-|---|---|---|
-| `ODD` | holds a character no English word has, a digit theirs lacks, or lacks the `Æ` theirs has | 29 |
-| `SPELL` | holds a cspell unknown where every word of theirs is known | 8 |
-| `SHAPE` | differs from theirs by one substitution out of the glyph-confusion table | 27 |
-| `GLUE` | agrees on the words and not on the separator between them | 13 |
-| `CAPS` | is not in capitals where theirs is | 0 |
-
-`SHAPE`, `SPELL` and `ODD` are much the largest three corpus-wide, in that
-order, and `GLUE` and `CAPS` are small; the `words` row of
-`docs/screens.tsv` holds the sizes with the date they were taken. The
-ONS_171 column is what is *left* on a file that has been worked -- it
-reported 573 findings before the pass, so a worked file keeps something like
-a seventh of what it started with. Two fixes to how a finding is *retired*
-account for the rest of the corpus-wide movement — both of them about
-`glyph-ok`, and they pull in opposite directions:
-
-**A quote mark of a different kind is not a disagreement.** The two encodings
-print `"withdrawers"` against `'withdrawers'`, `Mu’awiya` against `Mu'awiya`,
-`al-Mu‘tamid` against `al-Mu'tamid`; in a corpus of transliterated Arabic
-that shape is everywhere. `unquoted()` normalises the *kind* of every quote
-mark before the two spans are compared and leaves the *presence* alone, so a
-dropped `ayn — ours `Mut'` against their `Mut` — still reports. It silenced a
-handful of findings, every one of them noise.
-
-**A marker naming a word cannot settle a `GLUE` finding**, because a `GLUE`
-finding is one where both encodings agree on the words and differ only on
-what is between them. ONS_171's line 656 carries `glyph-ok 'Bull` from
-another finding on the same line, and it was retiring `Elephant/ Bull` — a
-question about the slash. Excluding the word names for that tier brought back
-**a clutch of real defects** that markers had been quietly closing: `eight~hundned`
-for `eight-hundred`, `tanga=44` for `tanga—44`, `op.cit,. p.` for `cit., p.`,
-`"nine/tenths"` for `"nine tenths"`. The same pass also made `glyph-ok Farshi`
-match the token `'Farshi'` that `WORD_RE` cuts with its quotes attached —
-`edgeless()` strips a quote mark at a token's edge, where it is punctuation,
-and never inside a word, where this corpus needs it (`al-Mada'in`).
-
-**`SHAPE` is the tier for the damage every other screen in this repo is built
-to miss.** Every word screen here decides by looking a token up — in cspell,
-in a dictionary, in a list of odd characters — and the confusions that survive
-a full pass are the ones no lookup can fail: `m` for `in`, `ot` for `of`, `bv`
-for `by`, `ihe` for `the`, `onh` for `only`, `I he` for `The`, `pei lod` for
-`period`. All of them spellcheck clean, on both sides. What they carry instead
-is a shape: one substitution out of `CONFUSIONS`, the glyph pairs OCR actually
-confuses (`e`/`f`, `t`/`i`, `r`/`i`, `a`/`4`, `rn`/`m`, `ri`/`n`, `in`/`m`,
-`ly`/`h`, …), each entry either from "Common OCR error patterns" above or
-measured on a file here. Two substitutions are allowed when the token counts
-differ, because an English word does not divide in two and the split is
-evidence of its own — that is how `Tl Ih` reaches `THE`. Only substitutions
-count: a free insertion or deletion does not, which is what keeps
-`tanga`/`tang` out and lets `m`/`in` in.
-
-`GLUE` and `CAPS` are small and narrow and worth running for what they reach.
-`GLUE` is the only screen in the repo that can see the shattered `Æ` of a coin
-catalogue where the shards left the tokens intact — `38..E of Azilises`
-tokenises exactly as their `38) E` does, so no word disagrees and the `38. Æ`
-the page prints leaves no trace in any token. `CAPS` reads the one thing both
-encodings take off the same ink and neither normalises.
-
-Three cautions, each in the script's docstring at length. A reading
-corroborated by a second encoding is still a candidate — *both* engines being
-wrong is ordinary, and ONS_171's `Accordind` comes back as `Accorded` when the
-page says `According`. Where our side is a plausible English misspelling
-(`beseiged`, `quarelled`, `certainely`) the second engine's language model has
-probably normalised what the typist actually wrote, which is the "spelling the
-engine normalised" trap below; the answer there is usually `source-typo`. And
-**a `SHAPE` finding on a token under four characters has had no direction
-test** — cspell has a four-character floor and never looked at `onh`, `Tl`,
-`bv` or `ot`, so nothing vetoes the case where *theirs* is the damaged side
-(ONS_171 offers `Prr` for our `Pir` five times, and ours is right each time).
-
-This is the `words` row of `docs/screens.tsv`. Like `boundaries` it measures
-nothing on a file with no second encoding, and it says so with **exit 2** --
-the repo's code for "could not reach my inputs", beside 0 for a clean file
-and 1 for a file with findings. So a `0` in the `words` row is a measurement,
-and a file that could not be asked has no row at all (#300);
-`survey.py show --unmeasured` lists them.
-
 **A standalone `m` between two words is `in`.** It is the corpus's commonest
 real-word confusion after `modem`, and it hides from everything: cspell has
 no opinion on a one-letter token, and `rn`/`m` substitution never enters into
@@ -550,6 +386,117 @@ Then re-read for the patterns grep can't pin down:
 - **`am` vs. `an`** when followed by a vowel — `am other` → `an other` or `another` per context.
 - **Comma (or semicolon) where a sentence plainly ends** — `…both obverse and reverse, The meaning of…`. Do **not** fix these from context. Collect them, then resolve each by rendering that page (see the render command in Hard constraints): a printed period → correct the `,` to `.`; a printed comma → it is the authors' own typo, leave it and note it in the report. A page render is the only reliable evidence here, and the swap is 1-for-1 so it does not disturb the line-count invariant.
 - **A spelling the engine normalised** — the OCR's English language model rewrites the typist's forms into commoner ones, in letters and in case alike, and cspell cannot flag the result because the result is a real word. `supereeded` comes back as `superseded`, `Ghengis` as `Genghis`, `Muhammaden` as `Muhammadan`, `Trans-oxine` as `Trans-Oxiana`, `Al Moravids` as `Almoravids`. Suspect it wherever a 1970s typescript reads *too* cleanly — a correctly-spelled modern form in an otherwise idiosyncratic document. Resolve exactly as above: render, and restore what the page prints, typos included. This is the pattern that makes the render worth reaching for on a file cspell calls clean.
+
+### A diacritic read as a capital, a digit read as a letter
+
+```
+python3 .claude/skills/fix-ocr/scripts/detect_confused_glyphs.py scan <STEM>
+python3 .claude/skills/shared/survey.py show --screen glyphs      # the worklist
+```
+
+Seven shapes with one cause: the OCR read a diacritic, a digit, a bracket, a
+dash or a letter as something else, and landed somewhere no spellcheck can
+follow — `al-JalTl` for `al-Jalīl`, `K6ln` for `Köln`, `1010-1 Oil` for
+`1010-1011`, `AD 17191748` for `AD 1719-1748`, `t)pe` for `type`, `sei/ed` for
+`seized`. This is the `glyphs` row
+of `docs/screens.tsv`; it needs no render, and it exits non-zero while
+anything is outstanding, which is why Verification leans on it as the gate.
+It is one of the largest screens in the repo by finding count -- read the row
+rather than a figure here -- and the shape of it is what matters: on ONS_162,
+a file that had already
+been through a full fix-ocr pass, 61 of its 67 `CAPITAL` hits were real
+defects every other screen had walked past.
+
+What each of the seven labels means, which digit decodes to which letter, how
+to tell a systematic diacritic confusion from a few spots, and how to retire a
+finding the scan shows is really printed:
+[`references/confused-glyphs.md`](references/confused-glyphs.md).
+
+**A marker on a table row goes inside the last cell, before the closing
+pipe.** On a prose line a `glyph-ok` comment is appended at the end, and that
+is correct; do the same on a pipe-table row and kramdown reads it as one more
+cell, then pads every other row in the table to match — the table renders with
+a blank extra column and a blank extra header, invisibly, because the comment
+produces no ink. No screen here reports it: `lint_structure.py` checks a
+table's separator row and its neighbours, not that its rows agree on a column
+count. Write `| … above bust <!-- glyph-ok … --> |`, not
+`| … above bust | <!-- glyph-ok … -->`. The marker stays on the same line
+either way, which is all the line-scoped marker regexes require. See
+`docs/ocr-conventions.md`, *Where a marker goes*.
+
+**`PUNCT` is the one label that proposes a word, and the one that shells out.**
+A letter whose ink survived but whose letterhood did not — `Khari]ite` for
+`Kharijite`, `ha^e` for `have`, `gi\en` for `given`, and in ONS_171 a `/` that
+is a `z` twenty-odd times (`Khwari/m`, `Chingi/id`, `A/raqites`). This is the
+sharpest case of the blindness the whole screen is about: every word screen in
+the repo splits on non-letters, so cspell never sees the damaged word *as a
+word* — it reads `Ya/id` as `Ya` plus `id`, `^vaz` as `vaz`. Measured on
+ONS_171, cspell reports 713 unknowns there and not one of them is `Ya`, `Gha`,
+`vaz`, `onh`, `pei` or `tratarasa`.
+
+The test is to **join, not split**: drop the odd character, try each letter in
+its slot, keep the readings that spellcheck — and count them, because the count
+is the confidence. One or two readings is a defect; twenty is a legitimate
+slash between two words, since cspell splits camelCase and passes
+`VenadTravancore`. Splitting instead was measured and fails: `Gha`, `Khwari`
+and `Chingi` all spellcheck alone, so a both-fragments-unknown test found 1 of
+ONS_171's 20 slashes. cspell is the oracle,
+so this label runs a subprocess; the whole run asks once rather than once per
+file, and `--skip PUNCT` gives a pass that touches nothing but the Markdown.
+
+### The words a second OCR of the same PDF reads differently
+
+```
+python3 .claude/skills/fix-ocr/scripts/detect_word_disagreements.py scan <STEM>
+python3 .claude/skills/shared/survey.py show --screen words      # the worklist
+```
+
+`clean-ocr-formatting`'s `detect_lost_boundaries.py` aligns our encoding
+against a second OCR of the same scan and says in as many words that it does
+*not* trust that second encoding about words, only about layout. This is the
+other half: trust it about words, in the one direction where the disagreement
+is informative. It finds the confusions whose evidence is not in the Markdown
+at all — a capital read as another capital, a stroke slip that leaves a
+plausible word standing:
+
+```
+Pconomically                    -> Economically            (E read as P)
+The thii d (Qunghi at) pei lod  -> The third (Qunghrat) period
+168 (m F-nglish)                -> 168 (in English)
+albumf§sonic net                -> album@sonic.net
+35. *IE* / 36. /E / 37. *K.*    -> Æ
+```
+
+What is informative is a disagreement where *our* side carries the mark of
+damage — a bare diff is not, since ONS_171 yields 3,211 token disagreements
+and two engines reading a page of Russian bibliography disagree constantly.
+Five tiers say so:
+
+| tier | our side | ONS_171 |
+|---|---|---|
+| `ODD` | holds a character no English word has, a digit theirs lacks, or lacks the `Æ` theirs has | 29 |
+| `SPELL` | holds a cspell unknown where every word of theirs is known | 8 |
+| `SHAPE` | differs from theirs by one substitution out of the glyph-confusion table | 27 |
+| `GLUE` | agrees on the words and not on the separator between them | 13 |
+| `CAPS` | is not in capitals where theirs is | 0 |
+
+The sizes live in the `words` row of `docs/screens.tsv` with the date they
+were taken; the ONS_171 column above is what is *left* on a file that has been
+worked, out of the 573 it first reported. The row needs a `<stem>.ou.md` and
+the screen exits **2** without one, so a `0` is a measurement and a missing
+row is not a zero (#300); `survey.py show --unmeasured` lists them.
+
+One caution governs every finding the screen reports, so it is here rather
+than in the reference below: **a `SHAPE` finding on a token under four
+characters has had no direction test** — cspell has a four-character floor and
+never looked at `onh`, `Tl`, `bv` or `ot`, so nothing vetoes the case where
+*theirs* is the damaged side (ONS_171 offers `Prr` for our `Pir` five times,
+and ours is right each time).
+
+Why a bare diff is not the screen, what each tier is keyed on, the two
+`glyph-ok` fixes that changed which findings are retired, and the two cautions
+about trusting a corroborated reading:
+[`references/second-encoding.md`](references/second-encoding.md).
 
 ## Known real-word OCR confusions
 

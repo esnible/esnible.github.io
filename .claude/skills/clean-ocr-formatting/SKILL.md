@@ -228,16 +228,11 @@ a finding calls for it.
    guard is a neighbourhood rather than an equality are in
    [`references/lost-boundaries.md`](references/lost-boundaries.md).
 
-   `scan` prints `no second encoding` and exits **2** where there is no
-   second file, so it costs nothing in a corpus sweep and nothing mistakes
-   the silence for a clean file. 2 is the repo's code for "could not reach my
-   inputs": 0 is a clean file and 1 is a file with findings, both of them
-   measurements, and this screen has measured nothing at all without a second
-   encoding. It used to exit 0, so `survey.py` recorded `boundaries 0` for
-   every file that had no second encoding and the `0` had to be read twice
-   (#300). Now there is no row for those files; `survey.py show --unmeasured`
-   lists them. Where there *is* one, `scan` takes seconds rather than minutes
-   even on the largest file here, and needs no PDF and no render.
+   `scan` prints `no second encoding` and exits **2** where there is none, so a
+   `0` in the `boundaries` row is a measurement and a missing row is not a zero
+   (#300); `survey.py show --unmeasured` lists them. Where there *is* a second
+   encoding, `scan` takes seconds rather than minutes even on the largest file
+   here, and needs no PDF and no render.
 
    | Tier | What it means | What to do |
    |:--- |:--- |:--- |

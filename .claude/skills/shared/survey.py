@@ -192,6 +192,39 @@ SCREENS = {
         "rows": ["fix-ocr/scripts/detect_word_disagreements.py",
                  "rows", "@stem"],
     },
+    # The other way to read a spelling checker's unknown list, and the one
+    # that needs no oracle beyond the corpus itself. Every other word row here
+    # looks a token *up*; this one scores the token's rarest letter cluster
+    # against a profile of the vocabulary the word lists already vouch for, so
+    # it can speak for the tokens nobody has dictionaried -- a scholar's name,
+    # a place name, a romanised title -- which is most of what an unknown list
+    # holds. Markdown-only, no second encoding, a tenth of a second a file,
+    # and it never exits 2 for want of an oracle: every file in the corpus has
+    # a row.
+    #
+    # The row is the `ZERO` tiers alone -- a cluster the accepted vocabulary
+    # never produces. `RARE` is several times the size and its threshold is a
+    # judgement call, so it stays behind `--rare` with no row: a number in this
+    # table whose threshold is unsettled invites a re-measurement that moves
+    # it for no reason anybody can act on.
+    #
+    # Two things to know about the `blind` column on this row. Its denominator
+    # is the **file's unknown occurrences**, not its tokens, because the
+    # unknown list is what this screen screens; counting every token would
+    # park a constant forty-odd per cent there (the short function words no
+    # spellchecker looked at either). And `triage`'s loud blind flag reads the
+    # `words` row only, which is deliberate while the two denominators differ.
+    #
+    # What `READS` cannot declare for this screen: its profile is built from
+    # the whole corpus, so a repair in *another* file moves this count a
+    # little. Declaring `jons` as an input would mark every row here stale on
+    # every edit anywhere, which is a signal nobody can act on. The answer is
+    # that curing the staleness is cheap -- the whole corpus re-measures in
+    # well under a minute -- and that the screen refreshes its own profile
+    # when the corpus or the word lists move.
+    "clusters": {
+        "rows": ["fix-ocr/scripts/detect_rare_clusters.py", "rows", "@stem"],
+    },
     # Two more Markdown-only screens -- `sections` above is the third. They
     # need no render, so they cost milliseconds against the minutes the
     # rasterising five spend -- but they are measured here all the same,
@@ -402,6 +435,7 @@ CSPELL = ("cspell.config.yaml", "dictionaries")
 # leaves out `PUNCT`, which is the one label of `glyphs` that asks cspell.
 READS = {
     "glyphs":   CSPELL + ("docs/exceptions.tsv",),
+    "clusters": CSPELL + ("docs/exceptions.tsv",),
     "words":    CSPELL + ("docs/exceptions.tsv",),
     "variants": ("docs/exceptions.tsv",),
     "headings": ("docs/exceptions.tsv",),
@@ -530,9 +564,18 @@ EXCEPTED_RE = re.compile(r"^#\s*excepted\s+(\d+)\b")
 # much of the file the screen's oracle was never in a position to speak for.
 # `excepted` above distinguishes a count that fell from a count that was
 # settled; this distinguishes a `0` that means clean from a `0` that means
-# nobody could look. Only `words` reports it so far, and a screen that says
+# nobody could look. `words` and `clusters` report it; a screen that says
 # nothing leaves the column empty rather than writing 0 -- the whole point is
 # that an unasked question and a measured zero are different things. #362.
+#
+# **The denominator is the screen's own subject, not always the file's
+# tokens.** `words` measures over our tokens, because a second encoding is in
+# a position to speak for every one of them. `clusters` measures over the
+# file's spellchecker unknowns, because the unknown list is the whole of what
+# it screens -- over tokens it would report a constant forty-odd per cent
+# everywhere, which distinguishes nothing. So the column compares within a
+# screen's rows and not across two screens', and `triage`'s loud flag below
+# reads the `words` row alone.
 BLIND_RE = re.compile(r"^#\s*blind\s+(\d+)\s+of\s+(\d+)\b")
 # The share at which `triage` says so beside a ranked file. Set from the
 # measured spread rather than picked: dropping it to 5% roughly triples the
@@ -647,12 +690,47 @@ def load():
     return table
 
 
-def blind_share(row):
-    """`(blind, tokens, share)` for a row that reports coverage, else None.
+# What a `blind` share is measured over, and what being blind there means.
+# One column, two screens, two populations: `words` compares our tokens
+# against a second encoding of the same scan, `clusters` scores a
+# spellchecker's unknown list (#363). The remedies differ too -- a blind
+# `words` token wants a page read, a blind `clusters` token is another
+# screen's finding -- so the sentence is per screen rather than one for all.
+# A screen not named here gets the generic pair, which claims nothing it
+# cannot support.
+BLIND_SAID = {
+    "words": (
+        "the second encoding had a counterpart for all {total} tokens, so "
+        "that count is about the whole file",
+        "{n} of {total} tokens ({share}) had no counterpart in the second "
+        "encoding -- unscreened rather than clean, and no marker settles "
+        "them; only a page read or a better encoding can"),
+    "clusters": (
+        "every one of this file's {total} spellchecker unknowns was scored, "
+        "so that count is about the whole unknown list",
+        "{n} of this file's {total} spellchecker unknowns ({share}) were not "
+        "scored -- a digit or an odd mark inside the token, which is "
+        "detect_confused_glyphs.py's finding, or a web address, which no "
+        "reading recovers"),
+}
+BLIND_GENERIC = (
+    "all {total} of what this screen reads were screened",
+    "{n} of {total} ({share}) were never screened -- unscreened is not clean, "
+    "and the screen's own scan footer says what would reach them")
 
-    None is the answer for every screen but `words`, and for a `words` row
-    measured before the column existed. It is not 0.0: a screen that never
-    said how much of the file it could see has not told you it saw all of it.
+
+def blind_share(row):
+    """`(blind, screened-over, share)` for a row that reports coverage, else None.
+
+    None is the answer for every screen but `words` and `clusters`, and for a
+    row of either measured before the column existed. It is not 0.0: a screen
+    that never said how much of the file it could see has not told you it saw
+    all of it.
+
+    The second element is the population *that screen* measured over --
+    `words` our tokens, `clusters` the file's spellchecker unknowns -- so the
+    share compares within a screen's rows and not across two screens'.
+    `BLIND_SAID` carries the wording each needs.
     """
     raw = (row.get("blind") or "").strip()
     if "/" not in raw:
@@ -837,7 +915,7 @@ def cmd_run(args):
 ORDER = ["boundaries", "tables", "lists", "headings", "sections", "figures",
          "eaten", "legends", "unmasked", "inline", "greek", "script",
          "marker-pages", "marker-mismatch", "quotes", "glyphs", "variants",
-         "markers", "words", "punctuation"]
+         "clusters", "markers", "words", "punctuation"]
 PHASE = {
     # First of all, where it can run: it says a heading, a list item or a
     # byline is sitting inside a paragraph, and the three structure screens
@@ -884,6 +962,10 @@ PHASE = {
     # Like `marker-mismatch`, a standing backlog rather than a worklist: one
     # name spelled two ways across the corpus, which never reaches zero.
     "variants":    "content -- standing backlog, not a worklist",
+    # After the glyph rows, whose repairs take tokens off the unknown list
+    # this one ranks, and before `words`, because it costs nothing and needs
+    # no second encoding: a file with no `.ou.md` still gets this much.
+    "clusters":    "content -- letters, after the glyph rows; no render",
     "markers":     "content (after transcribe-foreign-script)",
     "words":       "content -- needs a second encoding (no row: not asked)",
     "punctuation": "content -- run last, --apply is run-once",
@@ -1072,15 +1154,9 @@ def cmd_show(args):
             if got is None:
                 continue
             n, total, share = got
-            if n == 0:
-                print(f"-- {r['screen']}: the second encoding had a "
-                      f"counterpart for all {total} tokens, so that count is "
-                      f"about the whole file")
-            else:
-                print(f"-- {r['screen']}: {n} of {total} tokens ({share:.1%}) "
-                      f"had no counterpart in the second encoding -- "
-                      f"unscreened rather than clean, and no marker settles "
-                      f"them; only a page read or a better encoding can")
+            said = BLIND_SAID.get(r["screen"], BLIND_GENERIC)[0 if n == 0 else 1]
+            print(f"-- {r['screen']}: "
+                  + said.format(n=n, total=total, share=f"{share:.1%}"))
     # The question a later pass could not ask: what was already settled here,
     # and on what grounds. Printed in full, because the point of recording a
     # verdict is that the next person can weigh it instead of re-reaching it.

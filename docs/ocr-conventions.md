@@ -268,11 +268,22 @@ Write it in the file where the verdict is about **one site**:
 
 | marker | screen it answers |
 |---|---|
-| `glyph-ok`, `source-typo` | `detect_marker_noise.py`, `detect_confused_glyphs.py`, `detect_word_disagreements.py` |
+| `glyph-ok`, `source-typo` | `detect_marker_noise.py`, `detect_confused_glyphs.py`, `detect_word_disagreements.py`, `detect_rare_clusters.py` |
 | `boundary-ok before\|after` | `detect_lost_boundaries.py` |
-| `script-ok`, `script-guess`, `script-deferred` | `detect_script_garble.py`, and `detect_figures.py` and `detect_headings.py` read them too |
+| `script-ok`, `script-guess`, `script-deferred` | `detect_script_garble.py`, and `detect_figures.py`, `detect_headings.py` and `detect_rare_clusters.py` read them too |
 | `script-removed page=N rect=…` | `detect_script_garble.py` counts it `REMOVED`; `detect_figures.py` and `detect_eaten_damage.py` read it |
 | `head-ok` | `detect_headings.py`, `detect_section_heads.py` |
+
+`detect_rare_clusters.py` reads two of those rows and is the one screen here
+with a *fourth* way to retire a finding, which is worth knowing because it is
+the commonest one: its findings are spellchecker unknowns, so **a legitimate
+rare word retires by being added to a dictionary**, with no marker at all —
+the token stops being unknown and is never scored again. Reach for `glyph-ok`
+or `source-typo` there only where the page really prints what the file holds,
+and for the `script-*` family only on its all-capitals tier, where the finding
+is a legend rather than a word. The dictionary route has its own cost and its
+own screen: an entry admitted to cover garble masks that garble corpus-wide
+(#305, `clean-dictionary`).
 
 `head-ok` is the newest and splits by whether it carries a page:
 

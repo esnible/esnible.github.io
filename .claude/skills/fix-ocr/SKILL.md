@@ -493,10 +493,19 @@ never looked at `onh`, `Tl`, `bv` or `ot`, so nothing vetoes the case where
 *theirs* is the damaged side (ONS_171 offers `Prr` for our `Pir` five times,
 and ours is right each time).
 
+A second caution governs the count rather than any one finding, so it is also
+here: **the count is only about the part of the file the second encoding could
+speak for.** `scan`'s footer says how much that was, and `screens.tsv`'s
+`blind` column keeps it as `unscreened/total` tokens. Where their encoding has
+no counterpart for a region of ours, every tier reports nothing — which is what
+they also report for a region both encodings agree on (#362). So a low count
+beside a high blind share is a clean *sample*, not a clean file, and nothing in
+the blind part is settleable by a marker: there is no finding to settle.
+
 Why a bare diff is not the screen, what each tier is keyed on, the two
-`glyph-ok` fixes that changed which findings are retired, and the two cautions
-about trusting a corroborated reading:
-[`references/second-encoding.md`](references/second-encoding.md).
+`glyph-ok` fixes that changed which findings are retired, the two cautions
+about trusting a corroborated reading, and what a blind share means for a
+pass: [`references/second-encoding.md`](references/second-encoding.md).
 
 ## Known real-word OCR confusions
 

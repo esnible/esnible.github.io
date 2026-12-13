@@ -89,3 +89,43 @@ The third caution — that a `SHAPE` finding on a token under four
 characters has had no direction test — is in [`../SKILL.md`](../SKILL.md),
 because it governs every finding the screen reports rather than only the
 ones that bring you here.
+
+## The count is about the part the oracle could see
+
+Read the footer's second line before reading the tiers:
+
+```
+<STEM>: N of M of our tokens (P%) unscreened -- A where their encoding has no
+counterpart, B in a region too wide to refine. Unscreened is not clean.
+```
+
+Where their encoding has no counterpart for a region of ours, every tier above
+reports nothing — and nothing is what they report for a region both encodings
+agree on. The two were indistinguishable until #362, so a `words` count read
+as "this many findings, and the rest of the file is screened".
+
+The motivating case is a bibliography footnote whose four garbled tokens are
+unknown to cspell and in no project dictionary, so dictionary masking is not
+the explanation: the second encoding had dropped that page's footnote
+apparatus wholesale, leaving hundreds of our tokens against one of theirs. The
+screen's width limit then correctly declined to read a region that wide,
+because *a reading taken off one of those is a guess about a region, not a
+word*. Declining was right. Declining silently was not.
+
+What follows for a pass:
+
+* A high blind share **raises** a file's claim on a page read rather than
+  lowering it, and it is the one part of a `words` row that a better oracle
+  rather than a reader could fix. Rebuilding the encoding is an option before
+  reading the pages — see the note on rebuilding in `triage-corpus`.
+* **Nothing here is settleable by marker.** `glyph-ok` and an
+  `exceptions.tsv` row record a verdict on a finding; a blind region produced
+  no finding. Writing a marker against one would be excusing text nobody has
+  read.
+* The figure is a lower bound. Our token compared against their one surviving
+  unrelated word and rejected on shape is not counted, though it was no better
+  served than one with no counterpart at all.
+
+Not covered by this, and a different problem with a different remedy: a
+passage their encoding put *somewhere else*, which is a document-level
+alignment failure no tier can reach. The script's "honest limits" has it.

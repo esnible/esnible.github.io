@@ -258,3 +258,16 @@ permanent ones (`boundaries`/`words`/`script` where the file has no
 `<stem>.ou.md`) from the backlog. The generalisation of the two patterns
 above: ask not only whether the damage eats what a screen keys on, but
 **whether the screen can tell you it never looked.**
+
+And the same question again one level in, which #362 is: a row that exists
+still cannot say which *parts* of the file its oracle could reach. The `words`
+screen reports nothing where the second encoding has no counterpart for a
+region of ours, and nothing is also what it reports where both encodings
+agree. So the screen now measures its own blind spot and `screens.tsv` carries
+it in a `blind` column beside `rows`, as `unscreened/total` tokens, with an
+empty column meaning the row predates the measurement rather than meaning
+zero. Those tokens are not a worklist and no marker settles them — there is no
+finding to settle — but a file whose count covers a fraction of its text is a
+file whose pages are worth opening, which is the opposite of what a low count
+used to say. `survey.py show --file <STEM>` prints it; `docs/running-a-pass.md`
+has the habits that follow.

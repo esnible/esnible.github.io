@@ -220,8 +220,10 @@ with findings, so neither could ever have carried this.
 
 Read the gaps with `survey.py show --unmeasured`, or per file at the foot of
 `survey.py show --file <STEM>`. It separates the permanent gaps -- `boundaries`,
-`words` and `script` on a file with no `<stem>.ou.md`, which is most of the
-corpus -- from the backlog.
+`words` and `script` on a file with no `<stem>.ou.md` -- from the backlog. That
+split used to put most of the corpus on the permanent side and no longer does:
+nearly every file has a second encoding now, so read the command rather than
+this sentence.
 
 **This is why a pass sets `ONS_ARCHIVE_DIR` before it measures anything.**
 Issue #300 is what the alternative looked like: the four rendering screens
@@ -231,6 +233,43 @@ that day's date. Nearly every file in the corpus read clean on `headings`,
 `tables`, `figures` and `lists` at once. ONS_183's four fresh zeroes were
 standing in for 44, 18, 17 and 8 -- and a current date is the one thing that stops anybody
 re-measuring. A stale row at least invites the trip.
+
+### And a count is only about the part the oracle could see
+
+The same distinction one level down, issue #362: the three states above are
+about whether a *row* exists, and they say nothing about whether the row's
+screen could see the whole file. Where a second encoding has no counterpart
+for a region of ours, every tier of the `words` screen reports nothing there
+-- and nothing is also what it reports for a region both encodings agree on.
+A `words` count therefore read as "this many findings, and the rest of the
+file is screened", when on the worst files a large share of the text had never
+been compared against anything. The share is per file and the spread is wide,
+so read the column rather than assuming a corpus average applies.
+
+So the screen now reports its own blind spot, and `screens.tsv` carries it in
+a `blind` column beside `rows`, written `unscreened/total` in our tokens:
+
+```sh
+survey.py show --file <STEM>      # the `-- words:` line at the foot
+```
+
+Three habits follow from it:
+
+* **A low `words` count on a file with a high blind share is not a clean
+  file.** It is a clean sample of unknown size. Say which when reporting one.
+* **No marker settles a blind token**, because there is no finding to settle.
+  `glyph-ok` and an `exceptions.tsv` row both record a verdict on something a
+  screen reported; this is a region nothing reported. Only a page read or a
+  better encoding reaches it.
+* **An empty `blind` column is not a zero**, for exactly the reason the
+  section above gives: the row predates the measurement. Zero unscreened
+  tokens is the strongest claim the screen makes and no row makes it by
+  default.
+
+The share is a lower bound by construction -- it counts our tokens whose want
+of a counterpart follows from the pairing arithmetic, and not the ones that
+were compared against the wrong token and rejected. `disagreements()` in
+`detect_word_disagreements.py` is where that is reasoned out.
 
 ### A screen's stdout is rows, and nothing else
 

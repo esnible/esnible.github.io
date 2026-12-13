@@ -165,9 +165,12 @@ for `crop_sheets.py`: its third field is a line in the Markdown, not a page of
 the scan. This screen never opens the PDF. Find the page from the nearest
 `<!-- page-start -->` above the reported line.
 
-`scan` exits non-zero when there is something to look at, and exits 0 with
-`no second encoding` when there is nothing to compare against, so it is safe
-in a pass over the whole corpus. Second encodings are looked for at
+`scan` exits non-zero when there is something to look at, and **2** with
+`no second encoding` when there is nothing to compare against -- not 0, which
+is a measurement meaning clean (#300). Both modes also report how much of the
+file the second encoding was in a position to speak for at all: `scan` says it
+in prose under the tier summary, `rows` as a `# blind N of M` line that
+`survey.py` reads into the `blind` column (#362). Second encodings are looked for at
 `$ONS_SECOND_DIR/<stem>/<stem>.ou.md`, with `ONS_SECOND_DIR` defaulting to
 `~/personal/ocr-junk`.
 
@@ -199,6 +202,7 @@ it and never subtracted. See `shared/exceptions.py`.
 
 import argparse
 import bisect
+import collections
 import difflib
 import os
 import pathlib
@@ -258,6 +262,14 @@ MAX_RUN = 6
 # two encodings order the entries differently come out as a delete and an
 # insert either side of one surviving `pp.`, and the garble is in between.
 MAX_PAIRS, EQ_BRIDGE = 20000, 2
+
+# What `disagreements()` reports about itself: how much of our file the oracle
+# was in a position to speak for at all. `blind` is our tokens that left the
+# alignment without any tier having been offered them -- `gone` where their
+# side of a region is too small to have held a counterpart, `wide` where
+# `refine()` declined the region whole. Both are counted in our tokens, and
+# `gone` is a lower bound by construction: see `disagreements()`.
+Coverage = collections.namedtuple("Coverage", "tokens blind gone wide")
 
 
 # The shapes one glyph is read as when its ink survives and its letterhood does
@@ -586,7 +598,44 @@ def glue_pairs(ours, theirs, ta, tb, sm):
 
 
 def disagreements(ours, theirs):
-    """(line, our span, their span, our words, their words) for each opcode."""
+    """`(rows, Coverage)`: a row per opcode, and what was never looked at.
+
+    A row is `(line, our span, their span, our words, their words, kind)`.
+
+    `Coverage` is the screen's own blind spot, and it exists because nothing
+    else in the repo could tell it from a clean file. Where their encoding has
+    no counterpart for a region of ours, every tier below reports nothing --
+    and nothing is also what they report for a region both encodings agree on.
+    The two were indistinguishable in the footer, in `docs/screens.tsv` and to
+    `triage-corpus`, so a `words` count read as "this many findings, and the
+    rest of the file is screened". #362.
+
+    Two structural reasons our tokens leave here without a tier having been
+    offered them, and both are counted:
+
+    * `gone` -- their side of the region is too small to supply a counterpart
+      for each of ours. `refine()` pairs greedily and never reuses a token on
+      either side, and its widest shape is two of ours to one of theirs, so
+      `m` of their tokens can account for at most `2 * m` of ours; every one
+      beyond that provably had nothing to be compared against. Their encoding
+      dropped the passage: ONS_202 lines 295-302 are 317 of our tokens
+      against one of theirs, which is its page 7 footnote apparatus present
+      in ours and absent from theirs.
+    * `wide` -- the region is wider than `refine()` will consider at all
+      (`n * m > MAX_PAIRS`), so it declines the whole of it and every one of
+      our tokens in it is unexamined. That restraint is right -- "a reading
+      taken off one of those is a guess about a region, not a word" -- and it
+      is still a region nobody looked at.
+
+    `gone` is therefore a **lower bound** and is meant to be: it counts only
+    the tokens whose want of a counterpart follows from the pairing
+    arithmetic. Our token that was compared against their one surviving
+    `year` and rejected is not counted, though it was no better served.
+
+    What is deliberately not counted as blind: a token in an `equal` run, and
+    a token `refine()` had a counterpart for and the shape test rejected.
+    Those are verdicts, and a verdict is what this screen is for.
+    """
     ta, tb = tokenise(ours), tokenise(theirs)
     ka = [fold(w) for w, _, _ in ta]
     kb = [fold(w) for w, _, _ in tb]
@@ -596,6 +645,18 @@ def disagreements(ours, theirs):
     sm = difflib.SequenceMatcher(None, ka, kb, autojunk=False)
     starts = line_index(ours)
     runs, region = [], None
+    blind = collections.Counter()
+
+    def close(bounds):
+        """Refine a region, and record the tokens refinement cannot reach."""
+        i1, i2, j1, j2 = bounds
+        n, m = i2 - i1, j2 - j1
+        if n * m > MAX_PAIRS:
+            blind["wide"] += n
+        else:
+            blind["gone"] += max(0, n - 2 * m)
+        runs.extend(r + (None,) for r in refine(ta, tb, ka, kb, i1, i2, j1, j2))
+
     for tag, i1, i2, j1, j2 in sm.get_opcodes():
         if tag == "equal":
             # A short agreement does not end a divergent region. Two
@@ -604,7 +665,7 @@ def disagreements(ours, theirs):
             if region is not None and i2 - i1 <= EQ_BRIDGE:
                 continue
             if region is not None:
-                runs.extend(r + (None,) for r in refine(ta, tb, ka, kb, *region))
+                close(region)
             region = None
             continue
         # A `replace` narrow enough to use whole is the case every tier was
@@ -621,7 +682,7 @@ def disagreements(ours, theirs):
             # between the two along with it.
             region[1], region[3] = max(region[1], i2), max(region[3], j2)
     if region is not None:
-        runs.extend(r + (None,) for r in refine(ta, tb, ka, kb, *region))
+        close(region)
 
     runs.extend(glue_pairs(ours, theirs, ta, tb, sm))
 
@@ -640,7 +701,8 @@ def disagreements(ours, theirs):
         out.append((bisect.bisect_right(starts, pos), mine, yours,
                     [w for w, _, _ in ta[i1:i2]], [w for w, _, _ in tb[j1:j2]],
                     kind))
-    return out
+    return out, Coverage(len(ta), blind["gone"] + blind["wide"],
+                         blind["gone"], blind["wide"])
 
 
 def classify(mine, yours, their_words, unknown, our_words):
@@ -710,8 +772,9 @@ def classify(mine, yours, their_words, unknown, our_words):
 
 
 def scan(stem, second, show_all=False):
+    """`(findings, Coverage)` -- the findings, and how much was screenable."""
     ours_raw = (MD_DIR / f"{stem}.md").read_text(encoding="utf-8").split("\n")
-    rows = disagreements(load(MD_DIR / f"{stem}.md"), load(second))
+    rows, coverage = disagreements(load(MD_DIR / f"{stem}.md"), load(second))
 
     # One cspell call for the file's whole vocabulary of disagreement.
     vocab = {w for _, _, _, ow, tw, _ in rows for w in ow + tw}
@@ -757,8 +820,9 @@ def scan(stem, second, show_all=False):
     for tier, _, mine, yours in found:
         if tier == "SHAPE":
             readings.setdefault(wordkey(mine), set()).add(wordkey(yours))
-    return [f for f in found
-            if f[0] != "SHAPE" or len(readings[wordkey(f[2])]) == 1]
+    return ([f for f in found
+             if f[0] != "SHAPE" or len(readings[wordkey(f[2])]) == 1],
+            coverage)
 
 
 def main():
@@ -794,7 +858,7 @@ def main():
               file=sys.stderr if args.cmd == "rows" else sys.stdout)
         return 2
 
-    found = scan(stem, second, args.all)
+    found, coverage = scan(stem, second, args.all)
     # A class already settled in `docs/exceptions.tsv` is reported, not
     # re-asked: the row's whole purpose is to stop the next pass re-rendering
     # a page to re-reach the same verdict. Nothing is subtracted from the
@@ -819,6 +883,12 @@ def main():
         # worklist stays valid and the count still has its exceptions on the
         # record rather than silently missing from it.
         print(f"# excepted {len(excepted)} {stem}")
+    if args.cmd == "rows":
+        # Unconditional, and on stdout as a `#` line for the same reason: the
+        # blind share is what tells a `0` in the `words` row from a file this
+        # oracle never saw, so a run that omitted it would be the gap all over
+        # again -- a number read as a measurement that nobody made. #362.
+        print(f"# blind {coverage.blind} of {coverage.tokens} {stem}")
     if stale and exceptions_tsv is not None:
         exceptions_tsv.report_stale(stale)
     if args.cmd == "scan":
@@ -826,6 +896,14 @@ def main():
         print(f"\n{stem}: {summary}"
               + (exceptions_tsv.summary(excepted) if exceptions_tsv else "")
               + f"   (second encoding: {second})")
+        # Said whichever way the count went, and said in the same breath as
+        # the count, because it is the count's own qualification: `clean`
+        # above means clean *of the part the oracle could see*.
+        share = 100.0 * coverage.blind / coverage.tokens if coverage.tokens else 0.0
+        print(f"{stem}: {coverage.blind} of {coverage.tokens} of our tokens "
+              f"({share:.1f}%) unscreened -- {coverage.gone} where their "
+              f"encoding has no counterpart, {coverage.wide} in a region too "
+              f"wide to refine. Unscreened is not clean.")
     return 1 if found or stale else 0
 
 

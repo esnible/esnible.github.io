@@ -91,19 +91,40 @@ def main():
     # The floor is the spellchecker's own, so it is a constant and not a guess.
     ck("the floor is four", C.MIN_LEN, 4)
 
+    print("\nthe word a token's letters make")
+    # A possessive is ordinary English, not a mark, and a name is quoted in the
+    # possessive as often as not: leaving the `'s` on made a garbled name's
+    # possessive unscorable in the same file where the bare name was a finding.
+    ck("a possessive comes off", C.bare("Pndmore's"), "Pndmore")
+    ck("a curly possessive too", C.bare("Pndmore\u2019s"), "Pndmore")
+    ck("edge quotes come off", C.bare("'Farshi'"), "Farshi")
+    # What stays excluded is the apostrophe this corpus needs inside a word,
+    # which no letter confusion explains.
+    ck("an inside apostrophe stays", C.bare("al-Mada'in"), "al-Mada'in")
+    ck("a possessive is scorable", C.scorable("Pndmore's"), True)
+    ck("an inside apostrophe is not", C.scorable("Mada'in"), False)
+    # Both sides of the comparison are bared, or the profile and the token
+    # being scored are not asking about the same shape.
+    ck("scored as the bare word", C.trigrams("Pndmore's"),
+       C.trigrams("Pndmore"))
+    ck("and the tier reads the bare word's case",
+       C.tier_of("Pndmore's", 0, 2), "ZERO-NAME")
+
     print("\nthe tiers: count first, then capitalisation")
     ck("zero, lowercase", C.tier_of("daikncss", 0, 20), "ZERO-WORD")
     ck("zero, capitalised", C.tier_of("Rcjoim", 0, 20), "ZERO-NAME")
     ck("zero, capitals throughout", C.tier_of("BAZXIAEQS", 0, 20),
        "ZERO-LEGEND")
-    ck("rare at the threshold", C.tier_of("Coim", 20, 20), "RARE-NAME")
-    ck("ordinary above it", C.tier_of("Jangaon", 21, 20), None)
+    ck("rare at the threshold", C.tier_of("Coim", 2, 2), "RARE-NAME")
+    ck("ordinary above it", C.tier_of("Jangaon", 3, 2), None)
     # An accented capital is still a capital: folding happens before the case
     # test, or a name with a diacritic lands in the lowercase tier.
     ck("accented initial is capitalised", C.tier_of("Êmawand", 0, 20),
        "ZERO-NAME")
 
     print("\nthe markers a line carries")
+    ck("a marker settles the possessive too", "Pndmore" in C.settled(
+        "x <!-- glyph-ok Pndmore's reason=printed thus -->"), True)
     ck("a word the page prints", "inscnption" in C.settled(
         "x <!-- glyph-ok inscnption reason=printed thus -->"), True)
     ck("a source typo counts too", "represnted" in C.settled(
@@ -171,6 +192,35 @@ def main():
     prof = {t: 1 for t in C.trigrams("Nemawand")}
     kept = fake_scan(body, prof, {"nemawanx"})[0]
     ck("excluded: the lone witness does not defend", len(kept), 1)
+
+    print("\nthe null RARE's ceiling is read off")
+    # A profile where one accepted token is the only witness of its clusters.
+    # Scored against the whole profile it can never be rare, which is the
+    # error `populations()` exists to avoid -- a null built that way reports
+    # that legitimate words are never rare at all.
+    prof = collections.Counter()
+    for t in C.trigrams("Peddabunkur"):
+        prof[t] += 1
+    ck("its own witness is removed",
+       C.rarest(prof, "Peddabunkur", 1)[0], 0)
+    ck("and left in, it looks ordinary",
+       C.rarest(prof, "Peddabunkur", 0)[0], 1)
+    # The aggregation the null depends on: a word occurring once in each of
+    # many files is not a hapax, and counting it per file puts the commonest
+    # vocabulary into a null meant to hold the rarest.
+    cached = {"A": (collections.Counter({"Peddabunkur": 1, "Jangaon": 1}),
+                    collections.Counter()),
+              "B": (collections.Counter({"Peddabunkur": 1}),
+                    collections.Counter({"Rcjoim": 1}))}
+    null, rejected = C.populations(prof, cached)
+    ck("the twice-seen type is not in the null",
+       sum(len(v) for v in null.values()), 1)
+    ck("the unknown is scored, not nulled",
+       [t for _, _, t in rejected], [1])
+    # A ceiling past the knee is the defect the derivation exists to prevent,
+    # so the shipped default has to be a small number: if it grows, the
+    # derivation has been bypassed.
+    ck("the shipped ceiling is near the knee", C.RARE_MAX <= 5, True)
 
     print("\nsurvey.py's side of the column")
     ck("a cluster row's share", survey.blind_share({"blind": "16/1353"}),

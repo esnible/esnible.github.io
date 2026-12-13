@@ -225,7 +225,7 @@ page you never pay for.
 | `detect_marker_noise.py scan <STEM>` | the characters pdfmd leaves standing where the scan printed something else — `^` for a superscript, `«`, `¬`, a `\>` for a letter | [`references/garble-traces.md`](references/garble-traces.md) |
 | `detect_dropped_punct.py scan <STEM>` | the files whose text layer dropped nearly every sentence-ending period, and the ones carrying an isolated handful | [`references/dropped-punctuation.md`](references/dropped-punctuation.md) |
 | `detect_confused_glyphs.py scan <STEM>` | the confusions that land *on a word* and so hide from cspell: a diacritic read as a capital (`MansQr`), a digit read as a letter (`K6ln`), a welded range (`AD 17191748`), a bracket for a letter (`t)pe`), punctuation standing in for a letter with the word it should be (`sei/ed` → `seized`) | [`references/confused-glyphs.md`](references/confused-glyphs.md) |
-| `detect_rare_clusters.py scan <STEM>` | the cspell unknowns whose rarest letter cluster the corpus's own accepted vocabulary never produces — `Rcjoim`, `daikncss`, `inscnption` — ranked out of an unknown list that is mostly undictionaried vocabulary. No render, no second encoding | — |
+| `detect_rare_clusters.py scan <STEM>` | the cspell unknowns whose rarest letter cluster the corpus's own accepted vocabulary never produces — `Rcjoim`, `daikncss`, `inscnption` — ranked out of an unknown list that is mostly undictionaried vocabulary. No render, no second encoding | [`references/rare-clusters.md`](references/rare-clusters.md) |
 | `detect_word_disagreements.py scan <STEM>` | the words a second OCR of the same PDF reads differently where ours is the damaged side — `Pconomically` for `Economically`, `thii d` for `third`, `/E` for `Æ`, and the shape confusions no word list has an opinion about: `m` for `in`, `ot` for `of`, `I he` for `The`, `38..E` for `38. Æ`. Needs a `<stem>.ou.md` | — |
 
 Only one of them settles anything from the Markdown by itself — a cluster
@@ -540,7 +540,7 @@ asked of every file.
 | `ZERO-WORD` | a cluster the accepted vocabulary never produces, lowercase-initial | the tier to work: a proper noun is capitalised, so a lowercase unknown has no "it's a name" defence, and most of these are this skill's own letter confusions (`cenmry`, `diflcrcnt`, `pcrsianiscd`). Some are real damage belonging elsewhere — a page of mojibake, a marker trace in a table cell — so read before routing |
 | `ZERO-NAME` | the same, capitalised | about half the precision — capitalisation is the cheapest discriminator in the set |
 | `ZERO-LEGEND` | the same, capitals throughout | usually not a word at all: a legend another script's letters were read into, or a page of mojibake. Route it to `transcribe-foreign-script` before reading it as English |
-| `RARE-*` | rarest cluster at or under `--rare-max` | off by default and unrowed: a real backlog, several times the size, on a threshold that is still a judgement call |
+| `RARE-*` | rarest cluster at or under `--rare-max` | off by default and unrowed. The ceiling is *derived*, not chosen — `detect_rare_clusters.py calibrate` reads it off the corpus's own vocabulary and prints the derivation; re-run it rather than trusting the default |
 
 Two classes of miss are worth knowing before you read the tier, because both
 are *supposed* to look like garble: a consonantal skeleton quoted off a legend
@@ -574,9 +574,13 @@ Two limits govern every finding, so they are here rather than in the script:
 footnote reads `Post Rcjoim Umanad Coim` it reports the `Rcjoim` and says
 nothing about the `Umanad` beside it, which only the page or a second encoding
 can convict — and **the finding is really the span**: one token is enough to
-send you to the line, and the line is what you read. The profile, the
-occurrence weighting, the exclusions, what the `blind` column's denominator is
-here, and the two open questions are in the script's own docstring.
+send you to the line, and the line is what you read.
+
+Why a lookup cannot rank its own output, what the profile is built from and
+what each of its four decisions costs, how `calibrate` derives `--rare-max`
+from an enrichment curve rather than a round number, where each of the three
+verdicts goes, and what the `blind` column's denominator means here:
+[`references/rare-clusters.md`](references/rare-clusters.md).
 
 ## Known real-word OCR confusions
 

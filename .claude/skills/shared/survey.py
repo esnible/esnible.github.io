@@ -76,13 +76,17 @@ TABLE = ROOT / "docs" / "screens.tsv"
 PDF_DIR = Path(os.environ.get(
     "ONS_ARCHIVE_DIR", "~/personal/src/ons-website/static/archive")).expanduser()
 # The second OCR of the same scan, which `boundaries`, `words` and `script`
-# are diffs against. 35 of 267 files have one, so for those three screens most
-# of the table's gaps are permanent rather than a backlog, and
-# `show --unmeasured` has to be able to say which.
+# are diffs against. This comment used to say 35 of 267 files had one and that
+# most of those three screens' gaps were therefore permanent rather than a
+# backlog. Both halves are now wrong: nearly every file has one, so a gap in
+# those rows is a backlog until proved otherwise. `show --unmeasured` is what
+# says which is which, and it reads the disk rather than this line. #362.
+#
+# Having one is not the same as its covering the file: see the `blind` column.
 SECOND_DIR = Path(os.environ.get(
     "ONS_SECOND_DIR", "~/personal/ocr-junk")).expanduser()
 NEEDS_SECOND = ("boundaries", "words", "script")
-FIELDS = ("file", "screen", "rows", "batch", "excepted", "measured")
+FIELDS = ("file", "screen", "rows", "batch", "excepted", "blind", "measured")
 
 # Which files are scanned paper and which are the publisher's own PDF. Kept
 # in a table for the same reason the screen counts are: measuring it opens
@@ -192,8 +196,8 @@ SCREENS = {
     #
     # Two rows, not one, and #300 is why. They are a single `rows` command
     # with two oracles behind it: INLINE reads our own Markdown and can be
-    # measured on every file, SCRIPT needs a second encoding and 35 of 267
-    # files have one. Counted together, a file with no `<stem>.ou.md` yielded
+    # measured on every file, SCRIPT needs a second encoding and not every
+    # file has one. Counted together, a file with no `<stem>.ou.md` yielded
     # a number that was right about INLINE and silent about SCRIPT -- the same
     # partial count dressed as a total that this whole issue is about, and the
     # reason exit 2 could not simply be bolted onto the joint command: 14
@@ -301,7 +305,10 @@ SCREENS = {
     # row reads the Markdown, or the scan's pixels, or a second OCR of the
     # same scan -- and a *deletion* is invisible from any one side alone: it
     # removes the Markdown trigger, it leaves the pixels alone, and the second
-    # encoding is only had for 35 files. This row is runs of the PDF's own
+    # encoding has gaps of its own exactly where a passage went missing (the
+    # `blind` column, #362 -- this comment used to say the encoding was "only
+    # had for 35 files", a count long since overtaken and not the reason the
+    # second encoding cannot answer this). This row is runs of the PDF's own
     # text layer that the Markdown's region for that page no longer holds
     # (#314).
     #
@@ -327,10 +334,27 @@ SCREENS = {
 # what the `excepted` column is for. A count that quietly dropped by 71 would
 # be indistinguishable from 71 repairs.
 EXCEPTED_RE = re.compile(r"^#\s*excepted\s+(\d+)\b")
+# The same channel carrying the other thing a count cannot say for itself: how
+# much of the file the screen's oracle was never in a position to speak for.
+# `excepted` above distinguishes a count that fell from a count that was
+# settled; this distinguishes a `0` that means clean from a `0` that means
+# nobody could look. Only `words` reports it so far, and a screen that says
+# nothing leaves the column empty rather than writing 0 -- the whole point is
+# that an unasked question and a measured zero are different things. #362.
+BLIND_RE = re.compile(r"^#\s*blind\s+(\d+)\s+of\s+(\d+)\b")
+# The share at which `triage` says so beside a ranked file. Set from the
+# measured spread rather than picked: dropping it to 5% roughly triples the
+# files named, and raising it to 15% cuts them to a handful, so 10% is where
+# the list stays short enough to read and long enough to be worth printing.
+# Re-derive it from the column rather than trusting this line -- the spread
+# moves whenever a second encoding is rebuilt.
+BLIND_LOUD = 0.10
 
 
 def run_screen(spec, stem):
-    """(lines, excepted, None), or (None, 0, why) when nothing was measured.
+    """(lines, excepted, None, blind), or (None, 0, why, None) when nothing was
+    measured. `blind` is `(unscreened, total)` from a screen that reports its
+    own coverage, and None from one that does not.
 
     The three exit codes a screen may hand back, and why the third one has to
     exist. `0` and `1` are both measurements: a screen exits 1 when it *has*
@@ -358,15 +382,15 @@ def run_screen(spec, stem):
         out = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True,
                              timeout=900)
     except subprocess.TimeoutExpired:
-        return None, 0, "timed out after 900s"
+        return None, 0, "timed out after 900s", None
     if out.returncode != 0 and out.returncode != 1:
         # Whatever the code, the run measured nothing, and the screen's own
         # last word on stderr is the only thing that says what it wanted.
         tail = [l for l in (out.stderr or "").splitlines() if l.strip()]
         why = tail[-1].strip().lstrip("# ") if tail else "no reason given"
         return None, 0, (why if out.returncode == 2
-                         else f"exit {out.returncode}: {why}")
-    lines, excepted = [], 0
+                         else f"exit {out.returncode}: {why}"), None
+    lines, excepted, blind = [], 0, None
     for l in out.stdout.splitlines():
         if not l.strip():
             continue
@@ -374,15 +398,18 @@ def run_screen(spec, stem):
             m = EXCEPTED_RE.match(l)
             if m:
                 excepted += int(m.group(1))
+            m = BLIND_RE.match(l)
+            if m:
+                blind = (int(m.group(1)), int(m.group(2)))
             continue
         lines.append(l)
-    return lines, excepted, None
+    return lines, excepted, None, blind
 
 
 def measure(stem, screens):
     for name in screens:
         spec = SCREENS[name]
-        rows, excepted, why = run_screen(spec["rows"], stem)
+        rows, excepted, why, blind = run_screen(spec["rows"], stem)
         if rows is None:
             # No row is written, and any row already there keeps its old count
             # and its old date. That is the point: a stale row invites a
@@ -392,10 +419,16 @@ def measure(stem, screens):
             continue
         batch = 0
         if "batch" in spec:
-            got, _, _ = run_screen(spec["batch"], stem)
+            got, _, _, _ = run_screen(spec["batch"], stem)
             batch = len(got) if got else 0
         yield {"file": stem, "screen": name, "rows": len(rows),
                "batch": batch, "excepted": excepted,
+               # Empty, not 0, from a screen that does not report coverage:
+               # see `BLIND_RE`. Written as `n/total` so the share is legible
+               # without a second lookup and the denominator travels with it --
+               # 40 blind tokens means one thing in a 2,000-token file and
+               # another in a 50,000-token one.
+               "blind": f"{blind[0]}/{blind[1]}" if blind else "",
                "measured": time.strftime("%Y-%m-%d")}
 
 
@@ -411,7 +444,29 @@ def load():
     for r in table.values():
         if not r.get("excepted"):
             r["excepted"] = "0"
+        # `blind` gets the opposite default, and deliberately. An empty
+        # `excepted` can read as 0 because a row with no exceptions and a row
+        # measured before the column existed both leave the worklist alone. An
+        # empty `blind` cannot: zero unscreened tokens is the strongest claim
+        # this screen makes, and no row may make it by default. Empty stays
+        # empty and means nobody asked. #362.
+        if not r.get("blind"):
+            r["blind"] = ""
     return table
+
+
+def blind_share(row):
+    """`(blind, tokens, share)` for a row that reports coverage, else None.
+
+    None is the answer for every screen but `words`, and for a `words` row
+    measured before the column existed. It is not 0.0: a screen that never
+    said how much of the file it could see has not told you it saw all of it.
+    """
+    raw = (row.get("blind") or "").strip()
+    if "/" not in raw:
+        return None
+    n, total = (int(x) for x in raw.split("/", 1))
+    return n, total, (n / total if total else 0.0)
 
 
 def save(table):
@@ -740,6 +795,31 @@ def cmd_show(args):
             if len(runnable) < len(gaps):
                 print(f"-- the rest need a second encoding and this file has "
                       f"none under {SECOND_DIR}")
+        # The gap *inside* a row, beside the gaps between rows above. A
+        # `words` count is read as "this many findings, and the rest of the
+        # file is screened"; on the worst files a large share of the text had
+        # no counterpart in the second encoding for any tier to consult, and
+        # the column beside `rows` is where that share lives now. #362.
+        #
+        # Read from the whole table and not from `rows` above, which holds
+        # only the rows with work. A file whose `words` row is 0 is dropped
+        # there -- and that is precisely the file this line exists for, the
+        # one reading "clean" on a count that covered part of the text.
+        for key in sorted(k for k in table if k[0] == f):
+            r = table[key]
+            got = blind_share(r)
+            if got is None:
+                continue
+            n, total, share = got
+            if n == 0:
+                print(f"-- {r['screen']}: the second encoding had a "
+                      f"counterpart for all {total} tokens, so that count is "
+                      f"about the whole file")
+            else:
+                print(f"-- {r['screen']}: {n} of {total} tokens ({share:.1%}) "
+                      f"had no counterpart in the second encoding -- "
+                      f"unscreened rather than clean, and no marker settles "
+                      f"them; only a page read or a better encoding can")
     # The question a later pass could not ask: what was already settled here,
     # and on what grounds. Printed in full, because the point of recording a
     # verdict is that the next person can weigh it instead of re-reaching it.
@@ -1324,6 +1404,24 @@ def cmd_triage(args):
               "ONS_ARCHIVE_DIR to use the scan.")
     print("-- then read the file: survey.py triage --file "
           + (ranked[0][1] if ranked else "<STEM>"))
+    # The one blind spot the table *can* now see, said about the files a
+    # reader is actually looking at. A `words` count covering a fraction of a
+    # file is not the same evidence as one covering all of it, and the
+    # ranking's own arithmetic -- findings per page -- cannot express that:
+    # the findings are real, the silence beside them is what is unmeasured.
+    # Reported, not weighted. Whether it should move a file's rank is the
+    # question #357 is asking of `dpi`, and the two want deciding together.
+    loud = []
+    for _score, f, _t, _p, _src, _screens in ranked[:args.top]:
+        got = blind_share(table.get((f, "words"), {}))
+        if got and got[2] >= BLIND_LOUD:
+            loud.append(f"{f} {got[2]:.0%}")
+    if loud:
+        print(f"-- the second encoding had no counterpart for this share of "
+              f"these files, so their\n"
+              f"-- `words` count is a sample rather than a reading of the "
+              f"whole text (#362):\n"
+              f"--   " + ", ".join(loud))
     print("-- a clean screen is weak evidence: the blind spots this table "
           "cannot see are listed\n"
           "-- in .claude/skills/triage-corpus/SKILL.md, \"What the table "

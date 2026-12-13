@@ -344,6 +344,16 @@ silently.** `screens.tsv` carries an `excepted` column beside `rows`, and
 `survey.py show --file <STEM>` prints each settled verdict with its reasoning,
 so a number that fell by 71 can be told from 71 repairs.
 
+There is one thing neither mechanism may be used for, and it is worth stating
+beside them: **a region no screen reported cannot be excused.** Both a marker
+and an `exceptions.tsv` row record a verdict on a finding, and a verdict is a
+claim that somebody read the page. Where the `words` screen's second encoding
+has no counterpart for a stretch of our text, it reports nothing there — see
+the `blind` column of `screens.tsv` (#362) — and that silence is not a finding
+to settle but a part of the file nobody has screened. Writing a marker against
+one would be excusing text no one has read, which is the single thing this
+whole apparatus exists to prevent.
+
 ## Figures
 
 When `pdfmd` emits no marker at all for a plate, the chosen form is a bare

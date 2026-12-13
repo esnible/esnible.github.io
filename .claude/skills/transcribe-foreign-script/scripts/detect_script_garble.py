@@ -1219,7 +1219,7 @@ def cmd_rows(args):
 
     `--only` exists because the two have different oracles and so different
     failure modes. INLINE reads our own Markdown and can be measured on any
-    file; SCRIPT needs a second encoding, and 35 of 267 files have one. Asked
+    file; SCRIPT needs a second encoding, and not every file has one. Asked
     together on a file with none, this command answers with the INLINE count
     alone and no way to say that half the question went unasked -- which is
     the shape of #300. Asked one at a time, `--only SCRIPT` can exit 2 ("could

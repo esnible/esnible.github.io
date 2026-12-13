@@ -355,10 +355,13 @@ Two measured consequences, both corrections:
   the rule by accident.
 
 **Those recovered heads are new findings on files whose `screens.tsv` row
-predates the change**, and the files were not edited, so `survey.py
-show --stale` will not flag them. The `headings` rows want a `survey.py run --refresh` -- **with
-`ONS_ARCHIVE_DIR` set**, or this screen reports that it could not reach the
-scan and the row is left exactly as it was (#300).
+predates the change**, and the files themselves were not edited. Since #365
+that is what `survey.py show --stale` flags: a screen's own source is one of
+the inputs a row is measured against, so an edit to this screen marks every
+`headings` row it outran, and `survey.py run --stale` re-measures those rows
+and nothing else. Run it **with `ONS_ARCHIVE_DIR` set**, or this screen
+reports that it could not reach the scan and the row is left exactly as it
+was (#300).
 
 ## When to open a reference
 

@@ -24,6 +24,9 @@ Two commands, and they are the whole tool:
 ```sh
 .claude/skills/shared/survey.py triage                 # corpus
 .claude/skills/shared/survey.py triage --scans         # scanned paper only
+.claude/skills/shared/survey.py triage --scans --dpi-max 150
+                                                       # low-resolution scans
+.claude/skills/shared/survey.py triage --dpi-min 200   # ... and the rest
 .claude/skills/shared/survey.py triage --file <STEM>   # one file
 ```
 
@@ -129,6 +132,63 @@ Three things to carry when reporting it:
 - **`batch` is not in the numerator** and is reported above the ranking
   instead, because a finding that needs no page has no value *per page read*.
 
+## Resolution is reported, not weighted
+
+`docs/pdf-sources.tsv` carries one measurement that is not about class: the
+scan's own `dpi`. It is the pixels the page was scanned at, and therefore the
+ceiling on every screen that reads pixels and on any second encoding of those
+pages -- nothing downstream can recover detail the scanner never took, and
+resampling does not invent it (`docs/pdf-sources.md`, "The scan's own
+resolution"). `triage` prints it beside every ranked file, names the files at
+or under `DPI_WEAK`, and says it in the per-file view. It does **not** enter
+the score.
+
+That was a decision (#357), and these are its reasons rather than its numbers
+-- re-derive those by joining `cut -f1,2,7 docs/pdf-sources.tsv` against
+`docs/screens.tsv` and comparing medians by band:
+
+- **Where a resolution factor would be safe it would change nothing.** The
+  low-resolution scans carry orders of magnitude more `words` and `glyphs`
+  findings than the rest, so nearly all of them already stand at the top of
+  the ranking on their counts alone. Multiplying a score that is already first
+  does not move it.
+- **Where it would act, it would act on the wrong files.** The low-resolution
+  scans that rank *low* are the ones that have already been taken through the
+  screens -- check any of them with `git log -- jons/<STEM>.md` before
+  believing this. A factor on findings-per-page would send the next page read
+  back to files that have already had one.
+- **There is no coefficient to weight with.** A weight claims how many
+  findings an eye adds per page on a poor scan beyond what the screens
+  reported, and neither table measures that. A factor chosen to look about
+  right is an invention wearing a number.
+- **It is not a fact about cost.** The score is findings retired per page
+  opened. Resolution does not change how many findings a page read retires; it
+  changes how much of the page's damage the screens were ever in a position to
+  report. That is the same kind of fact as the `blind` column (#362) -- a
+  statement about coverage, not about work -- and it is handled the same way.
+
+What resolution does change is how the counts should be *read*, and the two
+directions are opposite:
+
+- **A low-resolution file's counts are a floor and its silences are weak.** A
+  small `words` or `glyphs` count there is as consistent with damage no screen
+  could see as with a clean file, and only a page read tells them apart. Never
+  report such a file as clean on its rows.
+- **A high-resolution file's silence is worth something.** Where the pixels
+  support the screens, a row of zeroes is evidence -- still weak, but
+  evidence -- and that is the half where a pixel-reading screen is worth
+  building at all.
+
+`--dpi-min` and `--dpi-max` select the two halves, on the model of `--scans`
+and `--digital`: a band is a way of asking for one kind of work rather than
+for a different amount of it. A file measured at `0` dpi has no covering
+raster at all -- a file with no scan is not a bad scan -- so it falls in
+neither band, and `--digital` is the filter for those. The two axes compose
+and should be, because a band is a resolution and not a class: a born-digital
+issue carrying low-resolution plates sits in the low band while its text layer
+is still the authority over every word in it, so `--scans --dpi-max <N>` is
+the one that means "the scans where only an eye will settle anything".
+
 ## The free wins go first
 
 The `batch` column is a count of findings the screen itself can write, with no
@@ -174,6 +234,15 @@ row for them at all. The row is absent, not zero (#300), so the file is *less
 measured* rather than cleaner: it ranks low because nobody asked, and the
 screens that would have asked are among the largest.
 
+How much such an encoding can add is bounded by the same ceiling as
+everything else that reads pixels: on a low-resolution scan another engine is
+reading the detail the scanner never took, so a rebuild there is a supplement
+to the page read and not a substitute for it, while the high-resolution half
+is where building one -- or any new screen that reads the raster, such as a
+pass with a second language model over a file's legends -- is worth the time
+at all. The measurements behind that are in #357; `triage --dpi-min <N>` is
+how to see which files they are.
+
 So when the rows a file is missing are the ones that need such an encoding,
 say so in the recommendation and **offer to have one made before any page is
 read there**. Making one is a manual step outside this skill and outside
@@ -207,6 +276,7 @@ re-measures, and this skill has to outlive this corpus: run the command.
 | The three screens that need a second OCR of the same scan — `words`, `boundaries`, `script` — are a large share of all render findings, and a file with no second encoding has no row for any of them. A file without one is *less measured*, not cleaner, and ranks lower for that reason alone. Most of the corpus has one now, so treat such a gap as a backlog entry rather than a permanent one, and check rather than assume. | `survey.py show --unmeasured` |
 | **Having a second encoding is not the same as its covering the file.** Where it has no counterpart for a region of ours, every tier of the `words` screen reports nothing — and nothing is what they report for a region both encodings agree on. So a low `words` count can mean "clean", or it can mean "clean across the part the oracle could see, and unexamined across the rest", and until #362 the two were indistinguishable here. The `blind` column carries the share as `unscreened/total` tokens; an empty column means the row predates the measurement, which is not the same as zero. Those tokens are reachable by a page read or a better encoding and by nothing else: no marker settles them, because there is no finding to settle. | `survey.py show --file <STEM>`, read the `-- words:` line |
 | The inverse of the row above, and sharper, because it pushes files *up* the ranking rather than down: `<stem>.ou.md` is assembled from the `.part` files beside it, not the OCR's own output, so it can be cleared away after a measurement — leaving a row that is not stale (no edit invalidated it) but whose screen exits 2 today, so the count can be neither confirmed nor worked. **Re-joining those parts does not bring the oracle back.** The ones behind these rows were cleared away *as corrupt*, and the corruption is a word the loop guard rewrote rather than repeated (#309), which leaves nothing in the text to find — the trace is `guard blocked` in the batch's `.log`. The fix is to re-OCR the batch (#323), not to re-join it. `triage` counts these and flags them; `survey.py`'s `orphaned()` carries the reasoning. | `survey.py triage`, read the `!!` banner |
+| **A clean screen on a low-resolution scan is not a clean file.** The scan's own `dpi` is the ceiling on every screen that reads pixels, and on any second encoding of those pages — so a small `words` or `glyphs` count there is as consistent with damage nothing could have found as with a clean file. It cannot push the file up the ranking, because the count that would say so is the count that is missing — see "Resolution is reported, not weighted". Issue #357. | `survey.py triage --scans --dpi-max 150`, and the `dpi` column beside every ranked file |
 | A gap in the table is not a zero (#300). A screen that could not reach its inputs leaves the row alone rather than writing a `0` with today's date over it — and a current date is the one thing that stops anybody re-measuring. | `survey.py show --unmeasured` |
 
 When reporting a file whose every screen reads 0, say that the screens found
@@ -219,6 +289,10 @@ nothing — not that the file is clean.
 - Then the ranking, three to ten files, with the leading screens and one
   sentence on why that order is the order.
 - Then the blind spots, as a caveat on the whole thing rather than a footnote.
+- Where a file in that reading is a low-resolution scan, say so *beside its
+  counts* rather than at the end: its numbers are a floor, and a reader who
+  has already decided on the strength of a low count will not go back for the
+  caveat.
 - No stems, counts or per-file numbers copied into this file or any other skill
   file: per-file counts live in `docs/screens.tsv` and verdicts in
   `docs/exceptions.tsv`, and a number pasted into prose is a number that goes

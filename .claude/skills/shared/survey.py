@@ -793,8 +793,80 @@ def stale_rows(table, kinds=("file",)):
             if marks.get(key, ("",))[0] in kinds]
 
 
+def unknown_stems(stems):
+    """The given stems that name no `jons/<stem>.md`, in the order given.
+
+    A stem that resolves to nothing is not an empty measurement, it is no
+    measurement -- but a screen that needs no oracle beyond the Markdown
+    cannot tell the difference. It reads a path that does not exist, finds no
+    findings in it, and exits 0; `measure()` then writes `0`, dated today,
+    and `triage` reads a 0 as a reading of the file.
+
+    `--screens` has had this check since it had a name (`no such screen:`
+    below). The stems never did, and what that cost was not a typo: twenty-one
+    of them went through an unquoted shell variable and arrived as one
+    argument -- a "file" named `ONS_142 ONS_160 ... ONS_202`. The screens
+    needing an oracle reported they could not reach one and left their rows
+    alone (#300); `sections`, `glyphs` and `variants` --
+    `detect_section_heads.py` and `detect_confused_glyphs.py`, which need
+    only the Markdown -- wrote three fresh zeroes under that name, and the
+    rows had to be deleted by hand.
+
+    A stem that is not a bare name is unknown whatever is on disk: `../foo`
+    would otherwise resolve to a file outside the corpus and be measured as
+    though it were in it.
+    """
+    return [s for s in stems
+            if not s or Path(s).name != s
+            or not (MD_DIR / f"{s}.md").is_file()]
+
+
+def check_stems(stems):
+    """Exit, naming every stem that resolves to nothing, before any screen.
+
+    Before, and not after: `run` spends minutes a stem, and the row a bad one
+    writes outlives the run. The message names each one rather than counting
+    them, and says what a stem holding whitespace almost certainly is, because
+    that is the shape the defect arrived in.
+    """
+    bad = unknown_stems(stems)
+    if not bad:
+        return
+    lines = [f"no such file in {MD_DIR}:"]
+    for s in bad:
+        lines.append(f"  {s!r}")
+        if len(s.split()) > 1:
+            lines.append(f"      reads as {len(s.split())} stems in one "
+                         f"argument: an unquoted shell variable, or `--all`")
+        else:
+            lines.append(f"      no {MD_DIR / f'{s}.md'}")
+    lines.append(f"Nothing was measured and {TABLE} is untouched; "
+                 f"{MD_DIR.name}/ is the list of stems.")
+    sys.exit("\n".join(lines))
+
+
+def all_stems():
+    """Every file in the corpus that has a scan: what `--all` asks about.
+
+    Derived from the Markdown directory rather than typed, so every stem here
+    has a `jons/<stem>.md` by construction and `unknown_stems()` over it is
+    empty -- which is why `check_stems()` guards the typed stems and not this
+    list. `tools/test_survey.py` pins that rather than trusting the sentence,
+    including the case this order is deliberate for: a PDF under the archive
+    whose Markdown has been removed is not a stem, and globbing the archive
+    instead would make it one.
+    """
+    return sorted(f.stem for f in MD_DIR.glob("*.md")
+                  if (PDF_DIR / f"{f.stem}.pdf").exists())
+
+
 def cmd_run(args):
     stems = list(args.stems)
+    # First of all, before even the archive warning below: a stem that names
+    # no file is a typo or a quoting accident, and the run has nothing to
+    # measure for it. See `unknown_stems()` for what the silence used to be
+    # written down as.
+    check_stems(stems)
     # Said once, up front, because the alternative is what #300 was: a run
     # that cannot see the scans measuring the five screens that do not need
     # them and reporting the other screens' silence as a count.
@@ -805,8 +877,7 @@ def cmd_run(args):
               f"could not reach it, and their rows will be left as they are.",
               file=sys.stderr)
     if args.all:
-        stems = sorted(f.stem for f in MD_DIR.glob("*.md")
-                       if (PDF_DIR / f"{f.stem}.pdf").exists())
+        stems = all_stems()
         if not stems:
             # `--all` is "every file with a scan", so with no archive it is
             # every file with a scan out of none -- which used to print
@@ -1383,7 +1454,20 @@ def save_sources(rows):
     """
     SOURCES.parent.mkdir(parents=True, exist_ok=True)
     tmp = SOURCES.with_suffix(".tsv.tmp")
-    with tmp.open("w", encoding="utf-8", newline="") as fh:
+    try:
+        _write_sources(tmp, rows)
+    except Exception:
+        # The row that cannot be serialised is the whole reason for the
+        # temporary file, so it must not also leave one behind: `docs/` is in
+        # the repository and an untracked `pdf-sources.tsv.tmp` is somebody
+        # else's puzzle later.
+        tmp.unlink(missing_ok=True)
+        raise
+    tmp.replace(SOURCES)
+
+
+def _write_sources(path, rows):
+    with path.open("w", encoding="utf-8", newline="") as fh:
         out = csv.DictWriter(fh, SOURCE_FIELDS, delimiter="\t",
                              lineterminator="\n")
         out.writeheader()
@@ -1400,7 +1484,6 @@ def save_sources(rows):
                           # down. A `0` means measured and no raster page.
                           "dpi": r.get("dpi", ""),
                           "measured": r["measured"]})
-    tmp.replace(SOURCES)
 
 
 def orphaned(table):

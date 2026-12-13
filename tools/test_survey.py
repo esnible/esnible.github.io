@@ -33,11 +33,10 @@ Deliberately not checked here, because each already has a file:
 stubbed out below wherever a subcommand would reach it, so no check here
 depends on git.
 
-Known and not pinned: `save()` writes `screens.tsv` in place, while
-`save_sources()` writes through `.tsv.tmp` and `replace()` because opening
-the real path truncated it once and lost a measurement run. The guard is
-checked below for the table that has it; the asymmetry is real and belongs in
-a change of its own rather than in a test that asserts the weaker behaviour.
+Both tables are now written through `.tsv.tmp` and `replace()`, because
+opening the real path truncated one of them once and lost a measurement run
+(#374), and the guard on each is checked below. `survey.py` holds the
+repository's only two TSV writers, so there is no third to sweep.
 """
 import contextlib
 import csv
@@ -459,6 +458,38 @@ def check_round_trip():
         ck("and no half-written temporary is left behind",
            sorted(p.name for p in (tmp / "docs").iterdir()),
            ["pdf-sources.tsv"])
+
+        print("\nsave: the same write, one table over")
+        survey.save(table)
+        before = survey.TABLE.read_bytes()
+        # Sorted first, for the same reason and it is the same trap: `save`
+        # writes in key order, so a bad row at the end truncates the file and
+        # then rewrites the same leading rows, and a check reading the bytes
+        # afterwards sees nothing wrong. That cost a mutation test to find.
+        # The extra key is how this one goes bad in practice -- `DictWriter`
+        # raises on a field not in `FIELDS`, and a screen that learns to
+        # report something new is what invents one (`excepted`, then
+        # `blind`), so a run is one forgotten `FIELDS` edit away from it.
+        broken = dict(table)
+        broken[("AAA_000", "glyphs")] = dict(
+            table[("AAA_002", "glyphs")], file="AAA_000", pages="7")
+        try:
+            survey.save(broken)
+            ck("a row it cannot serialise raises", False, True)
+        except ValueError:
+            ck("a row it cannot serialise raises", True, True)
+        # Every render a pass has ever paid for: nothing rebuilds this table
+        # but running every screen over every file again. Compared as a pair
+        # and not as bytes, because the real table is thousands of rows and a
+        # failure that dumps all of them buries the one number worth reading
+        # -- how many rows the write left behind.
+        after = survey.TABLE.read_bytes()
+        ck("the measurements on disk survive",
+           (after == before, after.count(b"\n")),
+           (True, before.count(b"\n")))
+        ck("and no half-written temporary is left behind, here either",
+           sorted(p.name for p in (tmp / "docs").iterdir()),
+           ["pdf-sources.tsv", "screens.tsv"])
 
 
 # --------------------------------------------------------------------------

@@ -288,6 +288,11 @@ anchored on a line of the Markdown. The two share the name and the `headings`
 row, and that is how each knows which markers are its own; several heads to one
 marker, separated by `|`. The text is the head **as the screen prints it** —
 the scan's `BACIA`, not our `ΒΑΣΙΛ` — because that is what the finding is about.
+Either marker may be appended to the line it excuses, as above, or set on its
+own line just before it: both screens blank every comment to spaces before they
+read a line, so neither can change the text it is a verdict about. The
+page-bearing one could not, until #343 — appending it there deleted the finding
+it names instead of settling it, and then reported itself `STALE` for good.
 
 `script-removed` is the odd one in the table, and the only marker here that
 **must** carry `page=` and `rect=`. Every other marker records a verdict about

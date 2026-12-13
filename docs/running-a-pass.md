@@ -271,6 +271,16 @@ of a counterpart follows from the pairing arithmetic, and not the ones that
 were compared against the wrong token and rejected. `disagreements()` in
 `detect_word_disagreements.py` is where that is reasoned out.
 
+**Read the column within a screen's rows, not across two screens'** (#363).
+The `clusters` row reports a blind share too, and its denominator is the
+file's spellchecker unknowns rather than its tokens, because the unknown list
+is the whole of what that screen screens -- measured over tokens it would put
+the same forty-odd per cent on every row in the corpus, which is a constant
+and not a measurement. So a 2% there and a 2% on the `words` row of the same
+file are not the same claim, and `triage`'s loud flag deliberately reads only
+the `words` row. Each screen says which population it measured in its `scan`
+footer.
+
 ### A screen's stdout is rows, and nothing else
 
 The same defect with the sign reversed, issue #316: `run_screen()` counts

@@ -32,6 +32,17 @@ An entry is legitimate — **keep it** — if any of these holds:
 3. It is the proper name of a scholar, place, or historical figure (Wikipedia, library catalogues, journal mastheads).
 4. It is a deliberate historical or archaic spelling quoted by the corpus (e.g. 17th-century Dutch coin names like `stuyver`, `rijcxdaler`). The corpus context makes these obvious: they appear inside quoted source material.
 
+Expect the keep-tests above to be asked more often than they used to be.
+`fix-ocr`'s `detect_rare_clusters.py` ranks the spellchecker's unknown list by
+each token's rarest letter cluster, and a finding it reports that turns out to
+be a real word retires **by a dictionary addition** rather than by a marker —
+that is the cheapest route and the right one. It is also the route that puts
+the entry here. Two of its standing false positives are already named above: a
+consonantal skeleton quoted off a legend, and an archaic spelling the corpus
+quotes from its source (`stuyver`, `rijcxdaler`), both of which score as
+clusters the corpus never produces. An entry arriving from that screen is an
+entry nobody has applied test 1-4 to yet.
+
 **Beware of OCR-echo false positives in web results.** A garbled token often gets search hits because *other* OCR'd scans online contain the same garble. A hit only validates a word if the source is edited text (a dictionary, an article, a catalogue), not a scanned document. `bntish` has plenty of Google hits; it is still garble.
 
 ## Legend garble in capitals, where a blanket delete is wrong

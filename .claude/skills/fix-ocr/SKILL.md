@@ -110,6 +110,8 @@ text at a quarter of the tokens.
 
    **Before skipping a name or term as unverifiable, grep the file for a correctly-spelled variant.** A proper noun you can't confirm from outside knowledge can often be confirmed from inside the file: the same name spelled correctly elsewhere (OCR quality varies page to page) settles the question. Apply the common substitution patterns (`ri`↔`n`, `rn`↔`m`, etc.) to the suspect token and grep for the candidates — e.g., `Fredenc Soret` is confirmed garble when `Frederic Soret` appears two paragraphs later. Also check parallel constructions (sibling headings, list entries) for the intended reading — e.g., a heading `Collections between LOOO and 5 000` is confirmed as `1000` by the sibling headings `Collections with more than 10,000` and `Collections with less than 1,000` in the same file. This check is mandatory for every token headed for the "left alone" bucket that occurs more than once or names a person or place; only after it comes up empty may the token be skipped.
 
+   **Rank that list before you read it.** `detect_rare_clusters.py scan <STEM>` scores each unknown by its rarest letter cluster against the corpus's own accepted vocabulary, which is the one test that separates damage from the undictionaried vocabulary filling most of a specialist corpus's unknown list (`Rcjoim` from `Peddabunkur`). It costs a tenth of a second on a warm profile and needs no PDF, so it belongs before step 3's read rather than after it — see *The unknown words whose letter clusters this corpus never produces* below. The ranking does not replace the read: a token it scores as ordinary can still be garble, which is why the rest of step 3 stands.
+
    Classify by the **article or paragraph the word appears in**, not the file as a whole. Single-topic files (most `IS_###` information sheets) have one subject throughout, but `ONS_###` newsletters mix Chinese, Islamic, and Indian articles in a single issue — a word from the Chinese-cash article and a word from the Mughal-mints article in the same file belong to different dictionaries. The surrounding article's subject is the signal; the file's numbering is not.
 
 4. **Also scan for OCR errors cspell will NOT catch.** Spellcheck only flags non-words. Many OCR errors are real words used wrongly, or punctuation/whitespace glitches. Do a targeted re-read for the patterns in "Beyond spellcheck" below.
@@ -209,11 +211,11 @@ The OCR engine confuses visually similar characters. When deciding what an unkno
 
 ### The classes with their own screen and their own reference
 
-Six classes of defect are large enough to carry their own screen and their own
-reference file. **Run the screens first — every one of them reads the Markdown
-alone, so all six together cost milliseconds and not one render — and open a
-reference only when its screen has something to say.** On a file where four of
-them report zero, four of these are pages you never pay for.
+The classes below are each large enough to carry their own screen, and most
+their own reference file. **Run the screens first — not one of them renders a
+page, so together they cost milliseconds — and open a reference only when its
+screen has something to say.** Every screen that reports zero is a reference
+page you never pay for.
 
 | screen | what it finds | open when non-zero |
 |---|---|---|
@@ -223,11 +225,14 @@ them report zero, four of these are pages you never pay for.
 | `detect_marker_noise.py scan <STEM>` | the characters pdfmd leaves standing where the scan printed something else — `^` for a superscript, `«`, `¬`, a `\>` for a letter | [`references/garble-traces.md`](references/garble-traces.md) |
 | `detect_dropped_punct.py scan <STEM>` | the files whose text layer dropped nearly every sentence-ending period, and the ones carrying an isolated handful | [`references/dropped-punctuation.md`](references/dropped-punctuation.md) |
 | `detect_confused_glyphs.py scan <STEM>` | the confusions that land *on a word* and so hide from cspell: a diacritic read as a capital (`MansQr`), a digit read as a letter (`K6ln`), a welded range (`AD 17191748`), a bracket for a letter (`t)pe`), punctuation standing in for a letter with the word it should be (`sei/ed` → `seized`) | [`references/confused-glyphs.md`](references/confused-glyphs.md) |
+| `detect_rare_clusters.py scan <STEM>` | the cspell unknowns whose rarest letter cluster the corpus's own accepted vocabulary never produces — `Rcjoim`, `daikncss`, `inscnption` — ranked out of an unknown list that is mostly undictionaried vocabulary. No render, no second encoding | — |
 | `detect_word_disagreements.py scan <STEM>` | the words a second OCR of the same PDF reads differently where ours is the damaged side — `Pconomically` for `Economically`, `thii d` for `third`, `/E` for `Æ`, and the shape confusions no word list has an opinion about: `m` for `in`, `ot` for `of`, `I he` for `The`, `38..E` for `38. Æ`. Needs a `<stem>.ou.md` | — |
 
-Not one of the six is settled from the Markdown. Each reference says what its
-screen's findings mean and what evidence can settle them; the Hard constraints
-above still decide what you are allowed to write.
+Only one of them settles anything from the Markdown by itself — a cluster
+confusion repeats, and a repeat convicts itself on its own line. For the rest,
+each reference says what its screen's findings mean and what evidence can
+settle them; the Hard constraints above still decide what you are allowed to
+write.
 
 ### Numbers that look like words
 - Long runs of digits in the middle of a sentence (e.g., `511868515 that the first two`) are OCR'd images or stamps. Replace with `[illegible]` only if the user has asked for that style; otherwise leave a HTML comment `<!-- OCR: 511868515 -->` near the spot and remove the noise from the prose.
@@ -506,6 +511,72 @@ Why a bare diff is not the screen, what each tier is keyed on, the two
 `glyph-ok` fixes that changed which findings are retired, the two cautions
 about trusting a corroborated reading, and what a blind share means for a
 pass: [`references/second-encoding.md`](references/second-encoding.md).
+
+### The unknown words whose letter clusters this corpus never produces
+
+```
+python3 .claude/skills/fix-ocr/scripts/detect_rare_clusters.py scan <STEM>
+python3 .claude/skills/shared/survey.py show --screen clusters   # the worklist
+```
+
+Step 2's cspell list is not a worklist, and the reason is not its length: it
+is that **every screen above decides by looking a token up**, and a token can
+be unknown simply because nobody has dictionaried it — a scholar's name, a
+place name, a romanised Russian title. A specialist corpus is full of those,
+so most of that list is vocabulary rather than damage and the damage in it is
+unranked.
+
+A reader does not look `Rcjoim` up. `rcj` is not a cluster English or any of
+this corpus's transliteration systems produces, while `Qarakhanidskikh` and
+`Peddabunkur` are unknown to every dictionary here too and neither looks wrong
+for a second. **The discriminator is the cluster, not the token.** This screen
+scores each cspell-unknown token by the rarest character trigram in it,
+measured against a profile built from the corpus's own accepted vocabulary —
+so it needs no new reference data, no PDF and no second encoding, and can be
+asked of every file.
+
+| tier | what it is | what to expect |
+|---|---|---|
+| `ZERO-WORD` | a cluster the accepted vocabulary never produces, lowercase-initial | the tier to work: a proper noun is capitalised, so a lowercase unknown has no "it's a name" defence, and most of these are this skill's own letter confusions (`cenmry`, `diflcrcnt`, `pcrsianiscd`). Some are real damage belonging elsewhere — a page of mojibake, a marker trace in a table cell — so read before routing |
+| `ZERO-NAME` | the same, capitalised | about half the precision — capitalisation is the cheapest discriminator in the set |
+| `ZERO-LEGEND` | the same, capitals throughout | usually not a word at all: a legend another script's letters were read into, or a page of mojibake. Route it to `transcribe-foreign-script` before reading it as English |
+| `RARE-*` | rarest cluster at or under `--rare-max` | off by default and unrowed: a real backlog, several times the size, on a threshold that is still a judgement call |
+
+Two classes of miss are worth knowing before you read the tier, because both
+are *supposed* to look like garble: a consonantal skeleton quoted off a legend
+(`nwb'nt`), and an archaic spelling the corpus quotes from its source —
+`clean-dictionary` names `stuyver` and `rijcxdaler` among the entries to keep,
+and this screen scores both as `ZERO`. Check that skill's keep-tests before
+calling a lowercase oddity damage.
+
+Much of this is settled from the line alone, with no render at all: a
+productive confusion repeats, and the right reading is often a few words away
+in the same sentence — a line reporting `smkers` says "die-sinkers" four words
+later. `ri` read as `n` is the family worth knowing, because `cnp` and `npt`
+are both clusters the profile never sees: `Scnpt`, `inscnption`, `descnption`,
+`transcnption`, `manuscnpts`. `flagWords` handles that class one literal at a
+time, which cannot scale to a productive confusion.
+
+A finding read and rejected retires three ways, and **which one depends on
+what the reading turned out to be**:
+
+- a **legitimate rare word** is a dictionary question, and a dictionary
+  addition (see *Dictionary updates*) retires it at the spellcheck step with
+  no marker at all — the token stops being unknown and is never scored again.
+  This is the common case.
+- a **word the page really prints** gets `glyph-ok` or `source-typo` naming
+  the token, like the other word screens here.
+- a **legend already read** is settled by the `script-*` marker on its line,
+  and only in the `ZERO-LEGEND` tier.
+
+Two limits govern every finding, so they are here rather than in the script:
+**a shape-clean token is invisible to this screen by construction** — where a
+footnote reads `Post Rcjoim Umanad Coim` it reports the `Rcjoim` and says
+nothing about the `Umanad` beside it, which only the page or a second encoding
+can convict — and **the finding is really the span**: one token is enough to
+send you to the line, and the line is what you read. The profile, the
+occurrence weighting, the exclusions, what the `blind` column's denominator is
+here, and the two open questions are in the script's own docstring.
 
 ## Known real-word OCR confusions
 

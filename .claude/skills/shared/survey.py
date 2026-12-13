@@ -61,6 +61,7 @@ to discover the same thing would cost the hours `--stale` exists to save.
 """
 import argparse
 import csv
+import math
 import os
 import re
 import subprocess
@@ -89,7 +90,7 @@ FIELDS = ("file", "screen", "rows", "batch", "excepted", "measured")
 # stay instant. `docs/pdf-sources.md` is the prose; this is the data under it.
 SOURCES = ROOT / "docs" / "pdf-sources.tsv"
 SOURCE_FIELDS = ("file", "class", "pages", "scanned", "digital", "plate",
-                 "measured")
+                 "dpi", "measured")
 # Per page, not per file: text below the floor means there is no usable layer
 # on that page, and an image over the cover floor means the page is a picture
 # of paper. Both thresholds are `classify_source.py`'s, and that script now
@@ -843,6 +844,23 @@ def measure_sources(stems):
     measurement had them right and the sample did not. That script now reads
     this table where it exists and measures every page where it does not, so
     the two agree by construction rather than by coincidence.
+
+    **`dpi` is the scan's own resolution, not the renderer's.** For each page
+    whose covering raster clears `IMAGE_FLOOR`, it is that image's pixel area
+    over the area it is drawn into: `72 * sqrt(px / pt^2)`, which is the
+    linear dpi for an ordinary scan and does not care how the page is
+    rotated. The file's figure is the median over those pages, so an issue
+    carrying one advert at another resolution still reads as itself. `0`
+    means no page had such an image -- born-digital text, where the question
+    does not arise.
+
+    It is measured here because this loop already walks every image rect of
+    every page, so the figure is free, and because a sample would be wrong
+    for the same reason it is wrong about `class`. What it is *for*: tesseract
+    and the `.ou.md` second encoding both want about 300 dpi, and most of the
+    screens that cost a render are reporting against pages that have far
+    less. A file's dpi says how much of its remaining damage a machine
+    reading could ever have found, and so whether a page must go to the eye.
     """
     try:
         import pymupdf
@@ -858,12 +876,14 @@ def measure_sources(stems):
             continue
         doc = pymupdf.open(pdf)
         scanned = digital = plate = 0
+        dpis = []
         for pg in doc:
             area = abs(pg.rect) or 1.0
-            cover = 0.0
+            cover, px, pts = 0.0, 0, 0.0
             for img in pg.get_images(full=True):
                 for r in pg.get_image_rects(img[0]):
-                    cover = max(cover, abs(r) / area)
+                    if abs(r) / area > cover:
+                        cover, px, pts = abs(r) / area, img[2] * img[3], abs(r)
             chars = len(pg.get_text().strip())
             if chars <= TEXT_FLOOR:
                 plate += 1
@@ -871,11 +891,14 @@ def measure_sources(stems):
                 scanned += 1
             else:
                 digital += 1
+            if cover > IMAGE_FLOOR and px and pts:
+                dpis.append(round(72 * math.sqrt(px / pts)))
         pages = len(doc)
         doc.close()
         kind = classify(scanned, digital, plate)
         out[stem] = dict(file=stem, kind=kind, pages=pages,
                          scanned=scanned, digital=digital, plate=plate,
+                         dpi=sorted(dpis)[len(dpis) // 2] if dpis else 0,
                          measured=today)
     return out, missing
 
@@ -918,6 +941,13 @@ def save_sources(rows):
             out.writerow({"file": r["file"], "class": r["kind"],
                           "pages": r["pages"], "scanned": r["scanned"],
                           "digital": r["digital"], "plate": r["plate"],
+                          # `get` and not `[]`: a row loaded from a table
+                          # written before `dpi` existed has no such key, and
+                          # the whole table goes through here. An empty field
+                          # is the honest value -- nobody measured -- and it
+                          # is `screens.tsv`'s "no row at all", one column
+                          # down. A `0` means measured and no raster page.
+                          "dpi": r.get("dpi", ""),
                           "measured": r["measured"]})
     tmp.replace(SOURCES)
 

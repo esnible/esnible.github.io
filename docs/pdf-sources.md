@@ -17,6 +17,29 @@ one row per file with its class and its per-page tallies, written by
 `survey.py sources --all`. The table is what `survey.py triage --scans` reads;
 this page is what to read for *what changes* once a file is classified.
 
+## The scan's own resolution
+
+The table carries one measurement that is not about class: **`dpi`**. For each
+page whose covering raster clears the image floor it is that image's pixel
+area over the area it is drawn into, and the file's figure is the median over
+those pages -- so an issue carrying one advert at another resolution still
+reads as itself. A `0` is a measurement like any other here: no page had such
+an image, which is what a born-digital file looks like from this angle.
+
+It is the ceiling and not just a property of the file. The page images a
+second encoding is built from are extracted at the embedded resolution, so
+this figure is every pixel that anything -- `pdfmd`, the `.ou.md` oracle, a
+crop sheet, an eye -- will ever have of that page. Tesseract's LSTM wants
+something like 30 pixels of x-height, which small type on a low-resolution
+scan does not come close to; resampling the page recovers some of it and
+cannot invent what was never scanned.
+
+So the figure is a prior on every screen that reads pixels, which is why it
+belongs beside the class. It says how much of a file's remaining damage a
+machine reading could ever have found, and therefore which files have to go
+to a page read however clean their rows look. Measured over every page, for
+the reason the class is.
+
 **Do not classify from a sample.** `fix-ocr/scripts/classify_source.py`
 used to answer the same question off the first three pages, and on a
 born-digital issue whose early pages are image-only plates that is wrong:

@@ -67,6 +67,20 @@ the tallies stay in the table so a mixed file reads as mixed.
 - **Everything `ONS_185` and below is scanned**, as are all `IS_*`, all
   `OP_*`, and the bare-numbered files `12`–`20` (image-only, no text layer).
   `ONS_177` also has no text layer.
+- **`ONS_172` – `ONS_185`: scanned, but the text layer is not a second
+  opinion.** Unbroken across those fourteen issues, pdfmd kept the PDF's own
+  text layer rather than re-OCRing the page, so the text layer is largely the
+  reading the Markdown already holds: the two agree on most of the words
+  either of them finds suspect, and tesseract sees almost no weak pages. These
+  are scans and a by-eye render is still the authority — but agreement between
+  the Markdown and the text layer here is one document read twice and proves
+  nothing, so a screen keyed on disagreement goes nearly blind, on some of the
+  largest files in the corpus. `ONS_160`, `ONS_163`, `ONS_167`, `ONS_168` and
+  `ONS_170` are the same case individually; the rest of `ONS_161`–`ONS_171`
+  is not, and behaves like the older scans. `ONS_177` and `ONS_197` are the
+  opposite case: with no text layer at all the fallback re-OCR is genuinely
+  independent, and its agreement *is* evidence. Counts per file in `tiles-skip`
+  sweeps; see #380.
 - **Plate pages are not scanned pages.** `ONS_204`, `ONS_206`, `ONS_207` and
   `ONS_209` are born-digital text with many image-only plates — most of
   `ONS_204`'s pages are plates. The file is born-digital; the plates are
@@ -77,8 +91,9 @@ the tallies stay in the table so a mixed file reads as mixed.
 On `ONS_186` and up, don't reach for a by-eye render first. The PDF's own
 text layer is authoritative there, and it is usually enough to settle a
 finding on its own — which is a different workflow from the scanned half,
-where the text layer is a second, generally worse OCR pass (see
-`transcribe-foreign-script`'s Known limits).
+where the text layer is usually a second, generally worse OCR pass (see
+`transcribe-foreign-script`'s Known limits), and on `ONS_172`–`ONS_185`
+is not a second pass at all.
 
 A `glyphs` or `markers` finding on a born-digital file is therefore a
 question about extraction, not about reading. `ONS_191`'s `CAPITAL` hits are

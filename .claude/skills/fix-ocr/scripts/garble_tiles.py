@@ -799,6 +799,16 @@ def main(argv=None):
         return 0
 
     rows = args.cmd == "rows"
+    if rows:
+        # MuPDF writes its own complaints to the process's stdout, below
+        # Python, so `2>/dev/null` does not catch them and neither does
+        # anything in this script. In `rows` mode stdout is a measurement
+        # survey.py counts line by line, and one scanned file's
+        # `FT_New_Memory_Face(*Tahoma-Bold-...)` -- a font MuPDF cannot load
+        # and does not need -- was recorded as a finding that does not exist.
+        # Quietened here and only here: a reader running `candidates` or
+        # `sheets` by hand should still see what the library has to say.
+        pymupdf.TOOLS.mupdf_display_errors(False)
     # `rows` is survey.py's mode, and survey.py reads a screen by its exit
     # code: 0 clean, 1 has findings, anything else "measured nothing", with
     # the reason taken from stderr (#300). So in this mode an unreachable

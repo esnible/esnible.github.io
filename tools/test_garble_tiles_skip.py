@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""Checks that `garble_tiles.py` says when it has tiled half a file (#345).
+
+The default round skips more words than it tiles. On ONS_202 -- 46,294 words
+-- it tiles 1,017 and skips 1,259 as `both OCRs agree` and 1,403 more as
+`text layer garbled`. The agreement bucket is the one that should not exist:
+on many scans pdfmd kept the PDF's own text layer rather than re-OCRing, so
+the two "OCRs" are one document and agreeing with itself is no evidence at
+all. Nothing in the printed stats line said so, and `candidates` returned 0
+either way, so a pass could read the line, see a four-figure word count and a
+four-figure tile count, and never learn it had covered under half the file.
+
+`skip_verdict` is the judgement pulled out of `main` so it can be tested: a
+stats dict and a tile count in, warning lines and an exit status out. The
+status follows the BORN-DIGITAL precedent, where a non-zero return already
+means "I did not do the work"; 3 is "I did part of it". Every bucket over the
+tile count is named in a warning, but only `agreed` and `unplaced` set the
+status: `text layer garbled` is the largest bucket on most scanned files, and
+gating on it would make a non-zero status the ordinary outcome.
+
+Both directions are pinned. ONS_202's real numbers warn about the agreement
+bucket and exit non-zero; a file with a clean sweep (`agreed` 0, every bucket
+under the tile count) stays silent and returns 0. The `foreign` bucket is
+pinned as *not* a skip of this kind -- those lines already carry a
+`script-ok`/`script-guess`/`script-deferred` marker, so someone has read
+them, and counting them would fail a file that is in good order.
+
+The script imports `garble_tiles` for the function and touches nothing else:
+no `jons/` file, no PDF, no text layer, no tesseract, no second encoding.
+PyMuPDF is optional at import there, so a plain interpreter runs this:
+
+    python3 tools/test_garble_tiles_skip.py
+"""
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / ".claude/skills/fix-ocr/scripts"))
+
+import garble_tiles as gt                          # noqa: E402
+
+FAILED = []
+
+
+def ck(name, got, want):
+    if got != want:
+        FAILED.append(name)
+        print(f"  FAIL  {name}: got {got!r}, want {want!r}")
+    else:
+        print(f"  PASS  {name}")
+
+
+def stats(**kw):
+    """A stats dict in the shape `candidates` builds, with the counts given."""
+    d = {"weak": [], "tokens": 0, "foreign": 0, "agreed": 0,
+         "cspell": 0, "disagree": 0, "pdf garble": 0, "unplaced": 0}
+    d.update(kw)
+    return d
+
+
+def main():
+    # ONS_202, measured: 46294 words; tiles 1017 (cspell 176, OCRs disagree
+    # 984); skipped: both OCRs agree 1259, foreign script 321 (already
+    # marked), text layer garbled 1403, unplaced 38.
+    ons202 = stats(tokens=46294, cspell=176, disagree=984, agreed=1259,
+                   foreign=321, **{"pdf garble": 1403}, unplaced=38)
+    warn, code = gt.skip_verdict(ons202, 1017)
+
+    ck("ONS_202 exits non-zero", code, gt.EXIT_SKIPPED_MOST)
+    ck("and does not collide with the born-digital code",
+       gt.EXIT_SKIPPED_MOST == gt.EXIT_BORN_DIGITAL, False)
+    ck("it names the agreement count",
+       sum("1259" in w for w in warn) > 0, True)
+    ck("and the flags that recover those words",
+       sum("--agreed --only-spell" in w for w in warn) > 0, True)
+    ck("it names the larger `pdf garble` bucket too",
+       sum("pdf garble" in w and "1403" in w for w in warn) > 0, True)
+    ck("and ONS_202 would still exit non-zero on `agreed` alone",
+       gt.skip_verdict(stats(tokens=46294, agreed=1259), 1017)[1],
+       gt.EXIT_SKIPPED_MOST)
+    ck("but not the already-marked foreign-script words",
+       sum("321" in w or "foreign" in w for w in warn), 0)
+
+    # A file with more already-marked foreign-script words than tiles is in
+    # good order, not in trouble: the marker is the record that someone read
+    # the line. Counting that bucket would fail the files most worked on.
+    warn, code = gt.skip_verdict(stats(tokens=900, foreign=500), 10)
+    ck("a big already-marked foreign bucket says nothing", warn, [])
+    ck("and does not fail the round", code, 0)
+
+    # OP_004's shape: everything it could look at, it looked at.
+    clean = stats(tokens=550, cspell=4, disagree=8, agreed=0, foreign=0,
+                  **{"pdf garble": 1}, unplaced=0)
+    warn, code = gt.skip_verdict(clean, 12)
+    ck("a clean sweep says nothing", warn, [])
+    ck("and returns 0", code, 0)
+
+    # One word skipped as agreed is still a word nobody looked at, and the
+    # flag that recovers it is worth printing -- but one word is not half a
+    # file, so it is a warning and not a status.
+    warn, code = gt.skip_verdict(stats(agreed=1), 400)
+    ck("a single agreed skip warns", len(warn), 1)
+    ck("without failing the round", code, 0)
+
+    # The threshold is strictly `more than`: a bucket that merely equals the
+    # tile count has not outweighed it.
+    ck("a bucket equal to the tiles does not fail",
+       gt.skip_verdict(stats(agreed=40), 40)[1], 0)
+    ck("one word more does",
+       gt.skip_verdict(stats(agreed=41), 40)[1], gt.EXIT_SKIPPED_MOST)
+
+    # `text layer garbled` is warned about and never gates. It is the largest
+    # bucket on most scanned files, so gating on it would make a non-zero
+    # status the ordinary outcome; and what it measures -- how often the text
+    # layer rather than the Markdown is the garbled one -- has not been sized.
+    warn, code = gt.skip_verdict(stats(**{"pdf garble": 400}), 10)
+    ck("a text-layer-garbled bucket over the tiles is named",
+       sum("pdf garble" in w and "400" in w for w in warn), 1)
+    ck("but does not set the status", code, 0)
+    ck("and it does not mask a gating bucket beside it",
+       gt.skip_verdict(stats(agreed=11, **{"pdf garble": 400}), 10)[1],
+       gt.EXIT_SKIPPED_MOST)
+
+    # A file that tiled nothing at all: every bucket outweighs zero tiles,
+    # and this is the case a pass most needs to hear about.
+    warn, code = gt.skip_verdict(stats(unplaced=3), 0)
+    ck("nothing tiled and something skipped fails", code, gt.EXIT_SKIPPED_MOST)
+    ck("and nothing skipped either does not",
+       gt.skip_verdict(stats(), 0)[1], 0)
+
+    print(("\nFAILED: " + ", ".join(FAILED)) if FAILED else "\nall checks passed")
+    return 1 if FAILED else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

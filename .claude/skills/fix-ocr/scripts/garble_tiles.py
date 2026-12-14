@@ -54,6 +54,16 @@ the manifest prints between the guillemets -- so markup in that span must be
 carried over. `edits` turns replies into whole-line `old => new` edits,
 one per changed line, for `apply_edits.py`, which checks and applies them
 all or nothing.
+
+Exit status. 0 when the round is sound. 2 when the file is born-digital and
+was not tiled at all (`--anyway` overrides). 3 from `candidates` when the
+words skipped as `both OCRs agree`, or those it could not place on the page,
+outweigh the tiles: the round left more words unlooked-at than it put on a
+sheet, and the warning beside the stats line names the flags that recover
+them. A `text layer garbled` bucket bigger than the tiles is warned about but
+does not set the status; it is the ordinary state of a scanned file. 3 is a measurement about the file, not a failure of the
+script -- `sheets` still writes its sheets, and they are good as far as they
+go. A pass that wants the whole file should treat it as a stop.
 """
 import argparse
 import bisect
@@ -387,6 +397,50 @@ def bracket(scan, toks, exact, where, span):
     return u[0], box, (u[3] + 1, v[1] - 1)
 
 
+EXIT_BORN_DIGITAL = 2
+EXIT_SKIPPED_MOST = 3
+
+# The buckets that hold words nobody has looked at. `foreign` is not one of
+# them: a word is only counted there when its line already carries a
+# `script-ok`/`script-guess`/`script-deferred` marker, so a reader has been
+# past it. `weak` and `tokens` are not buckets at all.
+WARN_BUCKETS = ("agreed", "pdf garble", "unplaced")
+
+# Of those, the ones that set the exit status. `pdf garble` warns but does not
+# gate: it is the largest bucket on most scanned files, so gating on it would
+# make a non-zero status the ordinary outcome and teach a pass to ignore it.
+# What that bucket is really measuring -- how often the text layer, not the
+# Markdown, is the garbled one -- has not been sized yet, and until it has,
+# a stop is not the honest thing to report about it.
+GATE_BUCKETS = ("agreed", "unplaced")
+
+
+def skip_verdict(stats, n_tiles):
+    """What the round skipped, and whether that invalidates it.
+
+    Pure: a stats dict and a tile count in, warning lines and an exit status
+    out. Every bucket in WARN_BUCKETS that outweighs the tiles is named;
+    `code` is EXIT_SKIPPED_MOST when one of the narrower GATE_BUCKETS does,
+    which means the round covered under half the words it had an opinion
+    about for a reason that is this screen's own doing.
+    """
+    warn = []
+    agreed = stats.get("agreed", 0)
+    if agreed:
+        warn.append(
+            f"{agreed} non-word(s) skipped because both OCRs agree. On a scan "
+            f"whose text layer pdfmd kept rather than re-OCRing, the two "
+            f"\"OCRs\" are one document and their agreement proves nothing. "
+            f"Recover them with `--agreed --only-spell`.")
+    over = [b for b in WARN_BUCKETS if stats.get(b, 0) > n_tiles]
+    for bucket in over:
+        warn.append(
+            f"skipped {stats[bucket]} word(s) as `{bucket}`, more than the "
+            f"{n_tiles} tiled: this round looked at under half of what it could.")
+    gated = [b for b in over if b in GATE_BUCKETS]
+    return warn, (EXIT_SKIPPED_MOST if gated else 0)
+
+
 def candidates(stem, agreed=False, tesseract=True):
     path = REPO_ROOT / "jons" / f"{stem}.md"
     text = path.read_text(encoding="utf-8")
@@ -701,7 +755,7 @@ def main(argv=None):
         print(f"{stem}: {verdict} ({note}). Its text was never OCR'd, so a "
               f"disagreement with the Markdown is pdfmd's, not the page's. "
               f"Pass --anyway to tile it regardless.")
-        return 2
+        return EXIT_BORN_DIGITAL
     scan, cands, stats = candidates(stem, args.agreed, not args.no_tesseract)
     if args.only_spell:
         cands = [c for c in cands if c["spell"]]
@@ -712,8 +766,11 @@ def main(argv=None):
           f"unplaced {stats['unplaced']}"
           + (f"; tesseract boxes on p{','.join(map(str, stats['weak']))}"
              if stats["weak"] else ""))
+    warn, code = skip_verdict(stats, len(cands))
+    for w in warn:
+        print(f"{stem}: WARNING: {w}")
     if args.cmd == "candidates":
-        return 0
+        return code
     sheets, manifest, blank = pack(scan, cands, stem, outdir)
     for c in blank:
         print(f"no ink where the text layer puts L{c['line']} «{c['md']}» (p{c['page']}); not tiled")

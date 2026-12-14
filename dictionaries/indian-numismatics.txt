@@ -10294,3 +10294,22 @@ Bourdillon
 Ittivritta
 tatra
 Vijayasenasa
+# ONS_202 continuation -- names read off the scan by span tile: the Karnataka
+# inscription villages, the Sylhet rulers and places, and the Bengali and Persian
+# chronicle titles the Sikh and Sylhet articles cite.
+Aralagupee
+Nonavinakere
+Begur
+Gohor
+Kamihati
+Itar
+Mualla
+Haddiqat
+Britant
+nukta
+sasamkah
+Mogor
+Adhyay
+Ditiya
+Pratham
+Srihatter

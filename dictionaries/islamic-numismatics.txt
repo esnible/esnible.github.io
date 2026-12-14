@@ -12150,3 +12150,25 @@ siba
 Sulamī
 zeitgenössischer
 Ḥamza
+# ONS_202 continuation -- names read off the scan by span tile: the Shirvanshah and
+# Darband genealogies, the Umayyad governors' patronymics, the Palestinian mint towns and
+# the collectors and auction house the articles cite.
+Shamle
+Surraq
+Shadh
+Hadhir
+Hajan
+Munajim
+Surak
+Ḥayyun
+Haysam
+Shabirān
+Talid
+Bukair
+Taqidemt
+Fihl
+Beesan
+Wafah
+Goussouss
+Conros
+Lissanevitsch

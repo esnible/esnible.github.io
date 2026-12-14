@@ -25,7 +25,13 @@ pinned as *not* a skip of this kind -- those lines already carry a
 `script-ok`/`script-guess`/`script-deferred` marker, so someone has read
 them, and counting them would fail a file that is in good order.
 
-The script imports `garble_tiles` for the function and touches nothing else:
+`blind_counts` is the other half, and the same kind of thing: the arithmetic
+behind the `# blind n of m` line that `rows` writes for `survey.py`, which is
+what tells a measured 0 in a `screens.tsv` row from a file the round never
+looked at. Its numerator is the gating buckets and its denominator adds only
+the tiles, so the share is of what the screen screens rather than of the file.
+
+The script imports `garble_tiles` for the functions and touches nothing else:
 no `jons/` file, no PDF, no text layer, no tesseract, no second encoding.
 PyMuPDF is optional at import there, so a plain interpreter runs this:
 
@@ -127,6 +133,25 @@ def main():
     ck("nothing tiled and something skipped fails", code, gt.EXIT_SKIPPED_MOST)
     ck("and nothing skipped either does not",
        gt.skip_verdict(stats(), 0)[1], 0)
+
+    # --- the `# blind n of m` line `rows` writes for survey.py -------------
+    #
+    # A `screens.tsv` row is read through this arithmetic, so a wrong number
+    # here does not look like a bug, it looks like a measurement.
+    ck("ONS_202's blind count is its gating buckets",
+       gt.blind_counts(ons202, 1017), (1259 + 38, 1259 + 38 + 1017))
+    ck("the text layer's own garble is not blindness",
+       gt.blind_counts(stats(agreed=5, **{"pdf garble": 4000}), 10), (5, 15))
+    ck("nor is an already-marked foreign-script line",
+       gt.blind_counts(stats(agreed=5, foreign=4000), 10), (5, 15))
+    ck("the denominator is what the screen screens, not the file",
+       gt.blind_counts(stats(tokens=46294, agreed=3), 7), (3, 10))
+    ck("a round that tiled nothing and saw nothing claims nothing",
+       gt.blind_counts(stats(), 0), (0, 0))
+    ck("and a round that tiled everything it saw is 0 of n",
+       gt.blind_counts(stats(), 40), (0, 40))
+    # survey.py's `blind_share` guards the zero denominator itself
+    # (`n / total if total else 0.0`), so 0 of 0 is safe to write.
 
     print(("\nFAILED: " + ", ".join(FAILED)) if FAILED else "\nall checks passed")
     return 1 if FAILED else 0

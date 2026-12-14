@@ -71,8 +71,9 @@ Exit status. 0 when the round is sound. 2 when the file is born-digital and
 was not tiled at all (`--anyway` overrides). 3 from `candidates` when the
 words skipped as `both OCRs agree`, or those it could not place on the page,
 outweigh the tiles: the round left more words unlooked-at than it put on a
-sheet, and the warning beside the stats line names the flags that recover
-them. A `text layer garbled` bucket bigger than the tiles is warned about but
+sheet, and the warning beside the stats line says whether a second round
+recovers them -- on most scanned files it does not, and the warning says so
+rather than recommending it anyway. A `text layer garbled` bucket bigger than the tiles is warned about but
 does not set the status; it is the ordinary state of a scanned file.
 
 `rows` answers differently, because `survey.py` reads a screen by its exit
@@ -103,6 +104,17 @@ except ImportError as exc:                                   # pragma: no cover
     sys.exit(f"missing dependency: {exc}. Needs PyMuPDF "
              f"(see .claude/skills/requirements.txt).")
 from PIL import Image, ImageDraw, ImageFont
+
+# MuPDF writes its diagnostics to *stdout*, ahead of whatever a screen prints,
+# and `rows` mode's stdout is a measurement survey.py counts line by line --
+# which is how one file's dead-font message was recorded as a finding that
+# does not exist. `quiet()` moves them to stderr rather than swallowing them,
+# so `candidates` and `sheets` still report what the library has to say, and
+# its buffer is more complete than the display was. #316.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shared"))
+from mupdf_quiet import quiet           # noqa: E402 -- after the path insert
+
+quiet()
 
 PDF_DIR = Path(os.environ.get(
     "ONS_ARCHIVE_DIR", "~/personal/src/ons-website/static/archive")).expanduser()
@@ -436,6 +448,38 @@ WARN_BUCKETS = ("agreed", "pdf garble", "unplaced")
 GATE_BUCKETS = ("agreed", "unplaced")
 
 
+# Of the words the round had an opinion about, the share the two readings
+# agree is a non-word -- which is the one number that says whether the second
+# round is worth running on a file.
+OPINIONATED = ("agreed", "disagree", "pdf garble")
+
+# Above this share the second round is where nearly all of a file's findings
+# are; below it, it costs more than it recovers. Measured, not chosen: run
+# `tools/tally_tiles_skip.py DEFAULT_SWEEP AGREED_SWEEP` over two corpus
+# sweeps and it prints the threshold that best separates the files the flags
+# help from the files they hurt. Re-derive it from that rather than trusting
+# this line -- the corpus drifts, and the figure is a property of the corpus
+# and not of the arithmetic.
+SECOND_ROUND_SHARE = 0.30
+
+
+def agree_share(stats):
+    """The share of opinionated words the two readings agree is a non-word.
+
+    Pure, and the screen's own copy of what `tools/tally_tiles_skip.py`
+    computes from a sweep: high means the text layer is not an independent
+    reading of the page but close to a copy of what the Markdown holds, so
+    agreeing with it is one document read twice.
+
+    0.0 when the round had no opinion about anything, and 0.0 under
+    `--agreed` as well, where the agreement bucket is empty by construction --
+    those words are tiled rather than skipped. Both are the answer that stops
+    this recommending a round that is already being run.
+    """
+    opinionated = sum(stats.get(b, 0) for b in OPINIONATED)
+    return stats.get("agreed", 0) / opinionated if opinionated else 0.0
+
+
 def blind_counts(stats, n_tiles):
     """`(blind, screened-over)` for the `# blind n of m` line `rows` writes.
 
@@ -471,11 +515,24 @@ def skip_verdict(stats, n_tiles):
     warn = []
     agreed = stats.get("agreed", 0)
     if agreed:
-        warn.append(
-            f"{agreed} non-word(s) skipped because both OCRs agree. On a scan "
-            f"whose text layer pdfmd kept rather than re-OCRing, the two "
-            f"\"OCRs\" are one document and their agreement proves nothing. "
-            f"Recover them with `--agreed --only-spell`.")
+        share = agree_share(stats)
+        where = (f"{agreed} non-word(s) skipped because both OCRs agree -- "
+                 f"{share:.0%} of the words this round had an opinion about.")
+        if share >= SECOND_ROUND_SHARE:
+            warn.append(
+                f"{where} Over {SECOND_ROUND_SHARE:.0%}, which means the text "
+                f"layer is close to a copy of the Markdown rather than an "
+                f"independent reading, so agreeing with it is one document "
+                f"read twice. **Run `--agreed --only-spell` on this file**: "
+                f"that is where nearly all of its findings are.")
+        else:
+            warn.append(
+                f"{where} Under {SECOND_ROUND_SHARE:.0%}, so the two readings "
+                f"are independent here and their agreement is evidence. "
+                f"`--agreed --only-spell` would cost this file more than it "
+                f"recovers, because `--only-spell` discards the bare "
+                f"disagreements that are most of what this round found. A "
+                f"note, not a recommendation.")
     over = [b for b in WARN_BUCKETS if stats.get(b, 0) > n_tiles]
     for bucket in over:
         warn.append(
@@ -799,16 +856,6 @@ def main(argv=None):
         return 0
 
     rows = args.cmd == "rows"
-    if rows:
-        # MuPDF writes its own complaints to the process's stdout, below
-        # Python, so `2>/dev/null` does not catch them and neither does
-        # anything in this script. In `rows` mode stdout is a measurement
-        # survey.py counts line by line, and one scanned file's
-        # `FT_New_Memory_Face(*Tahoma-Bold-...)` -- a font MuPDF cannot load
-        # and does not need -- was recorded as a finding that does not exist.
-        # Quietened here and only here: a reader running `candidates` or
-        # `sheets` by hand should still see what the library has to say.
-        pymupdf.TOOLS.mupdf_display_errors(False)
     # `rows` is survey.py's mode, and survey.py reads a screen by its exit
     # code: 0 clean, 1 has findings, anything else "measured nothing", with
     # the reason taken from stderr (#300). So in this mode an unreachable

@@ -65,6 +65,22 @@ def stats(**kw):
 
 
 def main():
+    # The share first: everything below is a judgement built on it, so a
+    # wrong denominator here should fail as itself rather than as a
+    # ZeroDivisionError three checks later.
+    # `tokens` is set here only so that a denominator mistake fails as a wrong
+    # share rather than as a ZeroDivisionError: it must not be in the sum.
+    ck("the share is the agreement bucket over the opinionated words",
+       round(gt.agree_share(stats(tokens=1000, agreed=30, disagree=50,
+                                  **{"pdf garble": 20})), 3),
+       0.3)
+    ck("a round with no opinion about anything has no share",
+       gt.agree_share(stats()), 0.0)
+    ck("neither the tiles nor the file are in the denominator",
+       gt.agree_share(stats(tokens=99999, agreed=1, disagree=1)), 0.5)
+    ck("an already-marked foreign line is not in it either",
+       gt.agree_share(stats(agreed=1, disagree=1, foreign=500)), 0.5)
+
     # ONS_202, measured: 46294 words; tiles 1017 (cspell 176, OCRs disagree
     # 984); skipped: both OCRs agree 1259, foreign script 321 (already
     # marked), text layer garbled 1403, unplaced 38.
@@ -133,6 +149,50 @@ def main():
     ck("nothing tiled and something skipped fails", code, gt.EXIT_SKIPPED_MOST)
     ck("and nothing skipped either does not",
        gt.skip_verdict(stats(), 0)[1], 0)
+
+    # --- the second round, and who should run it ---------------------------
+    #
+    # The warning used to recommend `--agreed --only-spell` whenever anything
+    # was skipped as agreed, which is most scanned files -- and on most of
+    # them the flags destroy more tiles than they find, because `--only-spell`
+    # discards the bare disagreements that are the whole of what the round
+    # found there. The agreement share is what tells the two apart.
+    # Under `--agreed` the bucket is empty by construction -- those words are
+    # tiled, not skipped -- so nothing recommends a round already being run.
+    # (The `pdf garble` bucket still warns on its own account here -- that is
+    # a different sentence about a different thing, so the check is that
+    # nothing says anything about the agreement bucket, not that nothing is
+    # said at all.)
+    ck("the second round does not recommend itself",
+       [w for w in gt.skip_verdict(stats(agreed=0, disagree=900,
+                                         **{"pdf garble": 900}), 50)[0]
+        if "agree" in w or "--agreed" in w], [])
+
+    hi = stats(agreed=1469, disagree=40, **{"pdf garble": 163}, unplaced=2)
+    lo = stats(agreed=4, disagree=146, **{"pdf garble": 166}, unplaced=6)
+    ck("over the share it says to run the second round",
+       sum("Run `--agreed --only-spell`" in w for w in gt.skip_verdict(hi, 46)[0]), 1)
+    ck("under it, it says the opposite",
+       sum("would cost this file more than it recovers" in w
+           for w in gt.skip_verdict(lo, 142)[0]), 1)
+    ck("and never both at once",
+       sum("Run `--agreed --only-spell`" in w for w in gt.skip_verdict(lo, 142)[0]), 0)
+    ck("the count is reported either way",
+       sum("4 non-word(s) skipped" in w for w in gt.skip_verdict(lo, 142)[0]), 1)
+    # ONS_202's measured numbers put it over the threshold, which is the
+    # answer the issue's own figures imply: 1259 agreed against 984 bare
+    # disagreements is a file whose text layer is not a second reading.
+    ck("ONS_202 is told to run the second round",
+       sum("Run `--agreed --only-spell`" in w
+           for w in gt.skip_verdict(ons202, 1017)[0]), 1)
+    # The threshold is a floor, not a midpoint.
+    at = stats(agreed=30, disagree=70)
+    ck("exactly at the share recommends",
+       round(gt.agree_share(at), 2) == gt.SECOND_ROUND_SHARE
+       and sum("Run `--agreed" in w for w in gt.skip_verdict(at, 5)[0]), 1)
+    ck("a hair under does not",
+       sum("Run `--agreed" in w
+           for w in gt.skip_verdict(stats(agreed=29, disagree=71), 5)[0]), 0)
 
     # --- the `# blind n of m` line `rows` writes for survey.py -------------
     #

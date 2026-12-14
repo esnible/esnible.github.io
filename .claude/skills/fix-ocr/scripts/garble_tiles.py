@@ -56,10 +56,12 @@ one per changed line, for `apply_edits.py`, which checks and applies them
 all or nothing.
 
 Exit status. 0 when the round is sound. 2 when the file is born-digital and
-was not tiled at all (`--anyway` overrides). 3 from `candidates` when one of
-the skip buckets outweighs the tiles: the round left more words unlooked-at
-than it put on a sheet, and the warning beside the stats line names the flags
-that recover them. 3 is a measurement about the file, not a failure of the
+was not tiled at all (`--anyway` overrides). 3 from `candidates` when the
+words skipped as `both OCRs agree`, or those it could not place on the page,
+outweigh the tiles: the round left more words unlooked-at than it put on a
+sheet, and the warning beside the stats line names the flags that recover
+them. A `text layer garbled` bucket bigger than the tiles is warned about but
+does not set the status; it is the ordinary state of a scanned file. 3 is a measurement about the file, not a failure of the
 script -- `sheets` still writes its sheets, and they are good as far as they
 go. A pass that wants the whole file should treat it as a stop.
 """
@@ -402,16 +404,25 @@ EXIT_SKIPPED_MOST = 3
 # them: a word is only counted there when its line already carries a
 # `script-ok`/`script-guess`/`script-deferred` marker, so a reader has been
 # past it. `weak` and `tokens` are not buckets at all.
-SKIP_BUCKETS = ("agreed", "pdf garble", "unplaced")
+WARN_BUCKETS = ("agreed", "pdf garble", "unplaced")
+
+# Of those, the ones that set the exit status. `pdf garble` warns but does not
+# gate: it is the largest bucket on most scanned files, so gating on it would
+# make a non-zero status the ordinary outcome and teach a pass to ignore it.
+# What that bucket is really measuring -- how often the text layer, not the
+# Markdown, is the garbled one -- has not been sized yet, and until it has,
+# a stop is not the honest thing to report about it.
+GATE_BUCKETS = ("agreed", "unplaced")
 
 
 def skip_verdict(stats, n_tiles):
     """What the round skipped, and whether that invalidates it.
 
     Pure: a stats dict and a tile count in, warning lines and an exit status
-    out. Returns `(warnings, code)` -- `code` is EXIT_SKIPPED_MOST when any
-    single skip bucket is larger than the number of tiles, which means the
-    round covered under half the words it had an opinion about.
+    out. Every bucket in WARN_BUCKETS that outweighs the tiles is named;
+    `code` is EXIT_SKIPPED_MOST when one of the narrower GATE_BUCKETS does,
+    which means the round covered under half the words it had an opinion
+    about for a reason that is this screen's own doing.
     """
     warn = []
     agreed = stats.get("agreed", 0)
@@ -421,12 +432,13 @@ def skip_verdict(stats, n_tiles):
             f"whose text layer pdfmd kept rather than re-OCRing, the two "
             f"\"OCRs\" are one document and their agreement proves nothing. "
             f"Recover them with `--agreed --only-spell`.")
-    over = [(b, stats.get(b, 0)) for b in SKIP_BUCKETS if stats.get(b, 0) > n_tiles]
-    for bucket, n in over:
+    over = [b for b in WARN_BUCKETS if stats.get(b, 0) > n_tiles]
+    for bucket in over:
         warn.append(
-            f"skipped {n} word(s) as `{bucket}`, more than the {n_tiles} tiled: "
-            f"this round looked at under half of what it could.")
-    return warn, (EXIT_SKIPPED_MOST if over else 0)
+            f"skipped {stats[bucket]} word(s) as `{bucket}`, more than the "
+            f"{n_tiles} tiled: this round looked at under half of what it could.")
+    gated = [b for b in over if b in GATE_BUCKETS]
+    return warn, (EXIT_SKIPPED_MOST if gated else 0)
 
 
 def candidates(stem, agreed=False, tesseract=True):

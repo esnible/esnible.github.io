@@ -13,7 +13,10 @@ four-figure tile count, and never learn it had covered under half the file.
 `skip_verdict` is the judgement pulled out of `main` so it can be tested: a
 stats dict and a tile count in, warning lines and an exit status out. The
 status follows the BORN-DIGITAL precedent, where a non-zero return already
-means "I did not do the work"; 3 is "I did part of it".
+means "I did not do the work"; 3 is "I did part of it". Every bucket over the
+tile count is named in a warning, but only `agreed` and `unplaced` set the
+status: `text layer garbled` is the largest bucket on most scanned files, and
+gating on it would make a non-zero status the ordinary outcome.
 
 Both directions are pinned. ONS_202's real numbers warn about the agreement
 bucket and exit non-zero; a file with a clean sweep (`agreed` 0, every bucket
@@ -72,6 +75,9 @@ def main():
        sum("--agreed --only-spell" in w for w in warn) > 0, True)
     ck("it names the larger `pdf garble` bucket too",
        sum("pdf garble" in w and "1403" in w for w in warn) > 0, True)
+    ck("and ONS_202 would still exit non-zero on `agreed` alone",
+       gt.skip_verdict(stats(tokens=46294, agreed=1259), 1017)[1],
+       gt.EXIT_SKIPPED_MOST)
     ck("but not the already-marked foreign-script words",
        sum("321" in w or "foreign" in w for w in warn), 0)
 
@@ -99,9 +105,21 @@ def main():
     # The threshold is strictly `more than`: a bucket that merely equals the
     # tile count has not outweighed it.
     ck("a bucket equal to the tiles does not fail",
-       gt.skip_verdict(stats(**{"pdf garble": 40}), 40)[1], 0)
+       gt.skip_verdict(stats(agreed=40), 40)[1], 0)
     ck("one word more does",
-       gt.skip_verdict(stats(**{"pdf garble": 41}), 40)[1], gt.EXIT_SKIPPED_MOST)
+       gt.skip_verdict(stats(agreed=41), 40)[1], gt.EXIT_SKIPPED_MOST)
+
+    # `text layer garbled` is warned about and never gates. It is the largest
+    # bucket on most scanned files, so gating on it would make a non-zero
+    # status the ordinary outcome; and what it measures -- how often the text
+    # layer rather than the Markdown is the garbled one -- has not been sized.
+    warn, code = gt.skip_verdict(stats(**{"pdf garble": 400}), 10)
+    ck("a text-layer-garbled bucket over the tiles is named",
+       sum("pdf garble" in w and "400" in w for w in warn), 1)
+    ck("but does not set the status", code, 0)
+    ck("and it does not mask a gating bucket beside it",
+       gt.skip_verdict(stats(agreed=11, **{"pdf garble": 400}), 10)[1],
+       gt.EXIT_SKIPPED_MOST)
 
     # A file that tiled nothing at all: every bucket outweighs zero tiles,
     # and this is the case a pass most needs to hear about.

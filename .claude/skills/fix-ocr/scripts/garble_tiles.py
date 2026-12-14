@@ -10,6 +10,7 @@ onto a few labelled sheets. The reader answers only for the tiles whose
 reading differs from the OCR; silence accepts it.
 
     garble_tiles.py candidates ONS_159          # counts only, no images
+    garble_tiles.py rows ONS_159                # the same, as survey.py rows
     garble_tiles.py sheets ONS_159              # writes sheets + manifest
     garble_tiles.py edits ONS_159 replies.txt   # replies -> apply_edits.py input
 
@@ -55,13 +56,28 @@ carried over. `edits` turns replies into whole-line `old => new` edits,
 one per changed line, for `apply_edits.py`, which checks and applies them
 all or nothing.
 
+`rows` is the same measurement in `survey.py`'s dialect: one line a tile in
+the three tab-separated fields the other screens write, everything else behind
+a `#`, and a `# blind n of m` line giving the words this round had an opinion
+about and showed nobody. It answers in survey's exit codes rather than this
+script's -- see below.
+
 Exit status. 0 when the round is sound. 2 when the file is born-digital and
 was not tiled at all (`--anyway` overrides). 3 from `candidates` when the
 words skipped as `both OCRs agree`, or those it could not place on the page,
 outweigh the tiles: the round left more words unlooked-at than it put on a
 sheet, and the warning beside the stats line names the flags that recover
 them. A `text layer garbled` bucket bigger than the tiles is warned about but
-does not set the status; it is the ordinary state of a scanned file. 3 is a measurement about the file, not a failure of the
+does not set the status; it is the ordinary state of a scanned file.
+
+`rows` answers differently, because `survey.py` reads a screen by its exit
+code and has its own meanings: 0 is a clean measurement, 1 is a measurement
+with findings, and anything else means the screen measured nothing and the
+row keeps its old count and old date (#300). So `rows` returns 1 when it
+tiled anything and 0 when it did not, 2 for a born-digital file or a missing
+input -- with the reason on stderr, where survey reads it -- and never 3. A
+round that skipped half the file still measured it, and a survey row is not
+where that stop belongs. 3 is a measurement about the file, not a failure of the
 script -- `sheets` still writes its sheets, and they are good as far as they
 go. A pass that wants the whole file should treat it as a stop.
 """
@@ -415,6 +431,29 @@ WARN_BUCKETS = ("agreed", "pdf garble", "unplaced")
 GATE_BUCKETS = ("agreed", "unplaced")
 
 
+def blind_counts(stats, n_tiles):
+    """`(blind, screened-over)` for the `# blind n of m` line `rows` writes.
+
+    Pure, and separate from the printing for the same reason `skip_verdict`
+    is: this is the arithmetic a `screens.tsv` row is read through, and
+    getting it wrong writes a number that looks like a measurement.
+
+    The numerator is GATE_BUCKETS -- the words this screen had an opinion
+    about and showed nobody. The denominator adds the tiles and nothing else,
+    so the share is of what the screen screens rather than of the file: a file
+    has tens of thousands of words this screen never had a view on, and
+    counting those would put the same near-100% on every row in the corpus,
+    which is a constant and not a measurement (#363).
+
+    `pdf garble` is outside both. There the screen reached a verdict -- the
+    garble is the text layer's, not ours -- rather than going blind, and
+    #345's third point is whether that verdict holds. `foreign` is outside for
+    the plainer reason that those lines carry a marker: someone has read them.
+    """
+    blind = sum(stats.get(b, 0) for b in GATE_BUCKETS)
+    return blind, blind + n_tiles
+
+
 def skip_verdict(stats, n_tiles):
     """What the round skipped, and whether that invalidates it.
 
@@ -721,7 +760,7 @@ def edits(stem, replies, outdir):
 def main(argv=None):
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=("candidates", "sheets", "edits"))
+    ap.add_argument("cmd", choices=("candidates", "sheets", "edits", "rows"))
     ap.add_argument("stem")
     ap.add_argument("replies", nargs="?", help="for `edits`: replies file (default stdin)")
     ap.add_argument("--agreed", action="store_true",
@@ -748,18 +787,38 @@ def main(argv=None):
             print("\n".join(edits(stem, fh, outdir)))
         return 0
 
+    rows = args.cmd == "rows"
+    # `rows` is survey.py's mode, and survey.py reads a screen by its exit
+    # code: 0 clean, 1 has findings, anything else "measured nothing", with
+    # the reason taken from stderr (#300). So in this mode an unreachable
+    # input is EXIT_BORN_DIGITAL -- which is survey's 2 -- and said on stderr,
+    # and EXIT_SKIPPED_MOST is never returned: a round that skipped half the
+    # file still measured it, and a survey row is not the place that stop
+    # belongs. `candidates` keeps the louder contract.
+    if rows:
+        md = REPO_ROOT / "jons" / f"{stem}.md"
+        if not md.is_file():
+            print(f"no such file: {md}", file=sys.stderr)
+            return EXIT_BORN_DIGITAL
+        if not (PDF_DIR / f"{stem}.pdf").is_file():
+            print(f"no scan for {stem}: {PDF_DIR / (stem + '.pdf')}; "
+                  f"set ONS_ARCHIVE_DIR", file=sys.stderr)
+            return EXIT_BORN_DIGITAL
+
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import classify_source
     verdict, note = classify_source.classify(PDF_DIR / f"{stem}.pdf")
     if verdict == "BORN-DIGITAL" and not args.anyway:
         print(f"{stem}: {verdict} ({note}). Its text was never OCR'd, so a "
               f"disagreement with the Markdown is pdfmd's, not the page's. "
-              f"Pass --anyway to tile it regardless.")
+              f"Pass --anyway to tile it regardless.",
+              file=sys.stderr if rows else sys.stdout)
         return EXIT_BORN_DIGITAL
     scan, cands, stats = candidates(stem, args.agreed, not args.no_tesseract)
     if args.only_spell:
         cands = [c for c in cands if c["spell"]]
-    print(f"{stem}: {stats['tokens']} words; tiles {len(cands)} "
+    print(("# " if rows else "")
+          + f"{stem}: {stats['tokens']} words; tiles {len(cands)} "
           f"(cspell {stats['cspell']}, OCRs disagree {stats['disagree']}); "
           f"skipped: both OCRs agree {stats['agreed']}, foreign script "
           f"{stats['foreign']} (already marked), text layer garbled {stats['pdf garble']}, "
@@ -768,7 +827,24 @@ def main(argv=None):
              if stats["weak"] else ""))
     warn, code = skip_verdict(stats, len(cands))
     for w in warn:
-        print(f"{stem}: WARNING: {w}")
+        print(f"{'# ' if rows else ''}{stem}: WARNING: {w}")
+    if rows:
+        # One line a tile, in the three tab-separated fields the other screens
+        # write: the stem, where it is, and what is suspect about it.
+        for c in cands:
+            print(f"{stem}\tline {c['line']} {c['md']}"
+                  f"\t{'cspell' if c['spell'] else 'disagree'} "
+                  f"pdf:{'-' if c['pdf'] is None else c['pdf']} p{c['page']}")
+        # Unconditional, for the reason #362 gives: the blind share is what
+        # tells a measured 0 in this row from a file the round never looked
+        # at. The numerator is GATE_BUCKETS -- the words this screen had an
+        # opinion about and showed nobody -- and the denominator adds the
+        # tiles, so the share is of what the screen screens and not of the
+        # file. `pdf garble` is deliberately outside both: there the screen
+        # reached a verdict (the garble is the text layer's), it did not go
+        # blind. #345's third point is whether that verdict holds.
+        print("# blind {} of {} {}".format(*blind_counts(stats, len(cands)), stem))
+        return 1 if cands else 0
     if args.cmd == "candidates":
         return code
     sheets, manifest, blank = pack(scan, cands, stem, outdir)

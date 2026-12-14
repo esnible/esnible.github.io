@@ -105,6 +105,17 @@ except ImportError as exc:                                   # pragma: no cover
              f"(see .claude/skills/requirements.txt).")
 from PIL import Image, ImageDraw, ImageFont
 
+# MuPDF writes its diagnostics to *stdout*, ahead of whatever a screen prints,
+# and `rows` mode's stdout is a measurement survey.py counts line by line --
+# which is how one file's dead-font message was recorded as a finding that
+# does not exist. `quiet()` moves them to stderr rather than swallowing them,
+# so `candidates` and `sheets` still report what the library has to say, and
+# its buffer is more complete than the display was. #316.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shared"))
+from mupdf_quiet import quiet           # noqa: E402 -- after the path insert
+
+quiet()
+
 PDF_DIR = Path(os.environ.get(
     "ONS_ARCHIVE_DIR", "~/personal/src/ons-website/static/archive")).expanduser()
 REPO_ROOT = Path(__file__).resolve().parents[4]
@@ -845,16 +856,6 @@ def main(argv=None):
         return 0
 
     rows = args.cmd == "rows"
-    if rows:
-        # MuPDF writes its own complaints to the process's stdout, below
-        # Python, so `2>/dev/null` does not catch them and neither does
-        # anything in this script. In `rows` mode stdout is a measurement
-        # survey.py counts line by line, and one scanned file's
-        # `FT_New_Memory_Face(*Tahoma-Bold-...)` -- a font MuPDF cannot load
-        # and does not need -- was recorded as a finding that does not exist.
-        # Quietened here and only here: a reader running `candidates` or
-        # `sheets` by hand should still see what the library has to say.
-        pymupdf.TOOLS.mupdf_display_errors(False)
     # `rows` is survey.py's mode, and survey.py reads a screen by its exit
     # code: 0 clean, 1 has findings, anything else "measured nothing", with
     # the reason taken from stderr (#300). So in this mode an unreachable

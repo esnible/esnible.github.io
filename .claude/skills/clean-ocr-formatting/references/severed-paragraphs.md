@@ -242,9 +242,11 @@ belongs to someone else:
 
 `is_entry_boundary` already suppresses the classes that *are* mechanical,
 all of them found by sweeping the corpus: a continuation that opens a
-numbered note (`8 For illustrations`, `52Album 1976`) or a footnote-marker
-glyph (`"^`, `©`, `*'^*`); a lettered list item (`a) Flowered silver
-lumps`); a coin-description field (`Rev. Temple containing`, `Weight
+numbered note (`8 For illustrations`, `52Album 1976`), the same note in the
+`<sup>N</sup>` form this repo mandates for a footnote marker
+(`<sup>213</sup>All the writers`, `<sup>260</sup> Obverse figure`), or a
+footnote-marker glyph (`"^`, `©`, `*'^*`); a lettered list item (`a) Flowered
+silver lumps`); a coin-description field (`Rev. Temple containing`, `Weight
 3.31 g.`); and the officers masthead, where two `Label:` groups in a line
 mark it as the flattened directory `restructure-flattened-md` owns. Two
 tail words also came out of `FUNCTION_TAILS` -- see the note there on

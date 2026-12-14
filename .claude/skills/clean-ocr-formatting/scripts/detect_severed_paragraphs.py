@@ -392,6 +392,19 @@ NOTE_MARKER_RE = re.compile(r"^[\s\"'*_\\\[({]{0,6}[\^°©¹²³⁰⁴⁵⁶⁷�
 # minutes duration` go on reading as prose, and a four-digit year (`1996 And,
 # finally`) is not a note number at all.
 NOTE_NUM_RE = re.compile(r"^\s*\d{1,3}(?:\s+|(?=[A-Z]))[A-Z]")
+# The same claim as `NOTE_NUM_RE`, spelled the way this repo mandates: a note
+# number opening a block as `<sup>N</sup>` -- `<sup>213</sup>All the writers`,
+# `<sup>260</sup> Obverse figure`, `<sup>52</sup>Album 1976:127-128`. A pass
+# that repairs a garbled footnote marker writes `<sup>6</sup>` and not `6` or
+# `⁶` (`fix-ocr/references/suspect-symbols.md`), so the house style's own form
+# is the one spelling the branch above could not read: repairing a marker to
+# house style blinded the suppression written for markers, and the better the
+# corpus gets the more often it happened. Same capital test as `NOTE_NUM_RE`,
+# for the same reason, and it costs nothing -- every block-opening
+# `<sup>N</sup>` in the corpus is followed by a capital, directly or past a
+# space or the `*` of an emphasised opening (`<sup>9</sup>*Ghaznayn*`),
+# which is the `[*_]{0,2}` that `ENTRY_LABEL_RE` allows for the same reason.
+SUP_NOTE_RE = re.compile(r"^\s*<sup>\d{1,3}</sup>\s*[*_]{0,2}[A-Z]")
 # Two or more `Label:` groups in one line -- the officers masthead and the
 # subscription block, which pdfmd runs together (`Annual Subscription Ds:
 # £6.00 ... South Asia: Mr. P. P. Kulkarni,`). `restructure-flattened-md`
@@ -745,7 +758,7 @@ def is_entry_boundary(prev, nxt):
     # The continuation opens a numbered note, so it is the apparatus starting
     # rather than the sentence resuming -- wherever the real continuation went,
     # it is not here, and collapsing would run prose into a footnote.
-    if NOTE_NUM_RE.match(nxt):
+    if NOTE_NUM_RE.match(nxt) or SUP_NOTE_RE.match(nxt):
         return True
     if ENTRY_LABEL_RE.match(prev) and ENTRY_LABEL_RE.match(nxt):
         return True

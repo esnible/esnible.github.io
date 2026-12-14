@@ -222,6 +222,18 @@ SCREENS = {
     # that curing the staleness is cheap -- the whole corpus re-measures in
     # well under a minute -- and that the screen refreshes its own profile
     # when the corpus or the word lists move.
+    # `fix-ocr`'s by-eye letter screen, and the only row here whose findings
+    # are read off the scan's own pixels rather than off the Markdown. It cuts
+    # each suspect word out of the page image with a word of context either
+    # side and packs the tiles onto a sheet, so a whole file is two or three
+    # thousand image tokens instead of a render a word.
+    #
+    # No `batch`. Every other screen's batch is a repair nobody has to look
+    # at; here looking *is* the measurement, and there is nothing to apply
+    # until a reader has answered the tiles.
+    "tiles": {
+        "rows": ["fix-ocr/scripts/garble_tiles.py", "rows", "@stem"],
+    },
     "clusters": {
         "rows": ["fix-ocr/scripts/detect_rare_clusters.py", "rows", "@stem"],
     },
@@ -442,6 +454,12 @@ READS = {
     "sections": ("docs/exceptions.tsv",),
     "eaten":    ("docs/exceptions.tsv",),
     "unmasked": ("dictionaries", "docs/dictionary-entries.tsv"),
+    # The word lists, because a tile is a cspell hit or an OCR disagreement
+    # and an edit to either list moves the first; and the source table,
+    # because `classify_source.py` reads it to decide whether to tile the file
+    # at all -- reclassify a file and this row goes from a count to a decline
+    # or back. The first screen here to depend on that table.
+    "tiles":    CSPELL + ("docs/pdf-sources.tsv",),
 }
 _INPUTS = {}
 
@@ -691,9 +709,10 @@ def load():
 
 
 # What a `blind` share is measured over, and what being blind there means.
-# One column, two screens, two populations: `words` compares our tokens
+# One column, three screens, three populations: `words` compares our tokens
 # against a second encoding of the same scan, `clusters` scores a
-# spellchecker's unknown list (#363). The remedies differ too -- a blind
+# spellchecker's unknown list (#363), and `tiles` puts suspect words in front
+# of a reader. The remedies differ too -- a blind
 # `words` token wants a page read, a blind `clusters` token is another
 # screen's finding -- so the sentence is per screen rather than one for all.
 # A screen not named here gets the generic pair, which claims nothing it
@@ -712,6 +731,19 @@ BLIND_SAID = {
         "scored -- a digit or an odd mark inside the token, which is "
         "detect_confused_glyphs.py's finding, or a web address, which no "
         "reading recovers"),
+    # The population is the words this round had an opinion about, not the
+    # file: a file holds tens of thousands of words the screen never had a
+    # view on, and counting those would put the same near-100% on every row
+    # in the corpus, which is a constant and not a measurement.
+    "tiles": (
+        "every one of the {total} words this round had an opinion about was "
+        "tiled, so that count is the whole of what this screen screens",
+        "{n} of the {total} words this round had an opinion about ({share}) "
+        "were skipped and shown to nobody -- mostly non-words the Markdown "
+        "and the text layer agree on, which proves nothing on a file whose "
+        "text layer was reused rather than re-OCRed (docs/pdf-sources.md says "
+        "which issues those are); `garble_tiles.py rows --agreed "
+        "--only-spell` is what reaches them"),
 }
 BLIND_GENERIC = (
     "all {total} of what this screen reads were screened",
@@ -722,14 +754,15 @@ BLIND_GENERIC = (
 def blind_share(row):
     """`(blind, screened-over, share)` for a row that reports coverage, else None.
 
-    None is the answer for every screen but `words` and `clusters`, and for a
-    row of either measured before the column existed. It is not 0.0: a screen
-    that never said how much of the file it could see has not told you it saw
-    all of it.
+    None is the answer for every screen but `words`, `clusters` and `tiles`,
+    and for a row of any of them measured before the column existed. It is not
+    0.0: a screen that never said how much of the file it could see has not
+    told you it saw all of it.
 
     The second element is the population *that screen* measured over --
-    `words` our tokens, `clusters` the file's spellchecker unknowns -- so the
-    share compares within a screen's rows and not across two screens'.
+    `words` our tokens, `clusters` the file's spellchecker unknowns, `tiles`
+    the words its round had an opinion about -- so the share compares within a
+    screen's rows and not across two screens'.
     `BLIND_SAID` carries the wording each needs.
     """
     raw = (row.get("blind") or "").strip()
@@ -1025,7 +1058,7 @@ def cmd_run(args):
 ORDER = ["boundaries", "tables", "lists", "headings", "sections", "figures",
          "eaten", "legends", "unmasked", "inline", "greek", "script",
          "marker-pages", "marker-mismatch", "quotes", "glyphs", "variants",
-         "clusters", "markers", "words", "punctuation"]
+         "clusters", "markers", "words", "tiles", "punctuation"]
 PHASE = {
     # First of all, where it can run: it says a heading, a list item or a
     # byline is sitting inside a paragraph, and the three structure screens
@@ -1078,6 +1111,12 @@ PHASE = {
     "clusters":    "content -- letters, after the glyph rows; no render",
     "markers":     "content (after transcribe-foreign-script)",
     "words":       "content -- needs a second encoding (no row: not asked)",
+    # Last of the letter rows, because it is the only one that costs image
+    # tokens and a reader's eye: every cheaper letter repair above takes words
+    # off the sheet it would otherwise print. Still before `punctuation`,
+    # which is run-once.
+    "tiles":       "content -- letters by eye, after the cheaper letter rows; "
+                   "needs the scan",
     "punctuation": "content -- run last, --apply is run-once",
 }
 

@@ -231,6 +231,20 @@ SCREENS = {
     # No `batch`. Every other screen's batch is a repair nobody has to look
     # at; here looking *is* the measurement, and there is nothing to apply
     # until a reader has answered the tiles.
+    #
+    # **The row records the default round, on every file, with no flags.** The
+    # screen has a second round -- `--agreed --only-spell`, which on a file
+    # whose text layer was reused is where nearly all of its findings are --
+    # and on some files that round tiles twenty times what the default does.
+    # Recording whichever round suits each file would be the wrong trade three
+    # ways: `rows` would not mean the same thing on two files, so the column
+    # could not be compared or summed; the `blind` share is exactly what says
+    # a file wants the second round, and measuring the second round would hide
+    # that by reporting a covered file; and a row has to be reproducible by
+    # `survey.py measure <STEM> tiles`, which takes no per-file flags and has
+    # nowhere to keep them. So the row is the default round's, the blind share
+    # names the files it was the wrong round for, and `BLIND_SAID` prints the
+    # command that reaches them.
     "tiles": {
         "rows": ["fix-ocr/scripts/garble_tiles.py", "rows", "@stem"],
     },

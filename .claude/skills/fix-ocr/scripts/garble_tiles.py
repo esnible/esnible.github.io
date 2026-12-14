@@ -10,7 +10,7 @@ onto a few labelled sheets. The reader answers only for the tiles whose
 reading differs from the OCR; silence accepts it.
 
     garble_tiles.py candidates ONS_159          # counts only, no images
-    garble_tiles.py rows ONS_159                # the same, as survey.py rows
+    garble_tiles.py rows <STEM>                 # the same, as survey.py rows
     garble_tiles.py sheets ONS_159              # writes sheets + manifest
     garble_tiles.py edits ONS_159 replies.txt   # replies -> apply_edits.py input
 
@@ -61,6 +61,11 @@ the three tab-separated fields the other screens write, everything else behind
 a `#`, and a `# blind n of m` line giving the words this round had an opinion
 about and showed nobody. It answers in survey's exit codes rather than this
 script's -- see below.
+
+`docs/screens.tsv`'s `tiles` row is the **default** round on every file, with
+no flags, so that a count means the same thing on two files and the blind
+share is left free to say which files the default round was the wrong one for.
+Run the second round by hand on those; do not measure the table with it.
 
 Exit status. 0 when the round is sound. 2 when the file is born-digital and
 was not tiled at all (`--anyway` overrides). 3 from `candidates` when the
@@ -480,7 +485,7 @@ def skip_verdict(stats, n_tiles):
     return warn, (EXIT_SKIPPED_MOST if gated else 0)
 
 
-def candidates(stem, agreed=False, tesseract=True):
+def candidates(stem, agreed=False, tesseract=True, layer_garble=False):
     path = REPO_ROOT / "jons" / f"{stem}.md"
     text = path.read_text(encoding="utf-8")
     toks = md_tokens(text)
@@ -547,7 +552,8 @@ def candidates(stem, agreed=False, tesseract=True):
         elif any(w in unknown for w in letters(pdf)) \
                 or not re.search(r"[^\W\d_]", pdf):
             stats["pdf garble"] += 1
-            continue
+            if not layer_garble:
+                continue
         else:
             stats["disagree"] += 1
         sus.append(k)
@@ -767,6 +773,11 @@ def main(argv=None):
                     help="also tile non-words both OCRs read identically")
     ap.add_argument("--only-spell", action="store_true",
                     help="tile only cspell hits, not bare OCR disagreements")
+    ap.add_argument("--layer-garble", action="store_true",
+                    help="also tile the words skipped as `text layer garbled`,\n"
+                         "where our word is one cspell knows and the text\n"
+                         "layer's is not. The skip is a verdict -- the garble is\n"
+                         "the layer's, not ours -- and this is how to check it")
     ap.add_argument("--no-tesseract", action="store_true",
                     help="never fall back to tesseract's boxes for pages whose\n"
                          "text layer does not match the Markdown")
@@ -814,8 +825,12 @@ def main(argv=None):
               f"Pass --anyway to tile it regardless.",
               file=sys.stderr if rows else sys.stdout)
         return EXIT_BORN_DIGITAL
-    scan, cands, stats = candidates(stem, args.agreed, not args.no_tesseract)
+    scan, cands, stats = candidates(stem, args.agreed, not args.no_tesseract,
+                                    args.layer_garble)
     if args.only_spell:
+        if args.layer_garble:
+            sys.exit("--only-spell discards every --layer-garble word: ours is a "
+                     "word cspell knows, which is what --only-spell filters out")
         cands = [c for c in cands if c["spell"]]
     print(("# " if rows else "")
           + f"{stem}: {stats['tokens']} words; tiles {len(cands)} "

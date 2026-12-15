@@ -45,6 +45,7 @@ import pathlib
 import shutil
 import sys
 import tempfile
+import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / ".claude/skills/shared"))
@@ -705,12 +706,132 @@ def check_subcommands():
                (status, "nothing" in out), (1, True))
 
 
+# --------------------------------------------------------------------------
+# the weighted ranking and the published report (#398)
+# --------------------------------------------------------------------------
+
+def check_damage():
+    """`damage()` weighs by #392's tiers; `rank()` is left weighing 1."""
+    print("\ndamage: the tier-weighted ranking, beside rank() not over it")
+    ck("every screen has a tier",
+       sorted(set(survey.SCREENS) - set(survey.TIER)), [])
+    ck("no tier names a screen that is gone",
+       sorted(set(survey.TIER) - set(survey.SCREENS)), [])
+    ck("every tier has a weight",
+       sorted(set(survey.TIER.values()) - set(survey.TIER_WEIGHT)), [])
+    ck("and a description", sorted(set(survey.TIER_WEIGHT)
+                                   - set(survey.TIER_SAID)), [])
+    # The derivation written beside TIER_WEIGHT: #392's own comparison, that
+    # 40 unread legends are worse than 600 diacritic findings. If an edit to
+    # the weights breaks this, the comment above them has stopped being true.
+    ck("the weights satisfy #392's worked example",
+       40 * survey.TIER_WEIGHT[1] > 600 * survey.TIER_WEIGHT[4], True)
+    ck("an unplaced screen weighs as the middle tier",
+       survey.tier_of("no-such-screen"), 3)
+
+    pages = {"AAA_001": (4, "scan"), "AAA_002": (2, "scan"),
+             "AAA_003": (9, "scan")}
+    real = survey.page_count
+    survey.page_count = lambda stem: pages.get(stem, (None, "no page count"))
+    try:
+        table = full_table()
+        got = survey.damage(table, (), SOURCE_ROWS)
+        w = survey.TIER_WEIGHT
+        # AAA_001: glyphs 30 and words 4 are tier 3, figures 10 and
+        # sections 5 are tier 2. AAA_003: 100 glyphs, tier 3.
+        one = 34 * w[3] + 15 * w[2]
+        ck("the score is the tier-weighted total",
+           {d["file"]: d["score"] for d in got},
+           {"AAA_001": one, "AAA_002": 2 * w[3], "AAA_003": 100 * w[3]})
+        ck("worst first, and it does not divide by pages",
+           [d["file"] for d in got],
+           sorted(["AAA_001", "AAA_002", "AAA_003"],
+                  key=lambda f: -{"AAA_001": one, "AAA_002": 2 * w[3],
+                                  "AAA_003": 100 * w[3]}[f]))
+        # `sections` carries 5 `rows` and 50 `batch`; only the 5 is scored,
+        # because a batchable finding costs no page.
+        mine = {d["file"]: d for d in got}["AAA_001"]
+        ck("batch is out of the score, as in rank()",
+           mine["screens"].get("sections"), 5)
+        byv = survey.damage(table, (), SOURCE_ROWS, by_value=True)
+        ck("--by-value divides by pages",
+           [d["file"] for d in byv][0],
+           max(("AAA_001", "AAA_002", "AAA_003"),
+               key=lambda f: {"AAA_001": one / 4, "AAA_002": 2 * w[3] / 2,
+                              "AAA_003": 100 * w[3] / 9}[f]))
+        ck("no file is dropped by the other ordering",
+           sorted(d["file"] for d in byv), sorted(d["file"] for d in got))
+        # A stale row is held out of the score and counted for the page, so
+        # the score can be shown as a floor -- `rank()`'s rule, kept.
+        held = survey.damage(table, {("AAA_001", "glyphs"): {}}, SOURCE_ROWS)
+        first = [d for d in held if d["file"] == "AAA_001"][0]
+        ck("a stale row is out of the score", first["score"], one - 30 * w[3])
+        ck("and counted so the score reads as a floor", first["held"], 1)
+    finally:
+        survey.page_count = real
+
+
+def check_markdown_page():
+    """`--markdown` is a document and nothing else is on stdout."""
+    print("\nthe published report: one document, no prose beside it")
+    with corpus() as tmp:
+        survey.save(full_table())
+        survey.save_sources(SOURCE_ROWS)
+        status, out = cli("triage", "--markdown")
+        ck("it runs", status, 0)
+        ck("it opens with front matter so Jekyll renders it",
+           out.splitlines()[:2], ["---", "layout: page"])
+        ck("it carries a generation date",
+           "Generated " in out and time.strftime("%Y-%m-%d") in out, True)
+        # The whole point of the mode: every file, not a top-10.
+        for f in PAGES:
+            ck(f"{f} has a row", f"`{f}`" in out, True)
+        ck("one column per screen with findings",
+           all(f"| {sc} |" in out.replace(" |", " |")
+               for sc in ("glyphs", "figures", "sections", "words")), True)
+        ck("the source class is a column, not only a filter",
+           "| scan |" in out and "| digital |" in out, True)
+        ck("both orderings are reachable",
+           ("## Worst first" in out), True)
+        ck("and the second one is a lookup table", "## By volume" in out, True)
+        # Nothing but the document: a `!!` or `--` banner here would be
+        # neither valid Markdown nor a warning anybody reads.
+        strays = [l for l in out.splitlines()
+                  if l.startswith("!!") or l.startswith("-- ")]
+        ck("no terminal banner leaks into the document", strays, [])
+
+        status, byv = cli("triage", "--markdown", "--by-value")
+        ck("--by-value runs", status, 0)
+        ck("and says which ordering it is",
+           "## Best next page read first" in byv, True)
+        ck("still one document", [l for l in byv.splitlines()
+                                  if l.startswith("!!")], [])
+
+        # A filter prints a banner before the document is built, so this is
+        # the case that regressed once: it must go to stderr, not into the
+        # page. `cli()` merges the two streams, so assert on the file.
+        dest = tmp / "out" / "status.md"
+        status, _ = cli("triage", "--scans", "--markdown", "--out", str(dest))
+        ck("--out writes the file", (status, dest.exists()), (0, True))
+        written = dest.read_text(encoding="utf-8")
+        ck("and a filter's banner is not in it",
+           [l for l in written.splitlines() if l.startswith("-- ")], [])
+        ck("the file is the document",
+           written.splitlines()[0], "---")
+
+        status, msg = cli("triage", "--markdown", "--file", "AAA_001")
+        ck("--markdown and --file refuse each other", status, 1)
+        ck("and say why", "Pick one" in msg, True)
+
+
 def main():
     check_registries()
     check_unmeasured()
     check_orphaned()
     check_classify()
     check_rank()
+    check_damage()
+    check_markdown_page()
     check_round_trip()
     check_stem_guard()
     check_subcommands()

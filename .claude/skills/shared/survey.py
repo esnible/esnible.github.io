@@ -76,6 +76,7 @@ means the text the screen read is gone, a shared-input edit means the same
 text would be judged differently today.
 """
 import argparse
+import contextlib
 import csv
 import math
 import os
@@ -1516,7 +1517,14 @@ def scan_dpi(sources, stem):
     * `None` -- no row, or a row written before the column existed. Nobody
       measured. `docs/pdf-sources.md`, "The scan's own resolution".
     """
-    raw = (sources.get(stem, {}).get("dpi") or "").strip()
+    raw = sources.get(stem, {}).get("dpi")
+    # A row read from the TSV carries strings; one built in memory -- a
+    # caller holding rows it has not round-tripped, a test fixture -- may
+    # carry the int it means. Both are a measurement and neither should be
+    # a traceback.
+    if isinstance(raw, int):
+        return raw
+    raw = (raw or "").strip()
     return int(raw) if raw.isdigit() else None
 
 
@@ -1672,6 +1680,306 @@ def rank(table, stale=()):
     return out, skipped
 
 
+# #392 records the owner's defect priority, and it is the first thing in this
+# repo that can say a finding is worth more than another finding. `rank()`
+# above deliberately weighs every finding 1 and says so -- that is the right
+# answer to "where does the next page read pay best", because a page read
+# retires whatever is on the page whatever tier it is. It is the wrong answer
+# to "which volume is in the worst state", which is the question a reader of
+# the published page is asking, and the two want different formulas rather
+# than one formula with a caveat.
+#
+# So: a second ordering, beside the first rather than replacing it, with its
+# own weights written down here where they can be argued with.
+TIER = {
+    # 1. Foreign script turned into Latin garble, carets, false punctuation.
+    #    The content is simply absent and nothing downstream recovers it.
+    "script": 1, "legends": 1, "inline": 1, "greek": 1, "unmasked": 1,
+    # 2. Approximate tables and columns instead of garble -- structure is
+    #    worth more than per-cell fidelity. The structural screens.
+    "tables": 2, "lists": 2, "figures": 2, "headings": 2, "sections": 2,
+    "eaten": 2,
+    # 3. Spelling, footnote superscripts, paragraph breaks. `boundaries` is
+    #    here rather than with the structure rows because #392's third tier
+    #    names paragraph breaks explicitly.
+    "boundaries": 3, "words": 3, "glyphs": 3, "clusters": 3, "tiles": 3,
+    "punctuation": 3, "quotes": 3, "markers": 3, "marker-pages": 3,
+    "marker-mismatch": 3,
+    # 4. Dots and diacritics. A mismatch is a real finding and findings
+    #    already read are kept -- but budget is not to be spent looking for
+    #    more, so the weight is the smallest non-zero one rather than 0.
+    "variants": 4,
+}
+
+# Derived from the one worked comparison #392 itself makes: "a file with 600
+# diacritic findings and no foreign-script garble is in better shape than one
+# with 40 unread legends". That fixes the ratio of tier 1 to tier 4 at more
+# than 15, and the rest is the ordering stated in prose -- each tier worth
+# some multiple of the one below. 16/4/2/1 is the cheapest set that satisfies
+# the example (40*16 = 640 > 600*1) and keeps every tier distinct.
+#
+# These are a first cut and they are meant to be edited. What matters is that
+# they are in one place, derived from a stated example, and visible beside
+# the column they weigh -- not that they are right to two significant figures.
+TIER_WEIGHT = {1: 16, 2: 4, 3: 2, 4: 1}
+TIER_SAID = {
+    1: "foreign script read as Latin, carets, false punctuation",
+    2: "flattened tables, lists, figures, headings",
+    3: "spelling, footnote markers, paragraph breaks",
+    4: "dots and diacritics -- not to be hunted",
+}
+
+
+def tier_of(screen):
+    """#392's tier for a screen, or 3 for one nobody has placed yet.
+
+    3 rather than 1 or 4 on purpose: an unplaced screen should neither shout
+    nor vanish, and the middle is where a spelling-shaped default belongs.
+    A new screen wants a line in `TIER` above; this keeps the table honest
+    until it gets one.
+    """
+    return TIER.get(screen, 3)
+
+
+def damage(table, stale=(), sources=None, by_value=False):
+    """Files by weighted damage: `[(score, stem, rows)]`, worst first.
+
+    The companion to `rank()` and emphatically not a replacement for it.
+    `rank()` answers "where does the next page read pay best" and divides by
+    pages, because a page is the cost unit. This answers "which volume is in
+    the worst state", which does not divide by anything: a long file with a
+    lot of damage is in a worse state than a short one with a little, and
+    that is the question a reader arriving at the published page is asking.
+
+    The score is `sum(rows * TIER_WEIGHT[tier])`. Both the weighted score and
+    the raw total are carried out, and every per-screen count with them, so
+    the page can show what the weighting did rather than asking anyone to
+    take it on faith.
+
+    Stale rows are excluded by key exactly as in `rank()`, and the count of
+    excluded rows travels with the file so the page can mark the score a
+    floor.
+    """
+    by, held = {}, {}
+    for (f, sc), r in table.items():
+        if (f, sc) in stale:
+            held[f] = held.get(f, 0) + 1
+            continue
+        n = int(r["rows"])
+        if n:
+            by.setdefault(f, {})[sc] = n
+    out = []
+    for f, screens in by.items():
+        pages, src = page_count(f)
+        total = sum(screens.values())
+        score = sum(n * TIER_WEIGHT[tier_of(sc)] for sc, n in screens.items())
+        tiers = {}
+        for sc, n in screens.items():
+            tiers[tier_of(sc)] = tiers.get(tier_of(sc), 0) + n
+        out.append({
+            "file": f, "score": score, "total": total,
+            "pages": pages, "page_src": src, "screens": screens,
+            "tiers": tiers, "held": held.get(f, 0),
+            "kind": (sources or {}).get(f, {}).get("kind", ""),
+            "dpi": scan_dpi(sources or {}, f),
+        })
+    if by_value:
+        # `rank()`'s question, asked of the weighted score: where the next
+        # page read pays best, rather than which volume is worst. A file
+        # with no page count cannot answer it and sorts last rather than
+        # being dropped -- it is still in the worst-first ordering, and a
+        # row that vanishes when a flag is passed is worse than a row at
+        # the bottom.
+        out.sort(key=lambda d: (-(d["score"] / d["pages"]) if d["pages"]
+                                else 1, -d["score"], d["file"]))
+    else:
+        out.sort(key=lambda d: (-d["score"], -d["total"], d["file"]))
+    return out
+
+
+
+# The published page lives in the site tree, not under `docs/`: `_config.yml`
+# excludes `docs/` from Jekyll, so a table there would be committed and still
+# unreadable by the people it is for.
+STATUS_PAGE = MD_DIR / "status.md"
+
+
+def _cell(n):
+    """A count, with 0 as an empty cell: 262 rows of zeroes is a wall."""
+    return str(n) if n else ""
+
+
+def markdown_page(ranked, table, sources, stale, shared, skipped,
+                  by_value=False):
+    """The published ranking, as one Markdown document.
+
+    Returns a list of lines. A generated report about the corpus is where
+    measured counts belong -- the rule those counts are kept out of prose by
+    is about hand-written Markdown that nobody re-measures, and this is
+    regenerated from `screens.tsv` by one command.
+
+    It carries a generation date and the count of rows left out as
+    file-stale, because a reader deserves to know how old the guide is. It
+    carries no staleness *gate*: a regeneration costs over an hour, the
+    screens change often, and a small screen edit must not invalidate the
+    page. The numbers are a guide for the cleaning process, not a claim of
+    record.
+    """
+    # Only the screens with something to say in this view get a column.
+    # Ordered by tier, then by what they total, so the leftmost columns are
+    # the ones #392 ranks first rather than the ones that happen to be
+    # alphabetically early.
+    totals = {}
+    for d in ranked:
+        for sc, n in d["screens"].items():
+            totals[sc] = totals.get(sc, 0) + n
+    cols = sorted(totals, key=lambda sc: (tier_of(sc), -totals[sc], sc))
+
+    out = []
+    out.append("---")
+    out.append("layout: page")
+    out.append("title: Corpus cleanup status")
+    out.append("---")
+    out.append("")
+    out.append("# Corpus cleanup status")
+    out.append("")
+    out.append(f"Generated {time.strftime('%Y-%m-%d')} from "
+               f"`docs/screens.tsv` and `docs/pdf-sources.tsv`:")
+    out.append("")
+    out.append("```")
+    out.append(".claude/skills/shared/survey.py triage --markdown "
+               "--out jons/status.md")
+    out.append("```")
+    out.append("")
+    out.append("Which volume should be cleaned next, and what is wrong with "
+               "it. Every number here is")
+    out.append("a count of what an automated screen *reported*, not of "
+               "defects anybody has confirmed:")
+    out.append("a screen that reports nothing has not proved a file clean, "
+               "and a large count is often")
+    out.append("one defect repeated. Read it as a guide, not as a measure "
+               "of quality.")
+    out.append("")
+
+    # The weighting, stated before the table that uses it.
+    out.append("## How the ranking is weighted")
+    out.append("")
+    out.append("Not every finding is worth the same, so the ranking weighs "
+               "them by defect priority:")
+    out.append("")
+    out.append("| tier | weight | what it covers |")
+    out.append("| ---: | ---: | --- |")
+    for tr in (1, 2, 3, 4):
+        names = ", ".join(f"`{sc}`" for sc in cols if tier_of(sc) == tr)
+        out.append(f"| {tr} | {TIER_WEIGHT[tr]} | {TIER_SAID[tr]}"
+                   + (f"<br>{names}" if names else "") + " |")
+    out.append("")
+    out.append("So `weighted` is the sum of each screen's count times its "
+               "tier weight"
+               + (", and the table below is sorted by `w/page`, that score "
+                  "divided by pages of scan." if by_value else
+                  ", and it is what the table below is sorted by.")
+               + " `total` is")
+    out.append("the same findings unweighted. A file high on `total` and")
+    out.append("low on `weighted` is one whose damage is mostly spelling and "
+               "diacritics -- real work, but")
+    out.append("not the work to do first.")
+    out.append("")
+
+    # Honesty about the inputs, in the body rather than a footnote.
+    staled = sorted({f for f, _sc in stale})
+    out.append("## What this page does not know")
+    out.append("")
+    if staled:
+        out.append(f"- **{len(stale)} row(s) across {len(staled)} file(s) "
+                   f"are left out**: their Markdown was edited after the "
+                   f"screen last ran, so the count could be wrong in either "
+                   f"direction. Those files score lower here than they "
+                   f"should.")
+    if shared:
+        out.append(f"- {len(shared)} further row(s) were measured before "
+                   f"something their screen reads last changed -- a word "
+                   f"list, a verdict table, or the screen's own source. "
+                   f"Those are still counted: such a change moves a count "
+                   f"by what the change was worth, not without bound.")
+    if skipped:
+        out.append(f"- {len(skipped)} file(s) have no page count and are "
+                   f"left out of the `/page` column: "
+                   + ", ".join(f"`{f}`" for f, _w in skipped[:6]) + ".")
+    out.append("- **A file appears here only if some screen has found "
+               "something in it.** A file whose every row reads 0, or whose "
+               "only findings are in rows held out as stale, is absent -- "
+               "which is not the same as clean.")
+    out.append("- A blank cell is zero findings. An empty `dpi` is a "
+               "resolution nobody has measured, and `0` is a file with no "
+               "raster page at all -- not a bad scan.")
+    out.append("- `blind` is the share of a file the `words` screen had no "
+               "counterpart for in the second encoding. A low `words` count "
+               "beside a high `blind` share is a clean *sample*, not a "
+               "clean file.")
+    out.append("- Resolution is reported, never weighted. A 72 dpi scan "
+               "silences every screen that reads pixels, so its low counts "
+               "are a floor.")
+    out.append("")
+
+    if by_value:
+        out.append("## Best next page read first")
+        out.append("")
+        out.append("Ordered by `w/page` -- weighted damage divided by pages "
+                   "of scan, which is where the")
+        out.append("next page read pays best rather than which volume is in "
+                   "the worst state. "
+                   "`--markdown`")
+        out.append("without `--by-value` gives the other ordering.")
+        out.append("")
+    else:
+        out.append("## Worst first")
+        out.append("")
+    head = (["rank", "file", "class", "dpi", "pages", "weighted", "w/page",
+             "total"] + cols + ["blind", "stale"])
+    out.append("| " + " | ".join(head) + " |")
+    out.append("| " + " | ".join(["---:", "---", "---", "---:", "---:",
+                                  "---:", "---:", "---:"]
+                                 + ["---:"] * len(cols)
+                                 + ["---:", "---:"]) + " |")
+    for i, d in enumerate(ranked, 1):
+        # Weighted, not raw: it is what `--by-value` sorts by, and a column
+        # headed `/page` that a sort flag does not agree with is a trap.
+        per = (f"{d['score'] / d['pages']:.0f}" if d["pages"] else "")
+        got = blind_share(table.get((d["file"], "words"), {}))
+        out.append("| " + " | ".join(
+            [str(i), f"`{d['file']}`", d["kind"] or "?",
+             "" if d["dpi"] is None else str(d["dpi"]),
+             str(d["pages"] or ""), str(d["score"]), per, str(d["total"])]
+            + [_cell(d["screens"].get(sc, 0)) for sc in cols]
+            + [f"{got[2]:.0%}" if got else "",
+               str(d["held"]) if d["held"] else ""]) + " |")
+    out.append("")
+    out.append(f"{len(ranked)} file(s) ranked.")
+    out.append("")
+
+    # The lookup table. Deliberately narrow: a reader who wants one volume
+    # wants to find it, and repeating thirty columns to let them is how a
+    # page stops being read at all.
+    out.append("## By volume")
+    out.append("")
+    out.append("The same files in catalogue order, for looking one up.")
+    out.append("")
+    out.append("| file | rank | class | dpi | weighted | total | "
+               "worst tier present |")
+    out.append("| --- | ---: | --- | ---: | ---: | ---: | --- |")
+    place = {d["file"]: i for i, d in enumerate(ranked, 1)}
+    for d in sorted(ranked, key=lambda d: d["file"]):
+        worst = min(d["tiers"]) if d["tiers"] else ""
+        out.append("| " + " | ".join(
+            [f"`{d['file']}`", str(place[d["file"]]), d["kind"] or "?",
+             "" if d["dpi"] is None else str(d["dpi"]),
+             str(d["score"]), str(d["total"]),
+             f"{worst} -- {TIER_SAID[worst]}" if worst else ""]) + " |")
+    out.append("")
+    return out
+
+
 def free_wins(table, stale, stem):
     """The `batch` column, printed apart from the ranking because it is not on
     it: a batchable finding costs no page, so it has no value *per page read*
@@ -1758,6 +2066,20 @@ def cmd_sources(args):
 
 
 def cmd_triage(args):
+    # In --markdown the document *is* stdout, and every banner below it is
+    # `!!` prose written for a terminal -- a filter's summary, a backlog
+    # count, a warning about an encoding that is gone. Interleaving the two
+    # produces neither a readable warning nor valid Markdown, and the filter
+    # banners are printed before the branch that emits the document, so they
+    # cannot simply be skipped there.
+    #
+    # So they go to stderr, where a human running the command still reads
+    # them and a pipe or a `--out` never sees them. Closed just before the
+    # document is written; `markdown_page` carries what a reader of the page
+    # needs from them into the page itself.
+    notes = contextlib.ExitStack()
+    if getattr(args, "markdown", False):
+        notes.enter_context(contextlib.redirect_stdout(sys.stderr))
     table = load()
     if not table:
         sys.exit(f"nothing measured yet: run `survey.py run --all` ({TABLE})")
@@ -1887,6 +2209,33 @@ def cmd_triage(args):
         if not table:
             sys.exit(f"no file in that dpi band has a row with work in "
                      f"{TABLE}")
+
+    # The published page, and nothing else on stdout. It branches here --
+    # above every banner below -- because those banners are `!!` prose for a
+    # terminal, and interleaving them with a Markdown document would produce
+    # neither. What a reader of the page needs from them is carried into it
+    # by `markdown_page` under "What this page does not know".
+    if getattr(args, "markdown", False):
+        if args.file:
+            sys.exit("--markdown is the corpus view; --file is one file's "
+                     "worklist in prose. Pick one.")
+        _ranked, skipped = rank(table, stale)
+        notes.close()
+        ranked = damage(table, stale, sources, args.by_value)
+        page = markdown_page(ranked, table, sources, stale, shared, skipped,
+                             args.by_value)
+        text = "\n".join(page) + "\n"
+        if args.out:
+            dest = Path(args.out)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_text(text, encoding="utf-8")
+            # On stderr: stdout is the document even when it went to a file,
+            # so a caller piping one is never surprised by a status line.
+            print(f"wrote {dest} -- {len(page)} line(s), "
+                  f"{len(ranked)} file(s) ranked", file=sys.stderr)
+        else:
+            sys.stdout.write(text)
+        return 0
 
     # Said first, and before any number is interpreted. A ranking drawn from
     # rows their file has outrun is worse than no ranking: it sends somebody
@@ -2247,6 +2596,20 @@ def main():
                         "a page read will ever settle anything. Files "
                         "measured at 0 dpi (no raster page) are in neither "
                         "band")
+
+    t.add_argument("--markdown", action="store_true",
+                   help="the whole ranking as one Markdown document, worst "
+                        "first, one column per screen -- the published "
+                        "corpus-status page. Writes nothing but the "
+                        "document to stdout")
+    t.add_argument("--by-value", action="store_true",
+                   help="with --markdown, order by weighted damage per page "
+                        "of scan -- where the next page read pays best -- "
+                        "instead of worst volume first")
+    t.add_argument("--out", metavar="PATH",
+                   help="with --markdown, write the document there instead "
+                        f"of stdout; the published page is "
+                        f"{STATUS_PAGE.relative_to(ROOT)}")
     t.set_defaults(func=cmd_triage)
     p = sub.add_parser("sources", help="measure which files are scanned "
                                        "paper and which are born-digital")

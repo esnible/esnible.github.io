@@ -17,9 +17,7 @@ It owns no repair. It names the skill and points at the order; everything
 about how a repair is actually done belongs to the skill that does it and to
 `docs/skill-list.md`, "Order of operations".
 
-## It reads. It does not write, measure, or render.
-
-Two commands, and they are the whole tool:
+## It reads. It measures nothing and renders nothing.
 
 ```sh
 .claude/skills/shared/survey.py triage                 # corpus
@@ -28,7 +26,17 @@ Two commands, and they are the whole tool:
                                                        # low-resolution scans
 .claude/skills/shared/survey.py triage --dpi-min 200   # ... and the rest
 .claude/skills/shared/survey.py triage --file <STEM>   # one file
+.claude/skills/shared/survey.py triage --markdown      # the whole ranking,
+                                                       # worst volume first
+.claude/skills/shared/survey.py triage --markdown --by-value
+                                                       # ... best page read first
+.claude/skills/shared/survey.py triage --markdown --out <PATH>
+                                                       # write the report
 ```
+
+The last one is the only thing here that writes, and it writes a **generated
+report**, never a corpus file and never one of the measurement tables. The
+default terminal view is unchanged: a top-10 by value per page read.
 
 Both read `docs/screens.tsv`, one `git log` over `jons/`, and each candidate
 scan's page count — which opens no page and rasterises nothing, so the corpus
@@ -78,6 +86,62 @@ text page there are more of, and the per-page tallies stay in the table beside
 the verdict so a mixed file can be seen to be mixed. Changing that rule costs
 nothing: `survey.py sources --reclass` re-judges the stored tallies without
 opening a PDF.
+
+## The published report, and the two orderings
+
+`--markdown` is the whole ranking as one document: every file, one row, one
+column per screen, plus the source class, the scan resolution, the `words`
+screen's blind share and the count of rows held out as stale. It is meant to
+be committed and published, so that somebody who will never run this tool can
+read which volume is next and what is wrong with it.
+
+Two orderings, because they answer different questions and both get asked:
+
+| | question | sorted by |
+| --- | --- | --- |
+| default | which volume is in the **worst state** | `weighted`, the tier-weighted finding total |
+| `--by-value` | where the **next page read** pays best | `w/page`, that score divided by pages of scan |
+
+The default does not divide by pages, deliberately: a long file with a lot of
+damage *is* in a worse state than a short one with a little, and that is the
+question a reader of the page is asking. `rank()`'s own per-page reasoning is
+unchanged and still drives the terminal view.
+
+### Not every finding is worth the same, and the weights say so
+
+`rank()` weighs every finding 1 and argues for it — a page read retires
+whatever is on the page, whichever screen found it. That is right for "where
+does the next read pay best" and wrong for "which volume is worst", so
+`damage()` carries a second formula beside it rather than amending the first.
+
+The tiers and their weights are `TIER` and `TIER_WEIGHT` in
+`shared/survey.py`, with the derivation written beside them. They are a first
+cut and are meant to be edited; what matters is that they are in one place and
+that the page prints the per-screen counts beside the score, so a reader can
+see what the weighting did.
+
+A screen with no entry in `TIER` is weighed as the middle tier rather than
+dropped — add it a line when a new screen gets a row.
+
+### Regenerating it
+
+```sh
+.claude/skills/shared/survey.py triage --markdown --out <PATH>
+```
+
+The report carries its generation date and the count of rows left out as
+stale. It carries no staleness *gate*, on purpose: a full re-measure costs
+over an hour, the screens change often, and a small change to one screen must
+not invalidate the whole page. **The numbers do not have to be exactly
+right** — the report is a guide for the cleaning process, not a claim of
+record. Re-measure from the current screens before publishing a refresh, and
+otherwise leave it alone.
+
+This is also why the counts are allowed here at all. The rule that keeps
+measured figures out of Markdown is about hand-written prose that nobody
+re-measures, and about the corpus files themselves, where a count is payload
+that every later pass pays to read. A generated report is the destination that
+rule exists to protect.
 
 ## Lead with the stale count, before any number is interpreted
 

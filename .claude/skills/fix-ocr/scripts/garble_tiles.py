@@ -154,13 +154,49 @@ def foreign(tok):
 
 # --- the Markdown ---------------------------------------------------------
 
+COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
+
+# kramdown's block attribute lists -- `{: start="27"}` above a renumbered list,
+# `{: .labelled}` above a labelled one. Ours, not the page's, and until #383
+# this tokenizer read `start="27"}` as a word of the prose and aligned it
+# against the scan, which has no such word.
+#
+# Anchored to the start of a line on purpose, and not the unanchored
+# `\{:?[^{}\n]*\}` two of the word screens share: a block attribute list *is*
+# a whole line, so this is a line test, while the unanchored form also matches
+# a brace the page actually printed. The corpus has such spans -- an OCR'd
+# bracket closing a translated legend -- and blanking one would hide a run of
+# real words from the only screen that compares them against the scan.
+ATTR_RE = re.compile(r"(?m)^[ \t]*\{:[^{}\n]*\}")
+
+
+def _hidden_spans(text):
+    """Sorted, non-overlapping [(start, end)] of the text that is not page text.
+
+    `md_tokens` walks these with a single forward pointer, so they have to
+    arrive sorted and merged: a comment sitting on the same line as a block
+    attribute list (`{: start="3"} <!-- page-start ... -->`) yields two spans
+    that touch.
+    """
+    spans = sorted([(m.start(), m.end()) for m in COMMENT_RE.finditer(text)] +
+                   [(m.start(), m.end()) for m in ATTR_RE.finditer(text)])
+    merged = []
+    for start, end in spans:
+        if merged and start <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], end)
+        else:
+            merged.append([start, end])
+    return [tuple(s) for s in merged]
+
+
 def md_tokens(text):
     """[(start, end, token, line)] for the words of the prose.
 
-    HTML comments and the `[Original PDF]` header are not page text; a token
-    inside one is never a candidate and never aligned.
+    HTML comments, kramdown block attribute lists and the `[Original PDF]`
+    header are not page text; a token inside one is never a candidate and
+    never aligned.
     """
-    hidden = [(m.start(), m.end()) for m in re.finditer(r"<!--.*?-->", text, re.S)]
+    hidden = _hidden_spans(text)
     toks, h, line, last = [], 0, 1, 0
     for m in re.finditer(r"\S+", text):
         while h < len(hidden) and hidden[h][1] <= m.start():

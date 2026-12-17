@@ -106,7 +106,7 @@ Then:
 4. Leave the `*[figure]*` placeholders and their coordinate comments in place (see below).
 5. Add the `|:--- |` separator row after the header.
 6. Insert at the anchor line the screen reported, immediately after the heading, and remove the flattened prose the table replaces.
-7. Re-run `screen` on the file; the finding should flip to `PRESENT`.
+7. Re-run `screen` on the file; the finding should flip to `PRESENT`. Rehearse that check on a copy first if the table is a large one: a stem is read against the current directory's `jons/`, so `cp jons/<STEM>.md /tmp/t/jons/ && cd /tmp/t && screen <STEM>` screens the copy and not the corpus file (`docs/running-a-pass.md`, #342).
 
 ## Figures in cells
 

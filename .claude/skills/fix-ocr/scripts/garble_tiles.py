@@ -29,7 +29,9 @@ reading in, flagged, rather than leaving it for a later pass to look again.
 
 **The text layer is a locator and a second opinion, never an authority.**
 Its boxes say where to cut; its reading is shown beside the Markdown's in
-the manifest. The tile decides.
+the manifest. The tile decides. On some scans the layer is not registered to
+the pixels, so the boxes are calibrated to the page image once per page and
+each crop is then snapped onto the ink band it covers (#389).
 
 Pixels. A page whose scan is one axis-aligned image is cut straight out of
 that image, pixel for pixel. A deskewed page (the image is placed with a
@@ -131,6 +133,10 @@ WEAK = 0.6              # a page matching less than this is read by tesseract
 TALL = 2.0              # a crop taller than this many lines is not a word
 INK = 0.004             # a crop with less dark ink than this missed the word
 PAD = 0.1               # of a line height above and below; 4x that across
+CAL_GAIN = 1.15         # a calibration must beat identity by this much
+CAL_STEP = 0.04         # vertical scale searched within +/- this fraction
+CAL_OFFSET = 0.03       # and offset within +/- this fraction of the page height
+SNAP_PAD = 0.2          # of the calibrated crop height, above and below the ink
 
 try:
     FONT = ImageFont.load_default(size=16)
@@ -241,6 +247,57 @@ def cspell_words(words):
 
 # --- the scan -------------------------------------------------------------
 
+def calibrate_vertical(lines, dark, height):
+    """Best (scale, offset) mapping text-layer line tops to image ink rows.
+
+    A scan's text layer is not always registered to its image. On the
+    `ONS_172`-`ONS_185` band (`docs/pdf-sources.md`) the layer was reused from
+    the PDF rather than made against the pixels, and on three files its y
+    coordinates drift from the ink by up to a line down the page. A tile cut
+    on those coordinates shows the line above and only a sliver of the one it
+    meant, which a reader reports as the row above overwriting the tile
+    (#389).
+
+    Recovering the drift costs no eye and no OCR: the layer's line positions
+    and the image's ink profile are the same lines, and the transform between
+    them is a scale and an offset. `lines` are line tops in image pixels,
+    `dark` the image's per-row dark counts, `height` its height. Returns
+    `(1.0, 0.0)` when the layer is already registered -- a fit that does not
+    beat identity by CAL_GAIN is not evidence of a drift.
+    """
+    if len(lines) < 3 or height <= 0:
+        return 1.0, 0.0
+
+    def score(a, b):
+        v = 0
+        for c in lines:
+            q = int(round(a * c + b))
+            if 2 <= q < height - 2:
+                v += sum(dark[q - 2:q + 3])
+        return v
+
+    ident = score(1.0, 0.0)
+    best = (ident, 1.0, 0)      # int offset: the refine loop below steps in px
+    off = max(1, int(height * CAL_OFFSET))
+    step = int(CAL_STEP * 1000)
+    for ai in range(-step, step + 1, 2):
+        a = 1.0 + ai / 1000.0
+        for b in range(-off, off + 1, 2):
+            s = score(a, b)
+            if s > best[0]:
+                best = (s, a, b)
+    _, a0, b0 = best
+    for ai in range(-4, 5):
+        a = round(a0 + ai / 1000.0, 4)
+        for b in range(b0 - 2, b0 + 3):
+            s = score(a, b)
+            if s > best[0]:
+                best = (s, a, b)
+    if best[0] < ident * CAL_GAIN:
+        return 1.0, 0.0
+    return best[1], best[2]
+
+
 class Scan:
     def __init__(self, stem):
         pdf = PDF_DIR / f"{stem}.pdf"
@@ -255,6 +312,7 @@ class Scan:
                     self.words.append((p, *w[:5]))
         self._images = {}
         self._heights = {}
+        self._calib = {}
 
     def line_height(self, page_no):
         """The page's median word height, in points."""
@@ -297,6 +355,7 @@ class Scan:
                                  (w["y"] + w["h"]) * k, w["t"]))
         self.words = sorted(keep, key=lambda w: w[0])     # stable: page order only
         self._heights = {}
+        self._calib = {}
 
     def native(self, page_no):
         """(image, sx, sy, ox, oy, dpi) for the page's pixels, or None.
@@ -347,6 +406,88 @@ class Scan:
         self._images[page_no] = (img, sx, sy, ox, oy, dpi)
         return self._images[page_no]
 
+    def calibration(self, page_no):
+        """(scale, offset) from this page's text-layer rows to its image rows.
+
+        Built once per page from the layer's line tops and the image's own ink
+        profile. `reread` replaces the words with tesseract's on the pages
+        whose layer could not be placed, and those are registered to the image
+        already, so the fit returns identity there.
+        """
+        if page_no in self._calib:
+            return self._calib[page_no]
+        got = self.native(page_no)
+        ws = [w for w in self.words if w[0] == page_no] if got else []
+        if len(ws) < 6:
+            self._calib[page_no] = (1.0, 0.0)
+            return self._calib[page_no]
+        img, sx, sy, ox, oy, _dpi = got
+        xlo = max(0, int((min(w[1] for w in ws) - ox) * sx))
+        xhi = min(img.width, int((max(w[3] for w in ws) - ox) * sx))
+        if xhi - xlo < 8:
+            self._calib[page_no] = (1.0, 0.0)
+            return self._calib[page_no]
+        band = img.crop((xlo, 0, xhi, img.height))
+        data, bw = band.tobytes(), band.width
+        dark = [sum(1 for v in data[y * bw:(y + 1) * bw][::2] if v < 128)
+                for y in range(band.height)]
+        groups = []
+        for y in sorted((w[2] - oy) * sy for w in ws):
+            if groups and y - groups[-1][-1] < 4:
+                groups[-1].append(y)
+            else:
+                groups.append([y])
+        tops = [sum(g) / len(g) for g in groups if len(g) >= 3]
+        self._calib[page_no] = calibrate_vertical(tops, dark, img.height)
+        return self._calib[page_no]
+
+    def _snap(self, img, sx, sy, ox, oy, box, mark, py0, py1):
+        """Move a calibrated crop onto the ink band it covers.
+
+        The fit is good to a few pixels, and a few pixels at the top of a line
+        is where an ascender or a macron lives. The marked span's own x range
+        says which band in a small window is the word's; a run that does not
+        meet the calibrated crop at all means the fit missed, and the crop is
+        left where the calibration put it.
+        """
+        X0 = max(0, int((mark[0] - ox) * sx))
+        X1 = min(img.width, int((mark[1] - ox) * sx))
+        if X1 - X0 < 4:
+            X0 = max(0, int((box[0] - ox) * sx))
+            X1 = min(img.width, int((box[2] - ox) * sx))
+        if X1 - X0 < 4:
+            return py0, py1
+        h = max(1.0, py1 - py0)
+        lo = max(0, int(py0 - h))
+        hi = min(img.height, int(py1 + h))
+        if hi - lo < 4:
+            return py0, py1
+        band = img.crop((X0, lo, X1, hi))
+        data, bw = band.tobytes(), band.width
+        prof = [sum(1 for v in data[y * bw:(y + 1) * bw] if v < 128)
+                for y in range(band.height)]
+        runs, start, last = [], None, None
+        for i, v in enumerate(prof):
+            if v:
+                if start is None:
+                    start = i
+                last = i
+            elif start is not None and i - last > 3:
+                runs.append((lo + start, lo + last))
+                start = None
+        if start is not None:
+            runs.append((lo + start, lo + last))
+
+        def overlap(r):
+            return max(0, min(r[1] + 1, py1) - max(r[0], py0))
+
+        runs = [r for r in runs if r[1] - r[0] >= 2 and overlap(r) > 0]
+        if not runs:
+            return py0, py1
+        r = max(runs, key=lambda r: (overlap(r), r[1] - r[0]))
+        pad = max(3.0, SNAP_PAD * h)
+        return max(0, r[0] - pad), min(img.height, r[1] + 1 + pad)
+
     def zoom(self, page_no):
         """The whole-number enlargement to draw a page's tiles at: 1, the
         scan's own pixels, unless `--zoom` asked for more."""
@@ -356,6 +497,9 @@ class Scan:
         """A PIL image of `box` (PDF points) at native pixels, with `mark`
         (x0, x1 in points) underlined in a strip below the crop.
 
+        The box is placed by the text layer, which on some scans is not
+        registered to the image (#389); `calibration` recovers the drift and
+        `_snap` puts the crop on the ink band the marked span belongs to.
         `--zoom n` enlarges by a whole number with nearest-neighbour
         sampling: each scan pixel becomes an exact n-by-n block. It holds
         no value the scan did not, but costs n-squared the image tokens, so
@@ -366,10 +510,16 @@ class Scan:
             return None
         img, sx, sy, ox, oy, _dpi = got
         x0, y0, x1, y1 = box
+        a, b = self.calibration(page_no)
+        py0 = a * ((y0 - oy) * sy) + b
+        py1 = a * ((y1 - oy) * sy) + b
+        py0, py1 = self._snap(img, sx, sy, ox, oy, box, mark, py0, py1)
+        if py1 <= py0:
+            py1 = py0 + 1
         crop = img.crop((max(0, round((x0 - ox) * sx)),
-                         max(0, round((y0 - oy) * sy)),
+                         max(0, int(round(py0))),
                          min(img.width, round((x1 - ox) * sx)),
-                         min(img.height, round((y1 - oy) * sy))))
+                         min(img.height, int(round(py1)))))
         n = self.zoom(page_no)
         if n > 1:
             crop = crop.resize((crop.width * n, crop.height * n), Image.NEAREST)

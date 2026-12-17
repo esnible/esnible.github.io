@@ -91,6 +91,13 @@ did not until #279; they rebuilt the path from `__file__`, so a rehearsal in
 The rule, the census, and why `PDF_DIR` and `ONS_SECOND_DIR` stay anchored to
 the script, are in `.claude/skills/shared/mdpath.py`.
 
+The rule is not only for scripts that write. A read-only screen whose check is
+"edit the anchor, re-run me, the finding should flip" needs it just as much:
+`detect_tables.py` kept rebuilding `jons/` from `__file__` and could not verify
+a table rebuild before it was applied (#342). If a screen's documented loop
+edits the Markdown, rehearse it on a copy the same way, and expect a refusal
+rather than a verdict if it resolved the repo's file.
+
 This is not belt-and-braces over `git checkout`. `scan` prints verdicts, not a
 diff, and the three defects in `detect_section_heads.py`'s cut (one of them a
 crash that discarded a whole file's repairs) showed up in none of them --

@@ -34,6 +34,7 @@ except ImportError as exc:  # pragma: no cover
 # Display off; the buffer is re-emitted on stderr, where it belongs.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "shared"))
 from mupdf_quiet import quiet            # noqa: E402 -- after the path insert
+from mdpath import resolve as resolve_md  # noqa: E402 -- after the path insert
 quiet()
 
 # ONS_ARCHIVE_DIR overrides the default checkout-relative path -- set it when
@@ -50,7 +51,6 @@ if not PDF_DIR.is_dir():
 # measurements, and a screen that never opened the scan is neither. Exiting 0
 # with an empty stdout is what let `survey.py` write `0 tables` with the day's
 # date for 260 of 265 files.
-MD_DIR = pathlib.Path(__file__).resolve().parents[4] / "jons"
 
 # --- tuned defaults -------------------------------------------------------
 # THRESH: 185 is stable; 160 lets page-edge scan artifacts through.
@@ -580,8 +580,20 @@ def md_markers(lines):
     return out
 
 
-def resolve(stem):
-    return PDF_DIR / f"{stem}.pdf", MD_DIR / f"{stem}.md"
+def paths(arg):
+    """(PDF, Markdown) for an argument, each resolved by its own rule.
+
+    The Markdown side goes through `mdpath.resolve`, so an explicit path is
+    honoured and a bare stem reads `jons/<stem>.md` against the current
+    directory -- the shared rule that lets a fix be rehearsed on a copy
+    (#279). This screen only reads, but its documented loop is "edit the
+    anchor, re-run `screen`, the finding should flip", and a screen that
+    always reads the repo's file cannot verify that edit before it is applied
+    (#342). The PDF stays anchored to the archive (#279's rule): it is found
+    by the resolved Markdown file's stem.
+    """
+    md = resolve_md(arg)
+    return PDF_DIR / f"{md.stem}.pdf", md
 
 
 def classify(doc, lines, ispipe, markers, args):
@@ -640,7 +652,7 @@ def cmd_rows(args):
     """
     out, unreachable = [], 0
     for stem in args.stems:
-        pdf_path, md_path = resolve(stem)
+        pdf_path, md_path = paths(stem)
         if not pdf_path.exists() or not md_path.exists():
             # No `#` prefix: this is stderr, and the prefix was a stdout
             # convention (`crop_sheets.py` and `survey.py` drop comment lines)
@@ -676,7 +688,7 @@ def cmd_screen(args):
     """
     needs_attention, unreachable = False, 0
     for stem in args.stems:
-        pdf_path, md_path = resolve(stem)
+        pdf_path, md_path = paths(stem)
         if not pdf_path.exists():
             print(f"{stem}: no PDF at {pdf_path}")
             unreachable += 1
@@ -730,7 +742,7 @@ def cmd_screen(args):
 
 
 def cmd_grids(args):
-    pdf_path, _ = resolve(args.stem)
+    pdf_path, _ = paths(args.stem)
     doc = fitz.open(pdf_path)
     pages = [args.page] if args.page is not None else range(doc.page_count)
     for pno in pages:
@@ -758,7 +770,7 @@ def cmd_grids(args):
 
 
 def cmd_cells(args):
-    pdf_path, _ = resolve(args.stem)
+    pdf_path, _ = paths(args.stem)
     page = fitz.open(pdf_path)[args.page]
     tables, dims = page_tables(page, dpi=args.dpi, min_frac=args.min_frac)
     if not tables:

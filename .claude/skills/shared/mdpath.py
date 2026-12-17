@@ -38,6 +38,12 @@ So the rule lives here, once, and all six adopt it:
 * `--all` enumerates that same directory, because `fix --all` is the most
   dangerous of these commands and so is the one that most needs rehearsing.
 
+`detect_tables.py` (#342) is a tenth adopter that writes nothing: `screen` only
+reads, but its check is "edit the anchor, re-run, the finding should flip", so
+it has to see the copy for that check to mean anything. The rule belongs to
+any screen whose documented loop edits the Markdown, not only to the ones that
+edit it for you.
+
 `PDF_DIR` is deliberately left anchored to the script. The archive genuinely is
 a fixed external location, `ONS_ARCHIVE_DIR` already overrides it, and a
 rehearsal wants the real scans read against a copy of the Markdown. Only the

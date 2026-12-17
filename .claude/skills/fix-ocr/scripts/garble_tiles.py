@@ -539,6 +539,41 @@ def blind_counts(stats, n_tiles):
     return blind, blind + n_tiles
 
 
+def stats_line(stem, stats, n_tiles, layer_garble=False):
+    """The round's one-line report, with both units named (#379).
+
+    `n_tiles` counts spans -- neighbouring suspect words are cut as one tile,
+    because a reader settles `Sasa man` as one word -- and every bucket in the
+    parenthetical counts words. The line used to print the word counts in
+    parentheses under the span count, which read as a breakdown of it, and on
+    48 files the parenthetical was visibly larger than its headline. Naming
+    the suspect population, and choosing the buckets so they sum to that
+    number, keeps the two units from being mistaken for one another.
+
+    `layer_garble` is the one mode that moves a bucket across the line: those
+    words are tiled rather than skipped, so they join the suspect population
+    and leave the skip list. Without that, the headline could exceed the
+    population it says it came from, which is this issue again.
+    """
+    buckets = [("cspell", stats["cspell"]),
+               ("OCRs disagree", stats["disagree"])]
+    skipped = [f"both OCRs agree {stats['agreed']}",
+               f"foreign script {stats['foreign']} (already marked)"]
+    if layer_garble:
+        buckets.append(("text layer garbled", stats["pdf garble"]))
+    else:
+        skipped.append(f"text layer garbled {stats['pdf garble']}")
+    skipped.append(f"unplaced {stats['unplaced']}")
+    suspects = sum(n for _, n in buckets)
+    line = (f"{stem}: {stats['tokens']} words; tiles {n_tiles} from "
+            f"{suspects} suspect words "
+            f"({', '.join(f'{name} {n}' for name, n in buckets)}); "
+            f"skipped: {', '.join(skipped)}")
+    if stats["weak"]:
+        line += f"; tesseract boxes on p{','.join(map(str, stats['weak']))}"
+    return line
+
+
 def skip_verdict(stats, n_tiles):
     """What the round skipped, and whether that invalidates it.
 
@@ -926,13 +961,7 @@ def main(argv=None):
                      "word cspell knows, which is what --only-spell filters out")
         cands = [c for c in cands if c["spell"]]
     print(("# " if rows else "")
-          + f"{stem}: {stats['tokens']} words; tiles {len(cands)} "
-          f"(cspell {stats['cspell']}, OCRs disagree {stats['disagree']}); "
-          f"skipped: both OCRs agree {stats['agreed']}, foreign script "
-          f"{stats['foreign']} (already marked), text layer garbled {stats['pdf garble']}, "
-          f"unplaced {stats['unplaced']}"
-          + (f"; tesseract boxes on p{','.join(map(str, stats['weak']))}"
-             if stats["weak"] else ""))
+          + stats_line(stem, stats, len(cands), args.layer_garble))
     warn, code = skip_verdict(stats, len(cands))
     for w in warn:
         print(f"{'# ' if rows else ''}{stem}: WARNING: {w}")

@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["mlx-vlm==0.7.11"]
 # ///
-"""Checks for the loop detection batch_ocr.py grew in issues #309, #313 and #323.
+"""Checks for the loop detection batch_ocr.py grew in issues #309, #313, #323 and #354.
 
 The defect #309 describes was not that the guard malfunctioned -- it fired exactly on
 schedule -- but that nothing afterwards noticed what it had let through. So the pieces
@@ -61,9 +61,9 @@ def decode_ids(ids):
 
 
 def run_cycle_stop(generated, armed=True, newline=NEWLINE, period_max=6, min_cycles=8,
-                   device_min=None, decode=None):
+                   device_min=None, device_stop=None, decode=None):
     """Drive CycleStop as mlx_vlm does: prompt first, then prompt plus what was generated."""
-    guard = CycleStop(newline, period_max, min_cycles, device_min, decode)
+    guard = CycleStop(newline, period_max, min_cycles, device_min, device_stop, decode)
     guard.armed = armed
     prompt = mx.array([5] * 10)
     guard(prompt, mx.zeros((1, VOCAB)))  # the first call only records the prompt length
@@ -150,15 +150,36 @@ def main():
     ck("nothing is forced while it is held", bool(mx.all(logits == 0.0).item()), True)
     ck("x19 is still the page", len(run_cycle_stop(RULE * 19, device_min=20,
                                                    decode=decode_ids)[0].stops), 0)
-    ck("x20 is a derail after all", len(run_cycle_stop(RULE * 20, device_min=20,
-                                                       decode=decode_ids)[0].stops), 1)
+    # #313 gave the detector and the scan the same threshold, so the hold lapsed at
+    # exactly the count the scan calls a derail: every device finding measured in the
+    # corpus was x20, the detector's own signature (#354). The ceiling is now the
+    # detector's, above the scan's, so its cut is never at the scan's boundary.
+    ck("x20 is the page too, though the scan calls it a derail",
+       len(run_cycle_stop(RULE * 20, device_min=20, decode=decode_ids)[0].stops), 0)
+    ck("x39 is still held", len(run_cycle_stop(RULE * 39, device_min=20,
+                                              decode=decode_ids)[0].stops), 0)
+    guard, logits = run_cycle_stop(RULE * 40, device_min=20, decode=decode_ids)
+    ck("x40 is a derail at the detector's own ceiling", len(guard.stops), 1)
+    ck("and the cut lands at the ceiling, not at the scan's threshold",
+       guard.stops, [(80, 2)])
+    ck("a ceiling at the scan's threshold is raised to just above it",
+       len(run_cycle_stop(RULE * 20, device_min=20, device_stop=20,
+                          decode=decode_ids)[0].stops), 0)
+    ck("so is one below it",
+       len(run_cycle_stop(RULE * 21, device_min=20, device_stop=4,
+                          decode=decode_ids)[0].stops), 1)
+    ck("a ceiling above the scan's is used as given",
+       len(run_cycle_stop(RULE * 30, device_min=20, device_stop=30,
+                          decode=decode_ids)[0].stops), 1)
     ck("a derail is still stopped at min_cycles",
        len(run_cycle_stop([1, 2] * 8, device_min=20, decode=decode_ids)[0].stops), 1)
     ck("no decoder: the device test is skipped, not assumed",
        len(run_cycle_stop(RULE * 8, device_min=20)[0].stops), 1)
     ck("device_min below cycle_min cannot lower the bar",
-       len(run_cycle_stop(RULE * 8, device_min=4, decode=decode_ids)[0].stops), 1)
-    # The window widened to period_max * device_min to make the re-test possible. What
+       len(run_cycle_stop(RULE * 8, device_min=4, decode=decode_ids)[0].stops), 0)
+    ck("and its ceiling stays above the scan's threshold, doubled from the floor",
+       len(run_cycle_stop(RULE * 16, device_min=4, decode=decode_ids)[0].stops), 1)
+    # The window widened to period_max * device_stop to make the re-test possible. What
     # must not widen is what the detector *requires* before it may act -- #309's defect.
     ck("widening the window did not delay the stop",
        run_cycle_stop([1, 2] * 8, device_min=20, decode=decode_ids)[0].stops, [(16, 2)])
@@ -184,6 +205,11 @@ def main():
     ck("the same run in prose is", len(scan(block("</td><td>" * 18))), 1)
     ck("a printed ellipsis x6", len(scan(block("AB" + "." * 6 + "CD"))), 0)
     ck("an ornament rule x8", len(scan(block("* " * 8))), 0)
+    # The scan's own device threshold is the line #354 draws: the detector must never cut
+    # a run below it, and must still report one above it (as damage, or as a rule too
+    # long for the corpus to excuse).
+    ck("an ornament rule x19 is still typography", len(scan(block("* " * 19))), 0)
+    ck("an ornament rule x20 is the scan's boundary", len(scan(block("* " * 20))), 1)
     ck("a dot run x36", len(scan(block(". " * 36))), 1)
     ck("a digit run x10", len(scan(block("2" + "0" * 10))), 1)
     ck("a brace run x18", len(scan(block("  }" * 18))), 1)

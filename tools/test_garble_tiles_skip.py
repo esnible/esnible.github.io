@@ -213,6 +213,37 @@ def main():
     # survey.py's `blind_share` guards the zero denominator itself
     # (`n / total if total else 0.0`), so 0 of 0 is safe to write.
 
+    # --- the stats line names its units (#379) -----------------------------
+    #
+    # The headline counts span-shaped tiles; the parenthetical counts words.
+    # On 194 of 201 tiled files the two did not reconcile, and on 48 the
+    # parenthetical was larger than its headline -- arithmetic nonsense that
+    # invites a reader to conclude the counts are unreliable rather than that
+    # the units differ. The fix names the suspect population, and its buckets
+    # sum to it.
+    line = gt.stats_line("ONS_202", ons202, 1017)
+    ck("the tile count is named as spans", "tiles 1017 from" in line, True)
+    ck("the suspect words are named",
+       "from 1160 suspect words" in line, True)          # 176 + 984
+    ck("and the parenthetical sums to them",
+       "(cspell 176, OCRs disagree 984)" in line, True)
+    ck("the text layer stays a skip in the default round",
+       "skipped: both OCRs agree 1259, foreign script 321 (already marked), "
+       "text layer garbled 1403, unplaced 38" in line, True)
+
+    # `--layer-garble` tiles those words instead of skipping them, so they
+    # belong in the suspect population and out of the skip list. Reported in
+    # both places, the headline could exceed the population it says it came
+    # from -- #379's defect one flag away.
+    lay = gt.stats_line("ONS_202", ons202, 1751, layer_garble=True)
+    ck("layer-garble words join the suspect population",
+       "from 2563 suspect words" in lay, True)           # 176 + 984 + 1403
+    ck("and leave the skip list",
+       "text layer garbled" in lay.split("skipped:", 1)[1], False)
+    ck("the tesseract pages still ride at the end",
+       gt.stats_line("X", stats(weak=[4, 9]), 0).endswith(
+           "tesseract boxes on p4,9"), True)
+
     print(("\nFAILED: " + ", ".join(FAILED)) if FAILED else "\nall checks passed")
     return 1 if FAILED else 0
 

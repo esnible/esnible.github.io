@@ -44,7 +44,13 @@ import pathlib
 import re
 import sys
 
-PAT = re.compile(r"(\d+) words; tiles (\d+) \(cspell (\d+), OCRs disagree (\d+)\); skipped: "
+# #379 named the units: the headline counts tiles (spans) and says how many
+# suspect words they came from. That count is not consumed here -- the buckets
+# are -- so it is skipped, and the optional group keeps the sweeps taken
+# before the wording changed parseable. `--layer-garble` moves the text-layer
+# bucket into the parenthetical and is not a sweep this tool reads.
+PAT = re.compile(r"(\d+) words; tiles (\d+)(?: from \d+ suspect words)? "
+                 r"\(cspell (\d+), OCRs disagree (\d+)\); skipped: "
                  r"both OCRs agree (\d+), foreign script (\d+) \(already marked\), "
                  r"text layer garbled (\d+), unplaced (\d+)")
 KEYS = ["words", "tiles", "cspell", "disagree", "agreed", "foreign", "pdf garble", "unplaced"]

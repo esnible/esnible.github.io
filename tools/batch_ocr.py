@@ -28,8 +28,10 @@ Three mechanisms watch for the model derailing into a loop (see issue #309):
     (`</td><td>` eighteen times over) and truncating it would destroy the table -- which
     means the block head has to be read as the model writes it, `<BLOCK>` dropped and all
     (see BLOCK_HEAD_RE). A cycle whose repeating unit is something the page *prints* -- a
-    rule of ornament asterisks, a row of leader dots -- is held to --device-min cycles
-    instead, the same threshold the finished-text scan gives it (issue #313).
+    rule of ornament asterisks, a row of leader dots -- is held to --device-stop cycles,
+    which is deliberately more than the --device-min the finished-text scan gives it: a
+    run the scan would accept must never be cut at the length that makes it a finding
+    (issues #313, #354).
   * A sliding-window no-repeat n-gram guard, as before, like Baidu's SGLang client
     (ngram_size=35, window 1024 for multi-page batches, 128 for a single page). It is a
     backstop only: it cannot act until 35 generated tokens are in the window, and it
@@ -262,25 +264,30 @@ class CycleStop:
     `armed` is set from the label of the block being generated: inside a table an empty
     row really is a short repeating unit, and truncating it would destroy the table.
 
-    A unit the *page* prints is held to device_min cycles rather than min_cycles -- the
-    threshold the finished-text scan already gives it, so the two halves of the guard
-    agree about what typography is (issue #313). The newsletter sets a rule of ornament
-    asterisks between items of its news column; pdfmd writes that as `\*` repeated, a
-    period-2 token cycle, and at min_cycles 8 this processor cut every such rule in the
-    corpus to exactly eight asterisks -- forcing the newline between the ninth pair's
-    escape and its asterisk, so the line ends on a lone `\`. Eight cycles in, a printed
-    rule and a runaway are the same tail; what separates them is how far the cycle keeps
-    going, which is knowable only by letting a device run on. `decode` is what turns the
-    cycling tail back into text to ask the question; without one the device test is
-    skipped and every cycle is held to min_cycles, as before.
+    A unit the *page* prints is held to device_stop cycles rather than min_cycles. #313
+    gave it the finished-text scan's own threshold, device_min, so that the two halves
+    of the guard agreed about what typography is -- and the agreement was itself the
+    defect: the hold lapses at exactly the count the scan calls a derail, so a printed
+    rule longer than device_min was cut at device_min and the scan then reported the cut
+    as damage. Every device finding measured in the corpus was exactly device_min cycles
+    long, which is the detector's signature rather than the page's (#354). The ceiling
+    is now its own number, above the scan's, so a run the scan would accept is never cut
+    at the length that makes it a finding. A cut at device_stop is still damage and is
+    still reported: a device cycle that long is no longer a printed rule. `decode` is
+    what turns the cycling tail back into text to ask the question; without one the
+    device test is skipped and every cycle is held to min_cycles, as before.
     """
 
-    def __init__(self, newline_id, period_max, min_cycles, device_min=None, decode=None):
+    def __init__(self, newline_id, period_max, min_cycles, device_min=None,
+                 device_stop=None, decode=None):
         self.newline_id = newline_id
         self.period_max = period_max
         self.min_cycles = min_cycles
         # A device is never *easier* to stop than anything else, whatever the flags say.
         self.device_min = max(min_cycles, device_min or min_cycles)
+        # ... and its ceiling is never at or below the scan's threshold, or the collision
+        # #354 describes is back: the detector would cut exactly where the scan finds.
+        self.device_stop = max(self.device_min + 1, device_stop or self.device_min * 2)
         self.decode = decode
         self.prompt_len = None
         self.armed = True
@@ -290,20 +297,23 @@ class CycleStop:
 
     def clone(self):
         return CycleStop(self.newline_id, self.period_max, self.min_cycles,
-                         self.device_min, self.decode)
+                         self.device_min, self.device_stop, self.decode)
 
     def _is_device_cycle(self, seq, period):
         """A device the page prints, not yet long enough to be a derail even for a device.
 
         Asked only once a cycle has been found, so the decode costs a handful of calls per
         request rather than one per token. Only `period` has to be re-tested at the higher
-        count: a shorter period would already have been returned at min_cycles.
+        count: a shorter period would already have been returned at min_cycles. The count
+        is the detector's own ceiling, device_stop, not the scan's device_min -- holding a
+        run only until the scan would flag it is what made every device finding exactly
+        device_min cycles (#354).
         """
         if self.decode is None:
             return False
         if not is_device(self.decode(seq[-period:])):
             return False
-        return tail_period(seq, period, self.device_min) is None
+        return tail_period(seq, period, self.device_stop) is None
 
     def __call__(self, tokens, logits):
         total = tokens.size
@@ -313,11 +323,11 @@ class CycleStop:
         if not self.armed or self.newline_id is None:
             return logits
         # Hand over as much of the tail as the longest period could need at the *device*
-        # threshold and let tail_period decide. This widens what the detector may look at;
+        # ceiling and let tail_period decide. This widens what the detector may look at;
         # it does not raise what it requires. Demanding period_max * min_cycles tokens
         # before acting would rebuild the very warm-up window that makes the n-gram guard
         # useless here: a period-2 loop is already eighteen cycles old by then.
-        start = max(self.prompt_len, total - self.period_max * self.device_min)
+        start = max(self.prompt_len, total - self.period_max * self.device_stop)
         if total - start < self.min_cycles:  # too early for even a period-1 cycle
             return logits
         seq = tokens[start:].tolist()
@@ -527,7 +537,7 @@ def batches(doc_dir):
 
 class OCR:
     def __init__(self, max_tokens, loop_limit, cycle_limit, period_max, cycle_min,
-                 repeat_min, device_min, attempts):
+                 repeat_min, device_min, device_stop, attempts):
         self.max_tokens = max_tokens
         self.loop_limit = loop_limit
         self.cycle_limit = cycle_limit
@@ -535,6 +545,7 @@ class OCR:
         self.cycle_min = cycle_min
         self.repeat_min = repeat_min
         self.device_min = device_min
+        self.device_stop = device_stop
         self.attempts = attempts
         self.model = self.processor = self.tokenizer = self.newline_id = None
 
@@ -574,7 +585,7 @@ class OCR:
             self.newline_id = self._find_newline()
         ngram = NoRepeatNGram(NGRAM_SIZE, 1024 if len(pages) > 1 else 128)
         cycle = CycleStop(self.newline_id, self.period_max, self.cycle_min,
-                          self.device_min, self.tokenizer.decode)
+                          self.device_min, self.device_stop, self.tokenizer.decode)
         temperature = RETRY_TEMPERATURES[min(attempt, len(RETRY_TEMPERATURES) - 1)]
         seed = SEED + attempt
         mx.random.seed(seed)  # so a retry differs from the attempt before but still repeats
@@ -870,9 +881,14 @@ def main():
                          "(default: 6)")
     ap.add_argument("--device-min", type=int, default=20,
                     help="repeats of a unit made only of dots, asterisks, dashes or spaces "
-                         "that count as a derail; a short row of them is printed typography. "
-                         "Used by both halves of the guard -- the cycle detector holds such "
-                         "a unit to this instead of --cycle-min (default: 20)")
+                         "that the finished-text scan counts as a derail; a short row of them "
+                         "is printed typography (default: 20)")
+    ap.add_argument("--device-stop", type=int, default=40,
+                    help="the cycle detector's own ceiling for such a unit, in repeats. Must "
+                         "be above --device-min: a run the scan accepts must never be cut at "
+                         "the length that makes it a finding, which is what made every device "
+                         "finding in the corpus exactly --device-min cycles (#354). A cut at "
+                         "this ceiling is real damage and is reported as such (default: 40)")
     ap.add_argument("--attempts", type=int, default=3,
                     help="attempts at a page that derails, each sampling differently (default: 3)")
     ap.add_argument("--redo", choices=("none", "stale", "all"), default="none",
@@ -888,6 +904,11 @@ def main():
     args = ap.parse_args()
     if args.attempts < 1:
         sys.exit("--attempts must be at least 1")
+    if args.device_stop <= max(args.cycle_min, args.device_min):
+        sys.exit(f"--device-stop ({args.device_stop}) must be above --device-min and "
+                 f"--cycle-min ({max(args.cycle_min, args.device_min)}): at or below the "
+                 "scan's own threshold, the detector cuts a printed rule at exactly the "
+                 "length the scan calls a derail (#354)")
 
     root = Path(args.root).expanduser()
     if args.dirs:
@@ -921,7 +942,8 @@ def main():
             sys.exit(note[0].upper() + note[1:])
 
     ocr = OCR(args.max_tokens, args.loop_limit, args.cycle_limit, args.cycle_period_max,
-              args.cycle_min, args.repeat_min, args.device_min, args.attempts)
+              args.cycle_min, args.repeat_min, args.device_min, args.device_stop,
+              args.attempts)
     n_batches = n_pages = 0
     for d in dirs:
         b, pg = process_dir(ocr, d, args.redo, args.dry_run)

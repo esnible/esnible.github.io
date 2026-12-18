@@ -102,6 +102,11 @@ the two shapes that question takes: lost line-break hyphens (`alIkhshid` is
 `qarTuli`/`javaxiSvili` convention, where the capital is the author's. Both
 are `glyph-ok` cases, not fixes.
 
+`propose_confusions.py` puts the same rule into code. On a born-digital
+file, a token the text layer prints verbatim is never offered as a
+confusion. #391's pilot read the letter proposals on these files, and none
+in 17 was OCR damage.
+
 ## The Spink adverts decode rather than re-OCR
 
 The full-page Spink adverts — `ONS_237` p27, `ONS_239` p27, `ONS_251` p35 and

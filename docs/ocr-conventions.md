@@ -45,6 +45,20 @@ where it isn't, then add the diacritic forms to `islamic-numismatics.txt`.
 which leaves a clean real word (`gurus` for `ġurūš`) that is invisible to
 every screen. Keep suspecting that in typeset Arabic/Persian transliteration.
 
+**A mark repair is not a dropped-diacritic guess.** `propose_confusions.py`
+(`proposals`) has a small set of mark rules — `5`, `$`, `§`, `?` standing for
+`ş` in `kuru5`, `kuru$`, `kuru§`, `kuru?` — and those are digit/letter swaps
+of the same class as `3.C.` → `B.C.`: the mark is a wrong *character* in the
+token, the corpus prints `kuruş` 49 times, and the repair is a letter-level
+reading, not a capitalisation or punctuation edit. It is allowed on the
+matrix's evidence. The opposite case is the one this page's fidelity rule
+guards: `Goldmunzen` → `Goldmünzen` is **not** allowed merely because the
+German word "should" carry an umlaut, because the typescript genuinely lacks
+it. The test is what the page prints, not what the word should look like; the
+matrix's candidate is admissible because it is the corpus's own spelling of
+the same token, and a dropped diacritic in a typescript is admissible only
+from a render that shows the mark was printed.
+
 **One issue can legitimately mix two conventions for the same names**, when a
 table was typeset differently from the prose around it. `ONS_164`'s
 TIRMIDH/BALKH succession table prints full macrons — Mas'ūd, Khusrūshāh,
@@ -268,7 +282,7 @@ Write it in the file where the verdict is about **one site**:
 
 | marker | screen it answers |
 |---|---|
-| `glyph-ok`, `source-typo` | `detect_marker_noise.py`, `detect_confused_glyphs.py`, `detect_word_disagreements.py`, `detect_rare_clusters.py` |
+| `glyph-ok`, `source-typo` | `detect_marker_noise.py`, `detect_confused_glyphs.py`, `detect_word_disagreements.py`, `detect_rare_clusters.py`, `propose_confusions.py` |
 | `boundary-ok before\|after` | `detect_lost_boundaries.py` |
 | `script-ok`, `script-guess`, `script-deferred` | `detect_script_garble.py`, and `detect_figures.py`, `detect_headings.py` and `detect_rare_clusters.py` read them too |
 | `script-removed page=N rect=…` | `detect_script_garble.py` counts it `REMOVED`; `detect_figures.py` and `detect_eaten_damage.py` read it |

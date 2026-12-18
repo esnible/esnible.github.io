@@ -222,6 +222,19 @@ def main():
     # derivation has been bypassed.
     ck("the shipped ceiling is near the knee", C.RARE_MAX <= 5, True)
 
+    print("\na tag never spans a line (#407)")
+    # ONS_172:195: garble leaves `<iJ` before a letter, and a `>` eight lines
+    # down closed it, so `al-fuliis` between them was in no screen's text.
+    tmp = pathlib.Path(tempfile.mkdtemp()) / "T.md"
+    tmp.write_text("<iJ = *...Ijfat allah bi*\n\nthe alif of al-fuliis here\n\n"
+                   "*^j^* >\n\nlegend.<br>Central and a<sup>6</sup> mark\n",
+                   encoding="utf-8")
+    text = C.load(tmp)
+    ck("prose under a garbled `<` is kept", "al-fuliis" in text, True)
+    ck("offsets are kept", len(text), len(tmp.read_text(encoding="utf-8")))
+    ck("a real tag is still blanked", "<br>" in text or "<sup>" in text, False)
+    ck("and its content is kept", "Central" in text and "6" in text, True)
+
     print("\nsurvey.py's side of the column")
     ck("a cluster row's share", survey.blind_share({"blind": "16/1353"}),
        (16, 1353, 16 / 1353))

@@ -228,7 +228,9 @@ SECOND_DIR = pathlib.Path(
 WORD_RE = re.compile(r"[0-9A-Za-zÀ-ɏĀ-ſ'’]+")
 COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
 IMAGE_RE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
-TAG_RE = re.compile(r"</?[a-zA-Z][^<>]*>")
+# Line-bounded: a `<` in OCR garble must not blank everything down to the next
+# `>` (#407; see detect_rare_clusters.TAG_RE).
+TAG_RE = re.compile(r"</?[a-zA-Z][^<>\n]*>")
 # kramdown's own attribute blocks: `{: .labelled}`, `{start="3"}`. Ours, not
 # the OCR's, and left in they become a disagreement on every list in the file.
 ATTR_RE = re.compile(r"\{:?[^{}\n]*\}")
@@ -272,54 +274,17 @@ MAX_PAIRS, EQ_BRIDGE = 20000, 2
 Coverage = collections.namedtuple("Coverage", "tokens blind gone wide")
 
 
-# The shapes one glyph is read as when its ink survives and its letterhood does
-# not. Every pair here is either in SKILL.md's "Common OCR error patterns" or
-# was measured on a file in this corpus; the comment says which word it came
-# from, because a pair nobody has seen costs precision for nothing.
-#
-# Order within a pair is irrelevant -- both directions are tried.
-CONFUSIONS = [
-    # capital read as another capital, folded to lowercase here
-    ("e", "f"),    # F-nglish   -> English
-    ("e", "p"),    # Pconomically -> Economically
-    ("t", "i"),    # I he       -> The;  Tlek -> Ilek
-    ("t", "f"),    # ot         -> of    (SKILL.md's largest real-word class)
-    ("f", "l"),    # ol         -> of
-    ("r", "i"),    # thii d     -> third;  pei lod -> period
-    ("n", "r"),    # ard        -> and
-    ("n", "u"),    # aud        -> and
-    ("n", "m"),    # amd        -> and
-    ("h", "b"),    # tbe        -> the
-    ("h", "n"),    # tne        -> the
-    ("c", "d"),    # cifference -> difference
-    ("v", "y"),    # Qavs       -> Qays
-    ("i", "j"),
-    # letter read as a digit
-    ("a", "4"),    # 4hom       -> Ahom;  4wad -> Awad
-    ("l", "1"),    # l969       -> 1969
-    ("i", "1"),    # I 382      -> 1382;  Abu 1 -> Abu'l
-    ("i", "l"),
-    ("o", "0"),    # 0f         -> of
-    ("b", "3"),    # 3.C.       -> B.C.
-    ("s", "5"),
-    ("g", "9"),    # n9ef-n«me  -> siyasat-name
-    ("b", "6"),
-    # one letter read as two, or two as one: the shape is right and the
-    # segmenter is wrong, which is why no dictionary pass sees it
-    ("rn", "m"),   # modem      -> modern
-    ("ri", "n"),   # Chnstie    -> Christie
-    ("in", "m"),   # (m English -> (in English
-    ("ii", "n"),
-    ("ii", "u"),
-    ("cl", "d"),
-    ("vv", "w"),
-    ("nm", "m"),
-    ("li", "h"),   # Tl Ih      -> THE
-    ("ly", "h"),   # onh        -> only
-    ("ij", "m"),   # ijauryan   -> Mauryan
-    ("lj", "m"),
-]
-SUBS = [p for a, b in CONFUSIONS for p in ((a, b), (b, a))]
+# The shapes one glyph is read as when its ink survives and its letterhood
+# does not. The table is shared with `propose_confusions.py` and the
+# `flagWords` review tool, and lives in `fix-ocr/confusions.tsv` so a rule
+# added for one of them is not a second copy in the other two. `word_subs()`
+# is the legacy slice this screen has always matched: `where=any`, `kind`
+# letter, `scope` words/both. Widening the table for the proposer therefore
+# does not move the `words` row until that widening is separately measured.
+sys.path.insert(0, str(HERE))
+from confusions import word_subs  # noqa: E402 -- after the path insert
+
+SUBS = word_subs()
 # A split or a merge is evidence in itself -- English words do not divide in
 # two -- so a pair whose token counts differ is allowed a second substitution.
 MAX_OPS, MAX_OPS_SPLIT = 1, 2

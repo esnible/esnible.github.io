@@ -1,0 +1,126 @@
+# The OCR confusion matrix: ordered character substitutions, one per row.
+#
+# Read by `confusions.py`, and through it by three consumers:
+#
+#   detect_word_disagreements.py   the `words` screen's SHAPE tier
+#   propose_confusions.py          the `proposals` screen (#391)
+#   scripts/find_real_word_confusions.py   the `flagWords` review tool
+#
+# One table rather than three copies. The `words` screen takes only `scope`
+# `words` and `both` rows whose `where` is `any`, so its count is unchanged by
+# a row added for the proposer. The proposer takes every enabled row and is
+# the one that applies `where` and `min_len`.
+#
+# Columns, tab-separated:
+#
+#   from       the characters the OCR produced
+#   to         the characters the page printed
+#   where      any | start | end -- where `from` has to sit in the token
+#   min_len    shortest token the rule may fire on
+#   kind       letter | case | mark
+#                letter  a shape substitution; does not change case
+#                case    changes case, so writing it needs a render
+#                        (`fix-ocr`'s Hard constraints)
+#                mark    a digit or odd mark standing for a letter; the
+#                        damage cspell cannot see because it splits the
+#                        token before lookup (#397)
+#   scope      words | proposals | review | both -- which consumer may use
+#              the row. `review` is the `flagWords` survey only: a pair it
+#              measured that no screen should propose.
+#   source     where the row came from, so a rule nobody has witnessed can be
+#              retired without guessing
+#   note       the worked word, and the measured hazard if there is one
+#   oneway     optional `1`: the proposer may use only the direction written.
+#              The `words` screen still reads both, because it is asking
+#              whether two spellings disagree, not which one to write.
+#
+# `letter` and `case` rows are tried in both directions unless `oneway`; `mark`
+# rows only in the direction written, because `ş` -> `5` is not a confusion
+# the OCR makes. On a two-way row the order of `from` and `to` is only a label.
+# The two directions are separate claims, measured separately: `calibrate`
+# prints the direction that fired, and a direction measured as noise is
+# retired by writing the row with the damage in `from` and setting `oneway`
+# (#391's pilot: `ri -> n` was 1 of 15, `n -> ri` the family itself). The reverse direction of a pair is the OCR reading `to` where
+# the page printed `from`, and both occur in this corpus. `oneway` is for the
+# rows where only one direction is a damage signature: `i -> j` repairs
+# `obiects`, while `j -> i` would normalise the Slavic transliteration
+# `Istorija`, which the page may genuinely print (#391's variant hazard).
+#
+# The multi-character rule is load-bearing for the SPELL population: a
+# one-character substitution between two dictionary words is not evidence
+# (#391's negative result). The generic one-character pairs are therefore
+# scope `words`; the proposer reads only the specific one-character families
+# (`v -> y`, `t -> f`, `i -> j`, initial `l -> I/J/j`), which #391 measured
+# on damaged tokens rather than on names.
+#
+# from	to	where	min_len	kind	scope	source	note
+e	f	any	1	letter	words	words	F-nglish -> English
+e	p	any	1	letter	words	words	Pconomically -> Economically
+t	i	any	1	letter	words	words	I he -> The; Tlek -> Ilek
+t	f	any	1	letter	both	words	ot -> of
+f	l	any	1	letter	words	words	ol -> of
+r	i	any	1	letter	words	words	thii d -> third; pei lod -> period
+n	r	any	1	letter	words	words	ard -> and
+n	u	any	1	letter	words	words	aud -> and
+n	m	any	1	letter	words	words	amd -> and
+h	b	any	1	letter	words	words	tbe -> the
+h	n	any	1	letter	words	words	tne -> the
+c	d	any	1	letter	words	words	cifference -> difference
+c	e	any	1	letter	review	review	the flagWords review measured this pair; no screen uses it
+v	y	any	1	letter	both	words	Qavs -> Qays; y -> v was 2 of 7 proposals right (`mery` is Russian меры, `Deyi` a pinyin name)	1
+i	j	any	1	letter	both	words	Naniing -> Nanjing; obiects -> objects	1
+a	4	any	1	letter	both	words	4hom -> Ahom
+l	1	any	1	letter	both	words	l969 -> 1969
+i	1	any	1	letter	both	words	I 382 -> 1382
+i	l	any	1	letter	words	words	MansQr? no -- al-JalTl is the capital rule
+o	0	any	1	letter	both	words	0f -> of
+b	3	any	1	letter	both	words	3.C. -> B.C.
+s	5	any	1	letter	both	words
+g	9	any	1	letter	both	words	n9ef-n«me -> siyasat-name
+b	6	any	1	letter	both	words
+rn	m	any	1	letter	both	words	modem -> modern; govemor -> governor
+n	ri	any	1	letter	both	words	Chnstie -> Christie; nght -> right; ri -> n was 1 of 15 proposals right (`vari`, `Haruri`, `Karia`)	1
+in	m	any	1	letter	both	words	(m English -> (in English
+ii	n	any	1	letter	both	words
+ii	u	any	1	letter	both	words
+cl	d	any	1	letter	both	words
+vv	w	any	2	letter	both	words	vv -> w, but `vv` is itself a real token (92x, Russian `вв.`): seen, not applied
+nm	m	any	1	letter	words	words	words only: 0 of 18 proposals right (`Kanm` is Karim, not Kam; `Anmol`, `Anmin` are names)	1
+li	h	any	1	letter	both	words	Tl Ih -> THE
+h	ly	any	1	letter	both	words	onh -> only; 7 of 7 this way, 0 of 1 the other (`thorougly`)	1
+ij	m	any	1	letter	words	words	ijauryan -> Mauryan; words only: 0 of 2 proposals right (`ijin` is lijin)	1
+lj	m	any	1	letter	words	words	words only: 0 of 4 proposals right, every one a `Salj ū q` fragment	1
+#
+# #391's families, admitted to the proposer and measured against it. The
+# `words` screen keeps to the rows above, so its SHAPE count does not move
+# until the widened table is separately measured.
+m	ru	any	3	letter	proposals	#391 family	mler -> ruler; mled -> ruled; ru -> m was 0 of 4 (`hiru`, `suru`, `Siru`)	1
+ll	fl	any	3	letter	proposals	#391 family	llan -> flan; fl -> ll was 0 of 21 (`Tifl` -> till x20 is Tiflīs, `Safl`)	1
+tl	fl	any	3	letter	proposals	#391 family	tlnancial -> financial	1
+l	I	start	4	case	proposals	#391 family	llisch -> Ilisch; lndravasu -> Indravasu (needs a render)	1
+l	J	start	4	case	proposals	#391 family	luly -> July; lapanese -> Japanese; liangxi -> Jiangxi (needs a render)	1
+l	j	start	4	letter	proposals	#391 family	lournals -> journals	1
+#
+# `ii` is how the OCR reads a `ü` as often as a `u` -- the umlaut's dots become
+# the i-dots -- and on a page with macrons a `ū` too. At #391's pilot the page
+# printed `ü` at 8 of ONS_183's 13 `ii -> u` sites (Münzen, Münzkabinett,
+# für, Münstersche) and plain `u` at the other 5 (useful, tutun, fulus, Ludd,
+# Jund). These two rows put the marked spelling beside the plain one wherever
+# the corpus prints both; a finding whose candidates differ only by a
+# diacritic is AMBIGUOUS and needs a render, because the file's own spelling
+# is no tiebreak there -- ONS_183 also prints `Munzen` where the page has
+# `Münzen`, the OCR having dropped the dots outright.
+ii	ü	any	3	letter	proposals	#391 pilot	Miinzen -> Münzen; fiir -> für (8 of 13 at ONS_183)	1
+ii	ū	any	3	letter	proposals	#391 pilot	juliis -> julūs; Abii -> Abū	1
+#
+# #397's unpronounceable class: cspell splits on the mark and passes the
+# letters, so `kuru5` is in no screen's unknown list. These are the one-way
+# mark rules; the candidate must be attested in the corpus or no proposal is
+# made. `5` also has the generic `s`/`5` row above, so `kuru5` has two
+# candidates (`kurus`, `kuruş`); the proposer prefers the mark repair because
+# the mark is the thing that is damaged. If two mark rules or two letter rules
+# remain, the finding is AMBIGUOUS and the adjudicator picks.
+5	ş	end	3	mark	proposals	#397	kuru5 -> kuruş (49x)
+$	ş	end	3	mark	proposals	#397	kuru$ -> kuruş
+§	ş	end	3	mark	proposals	#397	kuru§ -> kuruş
+?	ş	end	4	mark	proposals	#397 weak	kuru? -> kuruş (weak: a real sentence `?` has the same tail)

@@ -658,7 +658,10 @@ SECOND_DIR = pathlib.Path(
 SECOND_WORD_RE = re.compile(r"[0-9A-Za-z\u00c0-\u024f'\u2019]+")
 SECOND_COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
 SECOND_IMAGE_RE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
-SECOND_TAG_RE = re.compile(r"</?[a-zA-Z][^<>]*>")
+# Line-bounded: a `<` in OCR garble must not blank everything down to the next
+# `>` (#407; see fix-ocr's detect_rare_clusters.TAG_RE). `_flatten` runs on our
+# Markdown as well as the second encoding.
+SECOND_TAG_RE = re.compile(r"</?[a-zA-Z][^<>\n]*>")
 SECOND_ATTR_RE = re.compile(r"\{:?[^{}\n]*\}")
 # The second encoding wraps a legend in LaTeX math. The commands and the
 # delimiters have to go -- left in, `underline` and `text` are words on their

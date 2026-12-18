@@ -109,7 +109,9 @@ LETTER_BEFORE = re.compile(r"[A-Za-z]\Z")
 LETTER_AFTER = re.compile(r"\A[A-Za-z]")
 # Inline HTML and kramdown autolinks: `<br>` would otherwise read as a GLYPH
 # every time a `<br>` separates two words (`legend.<br>Central`).
-MARKUP_RE = re.compile(r"</?[A-Za-z][A-Za-z0-9]*(?:\s[^<>]*)?/?>"
+# Line-bounded: `\s` and `[^<>]` both cross a newline, so a `<` in OCR garble
+# blanked everything down to the next `>` -- 15 spans, 35,847 words (#407).
+MARKUP_RE = re.compile(r"</?[A-Za-z][A-Za-z0-9]*(?:[^\S\n][^<>\n]*)?/?>"
                        r"|<https?://[^>\s]*>"
                        r"|<[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+>")
 # A `>` opening a line is a blockquote, not garble.

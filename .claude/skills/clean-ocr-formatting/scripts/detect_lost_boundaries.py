@@ -139,7 +139,9 @@ WORD_RE = re.compile(r"[0-9A-Za-zÀ-ɏĀ-ſ'’]+")
 # to it, and that was exactly the boundary this screen could not see.
 COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
 IMAGE_RE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
-TAG_RE = re.compile(r"</?[a-zA-Z][^<>]*>")
+# Line-bounded: a `<` in OCR garble must not blank everything down to the next
+# `>` (#407; see fix-ocr's detect_rare_clusters.TAG_RE).
+TAG_RE = re.compile(r"</?[a-zA-Z][^<>\n]*>")
 BLANK_LINE_RE = re.compile(r"\n[ \t]*\n")
 # How far the two encodings' token counts may drift across a boundary before
 # the alignment is no longer trusted to say where in our file it falls. Four

@@ -541,16 +541,17 @@ And at 42 of the 153 crop-read sites the reading was none of the candidates.
 `Manṣūr`, `Maḥmūd` and `Ṭoghrul` carry a mark no `ii` rule can write.
 
 **Two things the pass found and left.**
-- A quoted word is invisible to every cache-based screen. `ensure_cached`
-  matches cspell's bare-word answer against the token with its quotes, so
-  `'juliis'` is booked as known. Corpus-wide that is 1,343 distinct words,
-  1,945 occurrences in 102 files. Most are the page's own (`'Azīm`, with ʿayn
-  as an apostrophe), but `juliis`, `Manoos` and `Munbai` are among them.
-  ONS_210's 11 quoted `'juliis'`/`'jultis'` were repaired against the layer
-  by hand. The cache itself is unchanged, because fixing it moves every
-  `clusters` and `proposals` row.
-- `ONS_183`:49 `lslamic` and :727 `llisch` are still open. The crop cannot
-  tell italic `I` from `l` at 150 dpi, and neither `l` spelling is a word.
+- A quoted word is invisible to every cache-based screen (#408).
+  `ensure_cached` matches cspell's bare-word answer against the token with
+  its quotes, so `'juliis'` is booked as known. Corpus-wide that is 1,407
+  distinct words, 1,934 occurrences in 102 files. Most are the page's own
+  (`'Azīm`, with ʿayn as an apostrophe), but `juliis`, `Manoos` and `Munbai`
+  are among them. ONS_210's 11 quoted `'juliis'`/`'jultis'` were repaired
+  against the layer by hand. The cache itself is unchanged, because fixing it
+  moves every `clusters` and `proposals` row.
+- `ONS_183`:49 `lslamic` and :727 `llisch` are still open (#409). The crop
+  cannot tell italic `I` from `l` at 150 dpi, and neither `l` spelling is a
+  word.
 
 **`survey.py` keeps the proposals screen out of `batch`.** `batch` means a
 repair written with no read at all. Of the no-render findings, 27 had no
@@ -565,3 +566,41 @@ right candidate, and a batch would have written each of them:
 Almost every one would be a real word or a corpus spelling once written, so no
 later screen would see it.
 A 98% line read is cheap. A 2% silent corruption is not.
+
+### What a line-bounded tag pattern surfaced, and the small files (#407)
+
+The blanking pattern five screens share could cross a line. So 20 stray `<`s
+in OCR garble hid 35,064 words in 12 files from this screen, 700 lines of
+ONS_173 among them (#407). Bounding it at the line turned up 57 proposals in 7
+files that had read clean. The newly visible text then lifted `Inventarnyi`
+and `Kirgiziia` to the 20-occurrence floor, which added 5 more in ONS_168, 178
+and 181. That made 91 findings with the 29 already outstanding. Leaving out
+ONS_183's pair, they read down as follows (83 sites; ambiguous rows counted
+once):
+
+| population | sites | how settled | right candidate on offer |
+|---|---:|---|---:|
+| line read, accepted as proposed | 63 | the line | 63 (not page-checked) |
+| line read, rejected from the line | 1 | `neaf`, an acronym in a Sydney address: `ours` | 0 |
+| line read, sent to the page as doubtful | 6 | crop at native dpi | 1 |
+| `NEEDS-RENDER` | 13 | crop at native dpi | 8 |
+
+The six doubtful line reads were picked for a reason the line *does* show.
+Five had no right candidate:
+
+- `Shah5` is `Shah<sup>5</sup>`, a footnote marker.
+- `lournal` is lowercase `journal`.
+- `Pan-Mirn` and `Khri-Mirn` print `Mirn`, which is now an `ours` exception.
+- `Governmenfs` is `Government's`.
+
+The sixth, `chiian → chuan`, came through the lone `ii → u` gate and the page
+agrees: plain `chuan`, not Wade-Giles `chüan`.
+
+Of the five render misses, two are the familiar kind and three are new:
+
+- `lani` is `Jānī` (×2), the right letters with marks no `l → J` rule writes.
+- `qaTan` is `qaγan` (×2), a transliteration letter no table can know.
+- ONS_144 prints `Miinzkabinett`: two dotted `i`s at 300 dpi. That is the
+  typesetter's error, kept as printed with a `source-typo` marker.
+
+The proposals screen now has 2 findings corpus-wide, both #409.

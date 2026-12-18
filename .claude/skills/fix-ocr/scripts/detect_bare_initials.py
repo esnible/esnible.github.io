@@ -267,10 +267,17 @@ def cmd_rows(path, twins):
     reading, so a pass can take those off the sheet before it builds one.
     """
     text = readable(path)
+    lines = text.split("\n")
     tag, found, _share = verdict(text, twins)
     for off, end, kind, _hit, twin in found:
+        n = line_of(text, off)
         twinned = "twinned" if twin else "needs-render"
-        label = f"{tag} {kind} {twinned} line {line_of(text, off)}"
+        # A finding inside a pipe-table row may sit on text `pdfmd` emitted
+        # twice -- once as a flattened table and again as the prose below it.
+        # Repairing the copy that is going to be deleted is wasted, so the row
+        # says where it sits and the restructuring skill gets it first.
+        where = " in-table" if lines[n - 1].lstrip().startswith("|") else ""
+        label = f"{tag} {kind} {twinned}{where} line {n}"
         print(f"{path.stem}\t{label}\t{anchor_at(text, end)}")
     return 1 if found else 0
 

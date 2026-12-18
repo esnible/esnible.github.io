@@ -238,7 +238,11 @@ CACHE = pathlib.Path(os.environ.get(
 WORD_RE = re.compile(r"[0-9A-Za-zÀ-ɏĀ-ſ'’]+")
 COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
 IMAGE_RE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
-TAG_RE = re.compile(r"</?[a-zA-Z][^<>]*>")
+# No inline tag in the corpus spans a line, and a tag allowed to was a hiding
+# place: OCR garble that leaves `<` before a letter (`<iJ = *...Ijfat allah*`)
+# opened a "tag" that ran to the next `>` anywhere below it and blanked all of
+# it -- 20 spans, 35,064 words in 12 files, 700 lines of ONS_173 (#407).
+TAG_RE = re.compile(r"</?[a-zA-Z][^<>\n]*>")
 ATTR_RE = re.compile(r"\{:?[^{}\n]*\}")
 
 # A marker is a verdict, not the page's text (#343), and an image path is not
@@ -352,15 +356,25 @@ def scorable(word):
 
 # --- the oracle and the cache ---------------------------------------------
 
+# What `load` blanks is part of what a cached token list means, and every
+# cache here -- per file, the profile, the proposer's counts -- is keyed on the
+# Markdown and the oracle, never on this code. So the blanking is versioned
+# into the oracle's fingerprint: bump it whenever `BLANKED` changes, and a
+# cache built under the old blanking, on this machine or any other, is re-asked
+# rather than trusted. 2: `TAG_RE` stopped crossing lines (#407).
+TOKENS_VERSION = "2"
+
+
 def oracle_hash():
     """A fingerprint of the spellchecker's config and the word lists it loads.
 
     Same input `survey.py`'s `READS` declares for every screen that asks
     cspell: a word added to a list is a word the oracle knows corpus-wide from
     then on, so it moves what every file's unknowns are, with no edit to any
-    Markdown.
+    Markdown. `TOKENS_VERSION` rides along for the same reason.
     """
     h = hashlib.sha1()
+    h.update(f"tokens {TOKENS_VERSION}\n".encode("utf-8"))
     h.update(CONFIG.read_bytes())
     for path in sorted(DICTS.glob("*.txt")):
         h.update(path.name.encode("utf-8"))

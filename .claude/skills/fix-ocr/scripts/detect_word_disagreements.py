@@ -228,7 +228,9 @@ SECOND_DIR = pathlib.Path(
 WORD_RE = re.compile(r"[0-9A-Za-zÀ-ɏĀ-ſ'’]+")
 COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
 IMAGE_RE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
-TAG_RE = re.compile(r"</?[a-zA-Z][^<>]*>")
+# Line-bounded: a `<` in OCR garble must not blank everything down to the next
+# `>` (#407; see detect_rare_clusters.TAG_RE).
+TAG_RE = re.compile(r"</?[a-zA-Z][^<>\n]*>")
 # kramdown's own attribute blocks: `{: .labelled}`, `{start="3"}`. Ours, not
 # the OCR's, and left in they become a disagreement on every list in the file.
 ATTR_RE = re.compile(r"\{:?[^{}\n]*\}")

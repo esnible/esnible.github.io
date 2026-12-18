@@ -330,6 +330,46 @@ def test_diacritic_choice():
        [(f.candidate, f.tier) for f in found], [("Cüneyt", "PROPOSED")])
     ck("and needs a render too", [f.needs_render for f in found], [True])
 
+    # A lone plain `ii -> u` keeps its no-render line read only where the
+    # accent-matching cspell knows the plain reading and no `ü`/`ū` twin:
+    # `useful` has no marked rival, `Turk` has `Türk`, and `kulah` is a
+    # corpus word that no dictionary holds. cspell is stubbed.
+    (tmp / "T.md").write_text("usefiil and Tiirk and kiilah\n",
+                              encoding="utf-8")
+    P.MD_DIR = RC.MD_DIR = tmp
+    RC._LINES.clear()
+    counts3 = collections.Counter({"useful": 50, "turk": 40, "kulah": 25})
+    canon3 = {"useful": {"useful": 50}, "turk": {"Turk": 40},
+              "kulah": {"kulah": 25}}
+    asked = []
+    old_strict = P.strict_known
+
+    def stub(words):
+        asked.append(set(words))
+        return set(words) & {"useful", "Turk", "Türk"}
+    P.strict_known = stub
+    try:
+        lone, _b, _t = P.file_findings(
+            "T", ({}, {"usefiil": 1, "Tiirk": 1, "kiilah": 1}),
+            P.lexicon_of(counts3, 20), counts3, canon3,
+            confusions.proposal_rules())
+    finally:
+        P.MD_DIR, RC.MD_DIR = old_md, old_rc
+        P.strict_known = old_strict
+        RC._LINES.clear()
+    ck("the lone ii -> u gate",
+       sorted((f.candidate, f.tier, f.needs_render) for f in lone),
+       [("Turk", "PROPOSED", True), ("kulah", "PROPOSED", True),
+        ("useful", "PROPOSED", False)])
+    ck("it asks about the marked twins, in one call",
+       (len(asked), {"Türk", "Tūrk", "usefül", "kūlah"} <= asked[0]),
+       (1, True))
+    ck("the twins sit where the u was written",
+       P.marked_twins("Tiirk", "Turk"), ["Türk", "Tūrk"])
+    ck("and keep the letter's case",
+       (P.marked_twins("Yiian", "Yuan"), P.marked_twins("TIIRK", "TURK")),
+       (["Yüan", "Yūan"], ["TÜRK", "TŪRK"]))
+
 
 def test_born_digital():
     print("\na born-digital file's text layer is the page")

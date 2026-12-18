@@ -626,8 +626,14 @@ matrix's evidence when the candidate is the corpus's own spelling. A *case*
 proposal (`luly` → `July`, `llisch` → `Ilisch`, `AM1T` → `Amit`) is one where
 any letter outside the edit changes case. So is a *mark* the matrix would write
 from a letter (`ii` → `ü`), and a choice between a marked and a plain reading
-(`Miinzen` → `Münzen` / `Munzen`). Those findings say `NEEDS-RENDER`, and the
-Hard constraints still require the page image. This is the line the skill has always drawn: the
+(`Miinzen` → `Münzen` / `Munzen`). So, too, is a lone plain `ii` → `u` whose
+position also spells a word with `ü` or `ū` (`Tiirk` → `Turk` beside `Türk`),
+or whose plain reading no dictionary holds (`Kiil` → `Kul`, where the page has
+`Kül`): cspell, matching accents, says only whether there is a choice, never
+which mark the page printed. Those findings say `NEEDS-RENDER`, and the
+Hard constraints still require the page image. When the render shows marks no
+candidate carried, write the page's reading by hand. `l` → `I` was right at
+all 45 of its capitals, but 13 of those pages printed `Īlāq` or `Islām`. This is the line the skill has always drawn: the
 matrix can propose a case, but the render decides it. A digit/letter swap
 (`5` → `ş`) is not a case change and not a "restore the diacritic" guess; it
 is the same class as `3.C.` → `B.C.`, and `kuru5` → `kuruş` is the worked

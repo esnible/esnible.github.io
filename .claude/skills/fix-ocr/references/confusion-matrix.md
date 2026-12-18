@@ -263,11 +263,15 @@ gone.
   gate, and the page prints `Chji` (Gao Sian Chji, the governor of East
   Turkestan). The worklist exists because the gates narrow the read, not
   because they replace it.
-- **A lone `ii → u` is the weakest proposal that asks for no render.** It was
-  right at 5 of 7 such sites in the pilot (`useful`, `tutun`, `fulus`, `Ludd`,
-  `Jund`). One wrong site was a German word whose marked spelling the corpus
-  never prints: the page has `Münstersche`, so the matrix could offer only
-  `Munstersche`. In German, read a lone `ii → u` against the page.
+- **A lone `ii → u` was the weakest proposal that asked for no render.** It
+  was right at 55 of 73 sites read to the end. The wrong ones were mostly a
+  mark the page prints and the corpus spells plain: `Münstersche`, `Türk`,
+  `Kül`, `yüan`, `daūla`, `mānūs`. It now keeps its no-render line read only
+  where cspell, matching case and accents, knows the plain candidate and
+  knows no `ü` or `ū` at the same position (`lone_u_gate`). Otherwise it
+  carries `NEEDS-RENDER`. cspell is the right tool for *whether there is a
+  choice*, never for *which mark the page printed*: a typescript may lack the
+  umlaut (`docs/ocr-conventions.md`, "Diacritics cut both ways").
 - **On a born-digital file the publisher's text layer is the page.**
   `docs/pdf-sources.md` names these files (`class` `digital` in
   `docs/pdf-sources.tsv`). They were never OCR'd, so an unknown there is
@@ -426,3 +430,138 @@ against the first run's 1,598 in 69. The difference comes from:
 The largest remaining families are `n → ri` 400, `m → rn` 214, `ii → u` 143,
 `v → y` 130 and `m → in` 106. `docs/screens.tsv`'s `proposals` rows hold the
 same count per file. Re-run `calibrate` rather than trust either.
+
+### The worklist read down: 27 more files (#391)
+
+After the pilot the pass took the rest of the worklist, largest first:
+- the `ONS_172`–`ONS_185` band and `ONS_160`, `163`, `167`, `168`, `170`, where
+  the text layer is our own Markdown and corroborates nothing;
+- the scans `ONS_125`, `158`, `164`, `165`, `166`, `201` and
+  `Supplement_197`;
+- the plate-only `ONS_177` and `ONS_197`, read from paragraph crops cut on the
+  second encoding's block boxes, since a plate has no text layer to anchor on;
+- the born-digital `ONS_203` and `ONS_210`, where the publisher's layer is
+  the page.
+
+Every site was adjudicated: the letters-only findings from their own line,
+and the case, mark and diacritic questions on a crop at the scan's own dpi.
+That is 1,374 sites, from 1,481 finding rows. The corpus went from 1,512
+findings in 41 files to 29 outstanding in 14. Two are `ONS_183`'s open pair
+(below), and 27 are in thirteen small files the pass did not reach.
+
+| the finding | right reading on offer | no right candidate |
+|---|---|---|
+| no `NEEDS-RENDER` (a line read) | 1,193 | 27 |
+| `NEEDS-RENDER` (a crop) | 111 | 42 |
+
+Site by site, that is 97.8% without a render and 72.5% with one. Some of the
+27 were settled on a crop after all: `Tiirk`, `Kiil` and `yiian`, where the
+line reader declined to guess at a mark. By the
+direction that fired, every direction with ten or more decided reads:
+
+| direction | right | wrong | twin lost |
+|---|---|---|---|
+| `n → ri` | 386 | 3 | |
+| `m → rn` | 213 | 0 | 1 |
+| `v → y` | 130 | 0 | |
+| `m → in` | 105 | 0 | |
+| `h → li` | 72 | 0 | |
+| `t → f` | 50 | 0 | |
+| `u → ii` | 46 | 2 | |
+| `m → ru` | 33 | 0 | |
+| `li → h` | 16 | 1 | |
+| `n → ii` | 13 | 1 | |
+| `ii → u` | 52 | 29 | 60 |
+| `f → t` | 38 | 9 | |
+| `ii → ü` | 34 | 13 | 20 |
+| `ii → ū` | 32 | 13 | |
+| `l → I` | 32 | 13 | |
+| `l → J` | 12 | 6 | |
+| `i → j` | 11 | 3 | |
+
+A *twin lost* is the plain candidate of an AMBIGUOUS pair whose marked
+sibling was right. The pair did its job, so it is not counted as wrong.
+
+Seven directions are below 90%. All but one of them are rows that already
+carry `NEEDS-RENDER`, and their misses share one shape: **the damaged letter
+was right, and the page prints a mark that no candidate carried**, because the
+corpus spells the word plain more often than it spells it marked.
+- All 13 `l → I` misses are the right capital: `Īlek`, `Īlāq`, `Islām`,
+  `Ilyās`, `Ilāhī`.
+- Six of `f → t`'s nine misses are `Ṭ` with a dot below: `Ṭoghrul`, `Ṭarāz`,
+  `Ṭafghāch`, `Ṭabaristān`.
+- Four of `l → J`'s six misses are `Jamāl`.
+- All 13 `ii → ū` misses had the right vowel in a word with another mark:
+  `Hārūn`, `Manṣūr`, `Maḥmūd`, `Balāsāghūn`.
+
+The render that the case or the mark already demanded read the whole word,
+and the page's reading went in by hand. Retiring these rows would lose the
+45 of 45 capitals `l → I` placed right, for no saving. So none is retired: the
+candidate is a pointer to the damage, and the crop writes the reading.
+
+The exception was the **lone `ii → u`**, the one weak case that asked for no
+render. With the pilot included, it was right at 55 of 73 sites (75%). The
+18 wrong:
+- 15 were a mark the page prints: `Münstersche`, `Türk` (twice),
+  `Nümismatik`, `Kül`, `yüan` (twice), `daūla`, and seven `mānūs`;
+- three were not words at all: `Chji`, and `jiil` and `ciip`, which sit
+  inside Arabic-script noise.
+
+It is refined, not retired: `lone_u_gate` keeps the no-render read only where
+accent-matching cspell knows the plain candidate and no `ü`/`ū` twin. On the
+same 73 sites:
+- 45 right and 3 wrong stay line reads (`yuan` for a Wade-Giles `yüan`,
+  `Chu`, `cup`). That is 94%.
+- 25 go to the page: 15 of the 18 wrong ones, and 10 right ones.
+
+**cspell decides whether there is a choice, not the choice.** The tempting
+rule runs the other way: offer `u`, `ü` and `ū`, keep the ones cspell knows,
+and read the page only when two survive. Measured on the 67 crop-read `ii`
+sites, it fails in three ways:
+- **The repo's config cannot see the question at all.** cspell matches case-
+  and accent-insensitively by default, so `Abü`, `Harün` and `fūr` all pass.
+  It also skips words under four letters, so `für` and `Abū` are never looked
+  up. `lone_u_gate` uses an overlay with `caseSensitive: true` and
+  `minWordLength: 2` for exactly this reason.
+- **Even strict, "exactly one is a word" was wrong 8 times in 27.** It was
+  right 19 times, every one of them a site where only the marked form is a
+  word: `Münzen`, `Tübingen`, `Cüneyt`. It was wrong 8 times, every one a site
+  where only the plain form is: `Abu` for `Abū` (4), `Ayyub` for `Ayyūb`,
+  `fur` for `für` (2), `yuan` for `yüan`. Dictionaries hold the plain
+  spelling far more often than the marked one, and no German or Turkish
+  dictionary is loaded.
+- **The 19 right ones are not admissible either.** A typescript may lack the
+  umlaut. `Goldmunzen` stays `Goldmunzen` unless a render shows the dots
+  (`docs/ocr-conventions.md`). The Fedorov articles also print `ü` for `ū` by
+  convention (`Mas'üd`), so `Harün` and `julüs` in the project dictionaries
+  can be the page's own spelling. Which spelling is valid says nothing about
+  which one this page printed.
+
+And at 42 of the 153 crop-read sites the reading was none of the candidates.
+`Manṣūr`, `Maḥmūd` and `Ṭoghrul` carry a mark no `ii` rule can write.
+
+**Two things the pass found and left.**
+- A quoted word is invisible to every cache-based screen. `ensure_cached`
+  matches cspell's bare-word answer against the token with its quotes, so
+  `'juliis'` is booked as known. Corpus-wide that is 1,343 distinct words,
+  1,945 occurrences in 102 files. Most are the page's own (`'Azīm`, with ʿayn
+  as an apostrophe), but `juliis`, `Manoos` and `Munbai` are among them.
+  ONS_210's 11 quoted `'juliis'`/`'jultis'` were repaired against the layer
+  by hand. The cache itself is unchanged, because fixing it moves every
+  `clusters` and `proposals` row.
+- `ONS_183`:49 `lslamic` and :727 `llisch` are still open. The crop cannot
+  tell italic `I` from `l` at 150 dpi, and neither `l` spelling is a word.
+
+**`survey.py` keeps the proposals screen out of `batch`.** `batch` means a
+repair written with no read at all. Of the no-render findings, 27 had no
+right candidate, and a batch would have written each of them:
+- misreadings: `Tnal → Trial`, `tainga → tamga`, `lasa → jasa`,
+  `sfan → stan`, `fig5 → figs`, `Jlia → Jha`;
+- the Portuguese `maior → major`, and
+  `Politicheskaua → Politicheskaiia`;
+- 15 lone `ii → u`s whose page prints a mark, `manus` for `mānūs` among
+  them.
+
+Almost every one would be a real word or a corpus spelling once written, so no
+later screen would see it.
+A 98% line read is cheap. A 2% silent corruption is not.

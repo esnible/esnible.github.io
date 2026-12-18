@@ -644,7 +644,90 @@ def file_findings(stem, cached_entry, lexicon, counts, canon, rules,
                 counts.get(token.lower(), 0),
                 lexicon.get(candidate.lower(), 0),
                 context_around(rawline, token), tuple(offsets)))
-    return findings, blind, total
+    return lone_u_gate(findings), blind, total
+
+
+# The lone `ii -> u` (#391, after the pilot). Read to the end at 73 sites, it
+# was right 55 times. Fifteen of the 18 wrong were a mark the page prints and
+# the corpus spells plain -- `Türk`, `Nümismatik`, `Kül`, `yüan`,
+# `Münstersche`, `daūla`, seven `mānūs` -- and it was the one weak case that
+# asked for no render. cspell cannot say which spelling a typist used: a
+# typescript may genuinely lack the umlaut (docs/ocr-conventions.md,
+# "Diacritics cut both ways"), so "only one spelling is a word" decides
+# nothing about the page. It can say whether there is a choice to make. The
+# finding keeps its no-render line read only where cspell, matching case and
+# accents, knows the plain candidate and knows no `ü` or `ū` at the same
+# position. Measured on the same 73: 45 right and 3 wrong stay line reads
+# (`yuan`, a Wade-Giles `yüan` no dictionary holds; `Chu` for the page's
+# `Chji`; `cup` inside Arabic-script noise), and 15 of the 18 go to the page.
+STRICT_OVERLAY = "caseSensitive: true\nminWordLength: 2\n"
+_STRICT = {}
+
+
+def strict_known(words):
+    """The subset of `words` cspell knows when it matches case and accents.
+
+    The repo's config folds both, as cspell does by default, so `Abü` and
+    `Harün` pass it for `Abū` and `Hārūn`. It also skips words under four
+    letters, so `für` is never looked up. One call per batch of new words,
+    with an overlay config that imports the repo's, so the dictionaries are
+    the same ones every other screen uses. Tests replace this function.
+    """
+    import subprocess
+    import tempfile
+    ask = sorted(w for w in words if w not in _STRICT)
+    if ask:
+        with tempfile.NamedTemporaryFile(
+                "w", suffix=".yaml", delete=False, encoding="utf-8") as cfg:
+            cfg.write(f'version: "0.2"\nimport:\n  - {RC.CONFIG}\n'
+                      + STRICT_OVERLAY)
+        try:
+            out = subprocess.run(
+                ["cspell", "--config", cfg.name, "--no-progress",
+                 "--no-summary", "--words-only", "--unique", "stdin"],
+                input="\n".join(ask), capture_output=True, text=True,
+                cwd=REPO).stdout
+        except FileNotFoundError:
+            print("cspell is not on PATH", file=sys.stderr)
+            raise SystemExit(2)
+        finally:
+            os.unlink(cfg.name)
+        unknown = set(out.split())
+        for w in ask:
+            _STRICT[w] = w not in unknown
+    return {w for w in words if _STRICT.get(w)}
+
+
+def marked_twins(token, candidate):
+    """`ü` and `ū` at the position where `ii -> u` wrote the candidate's `u`."""
+    p = 0
+    while p < min(len(token), len(candidate)) and (
+            token[p].lower() == candidate[p].lower()):
+        p += 1
+    if p >= len(candidate) or candidate[p] not in "uU":
+        return []
+    marks = "üū" if candidate[p] == "u" else "ÜŪ"
+    return [candidate[:p] + m + candidate[p + 1:] for m in marks]
+
+
+def lone_u_gate(findings):
+    """Send a lone `ii -> u` to the page unless its plain reading is the only
+    word cspell knows at that position (see the comment above)."""
+    lone = [i for i, f in enumerate(findings)
+            if f.edit == "ii->u" and f.tier == "PROPOSED"
+            and not f.needs_render]
+    if not lone:
+        return findings
+    twins = {i: marked_twins(findings[i].token, findings[i].candidate)
+             for i in lone}
+    known = strict_known({findings[i].candidate for i in lone}
+                         | {t for ts in twins.values() for t in ts})
+    out = list(findings)
+    for i in lone:
+        f = out[i]
+        if f.candidate not in known or any(t in known for t in twins[i]):
+            out[i] = f._replace(needs_render=True)
+    return out
 
 
 def all_findings(oracle, min_count=LEXICON_MIN, with_weak=False, stems=None):

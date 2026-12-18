@@ -92,10 +92,13 @@ could name. A **case** proposal is the exception: `luly` → `July` and `llisch`
 → `Ilisch` carry `NEEDS-RENDER`, because the Hard constraints require the page
 image for a capitalisation change, and that is a crop-sheet job.
 
-Adjudicate in the TSV `corpus --out` writes, not in a hundred edits:
-`edits` turns the accepted rows into an `apply_edits.py` batch with a count
-per token, and `apply_edits.py` still does the dry run and the line-count
-check. A rejection retires through the usual vocabulary — dictionary,
+Adjudicate in the TSV `corpus <STEM> --out` writes, not in a hundred edits:
+`edits` turns the accepted rows into an `apply_edits.py` batch, and
+`apply_edits.py` still does the dry run and the line-count check. The count
+on each batch line is the screen's own, so `apply_edits.py`'s count check is
+a real second opinion: where the file holds the token somewhere the screen
+did not report it (`100kuru§`, a marker, a longer word), the batch anchors
+each reported line instead of replacing every occurrence. A rejection retires through the usual vocabulary — dictionary,
 `glyph-ok`/`source-typo`, `script-*`, or `docs/exceptions.tsv` for a class —
 so the next pass does not re-read it.
 

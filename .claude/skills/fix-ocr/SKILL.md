@@ -605,24 +605,29 @@ proposer offers a candidate only where the matrix edit is the unique
 lexicon-valid reading:
 
 ```
-Smimova   => Smirnova   [rn -> m]   orig 219, cand 144   PROPOSED
-tndent    => trident    [ri -> n]   orig 32,  cand 392   PROPOSED
-kuru5     => kuruş      [5 -> ş]    orig 1,   cand 54    PROPOSED
-Tifl      => Till       [fl -> ll]  orig 33,  cand 444   PROPOSED
+ONS_176:342  Smimova => Smirnova  [m->rn]  orig 219, cand 144  PROPOSED
+ONS_176:367  tndent => trident  [n->ri]  orig 30, cand 392  PROPOSED
+ONS_202:212  kuru5 => kuruş  [5->ş]  orig 1, cand 54  PROPOSED
+ONS_183:676  Taban => Tabari  [n->ri]  orig 12, cand 113  PROPOSED
 ```
 
-The first three are the worklist; the fourth is why it is a worklist. `Tifl`
-is a word the page prints, and the corpus already carries the verdict in
-`docs/exceptions.tsv`, so it no longer appears -- but every new family member
-has to pass a reader once.
+The bracket is the direction that fired, OCR first. The first three are the
+worklist; the fourth is why it is a worklist. `Taban` there is the Persian
+*tābān*, "shining", in a coin couplet -- *sikka mubārak tābān mihr-o-māh* --
+and the candidate passes every gate. `Tabari` is the right reading of the same
+token elsewhere, so no dictionary entry can settle it; the site's marker does.
+A direction that is mostly this is retired from the table rather than read
+site by site: `ri -> n`, `ru -> m`, `fl -> ll` and five others were, on
+measured precision (`references/confusion-matrix.md`, *Measured*).
 
 **What a proposal licenses you to write, and what it does not.** A letter
 proposal is a reading of a damaged token, and it may be applied from the
 matrix's evidence when the candidate is the corpus's own spelling. A *case*
-proposal (`luly` → `July`, `llisch` → `Ilisch`, `lapanese` → `Japanese`) is a
-capitalisation change if the candidate's first letter differs in case from the
-token's; the finding says `NEEDS-RENDER`, and the Hard constraints still
-require the page image. This is the line the skill has always drawn: the
+proposal (`luly` → `July`, `llisch` → `Ilisch`, `AM1T` → `Amit`) is one where
+any letter outside the edit changes case. So is a *mark* the matrix would write
+from a letter (`ii` → `ü`), and a choice between a marked and a plain reading
+(`Miinzen` → `Münzen` / `Munzen`). Those findings say `NEEDS-RENDER`, and the
+Hard constraints still require the page image. This is the line the skill has always drawn: the
 matrix can propose a case, but the render decides it. A digit/letter swap
 (`5` → `ş`) is not a case change and not a "restore the diacritic" guess; it
 is the same class as `3.C.` → `B.C.`, and `kuru5` → `kuruş` is the worked
@@ -633,7 +638,8 @@ do not normalize a German typescript's missing umlaut.
 **Adjudicate in the corpus TSV, not in a hundred edits.** `corpus --out`
 writes one row per finding with a `verdict` column; `edits` turns the accepted
 rows into an `apply_edits.py` batch. Read the `AMBIGUOUS` ones against the
-line; a case candidate against a render. A rejection retires through the
+line, and a case or diacritic candidate against a render. A verdict holds for
+the line it is recorded on. A rejection retires through the
 ordinary vocabulary -- a dictionary addition for a real rare word, `glyph-ok`
 or `source-typo` for a page's own spelling, `script-*` for a legend,
 `docs/exceptions.tsv` for a class -- and the proposer reads all of them before

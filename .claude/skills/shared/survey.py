@@ -478,8 +478,11 @@ READS = {
     # a row added there changes every file's proposals without touching this
     # screen's source. The corpus itself is not declared for the reason
     # `clusters` gives -- every edit anywhere would mark every row stale.
+    # `pdf-sources.tsv` says which files are born-digital, and on those the
+    # publisher's text layer settles a finding before it is offered.
     "proposals": CSPELL + ("docs/exceptions.tsv",
-                           ".claude/skills/fix-ocr/confusions.tsv"),
+                           ".claude/skills/fix-ocr/confusions.tsv",
+                           "docs/pdf-sources.tsv"),
     "words":    CSPELL + ("docs/exceptions.tsv",),
     "variants": ("docs/exceptions.tsv",),
     "headings": ("docs/exceptions.tsv",),

@@ -36,7 +36,11 @@
 #
 # `letter` and `case` rows are tried in both directions unless `oneway`; `mark`
 # rows only in the direction written, because `ş` -> `5` is not a confusion
-# the OCR makes. The reverse direction of a pair is the OCR reading `to` where
+# the OCR makes. On a two-way row the order of `from` and `to` is only a label.
+# The two directions are separate claims, measured separately: `calibrate`
+# prints the direction that fired, and a direction measured as noise is
+# retired by writing the row with the damage in `from` and setting `oneway`
+# (#391's pilot: `ri -> n` was 1 of 15, `n -> ri` the family itself). The reverse direction of a pair is the OCR reading `to` where
 # the page printed `from`, and both occur in this corpus. `oneway` is for the
 # rows where only one direction is a damage signature: `i -> j` repairs
 # `obiects`, while `j -> i` would normalise the Slavic transliteration
@@ -63,7 +67,7 @@ h	b	any	1	letter	words	words	tbe -> the
 h	n	any	1	letter	words	words	tne -> the
 c	d	any	1	letter	words	words	cifference -> difference
 c	e	any	1	letter	review	review	the flagWords review measured this pair; no screen uses it
-v	y	any	1	letter	both	words	Qavs -> Qays
+v	y	any	1	letter	both	words	Qavs -> Qays; y -> v was 2 of 7 proposals right (`mery` is Russian меры, `Deyi` a pinyin name)	1
 i	j	any	1	letter	both	words	Naniing -> Nanjing; obiects -> objects	1
 a	4	any	1	letter	both	words	4hom -> Ahom
 l	1	any	1	letter	both	words	l969 -> 1969
@@ -75,27 +79,39 @@ s	5	any	1	letter	both	words
 g	9	any	1	letter	both	words	n9ef-n«me -> siyasat-name
 b	6	any	1	letter	both	words
 rn	m	any	1	letter	both	words	modem -> modern; govemor -> governor
-ri	n	any	1	letter	both	words	Chnstie -> Christie; nght -> right
+n	ri	any	1	letter	both	words	Chnstie -> Christie; nght -> right; ri -> n was 1 of 15 proposals right (`vari`, `Haruri`, `Karia`)	1
 in	m	any	1	letter	both	words	(m English -> (in English
 ii	n	any	1	letter	both	words
 ii	u	any	1	letter	both	words
 cl	d	any	1	letter	both	words
 vv	w	any	2	letter	both	words	vv -> w, but `vv` is itself a real token (92x, Russian `вв.`): seen, not applied
-nm	m	any	1	letter	both	words		1
+nm	m	any	1	letter	words	words	words only: 0 of 18 proposals right (`Kanm` is Karim, not Kam; `Anmol`, `Anmin` are names)	1
 li	h	any	1	letter	both	words	Tl Ih -> THE
-ly	h	any	1	letter	both	words	onh -> only
-ij	m	any	1	letter	both	words	ijauryan -> Mauryan	1
-lj	m	any	1	letter	both	words		1
+h	ly	any	1	letter	both	words	onh -> only; 7 of 7 this way, 0 of 1 the other (`thorougly`)	1
+ij	m	any	1	letter	words	words	ijauryan -> Mauryan; words only: 0 of 2 proposals right (`ijin` is lijin)	1
+lj	m	any	1	letter	words	words	words only: 0 of 4 proposals right, every one a `Salj ū q` fragment	1
 #
 # #391's families, admitted to the proposer and measured against it. The
 # `words` screen keeps to the rows above, so its SHAPE count does not move
 # until the widened table is separately measured.
-ru	m	any	3	letter	proposals	#391 family	mler -> ruler; mled -> ruled
-fl	ll	any	3	letter	proposals	#391 family	tifl -> till (wrong: tifl is a word; adjudicate)
+m	ru	any	3	letter	proposals	#391 family	mler -> ruler; mled -> ruled; ru -> m was 0 of 4 (`hiru`, `suru`, `Siru`)	1
+ll	fl	any	3	letter	proposals	#391 family	llan -> flan; fl -> ll was 0 of 21 (`Tifl` -> till x20 is Tiflīs, `Safl`)	1
 tl	fl	any	3	letter	proposals	#391 family	tlnancial -> financial	1
 l	I	start	4	case	proposals	#391 family	llisch -> Ilisch; lndravasu -> Indravasu (needs a render)	1
 l	J	start	4	case	proposals	#391 family	luly -> July; lapanese -> Japanese; liangxi -> Jiangxi (needs a render)	1
 l	j	start	4	letter	proposals	#391 family	lournals -> journals	1
+#
+# `ii` is how the OCR reads a `ü` as often as a `u` -- the umlaut's dots become
+# the i-dots -- and on a page with macrons a `ū` too. At #391's pilot the page
+# printed `ü` at 8 of ONS_183's 13 `ii -> u` sites (Münzen, Münzkabinett,
+# für, Münstersche) and plain `u` at the other 5 (useful, tutun, fulus, Ludd,
+# Jund). These two rows put the marked spelling beside the plain one wherever
+# the corpus prints both; a finding whose candidates differ only by a
+# diacritic is AMBIGUOUS and needs a render, because the file's own spelling
+# is no tiebreak there -- ONS_183 also prints `Munzen` where the page has
+# `Münzen`, the OCR having dropped the dots outright.
+ii	ü	any	3	letter	proposals	#391 pilot	Miinzen -> Münzen; fiir -> für (8 of 13 at ONS_183)	1
+ii	ū	any	3	letter	proposals	#391 pilot	juliis -> julūs; Abii -> Abū	1
 #
 # #397's unpronounceable class: cspell splits on the mark and passes the
 # letters, so `kuru5` is in no screen's unknown list. These are the one-way

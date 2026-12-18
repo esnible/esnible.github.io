@@ -252,6 +252,17 @@ SCREENS = {
     "clusters": {
         "rows": ["fix-ocr/scripts/detect_rare_clusters.py", "rows", "@stem"],
     },
+    # The confusion matrix's worklist (#391): a candidate repair drawn from
+    # `fix-ocr/confusions.tsv` and scored against the corpus lexicon, so the
+    # eye reads a proposal instead of a token. Markdown-only and cheap (0.2s a
+    # file on a warm cache), but its counts are corpus-wide: a candidate is
+    # only offered where the corpus attests it, so `READS` declares the shared
+    # table and the word lists, and the aggregate is cached under the corpus
+    # hash the way `clusters` caches its profile. No `batch`: the finding is a
+    # proposal, and `edits` only turns an adjudicated TSV into an apply batch.
+    "proposals": {
+        "rows": ["fix-ocr/scripts/propose_confusions.py", "rows", "@stem"],
+    },
     # Two more Markdown-only screens -- `sections` above is the third. They
     # need no render, so they cost milliseconds against the minutes the
     # rasterising five spend -- but they are measured here all the same,
@@ -463,6 +474,12 @@ CSPELL = ("cspell.config.yaml", "dictionaries")
 READS = {
     "glyphs":   CSPELL + ("docs/exceptions.tsv",),
     "clusters": CSPELL + ("docs/exceptions.tsv",),
+    # The matrix is data, not an import, so `script_inputs()` cannot find it:
+    # a row added there changes every file's proposals without touching this
+    # screen's source. The corpus itself is not declared for the reason
+    # `clusters` gives -- every edit anywhere would mark every row stale.
+    "proposals": CSPELL + ("docs/exceptions.tsv",
+                           ".claude/skills/fix-ocr/confusions.tsv"),
     "words":    CSPELL + ("docs/exceptions.tsv",),
     "variants": ("docs/exceptions.tsv",),
     "headings": ("docs/exceptions.tsv",),
@@ -746,6 +763,12 @@ BLIND_SAID = {
         "scored -- a digit or an odd mark inside the token, which is "
         "detect_confused_glyphs.py's finding, or a web address, which no "
         "reading recovers"),
+    "proposals": (
+        "every one of this file's {total} damaged or unknown tokens in the "
+        "matrix's populations was judged, so the count is about all of them",
+        "{n} of this file's {total} matrix-population tokens ({share}) were "
+        "not judged -- an address, or a non-Latin token the Latin matrix has "
+        "no rule for; `clusters` and the script screens are where those go"),
     # The population is the words this round had an opinion about, not the
     # file: a file holds tens of thousands of words the screen never had a
     # view on, and counting those would put the same near-100% on every row
@@ -1073,7 +1096,7 @@ def cmd_run(args):
 ORDER = ["boundaries", "tables", "lists", "headings", "sections", "figures",
          "eaten", "legends", "unmasked", "inline", "greek", "script",
          "marker-pages", "marker-mismatch", "quotes", "glyphs", "variants",
-         "clusters", "markers", "words", "tiles", "punctuation"]
+         "clusters", "proposals", "markers", "words", "tiles", "punctuation"]
 PHASE = {
     # First of all, where it can run: it says a heading, a list item or a
     # byline is sitting inside a paragraph, and the three structure screens
@@ -1124,6 +1147,12 @@ PHASE = {
     # this one ranks, and before `words`, because it costs nothing and needs
     # no second encoding: a file with no `.ou.md` still gets this much.
     "clusters":    "content -- letters, after the glyph rows; no render",
+    # The matrix's worklist, beside `clusters` and for the same reason: it is
+    # cheaper than a render and takes tokens off `tiles`' sheet. A letter
+    # proposal needs no render; a case proposal does, and the finding says so,
+    # so this row is not a batch even when every proposal is right.
+    "proposals":   "content -- letters, after the glyph rows; a render for case "
+                   "only",
     "markers":     "content (after transcribe-foreign-script)",
     "words":       "content -- needs a second encoding (no row: not asked)",
     # Last of the letter rows, because it is the only one that costs image
@@ -1703,6 +1732,7 @@ TIER = {
     #    here rather than with the structure rows because #392's third tier
     #    names paragraph breaks explicitly.
     "boundaries": 3, "words": 3, "glyphs": 3, "clusters": 3, "tiles": 3,
+    "proposals": 3,
     "punctuation": 3, "quotes": 3, "markers": 3, "marker-pages": 3,
     "marker-mismatch": 3,
     # 4. Dots and diacritics. A mismatch is a real finding and findings

@@ -18,7 +18,7 @@ These override every other instruction in this skill. If a fix would violate one
 - **Never punctuate from context; add, change, or remove a mark only with the page image as evidence.** Do not touch punctuation on the strength of grammar, sentence flow, or what the sentence "needs" — inventing a mark the page does not show stays forbidden, and hallucinated sentence-ending periods are the exact failure this rule exists to stop. But a mark is as legible in a render as any other glyph. Once you have rendered the source page and seen the mark actually printed there, you may **insert** it (a dropped comma, the lost hyphen in `1-4`, the period in `B.C.`), **substitute** it (`.`↔`,`, `;`↔`:` — real glyph confusions, the shapes differ by a pixel or two), or **delete** it (a mark not on the page that is clearly OCR noise). From the render, each of these is a glyph fix like `rn`→`m`; from grammar or sentence flow alone it is inventing structure, and stays forbidden. Rendering is not part of this skill's default loop — reach for it only for a specific punctuation candidate (`python3 .claude/skills/transcribe-foreign-script/scripts/detect_script_garble.py render <STEM> --page N [--clip x0 y0 x1 y1]`, then Read the path it prints — never a fixed name like `/tmp/p.png`, which parallel agents overwrite; `N` is the 0-based PDF page index, not the printed folio; `locate <STEM> --line N` ranks which page a line came from; write the four `--clip` numbers out literally — zsh does not word-split `$CLIP` into four arguments). If you will not render, leave the punctuation exactly as OCR'd and list it for the user. A punctuation fix may change a line's character count but must never change the number of lines — it is still an in-line edit.
 - **Never delete a run of more than 12 consecutive characters.** A pure deletion — replacing text with nothing — may span at most 12 characters. To remove a longer run (OCR'd image digits, page-break garbage, a corrupted passage), you must substitute something in its place: a corrected reading, or an HTML comment such as `<!-- OCR: ... -->`. If you cannot supply a replacement, leave the run as-is and list it for the user.
 
-Within these limits, still fix letter-level OCR garble: wrong letters, doubled or dropped letters, digit/letter swaps, and stray non-Latin glyphs.
+Within these limits, still fix letter-level OCR garble: wrong letters, doubled or dropped letters, digit/letter swaps, and stray non-Latin glyphs. A digit/letter swap includes `5` standing for `ş` in `kuru5`; that is a letter-level reading the confusion matrix can propose, not a case or punctuation edit, and the corpus's own `kuruş` is the evidence. A diacritic the *typesetting* never printed is a different question: see `docs/ocr-conventions.md`, *Diacritics cut both ways*.
 
 ## Inputs
 
@@ -103,6 +103,12 @@ text at a quarter of the tokens.
    This same pass also surfaces `Forbidden word (<word>) fix: (<correction>)` hits from `cspell.config.yaml`'s `flagWords` list — real English words (so the ordinary dictionary pass can't catch them) that are nonetheless never the intended reading anywhere in this corpus, e.g. `modem` for `modern` (OCR's `rn`↔`m` confusion, applied to a real word). Apply the suggested fix directly; these have already been verified corpus-wide, so they don't need the per-occurrence judgment step 3 describes. See "Known real-word OCR confusions" below for how the list is maintained.
 
 3. **Classify each unknown word** by re-reading the line it appears on:
+   - **A proposal from the confusion matrix** — run
+     `propose_confusions.py scan <STEM>` before reading the list. Where it
+     names a unique corpus-attested candidate, the work is to accept or reject
+     that reading, not to derive one; `Smimova` → `Smirnova` and `kuru5` →
+     `kuruş` are the two populations. A case candidate still needs a render
+     (Hard constraints), and the finding says so.
    - **OCR garble** — fix it via `Edit`. See "Common OCR error patterns" below.
    - **Legitimate numismatic term** — append to the appropriate dictionary (see "Dictionary updates").
    - **Proper noun the dictionaries don't cover** (modern scholar, place name, etc.) — also append to the closest-matching dictionary.
@@ -226,6 +232,7 @@ page you never pay for.
 | `detect_dropped_punct.py scan <STEM>` | the files whose text layer dropped nearly every sentence-ending period, and the ones carrying an isolated handful | [`references/dropped-punctuation.md`](references/dropped-punctuation.md) |
 | `detect_confused_glyphs.py scan <STEM>` | the confusions that land *on a word* and so hide from cspell: a diacritic read as a capital (`MansQr`), a digit read as a letter (`K6ln`), a welded range (`AD 17191748`), a bracket for a letter (`t)pe`), punctuation standing in for a letter with the word it should be (`sei/ed` → `seized`) | [`references/confused-glyphs.md`](references/confused-glyphs.md) |
 | `detect_rare_clusters.py scan <STEM>` | the cspell unknowns whose rarest letter cluster the corpus's own accepted vocabulary never produces — `Rcjoim`, `daikncss`, `inscnption` — ranked out of an unknown list that is mostly undictionaried vocabulary. No render, no second encoding | [`references/rare-clusters.md`](references/rare-clusters.md) |
+| `propose_confusions.py scan <STEM>` | a reading the confusion matrix can pre-fill, scored against the corpus lexicon: `Smimova` → `Smirnova`, `kuru5` → `kuruş`. Two populations, one for cspell unknowns and one for digit/mark damage cspell splits before lookup | [`references/confusion-matrix.md`](references/confusion-matrix.md) |
 | `detect_word_disagreements.py scan <STEM>` | the words a second OCR of the same PDF reads differently where ours is the damaged side — `Pconomically` for `Economically`, `thii d` for `third`, `/E` for `Æ`, and the shape confusions no word list has an opinion about: `m` for `in`, `ot` for `of`, `I he` for `The`, `38..E` for `38. Æ`. Needs a `<stem>.ou.md` | — |
 
 Only one of them settles anything from the Markdown by itself — a cluster
@@ -581,6 +588,64 @@ what each of its four decisions costs, how `calibrate` derives `--rare-max`
 from an enrichment curve rather than a round number, where each of the three
 verdicts goes, and what the `blind` column's denominator means here:
 [`references/rare-clusters.md`](references/rare-clusters.md).
+
+### The reading the confusion matrix can pre-fill
+
+```
+python3 .claude/skills/fix-ocr/scripts/propose_confusions.py scan <STEM>
+python3 .claude/skills/shared/survey.py show --screen proposals   # the worklist
+```
+
+The screens above rank the damage; this one proposes the repair. `ONS_176`'s
+first eye-read pass made the case better than any estimate: **374 of its 452
+corrections were a handful of letter confusions recurring dozens of times**
+(#391), and the same families turned up independently on `ONS_175` and
+`ONS_178`. The table those families live in is `confusions.tsv`, and the
+proposer offers a candidate only where the matrix edit is the unique
+lexicon-valid reading:
+
+```
+Smimova   => Smirnova   [rn -> m]   orig 219, cand 144   PROPOSED
+tndent    => trident    [ri -> n]   orig 32,  cand 392   PROPOSED
+kuru5     => kuruş      [5 -> ş]    orig 1,   cand 54    PROPOSED
+Tifl      => Till       [fl -> ll]  orig 33,  cand 444   PROPOSED
+```
+
+The first three are the worklist; the fourth is why it is a worklist. `Tifl`
+is a word the page prints, and the corpus already carries the verdict in
+`docs/exceptions.tsv`, so it no longer appears -- but every new family member
+has to pass a reader once.
+
+**What a proposal licenses you to write, and what it does not.** A letter
+proposal is a reading of a damaged token, and it may be applied from the
+matrix's evidence when the candidate is the corpus's own spelling. A *case*
+proposal (`luly` → `July`, `llisch` → `Ilisch`, `lapanese` → `Japanese`) is a
+capitalisation change if the candidate's first letter differs in case from the
+token's; the finding says `NEEDS-RENDER`, and the Hard constraints still
+require the page image. This is the line the skill has always drawn: the
+matrix can propose a case, but the render decides it. A digit/letter swap
+(`5` → `ş`) is not a case change and not a "restore the diacritic" guess; it
+is the same class as `3.C.` → `B.C.`, and `kuru5` → `kuruş` is the worked
+case. `docs/ocr-conventions.md`'s "Diacritics cut both ways" still governs a
+mark the page's typesetting dropped: do not invent one without the page, and
+do not normalize a German typescript's missing umlaut.
+
+**Adjudicate in the corpus TSV, not in a hundred edits.** `corpus --out`
+writes one row per finding with a `verdict` column; `edits` turns the accepted
+rows into an `apply_edits.py` batch. Read the `AMBIGUOUS` ones against the
+line; a case candidate against a render. A rejection retires through the
+ordinary vocabulary -- a dictionary addition for a real rare word, `glyph-ok`
+or `source-typo` for a page's own spelling, `script-*` for a legend,
+`docs/exceptions.tsv` for a class -- and the proposer reads all of them before
+offering the finding again. Do **not** put a letters-only proposal on a crop
+sheet: the matrix already read the letters, and a tile spent on `Smimova` is a
+tile not spent on the token the matrix could not name. Case proposals are the
+exception, because the render is what the Hard constraints ask for.
+
+The table's columns, the two populations, the measured negative results
+(`H4` and the catalogue codes, `Smimova`'s 219 occurrences, `vv`, the
+one-way `i → j`), and the counts:
+[`references/confusion-matrix.md`](references/confusion-matrix.md).
 
 ## Known real-word OCR confusions
 

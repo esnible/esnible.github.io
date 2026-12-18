@@ -74,6 +74,31 @@ Two readers on the same token is cheap and worth it for anything that changes
 a word corpus-wide or restores a source typo. That is what settled ONS_162's
 `Vosioka` and `[991AH]`.
 
+## A proposal is cheaper than a tile
+
+Before turning a letter finding into a crop, ask whether the answer is already
+in the corpus. `propose_confusions.py scan <STEM>` (#391) reads
+`confusions.tsv`, scores each candidate against the corpus lexicon and offers
+a reading only where the matrix edit is the unique attested one — `Smimova` →
+`Smirnova`, `tndent` → `trident`, `kuru5` → `kuruş`. On `ONS_176` the first
+eye read found **374 of 452 corrections were these families**, so a proposal
+list is the largest single saving available on the remaining files.
+
+Read the list in the ordinary way — the deciding context, one token per line,
+no image — and send only the candidates the matrix could not settle to a sheet.
+**Do not tile a letters-only proposal.** The matrix has already read the
+letters; a tile spent on `Smimova` is a tile not spent on the token no screen
+could name. A **case** proposal is the exception: `luly` → `July` and `llisch`
+→ `Ilisch` carry `NEEDS-RENDER`, because the Hard constraints require the page
+image for a capitalisation change, and that is a crop-sheet job.
+
+Adjudicate in the TSV `corpus --out` writes, not in a hundred edits:
+`edits` turns the accepted rows into an `apply_edits.py` batch with a count
+per token, and `apply_edits.py` still does the dry run and the line-count
+check. A rejection retires through the usual vocabulary — dictionary,
+`glyph-ok`/`source-typo`, `script-*`, or `docs/exceptions.tsv` for a class —
+so the next pass does not re-read it.
+
 ## Rehearse a mutating `fix` on a copy
 
 Nine scripts write a `jons/` Markdown file. Before letting one touch the

@@ -12,6 +12,7 @@ IS_001	lists	0	0	0		2026-12-13
 IS_001	marker-mismatch	1	0	0		2026-12-13
 IS_001	marker-pages	1	0	0		2026-12-09
 IS_001	markers	0	0	0		2026-11-16
+IS_001	proposals	0	0	0	1/1	2026-12-17
 IS_001	punctuation	0	0	0		2026-11-16
 IS_001	quotes	0	0	0		2026-11-16
 IS_001	script	0	0	0		2026-12-13
@@ -34,6 +35,7 @@ IS_002	lists	0	0	0		2026-12-06
 IS_002	marker-mismatch	0	0	0		2026-12-13
 IS_002	marker-pages	1	0	0		2026-12-09
 IS_002	markers	0	0	0		2026-11-16
+IS_002	proposals	0	0	0	1/4	2026-12-17
 IS_002	punctuation	0	0	0		2026-11-16
 IS_002	quotes	0	0	0		2026-11-16
 IS_002	script	0	0	0		2026-12-13
@@ -56,6 +58,7 @@ IS_003	lists	0	0	0		2026-12-06
 IS_003	marker-mismatch	8	0	0		2026-12-13
 IS_003	marker-pages	1	0	0		2026-12-09
 IS_003	markers	0	0	0		2026-11-16
+IS_003	proposals	0	0	0	1/2	2026-12-17
 IS_003	punctuation	0	0	0		2026-11-16
 IS_003	quotes	0	0	0		2026-11-16
 IS_003	script	81	0	0		2026-12-13
@@ -78,6 +81,7 @@ IS_004	lists	0	0	0		2026-12-06
 IS_004	marker-mismatch	23	0	0		2026-12-13
 IS_004	marker-pages	2	0	0		2026-12-09
 IS_004	markers	0	0	0		2026-11-16
+IS_004	proposals	0	0	0	1/1	2026-12-17
 IS_004	punctuation	0	0	0		2026-11-16
 IS_004	quotes	0	0	0		2026-11-16
 IS_004	script	6	0	0		2026-12-13
@@ -100,6 +104,7 @@ IS_005	lists	0	0	0		2026-12-09
 IS_005	marker-mismatch	9	0	0		2026-12-13
 IS_005	marker-pages	1	0	0		2026-12-09
 IS_005	markers	0	0	0		2026-12-09
+IS_005	proposals	0	0	0	1/3	2026-12-17
 IS_005	punctuation	0	0	0		2026-12-09
 IS_005	quotes	0	0	0		2026-12-09
 IS_005	script	39	0	0		2026-12-13
@@ -122,6 +127,7 @@ IS_006	lists	0	0	0		2026-12-06
 IS_006	marker-mismatch	12	0	0		2026-12-13
 IS_006	marker-pages	2	0	0		2026-12-09
 IS_006	markers	0	0	0		2026-11-16
+IS_006	proposals	0	0	0	1/10	2026-12-17
 IS_006	punctuation	0	0	0		2026-11-16
 IS_006	quotes	0	0	0		2026-11-16
 IS_006	script	0	0	0		2026-12-13
@@ -144,6 +150,7 @@ IS_007	lists	1	0	0		2026-12-09
 IS_007	marker-mismatch	48	0	0		2026-12-13
 IS_007	marker-pages	0	0	0		2026-12-09
 IS_007	markers	1	0	0		2026-12-09
+IS_007	proposals	0	0	0	1/16	2026-12-17
 IS_007	punctuation	0	0	0		2026-12-09
 IS_007	quotes	0	0	0		2026-12-09
 IS_007	script	0	0	0		2026-12-13
@@ -166,6 +173,7 @@ IS_008	lists	0	0	0		2026-12-06
 IS_008	marker-mismatch	0	0	0		2026-12-13
 IS_008	marker-pages	0	0	0		2026-12-09
 IS_008	markers	0	0	0		2026-11-16
+IS_008	proposals	0	0	0	1/5	2026-12-17
 IS_008	punctuation	0	0	0		2026-11-16
 IS_008	quotes	0	0	0		2026-11-16
 IS_008	script	0	0	0		2026-12-13
@@ -188,6 +196,7 @@ IS_009	lists	1	0	0		2026-12-09
 IS_009	marker-mismatch	0	0	0		2026-12-13
 IS_009	marker-pages	0	0	0		2026-12-09
 IS_009	markers	0	0	0		2026-12-09
+IS_009	proposals	0	0	0	1/20	2026-12-17
 IS_009	punctuation	0	0	0		2026-12-09
 IS_009	quotes	0	0	0		2026-12-09
 IS_009	script	1	0	0		2026-12-13
@@ -210,6 +219,7 @@ IS_010	lists	0	0	0		2026-12-06
 IS_010	marker-mismatch	1	0	0		2026-12-13
 IS_010	marker-pages	1	0	0		2026-12-09
 IS_010	markers	0	0	0		2026-11-16
+IS_010	proposals	0	0	0	1/14	2026-12-17
 IS_010	punctuation	0	0	0		2026-11-16
 IS_010	quotes	0	0	0		2026-11-16
 IS_010	script	0	0	0		2026-12-13
@@ -232,6 +242,7 @@ IS_011	lists	0	0	0		2026-12-06
 IS_011	marker-mismatch	1	0	0		2026-12-13
 IS_011	marker-pages	1	0	0		2026-12-09
 IS_011	markers	0	0	0		2026-11-16
+IS_011	proposals	0	0	0	1/11	2026-12-17
 IS_011	punctuation	0	0	0		2026-11-16
 IS_011	quotes	0	0	0		2026-11-16
 IS_011	script	0	0	0		2026-12-13
@@ -254,6 +265,7 @@ IS_012	lists	0	0	0		2026-12-06
 IS_012	marker-mismatch	12	0	0		2026-12-13
 IS_012	marker-pages	1	0	0		2026-12-09
 IS_012	markers	0	0	0		2026-11-16
+IS_012	proposals	0	0	0	1/10	2026-12-17
 IS_012	punctuation	0	0	0		2026-11-16
 IS_012	quotes	0	0	0		2026-11-16
 IS_012	script	4	0	0		2026-12-13
@@ -276,6 +288,7 @@ IS_013	lists	0	0	0		2026-12-06
 IS_013	marker-mismatch	1	0	0		2026-12-13
 IS_013	marker-pages	0	0	0		2026-12-09
 IS_013	markers	0	0	0		2026-11-16
+IS_013	proposals	0	0	0	1/4	2026-12-17
 IS_013	punctuation	0	0	0		2026-11-16
 IS_013	quotes	0	0	0		2026-11-16
 IS_013	script	0	0	0		2026-12-13
@@ -298,6 +311,7 @@ IS_014	lists	0	0	0		2026-12-06
 IS_014	marker-mismatch	4	0	0		2026-12-13
 IS_014	marker-pages	1	0	0		2026-12-09
 IS_014	markers	0	0	0		2026-11-16
+IS_014	proposals	0	0	0	1/5	2026-12-17
 IS_014	punctuation	0	0	0		2026-11-16
 IS_014	quotes	0	0	0		2026-11-16
 IS_014	script	0	0	0		2026-12-13
@@ -320,6 +334,7 @@ IS_015	lists	0	0	0		2026-12-06
 IS_015	marker-mismatch	2	0	0		2026-12-13
 IS_015	marker-pages	0	0	0		2026-12-09
 IS_015	markers	0	0	0		2026-11-16
+IS_015	proposals	0	0	0	1/1	2026-12-17
 IS_015	punctuation	0	0	0		2026-11-16
 IS_015	quotes	0	0	0		2026-11-16
 IS_015	script	1	0	0		2026-12-13
@@ -342,6 +357,7 @@ IS_016	lists	0	0	0		2026-12-06
 IS_016	marker-mismatch	1	0	0		2026-12-13
 IS_016	marker-pages	1	0	0		2026-12-09
 IS_016	markers	0	0	0		2026-11-16
+IS_016	proposals	0	0	0	1/4	2026-12-17
 IS_016	punctuation	0	0	0		2026-11-16
 IS_016	quotes	0	0	0		2026-11-16
 IS_016	script	0	0	0		2026-12-13
@@ -364,6 +380,7 @@ IS_017	lists	0	0	0		2026-12-06
 IS_017	marker-mismatch	1	0	0		2026-12-13
 IS_017	marker-pages	1	0	0		2026-12-09
 IS_017	markers	0	0	0		2026-11-16
+IS_017	proposals	0	0	0	1/4	2026-12-17
 IS_017	punctuation	0	0	0		2026-11-16
 IS_017	quotes	0	0	0		2026-11-16
 IS_017	script	1	0	0		2026-12-13
@@ -386,6 +403,7 @@ IS_018	lists	0	0	0		2026-12-06
 IS_018	marker-mismatch	0	0	0		2026-12-13
 IS_018	marker-pages	0	0	0		2026-12-09
 IS_018	markers	0	0	0		2026-11-16
+IS_018	proposals	0	0	0	1/5	2026-12-17
 IS_018	punctuation	0	0	0		2026-11-16
 IS_018	quotes	0	0	0		2026-11-16
 IS_018	script	0	0	0		2026-12-13
@@ -408,6 +426,7 @@ IS_019	lists	0	0	0		2026-12-09
 IS_019	marker-mismatch	0	0	0		2026-12-13
 IS_019	marker-pages	0	0	0		2026-12-09
 IS_019	markers	1	0	0		2026-12-09
+IS_019	proposals	0	0	0	1/3	2026-12-17
 IS_019	punctuation	0	0	0		2026-12-09
 IS_019	quotes	0	0	0		2026-12-09
 IS_019	script	0	0	0		2026-12-13
@@ -430,6 +449,7 @@ IS_020	lists	0	0	0		2026-12-06
 IS_020	marker-mismatch	0	0	0		2026-12-13
 IS_020	marker-pages	0	0	0		2026-12-09
 IS_020	markers	0	0	0		2026-11-16
+IS_020	proposals	0	0	0	1/9	2026-12-17
 IS_020	punctuation	0	0	0		2026-11-16
 IS_020	quotes	0	0	0		2026-11-16
 IS_020	script	0	0	0		2026-12-13
@@ -452,6 +472,7 @@ IS_021	lists	0	0	0		2026-12-06
 IS_021	marker-mismatch	2	0	0		2026-12-13
 IS_021	marker-pages	1	0	0		2026-12-09
 IS_021	markers	0	0	0		2026-11-16
+IS_021	proposals	1	0	0	1/8	2026-12-17
 IS_021	punctuation	0	0	0		2026-11-16
 IS_021	quotes	0	0	0		2026-11-16
 IS_021	script	0	0	0		2026-12-13
@@ -474,6 +495,7 @@ IS_022	lists	0	0	0		2026-12-06
 IS_022	marker-mismatch	0	0	0		2026-12-13
 IS_022	marker-pages	0	0	0		2026-12-09
 IS_022	markers	0	0	0		2026-11-16
+IS_022	proposals	0	0	0	1/1	2026-12-17
 IS_022	punctuation	0	0	0		2026-11-16
 IS_022	quotes	0	0	0		2026-11-16
 IS_022	script	0	0	0		2026-12-13
@@ -496,6 +518,7 @@ IS_023	lists	0	0	0		2026-12-06
 IS_023	marker-mismatch	5	0	0		2026-12-13
 IS_023	marker-pages	1	0	0		2026-12-09
 IS_023	markers	0	0	0		2026-11-16
+IS_023	proposals	0	0	0	1/3	2026-12-17
 IS_023	punctuation	0	0	0		2026-11-16
 IS_023	quotes	0	0	0		2026-11-16
 IS_023	script	4	0	0		2026-12-13
@@ -518,6 +541,7 @@ IS_024	lists	0	0	0		2026-12-06
 IS_024	marker-mismatch	5	0	0		2026-12-13
 IS_024	marker-pages	1	0	0		2026-12-09
 IS_024	markers	0	0	0		2026-11-16
+IS_024	proposals	0	0	0	1/12	2026-12-17
 IS_024	punctuation	0	0	0		2026-11-16
 IS_024	quotes	0	0	0		2026-11-16
 IS_024	script	0	0	0		2026-12-13
@@ -540,6 +564,7 @@ IS_025	lists	3	0	0		2026-12-06
 IS_025	marker-mismatch	3	0	0		2026-12-13
 IS_025	marker-pages	4	0	0		2026-12-09
 IS_025	markers	0	0	0		2026-11-16
+IS_025	proposals	0	0	0	1/1	2026-12-17
 IS_025	punctuation	0	0	0		2026-11-16
 IS_025	quotes	0	0	0		2026-11-16
 IS_025	script	2	0	0		2026-12-13
@@ -562,6 +587,7 @@ IS_026	lists	0	0	0		2026-12-06
 IS_026	marker-mismatch	9	0	0		2026-12-13
 IS_026	marker-pages	2	0	0		2026-12-09
 IS_026	markers	0	0	0		2026-11-16
+IS_026	proposals	0	0	0	1/7	2026-12-17
 IS_026	punctuation	0	0	0		2026-11-16
 IS_026	quotes	0	0	0		2026-11-16
 IS_026	script	0	0	0		2026-12-13
@@ -584,6 +610,7 @@ IS_027	lists	0	0	0		2026-12-06
 IS_027	marker-mismatch	0	0	0		2026-12-13
 IS_027	marker-pages	0	0	0		2026-12-09
 IS_027	markers	1	0	0		2026-11-16
+IS_027	proposals	0	0	0	1/2	2026-12-17
 IS_027	punctuation	0	0	0		2026-11-16
 IS_027	quotes	0	0	0		2026-11-16
 IS_027	script	4	0	0		2026-12-13
@@ -606,6 +633,7 @@ IS_028	lists	0	0	0		2026-12-06
 IS_028	marker-mismatch	8	0	0		2026-12-13
 IS_028	marker-pages	1	0	0		2026-12-09
 IS_028	markers	0	0	0		2026-11-16
+IS_028	proposals	0	0	0	1/4	2026-12-17
 IS_028	punctuation	0	0	0		2026-11-16
 IS_028	quotes	0	0	0		2026-11-16
 IS_028	script	0	0	0		2026-12-13
@@ -628,6 +656,7 @@ IS_029	lists	0	0	0		2026-12-06
 IS_029	marker-mismatch	0	0	0		2026-12-13
 IS_029	marker-pages	0	0	0		2026-12-09
 IS_029	markers	0	0	0		2026-11-16
+IS_029	proposals	0	0	0	1/6	2026-12-17
 IS_029	punctuation	0	0	0		2026-11-16
 IS_029	quotes	0	0	0		2026-11-16
 IS_029	script	0	0	0		2026-12-13
@@ -650,6 +679,7 @@ ONS_042	lists	0	0	0		2026-12-06
 ONS_042	marker-mismatch	0	0	0		2026-12-13
 ONS_042	marker-pages	0	0	0		2026-12-09
 ONS_042	markers	0	0	0		2026-11-16
+ONS_042	proposals	0	0	0	1/6	2026-12-17
 ONS_042	punctuation	0	0	0		2026-11-16
 ONS_042	quotes	0	0	0		2026-11-16
 ONS_042	script	0	0	0		2026-12-13
@@ -672,6 +702,7 @@ ONS_043	lists	0	0	0		2026-12-06
 ONS_043	marker-mismatch	0	0	0		2026-12-13
 ONS_043	marker-pages	0	0	0		2026-12-09
 ONS_043	markers	0	0	0		2026-11-16
+ONS_043	proposals	0	0	0	1/2	2026-12-17
 ONS_043	punctuation	0	0	0		2026-11-16
 ONS_043	quotes	0	0	0		2026-11-16
 ONS_043	script	1	0	0		2026-12-13
@@ -694,6 +725,7 @@ ONS_044	lists	0	0	0		2026-12-06
 ONS_044	marker-mismatch	0	0	0		2026-12-13
 ONS_044	marker-pages	0	0	0		2026-12-09
 ONS_044	markers	0	0	0		2026-11-16
+ONS_044	proposals	0	0	0	1/4	2026-12-17
 ONS_044	punctuation	0	0	0		2026-11-16
 ONS_044	quotes	0	0	0		2026-11-16
 ONS_044	script	0	0	0		2026-12-13
@@ -716,6 +748,7 @@ ONS_045	lists	0	0	0		2026-12-06
 ONS_045	marker-mismatch	0	0	0		2026-12-13
 ONS_045	marker-pages	0	0	0		2026-12-09
 ONS_045	markers	0	0	0		2026-11-16
+ONS_045	proposals	0	0	0	1/2	2026-12-17
 ONS_045	punctuation	0	0	0		2026-11-16
 ONS_045	quotes	0	0	0		2026-11-16
 ONS_045	script	0	0	0		2026-12-13
@@ -738,6 +771,7 @@ ONS_046	lists	0	0	0		2026-12-06
 ONS_046	marker-mismatch	0	0	0		2026-12-13
 ONS_046	marker-pages	0	0	0		2026-12-09
 ONS_046	markers	0	0	0		2026-11-16
+ONS_046	proposals	0	0	0	1/3	2026-12-17
 ONS_046	punctuation	0	0	0		2026-11-16
 ONS_046	quotes	0	0	0		2026-11-16
 ONS_046	script	0	0	0		2026-12-13
@@ -760,6 +794,7 @@ ONS_047	lists	0	0	0		2026-12-06
 ONS_047	marker-mismatch	0	0	0		2026-12-13
 ONS_047	marker-pages	0	0	0		2026-12-09
 ONS_047	markers	0	0	0		2026-11-16
+ONS_047	proposals	0	0	0	1/2	2026-12-17
 ONS_047	punctuation	0	0	0		2026-11-16
 ONS_047	quotes	0	0	0		2026-11-16
 ONS_047	script	0	0	0		2026-12-13
@@ -782,6 +817,7 @@ ONS_048	lists	0	0	0		2026-12-06
 ONS_048	marker-mismatch	0	0	0		2026-12-13
 ONS_048	marker-pages	0	0	0		2026-12-09
 ONS_048	markers	0	0	0		2026-11-16
+ONS_048	proposals	0	0	0	1/12	2026-12-17
 ONS_048	punctuation	0	0	0		2026-11-16
 ONS_048	quotes	0	0	0		2026-11-16
 ONS_048	script	0	0	0		2026-12-13
@@ -804,6 +840,7 @@ ONS_049	lists	0	0	0		2026-12-09
 ONS_049	marker-mismatch	0	0	0		2026-12-13
 ONS_049	marker-pages	0	0	0		2026-12-09
 ONS_049	markers	0	0	0		2026-12-09
+ONS_049	proposals	0	0	0	1/12	2026-12-17
 ONS_049	punctuation	0	0	0		2026-12-09
 ONS_049	quotes	0	0	0		2026-12-09
 ONS_049	script	0	0	0		2026-12-13
@@ -826,6 +863,7 @@ ONS_050	lists	0	0	0		2026-12-09
 ONS_050	marker-mismatch	1	0	0		2026-12-13
 ONS_050	marker-pages	0	0	0		2026-12-09
 ONS_050	markers	0	0	0		2026-12-09
+ONS_050	proposals	0	0	0	1/6	2026-12-17
 ONS_050	punctuation	0	0	0		2026-12-09
 ONS_050	quotes	0	0	0		2026-12-09
 ONS_050	script	0	0	0		2026-12-13
@@ -848,6 +886,7 @@ ONS_051	lists	0	0	0		2026-12-06
 ONS_051	marker-mismatch	0	0	0		2026-12-13
 ONS_051	marker-pages	0	0	0		2026-12-09
 ONS_051	markers	0	0	0		2026-11-16
+ONS_051	proposals	0	0	0	1/5	2026-12-17
 ONS_051	punctuation	0	0	0		2026-11-16
 ONS_051	quotes	0	0	0		2026-11-16
 ONS_051	script	0	0	0		2026-12-13
@@ -870,6 +909,7 @@ ONS_052	lists	0	0	0		2026-12-06
 ONS_052	marker-mismatch	0	0	0		2026-12-13
 ONS_052	marker-pages	0	0	0		2026-12-09
 ONS_052	markers	0	0	0		2026-11-16
+ONS_052	proposals	0	0	0	1/1	2026-12-17
 ONS_052	punctuation	0	0	0		2026-11-16
 ONS_052	quotes	0	0	0		2026-11-16
 ONS_052	script	0	0	0		2026-12-13
@@ -892,6 +932,7 @@ ONS_053	lists	0	0	0		2026-12-06
 ONS_053	marker-mismatch	0	0	0		2026-12-13
 ONS_053	marker-pages	0	0	0		2026-12-09
 ONS_053	markers	0	0	0		2026-11-16
+ONS_053	proposals	0	0	0	1/5	2026-12-17
 ONS_053	punctuation	1	0	0		2026-11-16
 ONS_053	quotes	0	0	0		2026-11-16
 ONS_053	script	2	0	0		2026-12-13
@@ -914,6 +955,7 @@ ONS_054	lists	0	0	0		2026-12-06
 ONS_054	marker-mismatch	0	0	0		2026-12-13
 ONS_054	marker-pages	0	0	0		2026-12-09
 ONS_054	markers	0	0	0		2026-11-16
+ONS_054	proposals	0	0	0	1/2	2026-12-17
 ONS_054	punctuation	1	0	0		2026-11-16
 ONS_054	quotes	0	0	0		2026-11-16
 ONS_054	script	0	0	0		2026-12-13
@@ -936,6 +978,7 @@ ONS_055	lists	0	0	0		2026-12-09
 ONS_055	marker-mismatch	0	0	0		2026-12-13
 ONS_055	marker-pages	0	0	0		2026-12-09
 ONS_055	markers	0	0	0		2026-12-09
+ONS_055	proposals	0	0	0	1/28	2026-12-17
 ONS_055	punctuation	0	0	0		2026-12-09
 ONS_055	quotes	0	0	0		2026-12-09
 ONS_055	script	0	0	0		2026-12-13
@@ -958,6 +1001,7 @@ ONS_056	lists	0	0	0		2026-12-06
 ONS_056	marker-mismatch	0	0	0		2026-12-13
 ONS_056	marker-pages	0	0	0		2026-12-09
 ONS_056	markers	1	0	0		2026-11-16
+ONS_056	proposals	0	0	0	1/2	2026-12-17
 ONS_056	punctuation	0	0	0		2026-11-16
 ONS_056	quotes	0	0	0		2026-11-16
 ONS_056	script	0	0	0		2026-12-13
@@ -980,6 +1024,7 @@ ONS_057	lists	0	0	0		2026-12-06
 ONS_057	marker-mismatch	0	0	0		2026-12-13
 ONS_057	marker-pages	0	0	0		2026-12-09
 ONS_057	markers	0	0	0		2026-11-16
+ONS_057	proposals	0	0	0	1/1	2026-12-17
 ONS_057	punctuation	0	0	0		2026-11-16
 ONS_057	quotes	0	0	0		2026-11-16
 ONS_057	script	2	0	0		2026-12-13
@@ -1002,6 +1047,7 @@ ONS_058	lists	0	0	0		2026-12-09
 ONS_058	marker-mismatch	0	0	0		2026-12-13
 ONS_058	marker-pages	1	0	0		2026-12-09
 ONS_058	markers	0	0	0		2026-12-09
+ONS_058	proposals	0	0	0	1/9	2026-12-17
 ONS_058	punctuation	1	0	0		2026-12-09
 ONS_058	quotes	0	0	0		2026-12-09
 ONS_058	script	1	0	0		2026-12-13
@@ -1024,6 +1070,7 @@ ONS_059	lists	0	0	0		2026-12-09
 ONS_059	marker-mismatch	0	0	0		2026-12-13
 ONS_059	marker-pages	0	0	0		2026-12-09
 ONS_059	markers	0	0	0		2026-12-09
+ONS_059	proposals	0	0	0	1/8	2026-12-17
 ONS_059	punctuation	0	0	0		2026-12-09
 ONS_059	quotes	0	0	0		2026-12-09
 ONS_059	script	1	0	0		2026-12-13
@@ -1046,6 +1093,7 @@ ONS_060	lists	0	0	0		2026-12-06
 ONS_060	marker-mismatch	0	0	0		2026-12-13
 ONS_060	marker-pages	0	0	0		2026-12-09
 ONS_060	markers	0	0	0		2026-11-16
+ONS_060	proposals	0	0	0	1/4	2026-12-17
 ONS_060	punctuation	0	0	0		2026-11-16
 ONS_060	quotes	0	0	0		2026-11-16
 ONS_060	script	0	0	0		2026-12-13
@@ -1068,6 +1116,7 @@ ONS_061	lists	0	0	0		2026-12-06
 ONS_061	marker-mismatch	0	0	0		2026-12-13
 ONS_061	marker-pages	0	0	0		2026-12-09
 ONS_061	markers	0	0	0		2026-11-16
+ONS_061	proposals	0	0	0	1/4	2026-12-17
 ONS_061	punctuation	0	0	0		2026-11-16
 ONS_061	quotes	0	0	0		2026-11-16
 ONS_061	script	0	0	0		2026-12-13
@@ -1090,6 +1139,7 @@ ONS_062-063	lists	2	0	0		2026-12-06
 ONS_062-063	marker-mismatch	0	0	0		2026-12-13
 ONS_062-063	marker-pages	0	0	0		2026-12-09
 ONS_062-063	markers	1	0	0		2026-11-16
+ONS_062-063	proposals	0	0	0	1/1	2026-12-17
 ONS_062-063	punctuation	0	0	0		2026-11-16
 ONS_062-063	quotes	0	0	0		2026-11-16
 ONS_062-063	script	1	0	0		2026-12-13
@@ -1112,6 +1162,7 @@ ONS_064	lists	0	0	0		2026-12-06
 ONS_064	marker-mismatch	0	0	0		2026-12-13
 ONS_064	marker-pages	0	0	0		2026-12-09
 ONS_064	markers	0	0	0		2026-11-16
+ONS_064	proposals	0	0	0	1/7	2026-12-17
 ONS_064	punctuation	0	0	0		2026-11-16
 ONS_064	quotes	0	0	0		2026-11-16
 ONS_064	script	0	0	0		2026-12-13
@@ -1134,6 +1185,7 @@ ONS_065	lists	0	0	0		2026-12-08
 ONS_065	marker-mismatch	0	0	0		2026-12-13
 ONS_065	marker-pages	0	0	0		2026-12-09
 ONS_065	markers	0	0	0		2026-11-16
+ONS_065	proposals	0	0	0	1/2	2026-12-17
 ONS_065	punctuation	0	0	0		2026-11-16
 ONS_065	quotes	0	0	0		2026-11-16
 ONS_065	script	0	0	0		2026-12-13
@@ -1156,6 +1208,7 @@ ONS_066	lists	0	0	0		2026-12-08
 ONS_066	marker-mismatch	0	0	0		2026-12-13
 ONS_066	marker-pages	0	0	0		2026-12-09
 ONS_066	markers	0	0	0		2026-11-16
+ONS_066	proposals	0	0	0	1/4	2026-12-17
 ONS_066	punctuation	0	0	0		2026-11-16
 ONS_066	quotes	0	0	0		2026-11-16
 ONS_066	script	1	0	0		2026-12-13
@@ -1178,6 +1231,7 @@ ONS_067	lists	0	0	0		2026-12-06
 ONS_067	marker-mismatch	0	0	0		2026-12-13
 ONS_067	marker-pages	0	0	0		2026-12-09
 ONS_067	markers	0	0	0		2026-11-16
+ONS_067	proposals	0	0	0	1/5	2026-12-17
 ONS_067	punctuation	0	0	0		2026-11-16
 ONS_067	quotes	0	0	0		2026-11-16
 ONS_067	script	0	0	0		2026-12-13
@@ -1200,6 +1254,7 @@ ONS_068	lists	0	0	0		2026-12-09
 ONS_068	marker-mismatch	0	0	0		2026-12-13
 ONS_068	marker-pages	0	0	0		2026-12-09
 ONS_068	markers	0	0	0		2026-12-09
+ONS_068	proposals	0	0	0	1/45	2026-12-17
 ONS_068	punctuation	0	0	0		2026-12-09
 ONS_068	quotes	0	0	0		2026-12-09
 ONS_068	script	0	0	0		2026-12-13
@@ -1222,6 +1277,7 @@ ONS_069	lists	0	0	0		2026-12-06
 ONS_069	marker-mismatch	0	0	0		2026-12-13
 ONS_069	marker-pages	0	0	0		2026-12-09
 ONS_069	markers	0	0	0		2026-11-16
+ONS_069	proposals	0	0	0	1/8	2026-12-17
 ONS_069	punctuation	0	0	0		2026-11-16
 ONS_069	quotes	0	0	0		2026-11-16
 ONS_069	script	0	0	0		2026-12-13
@@ -1244,6 +1300,7 @@ ONS_070	lists	0	0	0		2026-12-08
 ONS_070	marker-mismatch	0	0	0		2026-12-13
 ONS_070	marker-pages	0	0	0		2026-12-09
 ONS_070	markers	0	0	0		2026-11-16
+ONS_070	proposals	0	0	0	1/4	2026-12-17
 ONS_070	punctuation	0	0	0		2026-11-16
 ONS_070	quotes	0	0	0		2026-11-16
 ONS_070	script	0	0	0		2026-12-13
@@ -1266,6 +1323,7 @@ ONS_071	lists	0	0	0		2026-12-08
 ONS_071	marker-mismatch	0	0	0		2026-12-13
 ONS_071	marker-pages	0	0	0		2026-12-09
 ONS_071	markers	0	0	0		2026-11-16
+ONS_071	proposals	0	0	0	1/8	2026-12-17
 ONS_071	punctuation	0	0	0		2026-11-16
 ONS_071	quotes	0	0	0		2026-11-16
 ONS_071	script	0	0	0		2026-12-13
@@ -1288,6 +1346,7 @@ ONS_072	lists	0	0	0		2026-12-06
 ONS_072	marker-mismatch	0	0	0		2026-12-13
 ONS_072	marker-pages	0	0	0		2026-12-09
 ONS_072	markers	0	0	0		2026-11-16
+ONS_072	proposals	0	0	0	1/3	2026-12-17
 ONS_072	punctuation	0	0	0		2026-11-16
 ONS_072	quotes	0	0	0		2026-11-16
 ONS_072	script	0	0	0		2026-12-13
@@ -1310,6 +1369,7 @@ ONS_073	lists	0	0	0		2026-12-08
 ONS_073	marker-mismatch	3	0	0		2026-12-13
 ONS_073	marker-pages	0	0	0		2026-12-09
 ONS_073	markers	0	0	0		2026-11-16
+ONS_073	proposals	0	0	0	1/13	2026-12-17
 ONS_073	punctuation	0	0	0		2026-11-16
 ONS_073	quotes	0	0	0		2026-11-16
 ONS_073	script	0	0	0		2026-12-13
@@ -1332,6 +1392,7 @@ ONS_074	lists	1	0	0		2026-12-06
 ONS_074	marker-mismatch	0	0	0		2026-12-13
 ONS_074	marker-pages	0	0	0		2026-12-09
 ONS_074	markers	0	0	0		2026-11-16
+ONS_074	proposals	0	0	0	1/18	2026-12-17
 ONS_074	punctuation	0	0	0		2026-11-16
 ONS_074	quotes	0	0	0		2026-11-16
 ONS_074	script	0	0	0		2026-12-13
@@ -1354,6 +1415,7 @@ ONS_075	lists	0	0	0		2026-12-06
 ONS_075	marker-mismatch	0	0	0		2026-12-13
 ONS_075	marker-pages	0	0	0		2026-12-09
 ONS_075	markers	0	0	0		2026-11-16
+ONS_075	proposals	0	0	0	1/10	2026-12-17
 ONS_075	punctuation	0	0	0		2026-11-16
 ONS_075	quotes	0	0	0		2026-11-16
 ONS_075	script	0	0	0		2026-12-13
@@ -1376,6 +1438,7 @@ ONS_076	lists	0	0	0		2026-12-06
 ONS_076	marker-mismatch	0	0	0		2026-12-13
 ONS_076	marker-pages	0	0	0		2026-12-09
 ONS_076	markers	0	0	0		2026-11-16
+ONS_076	proposals	0	0	0	1/6	2026-12-17
 ONS_076	punctuation	0	0	0		2026-11-16
 ONS_076	quotes	0	0	0		2026-11-16
 ONS_076	script	0	0	0		2026-12-13
@@ -1398,6 +1461,7 @@ ONS_077	lists	0	0	0		2026-12-06
 ONS_077	marker-mismatch	1	0	0		2026-12-13
 ONS_077	marker-pages	0	0	0		2026-12-09
 ONS_077	markers	0	0	0		2026-11-16
+ONS_077	proposals	0	0	0	1/12	2026-12-17
 ONS_077	punctuation	0	0	0		2026-11-16
 ONS_077	quotes	0	0	0		2026-11-16
 ONS_077	script	0	0	0		2026-12-13
@@ -1420,6 +1484,7 @@ ONS_078	lists	0	0	0		2026-12-06
 ONS_078	marker-mismatch	0	0	0		2026-12-13
 ONS_078	marker-pages	0	0	0		2026-12-09
 ONS_078	markers	0	0	0		2026-11-16
+ONS_078	proposals	0	0	0	1/9	2026-12-17
 ONS_078	punctuation	1	0	0		2026-11-16
 ONS_078	quotes	0	0	0		2026-11-16
 ONS_078	script	0	0	0		2026-12-13
@@ -1442,6 +1507,7 @@ ONS_079	lists	0	0	0		2026-12-09
 ONS_079	marker-mismatch	2	0	0		2026-12-13
 ONS_079	marker-pages	1	0	0		2026-12-09
 ONS_079	markers	0	0	0		2026-12-09
+ONS_079	proposals	0	0	0	1/3	2026-12-17
 ONS_079	punctuation	0	0	0		2026-12-09
 ONS_079	quotes	0	0	0		2026-12-09
 ONS_079	script	1	0	0		2026-12-13
@@ -1464,6 +1530,7 @@ ONS_080	lists	0	0	0		2026-12-09
 ONS_080	marker-mismatch	4	0	0		2026-12-13
 ONS_080	marker-pages	1	0	0		2026-12-09
 ONS_080	markers	0	0	0		2026-12-09
+ONS_080	proposals	0	0	0	1/2	2026-12-17
 ONS_080	punctuation	0	0	0		2026-12-09
 ONS_080	quotes	0	0	0		2026-12-09
 ONS_080	script	0	0	0		2026-12-13
@@ -1486,6 +1553,7 @@ ONS_081	lists	0	0	0		2026-12-08
 ONS_081	marker-mismatch	0	0	0		2026-12-13
 ONS_081	marker-pages	3	0	0		2026-12-09
 ONS_081	markers	0	0	0		2026-11-16
+ONS_081	proposals	0	0	0	1/2	2026-12-17
 ONS_081	punctuation	0	0	0		2026-11-16
 ONS_081	quotes	0	0	0		2026-11-16
 ONS_081	script	0	0	0		2026-12-13
@@ -1508,6 +1576,7 @@ ONS_082-083	lists	2	0	0		2026-12-06
 ONS_082-083	marker-mismatch	1	0	0		2026-12-13
 ONS_082-083	marker-pages	2	0	0		2026-12-09
 ONS_082-083	markers	0	0	0		2026-11-16
+ONS_082-083	proposals	0	0	0	1/100	2026-12-17
 ONS_082-083	punctuation	0	0	0		2026-11-16
 ONS_082-083	quotes	0	0	0		2026-11-16
 ONS_082-083	script	0	0	0		2026-12-13
@@ -1530,6 +1599,7 @@ ONS_084	lists	0	0	0		2026-12-09
 ONS_084	marker-mismatch	3	0	0		2026-12-13
 ONS_084	marker-pages	0	0	0		2026-12-09
 ONS_084	markers	0	0	0		2026-12-09
+ONS_084	proposals	0	0	0	1/17	2026-12-17
 ONS_084	punctuation	0	0	0		2026-12-09
 ONS_084	quotes	0	0	0		2026-12-09
 ONS_084	script	0	0	0		2026-12-13
@@ -1552,6 +1622,7 @@ ONS_085-086	lists	0	0	0		2026-12-06
 ONS_085-086	marker-mismatch	2	0	0		2026-12-13
 ONS_085-086	marker-pages	1	0	0		2026-12-09
 ONS_085-086	markers	0	0	0		2026-11-16
+ONS_085-086	proposals	0	0	0	1/8	2026-12-17
 ONS_085-086	punctuation	0	0	0		2026-11-16
 ONS_085-086	quotes	0	0	0		2026-11-16
 ONS_085-086	script	2	0	0		2026-12-13
@@ -1574,6 +1645,7 @@ ONS_087	lists	2	0	0		2026-12-06
 ONS_087	marker-mismatch	0	0	0		2026-12-13
 ONS_087	marker-pages	0	0	0		2026-12-09
 ONS_087	markers	0	0	0		2026-11-16
+ONS_087	proposals	0	0	0	1/7	2026-12-17
 ONS_087	punctuation	0	0	0		2026-11-16
 ONS_087	quotes	0	0	0		2026-11-16
 ONS_087	script	0	0	0		2026-12-13
@@ -1596,6 +1668,7 @@ ONS_088	lists	0	0	0		2026-12-06
 ONS_088	marker-mismatch	0	0	0		2026-12-13
 ONS_088	marker-pages	0	0	0		2026-12-09
 ONS_088	markers	0	0	0		2026-11-16
+ONS_088	proposals	0	0	0	1/13	2026-12-17
 ONS_088	punctuation	0	0	0		2026-11-16
 ONS_088	quotes	0	0	0		2026-11-16
 ONS_088	script	0	0	0		2026-12-13
@@ -1618,6 +1691,7 @@ ONS_089	lists	0	0	0		2026-12-06
 ONS_089	marker-mismatch	0	0	0		2026-12-13
 ONS_089	marker-pages	0	0	0		2026-12-09
 ONS_089	markers	0	0	0		2026-11-16
+ONS_089	proposals	0	0	0	1/11	2026-12-17
 ONS_089	punctuation	0	0	0		2026-11-16
 ONS_089	quotes	0	0	0		2026-11-16
 ONS_089	script	0	0	0		2026-12-13
@@ -1640,6 +1714,7 @@ ONS_090-091	lists	2	0	0		2026-12-09
 ONS_090-091	marker-mismatch	0	0	0		2026-12-13
 ONS_090-091	marker-pages	0	0	0		2026-12-09
 ONS_090-091	markers	0	0	0		2026-12-09
+ONS_090-091	proposals	0	0	0	1/14	2026-12-17
 ONS_090-091	punctuation	0	0	0		2026-12-09
 ONS_090-091	quotes	0	0	0		2026-12-09
 ONS_090-091	script	3	0	0		2026-12-13
@@ -1662,6 +1737,7 @@ ONS_092-093	lists	0	0	0		2026-12-06
 ONS_092-093	marker-mismatch	1	0	0		2026-12-13
 ONS_092-093	marker-pages	0	0	0		2026-12-09
 ONS_092-093	markers	0	0	0		2026-11-16
+ONS_092-093	proposals	0	0	0	1/13	2026-12-17
 ONS_092-093	punctuation	0	0	0		2026-11-16
 ONS_092-093	quotes	0	0	0		2026-11-16
 ONS_092-093	script	0	0	0		2026-12-13
@@ -1684,6 +1760,7 @@ ONS_094-095	lists	0	0	0		2026-12-06
 ONS_094-095	marker-mismatch	2	0	0		2026-12-13
 ONS_094-095	marker-pages	0	0	0		2026-12-09
 ONS_094-095	markers	0	0	0		2026-11-16
+ONS_094-095	proposals	0	0	0	1/8	2026-12-17
 ONS_094-095	punctuation	0	0	0		2026-11-16
 ONS_094-095	quotes	0	0	0		2026-11-16
 ONS_094-095	script	0	0	0		2026-12-13
@@ -1706,6 +1783,7 @@ ONS_096	lists	0	0	0		2026-12-08
 ONS_096	marker-mismatch	0	0	0		2026-12-13
 ONS_096	marker-pages	0	0	0		2026-12-09
 ONS_096	markers	0	0	0		2026-11-16
+ONS_096	proposals	0	0	0	1/5	2026-12-17
 ONS_096	punctuation	0	0	0		2026-11-16
 ONS_096	quotes	0	0	0		2026-11-16
 ONS_096	script	0	0	0		2026-12-13
@@ -1728,6 +1806,7 @@ ONS_097	lists	2	0	0		2026-12-06
 ONS_097	marker-mismatch	0	0	0		2026-12-13
 ONS_097	marker-pages	0	0	0		2026-12-09
 ONS_097	markers	0	0	0		2026-11-16
+ONS_097	proposals	0	0	0	1/3	2026-12-17
 ONS_097	punctuation	0	0	0		2026-11-16
 ONS_097	quotes	0	0	0		2026-11-16
 ONS_097	script	1	0	0		2026-12-13
@@ -1750,6 +1829,7 @@ ONS_098	lists	0	0	0		2026-12-06
 ONS_098	marker-mismatch	0	0	0		2026-12-13
 ONS_098	marker-pages	0	0	0		2026-12-09
 ONS_098	markers	0	0	0		2026-11-16
+ONS_098	proposals	0	0	0	1/9	2026-12-17
 ONS_098	punctuation	0	0	0		2026-11-16
 ONS_098	quotes	0	0	0		2026-11-16
 ONS_098	script	0	0	0		2026-12-13
@@ -1772,6 +1852,7 @@ ONS_099	lists	0	0	0		2026-12-09
 ONS_099	marker-mismatch	0	0	0		2026-12-13
 ONS_099	marker-pages	0	0	0		2026-12-09
 ONS_099	markers	0	0	0		2026-12-09
+ONS_099	proposals	0	0	0	1/1	2026-12-17
 ONS_099	punctuation	0	0	0		2026-12-09
 ONS_099	quotes	0	0	0		2026-12-09
 ONS_099	script	0	0	0		2026-12-13
@@ -1794,6 +1875,7 @@ ONS_100	lists	1	0	0		2026-12-09
 ONS_100	marker-mismatch	0	0	0		2026-12-13
 ONS_100	marker-pages	0	0	0		2026-12-09
 ONS_100	markers	0	0	0		2026-12-09
+ONS_100	proposals	0	0	0	1/10	2026-12-17
 ONS_100	punctuation	0	0	0		2026-12-09
 ONS_100	quotes	0	0	0		2026-12-09
 ONS_100	script	1	0	0		2026-12-13
@@ -1816,6 +1898,7 @@ ONS_101	lists	0	0	0		2026-12-06
 ONS_101	marker-mismatch	0	0	0		2026-12-13
 ONS_101	marker-pages	0	0	0		2026-12-09
 ONS_101	markers	0	0	0		2026-11-16
+ONS_101	proposals	0	0	0	1/4	2026-12-17
 ONS_101	punctuation	1	0	0		2026-11-16
 ONS_101	quotes	0	0	0		2026-11-16
 ONS_101	script	0	0	0		2026-12-13
@@ -1838,6 +1921,7 @@ ONS_102	lists	0	0	0		2026-12-06
 ONS_102	marker-mismatch	1	0	0		2026-12-13
 ONS_102	marker-pages	0	0	0		2026-12-09
 ONS_102	markers	0	0	0		2026-11-16
+ONS_102	proposals	0	0	0	1/3	2026-12-17
 ONS_102	punctuation	0	0	0		2026-11-16
 ONS_102	quotes	0	0	0		2026-11-16
 ONS_102	script	0	0	0		2026-12-13
@@ -1860,6 +1944,7 @@ ONS_103	lists	1	0	0		2026-12-09
 ONS_103	marker-mismatch	0	0	0		2026-12-13
 ONS_103	marker-pages	0	0	0		2026-12-09
 ONS_103	markers	0	0	0		2026-12-09
+ONS_103	proposals	0	0	0	1/8	2026-12-17
 ONS_103	punctuation	0	0	0		2026-12-09
 ONS_103	quotes	0	0	0		2026-12-09
 ONS_103	script	0	0	0		2026-12-13
@@ -1882,6 +1967,7 @@ ONS_104	lists	3	0	0		2026-12-09
 ONS_104	marker-mismatch	0	0	0		2026-12-13
 ONS_104	marker-pages	0	0	0		2026-12-09
 ONS_104	markers	0	0	0		2026-12-09
+ONS_104	proposals	0	0	0	1/9	2026-12-17
 ONS_104	punctuation	0	0	0		2026-12-09
 ONS_104	quotes	0	0	0		2026-12-09
 ONS_104	script	3	0	0		2026-12-13
@@ -1904,6 +1990,7 @@ ONS_105	lists	2	0	0		2026-12-06
 ONS_105	marker-mismatch	0	0	0		2026-12-13
 ONS_105	marker-pages	1	0	0		2026-12-09
 ONS_105	markers	0	0	0		2026-11-16
+ONS_105	proposals	0	0	0	1/12	2026-12-17
 ONS_105	punctuation	0	0	0		2026-11-16
 ONS_105	quotes	0	0	0		2026-11-16
 ONS_105	script	0	0	0		2026-12-13
@@ -1926,6 +2013,7 @@ ONS_106	lists	5	0	0		2026-12-06
 ONS_106	marker-mismatch	4	0	0		2026-12-13
 ONS_106	marker-pages	1	0	0		2026-12-09
 ONS_106	markers	0	0	0		2026-11-16
+ONS_106	proposals	0	0	0	1/5	2026-12-17
 ONS_106	punctuation	0	0	0		2026-11-16
 ONS_106	quotes	0	0	0		2026-11-16
 ONS_106	script	0	0	0		2026-12-13
@@ -1948,6 +2036,7 @@ ONS_107	lists	1	0	0		2026-12-06
 ONS_107	marker-mismatch	0	0	0		2026-12-13
 ONS_107	marker-pages	0	0	0		2026-12-09
 ONS_107	markers	0	0	0		2026-11-16
+ONS_107	proposals	0	0	0	1/6	2026-12-17
 ONS_107	punctuation	0	0	0		2026-11-16
 ONS_107	quotes	0	0	0		2026-11-16
 ONS_107	script	12	0	0		2026-12-13
@@ -1970,6 +2059,7 @@ ONS_108	lists	2	0	0		2026-12-06
 ONS_108	marker-mismatch	0	0	0		2026-12-13
 ONS_108	marker-pages	0	0	0		2026-12-09
 ONS_108	markers	0	0	0		2026-11-16
+ONS_108	proposals	0	0	0	1/20	2026-12-17
 ONS_108	punctuation	0	0	0		2026-11-16
 ONS_108	quotes	0	0	0		2026-11-16
 ONS_108	script	0	0	0		2026-12-13
@@ -1992,6 +2082,7 @@ ONS_109	lists	0	0	0		2026-12-06
 ONS_109	marker-mismatch	2	0	0		2026-12-13
 ONS_109	marker-pages	0	0	0		2026-12-09
 ONS_109	markers	0	0	0		2026-11-16
+ONS_109	proposals	0	0	0	1/40	2026-12-17
 ONS_109	punctuation	0	0	0		2026-11-16
 ONS_109	quotes	0	0	0		2026-11-16
 ONS_109	script	0	0	0		2026-12-13
@@ -2014,6 +2105,7 @@ ONS_110	lists	2	0	0		2026-12-09
 ONS_110	marker-mismatch	0	0	0		2026-12-13
 ONS_110	marker-pages	0	0	0		2026-12-09
 ONS_110	markers	0	0	0		2026-12-09
+ONS_110	proposals	0	0	0	1/12	2026-12-17
 ONS_110	punctuation	0	0	0		2026-12-09
 ONS_110	quotes	0	0	0		2026-12-09
 ONS_110	script	4	0	0		2026-12-13
@@ -2036,6 +2128,7 @@ ONS_111	lists	1	0	0		2026-12-09
 ONS_111	marker-mismatch	0	0	0		2026-12-13
 ONS_111	marker-pages	1	0	0		2026-12-09
 ONS_111	markers	0	0	0		2026-12-09
+ONS_111	proposals	0	0	0	1/8	2026-12-17
 ONS_111	punctuation	0	0	0		2026-12-09
 ONS_111	quotes	0	0	0		2026-12-09
 ONS_111	script	2	0	0		2026-12-13
@@ -2058,6 +2151,7 @@ ONS_112	lists	1	0	0		2026-12-09
 ONS_112	marker-mismatch	0	0	0		2026-12-13
 ONS_112	marker-pages	1	0	0		2026-12-09
 ONS_112	markers	1	0	0		2026-12-09
+ONS_112	proposals	0	0	0	1/10	2026-12-17
 ONS_112	punctuation	0	0	0		2026-12-09
 ONS_112	quotes	0	0	0		2026-12-09
 ONS_112	script	7	0	0		2026-12-13
@@ -2080,6 +2174,7 @@ ONS_113	lists	2	0	0		2026-12-06
 ONS_113	marker-mismatch	1	0	0		2026-12-13
 ONS_113	marker-pages	0	0	0		2026-12-09
 ONS_113	markers	0	0	0		2026-11-16
+ONS_113	proposals	0	0	0	1/10	2026-12-17
 ONS_113	punctuation	0	0	0		2026-11-16
 ONS_113	quotes	0	0	0		2026-11-16
 ONS_113	script	0	0	0		2026-12-13
@@ -2102,6 +2197,7 @@ ONS_114	lists	2	0	0		2026-12-06
 ONS_114	marker-mismatch	0	0	0		2026-12-13
 ONS_114	marker-pages	0	0	0		2026-12-09
 ONS_114	markers	0	0	0		2026-11-16
+ONS_114	proposals	0	0	0	1/12	2026-12-17
 ONS_114	punctuation	0	0	0		2026-11-16
 ONS_114	quotes	0	0	0		2026-11-16
 ONS_114	script	2	0	0		2026-12-13
@@ -2124,6 +2220,7 @@ ONS_115	lists	8	0	0		2026-12-09
 ONS_115	marker-mismatch	1	0	0		2026-12-13
 ONS_115	marker-pages	0	0	0		2026-12-09
 ONS_115	markers	0	0	0		2026-12-09
+ONS_115	proposals	0	0	0	1/14	2026-12-17
 ONS_115	punctuation	0	0	0		2026-12-09
 ONS_115	quotes	0	0	0		2026-12-09
 ONS_115	script	1	0	0		2026-12-13
@@ -2146,6 +2243,7 @@ ONS_116	lists	6	0	0		2026-12-09
 ONS_116	marker-mismatch	0	0	0		2026-12-13
 ONS_116	marker-pages	0	0	0		2026-12-09
 ONS_116	markers	1	0	0		2026-12-09
+ONS_116	proposals	1	0	0	1/14	2026-12-17
 ONS_116	punctuation	0	0	0		2026-12-09
 ONS_116	quotes	0	0	0		2026-12-09
 ONS_116	script	0	0	0		2026-12-13
@@ -2168,6 +2266,7 @@ ONS_117	lists	3	0	0		2026-12-06
 ONS_117	marker-mismatch	1	0	0		2026-12-13
 ONS_117	marker-pages	0	0	0		2026-12-09
 ONS_117	markers	0	0	0		2026-11-16
+ONS_117	proposals	0	0	0	1/10	2026-12-17
 ONS_117	punctuation	0	0	0		2026-11-16
 ONS_117	quotes	0	0	0		2026-11-16
 ONS_117	script	0	0	0		2026-12-13
@@ -2190,6 +2289,7 @@ ONS_118	lists	4	0	0		2026-12-06
 ONS_118	marker-mismatch	0	0	0		2026-12-13
 ONS_118	marker-pages	0	0	0		2026-12-09
 ONS_118	markers	0	0	0		2026-11-16
+ONS_118	proposals	1	0	0	1/24	2026-12-17
 ONS_118	punctuation	0	0	0		2026-11-16
 ONS_118	quotes	0	0	0		2026-11-16
 ONS_118	script	1	0	0		2026-12-13
@@ -2212,6 +2312,7 @@ ONS_119	lists	3	0	0		2026-12-06
 ONS_119	marker-mismatch	1	0	0		2026-12-13
 ONS_119	marker-pages	0	0	0		2026-12-09
 ONS_119	markers	0	0	0		2026-11-16
+ONS_119	proposals	0	0	0	1/4	2026-12-17
 ONS_119	punctuation	0	0	0		2026-11-16
 ONS_119	quotes	0	0	0		2026-11-16
 ONS_119	script	0	0	0		2026-12-13
@@ -2234,6 +2335,7 @@ ONS_120	lists	1	0	0		2026-12-06
 ONS_120	marker-mismatch	0	0	0		2026-12-13
 ONS_120	marker-pages	0	0	0		2026-12-09
 ONS_120	markers	0	0	0		2026-11-16
+ONS_120	proposals	0	0	0	1/262	2026-12-17
 ONS_120	punctuation	0	0	0		2026-11-16
 ONS_120	quotes	0	0	0		2026-11-16
 ONS_120	script	0	0	0		2026-12-13
@@ -2256,6 +2358,7 @@ ONS_121	lists	4	0	0		2026-12-09
 ONS_121	marker-mismatch	6	0	0		2026-12-13
 ONS_121	marker-pages	0	0	0		2026-12-09
 ONS_121	markers	0	0	0		2026-12-09
+ONS_121	proposals	0	0	0	1/314	2026-12-17
 ONS_121	punctuation	0	0	0		2026-12-09
 ONS_121	quotes	0	0	0		2026-12-09
 ONS_121	script	0	0	0		2026-12-13
@@ -2278,6 +2381,7 @@ ONS_122	lists	4	0	0		2026-12-09
 ONS_122	marker-mismatch	2	0	0		2026-12-13
 ONS_122	marker-pages	0	0	0		2026-12-09
 ONS_122	markers	0	0	0		2026-12-09
+ONS_122	proposals	0	0	0	1/6	2026-12-17
 ONS_122	punctuation	1	0	0		2026-12-09
 ONS_122	quotes	0	0	0		2026-12-09
 ONS_122	script	1	0	0		2026-12-13
@@ -2300,6 +2404,7 @@ ONS_123	lists	3	0	0		2026-12-09
 ONS_123	marker-mismatch	9	0	0		2026-12-13
 ONS_123	marker-pages	23	0	0		2026-12-09
 ONS_123	markers	0	0	0		2026-12-09
+ONS_123	proposals	0	0	0	1/5	2026-12-17
 ONS_123	punctuation	0	0	0		2026-12-09
 ONS_123	quotes	0	0	0		2026-12-09
 ONS_123	script	0	0	0		2026-12-13
@@ -2322,6 +2427,7 @@ ONS_124	lists	4	0	0		2026-12-06
 ONS_124	marker-mismatch	0	0	0		2026-12-13
 ONS_124	marker-pages	0	0	0		2026-12-09
 ONS_124	markers	0	0	0		2026-11-16
+ONS_124	proposals	0	0	0	1/1	2026-12-17
 ONS_124	punctuation	0	0	0		2026-11-16
 ONS_124	quotes	0	0	0		2026-11-16
 ONS_124	script	1	0	0		2026-12-13
@@ -2344,6 +2450,7 @@ ONS_125	lists	1	0	0		2026-12-06
 ONS_125	marker-mismatch	0	0	0		2026-12-13
 ONS_125	marker-pages	1	0	0		2026-12-09
 ONS_125	markers	0	0	0		2026-11-16
+ONS_125	proposals	4	0	0	1/36	2026-12-17
 ONS_125	punctuation	0	0	0		2026-11-16
 ONS_125	quotes	0	0	0		2026-11-16
 ONS_125	script	0	0	0		2026-12-13
@@ -2366,6 +2473,7 @@ ONS_126	lists	3	0	0		2026-12-06
 ONS_126	marker-mismatch	0	0	0		2026-12-13
 ONS_126	marker-pages	0	0	0		2026-12-09
 ONS_126	markers	0	0	0		2026-11-16
+ONS_126	proposals	0	0	0	1/5	2026-12-17
 ONS_126	punctuation	0	0	0		2026-11-16
 ONS_126	quotes	0	0	0		2026-11-16
 ONS_126	script	0	0	0		2026-12-13
@@ -2388,6 +2496,7 @@ ONS_127	lists	3	0	0		2026-12-06
 ONS_127	marker-mismatch	0	0	0		2026-12-13
 ONS_127	marker-pages	1	0	0		2026-12-09
 ONS_127	markers	0	0	0		2026-11-16
+ONS_127	proposals	0	0	0	1/9	2026-12-17
 ONS_127	punctuation	0	0	0		2026-11-16
 ONS_127	quotes	0	0	0		2026-11-16
 ONS_127	script	0	0	0		2026-12-13
@@ -2410,6 +2519,7 @@ ONS_128	lists	1	0	0		2026-12-06
 ONS_128	marker-mismatch	1	0	0		2026-12-13
 ONS_128	marker-pages	0	0	0		2026-12-09
 ONS_128	markers	1	0	0		2026-11-16
+ONS_128	proposals	0	0	0	1/7	2026-12-17
 ONS_128	punctuation	0	0	0		2026-11-16
 ONS_128	quotes	0	0	0		2026-11-16
 ONS_128	script	0	0	0		2026-12-13
@@ -2432,6 +2542,7 @@ ONS_129	lists	1	0	0		2026-12-09
 ONS_129	marker-mismatch	2	0	0		2026-12-13
 ONS_129	marker-pages	0	0	0		2026-12-09
 ONS_129	markers	1	0	0		2026-12-09
+ONS_129	proposals	0	0	0	1/16	2026-12-17
 ONS_129	punctuation	0	0	0		2026-12-09
 ONS_129	quotes	0	0	0		2026-12-09
 ONS_129	script	0	0	0		2026-12-13
@@ -2454,6 +2565,7 @@ ONS_130	lists	0	0	0		2026-12-06
 ONS_130	marker-mismatch	0	0	0		2026-12-13
 ONS_130	marker-pages	0	0	0		2026-12-09
 ONS_130	markers	0	0	0		2026-11-16
+ONS_130	proposals	0	0	0	1/11	2026-12-17
 ONS_130	punctuation	0	0	0		2026-11-16
 ONS_130	quotes	0	0	0		2026-11-16
 ONS_130	script	2	0	0		2026-12-13
@@ -2476,6 +2588,7 @@ ONS_131	lists	2	0	0		2026-12-06
 ONS_131	marker-mismatch	0	0	0		2026-12-13
 ONS_131	marker-pages	0	0	0		2026-12-09
 ONS_131	markers	0	0	0		2026-11-16
+ONS_131	proposals	0	0	0	1/14	2026-12-17
 ONS_131	punctuation	0	0	0		2026-11-16
 ONS_131	quotes	1	0	0		2026-11-16
 ONS_131	script	1	0	0		2026-12-13
@@ -2498,6 +2611,7 @@ ONS_132	lists	4	0	0		2026-12-09
 ONS_132	marker-mismatch	0	0	0		2026-12-13
 ONS_132	marker-pages	0	0	0		2026-12-09
 ONS_132	markers	0	0	0		2026-12-09
+ONS_132	proposals	0	0	0	1/10	2026-12-17
 ONS_132	punctuation	0	0	0		2026-12-09
 ONS_132	quotes	0	0	0		2026-12-09
 ONS_132	script	0	0	0		2026-12-13
@@ -2520,6 +2634,7 @@ ONS_133	lists	6	0	0		2026-12-09
 ONS_133	marker-mismatch	1	0	0		2026-12-13
 ONS_133	marker-pages	0	0	0		2026-12-09
 ONS_133	markers	0	0	0		2026-12-09
+ONS_133	proposals	0	0	0	1/15	2026-12-17
 ONS_133	punctuation	0	0	0		2026-12-09
 ONS_133	quotes	0	0	0		2026-12-09
 ONS_133	script	0	0	0		2026-12-13
@@ -2542,6 +2657,7 @@ ONS_134	lists	1	0	0		2026-12-09
 ONS_134	marker-mismatch	0	0	0		2026-12-13
 ONS_134	marker-pages	0	0	0		2026-12-09
 ONS_134	markers	0	0	0		2026-12-09
+ONS_134	proposals	0	0	0	1/15	2026-12-17
 ONS_134	punctuation	1	0	0		2026-12-09
 ONS_134	quotes	0	0	0		2026-12-09
 ONS_134	script	0	0	0		2026-12-13
@@ -2564,6 +2680,7 @@ ONS_135	lists	6	0	0		2026-12-09
 ONS_135	marker-mismatch	5	0	0		2026-12-13
 ONS_135	marker-pages	0	0	0		2026-12-09
 ONS_135	markers	0	0	0		2026-12-09
+ONS_135	proposals	0	0	0	1/6	2026-12-17
 ONS_135	punctuation	0	0	0		2026-12-09
 ONS_135	quotes	0	0	0		2026-12-09
 ONS_135	script	2	0	0		2026-12-13
@@ -2586,6 +2703,7 @@ ONS_136	lists	0	0	0		2026-12-09
 ONS_136	marker-mismatch	1	0	0		2026-12-13
 ONS_136	marker-pages	0	0	0		2026-12-09
 ONS_136	markers	0	0	0		2026-12-09
+ONS_136	proposals	0	0	0	1/12	2026-12-17
 ONS_136	punctuation	0	0	0		2026-12-09
 ONS_136	quotes	0	0	0		2026-12-09
 ONS_136	script	0	0	0		2026-12-13
@@ -2608,6 +2726,7 @@ ONS_137	lists	0	0	0		2026-12-08
 ONS_137	marker-mismatch	2	0	0		2026-12-13
 ONS_137	marker-pages	0	0	0		2026-12-09
 ONS_137	markers	0	0	0		2026-12-08
+ONS_137	proposals	0	0	0	1/19	2026-12-17
 ONS_137	punctuation	1	0	0		2026-12-08
 ONS_137	quotes	0	0	0		2026-12-08
 ONS_137	script	0	0	0		2026-12-13
@@ -2630,6 +2749,7 @@ ONS_138	lists	1	0	0		2026-12-09
 ONS_138	marker-mismatch	2	0	0		2026-12-13
 ONS_138	marker-pages	0	0	0		2026-12-09
 ONS_138	markers	0	0	0		2026-12-09
+ONS_138	proposals	0	0	0	1/9	2026-12-17
 ONS_138	punctuation	0	0	0		2026-12-09
 ONS_138	quotes	0	0	0		2026-12-09
 ONS_138	script	0	0	0		2026-12-13
@@ -2652,6 +2772,7 @@ ONS_139	lists	3	0	0		2026-12-06
 ONS_139	marker-mismatch	1	0	0		2026-12-13
 ONS_139	marker-pages	0	0	0		2026-12-09
 ONS_139	markers	0	0	0		2026-11-16
+ONS_139	proposals	0	0	0	1/24	2026-12-17
 ONS_139	punctuation	0	0	0		2026-11-16
 ONS_139	quotes	0	0	0		2026-11-16
 ONS_139	script	0	0	0		2026-12-13
@@ -2674,6 +2795,7 @@ ONS_140	lists	6	0	0		2026-12-09
 ONS_140	marker-mismatch	0	0	0		2026-12-13
 ONS_140	marker-pages	0	0	0		2026-12-09
 ONS_140	markers	0	0	0		2026-12-09
+ONS_140	proposals	0	0	0	1/34	2026-12-17
 ONS_140	punctuation	0	0	0		2026-12-09
 ONS_140	quotes	0	0	0		2026-12-09
 ONS_140	script	0	0	0		2026-12-13
@@ -2696,6 +2818,7 @@ ONS_141	lists	5	0	0		2026-12-09
 ONS_141	marker-mismatch	1	0	0		2026-12-13
 ONS_141	marker-pages	0	0	0		2026-12-09
 ONS_141	markers	27	0	0		2026-12-09
+ONS_141	proposals	1	0	0	1/19	2026-12-17
 ONS_141	punctuation	42	0	0		2026-12-09
 ONS_141	quotes	0	0	0		2026-12-09
 ONS_141	script	4	0	0		2026-12-13
@@ -2718,6 +2841,7 @@ ONS_142	lists	2	0	0		2026-12-13
 ONS_142	marker-mismatch	0	0	0		2026-12-13
 ONS_142	marker-pages	0	0	0		2026-12-09
 ONS_142	markers	30	0	0		2026-12-13
+ONS_142	proposals	1	0	0	1/21	2026-12-17
 ONS_142	punctuation	73	0	0		2026-12-13
 ONS_142	quotes	0	0	0		2026-12-13
 ONS_142	script	1	0	0		2026-12-13
@@ -2740,6 +2864,7 @@ ONS_143	lists	0	0	0		2026-12-09
 ONS_143	marker-mismatch	2	0	0		2026-12-13
 ONS_143	marker-pages	0	0	0		2026-12-09
 ONS_143	markers	0	0	0		2026-12-09
+ONS_143	proposals	0	0	0	1/45	2026-12-17
 ONS_143	punctuation	0	0	0		2026-12-09
 ONS_143	quotes	0	0	0		2026-12-09
 ONS_143	script	0	0	0		2026-12-13
@@ -2762,6 +2887,7 @@ ONS_144	lists	4	0	0		2026-12-09
 ONS_144	marker-mismatch	0	0	0		2026-12-13
 ONS_144	marker-pages	0	0	0		2026-12-09
 ONS_144	markers	26	0	0		2026-12-09
+ONS_144	proposals	2	0	0	1/10	2026-12-17
 ONS_144	punctuation	43	0	0		2026-12-09
 ONS_144	quotes	0	0	0		2026-12-09
 ONS_144	script	1	0	0		2026-12-13
@@ -2784,6 +2910,7 @@ ONS_145	lists	1	0	0		2026-12-09
 ONS_145	marker-mismatch	1	0	0		2026-12-13
 ONS_145	marker-pages	0	0	0		2026-12-09
 ONS_145	markers	1	0	0		2026-12-09
+ONS_145	proposals	0	0	0	1/36	2026-12-17
 ONS_145	punctuation	0	0	0		2026-12-09
 ONS_145	quotes	0	0	0		2026-12-09
 ONS_145	script	0	0	0		2026-12-13
@@ -2806,6 +2933,7 @@ ONS_146	lists	2	0	0		2026-12-09
 ONS_146	marker-mismatch	5	0	0		2026-12-13
 ONS_146	marker-pages	1	0	0		2026-12-09
 ONS_146	markers	0	0	0		2026-12-09
+ONS_146	proposals	0	0	0	1/33	2026-12-17
 ONS_146	punctuation	0	0	0		2026-12-09
 ONS_146	quotes	0	0	0		2026-12-09
 ONS_146	script	1	0	0		2026-12-13
@@ -2828,6 +2956,7 @@ ONS_147	lists	0	0	0		2026-12-06
 ONS_147	marker-mismatch	3	0	0		2026-12-13
 ONS_147	marker-pages	5	0	0		2026-12-09
 ONS_147	markers	0	0	0		2026-11-16
+ONS_147	proposals	0	0	0	1/195	2026-12-17
 ONS_147	punctuation	0	0	0		2026-11-16
 ONS_147	quotes	0	0	0		2026-11-16
 ONS_147	script	2	0	0		2026-12-13
@@ -2850,6 +2979,7 @@ ONS_148	lists	1	0	0		2026-12-09
 ONS_148	marker-mismatch	0	0	0		2026-12-13
 ONS_148	marker-pages	1	0	0		2026-12-09
 ONS_148	markers	0	0	0		2026-12-09
+ONS_148	proposals	0	0	0	1/313	2026-12-17
 ONS_148	punctuation	2	0	0		2026-12-09
 ONS_148	quotes	0	0	0		2026-12-09
 ONS_148	script	1	0	0		2026-12-13
@@ -2872,6 +3002,7 @@ ONS_149	lists	0	0	0		2026-12-06
 ONS_149	marker-mismatch	6	0	0		2026-12-13
 ONS_149	marker-pages	1	0	0		2026-12-09
 ONS_149	markers	0	0	0		2026-11-16
+ONS_149	proposals	0	0	0	1/66	2026-12-17
 ONS_149	punctuation	0	0	0		2026-11-16
 ONS_149	quotes	0	0	0		2026-11-16
 ONS_149	script	4	0	0		2026-12-13
@@ -2894,6 +3025,7 @@ ONS_150	lists	5	0	0		2026-12-06
 ONS_150	marker-mismatch	0	0	0		2026-12-13
 ONS_150	marker-pages	0	0	0		2026-12-09
 ONS_150	markers	11	0	0		2026-11-16
+ONS_150	proposals	3	0	0	1/59	2026-12-17
 ONS_150	punctuation	0	0	0		2026-11-16
 ONS_150	quotes	0	0	0		2026-11-16
 ONS_150	script	10	0	0		2026-12-13
@@ -2916,6 +3048,7 @@ ONS_151	lists	1	0	0		2026-12-09
 ONS_151	marker-mismatch	2	0	0		2026-12-13
 ONS_151	marker-pages	0	0	0		2026-12-09
 ONS_151	markers	0	0	0		2026-12-09
+ONS_151	proposals	0	0	0	6/49	2026-12-17
 ONS_151	punctuation	0	0	0		2026-12-09
 ONS_151	quotes	0	0	0		2026-12-09
 ONS_151	script	33	0	0		2026-12-13
@@ -2938,6 +3071,7 @@ ONS_152	lists	4	0	0		2026-12-06
 ONS_152	marker-mismatch	1	0	0		2026-12-13
 ONS_152	marker-pages	2	0	0		2026-12-09
 ONS_152	markers	0	0	0		2026-11-16
+ONS_152	proposals	0	0	0	1/7	2026-12-17
 ONS_152	punctuation	0	0	0		2026-11-16
 ONS_152	quotes	0	0	0		2026-11-16
 ONS_152	script	11	0	0		2026-12-13
@@ -2960,6 +3094,7 @@ ONS_153	lists	1	0	0		2026-12-06
 ONS_153	marker-mismatch	16	0	0		2026-12-13
 ONS_153	marker-pages	0	0	0		2026-12-09
 ONS_153	markers	0	0	0		2026-11-16
+ONS_153	proposals	1	0	0	2/26	2026-12-17
 ONS_153	punctuation	0	0	0		2026-11-16
 ONS_153	quotes	0	0	0		2026-11-16
 ONS_153	script	1	0	0		2026-12-13
@@ -2982,6 +3117,7 @@ ONS_154	lists	0	0	0		2026-12-06
 ONS_154	marker-mismatch	0	0	0		2026-12-13
 ONS_154	marker-pages	0	0	0		2026-12-09
 ONS_154	markers	0	0	0		2026-11-16
+ONS_154	proposals	0	0	0	5/241	2026-12-17
 ONS_154	punctuation	1	0	0		2026-11-16
 ONS_154	quotes	0	0	0		2026-11-16
 ONS_154	script	7	0	0		2026-12-13
@@ -3004,6 +3140,7 @@ ONS_155	lists	20	0	0		2026-12-09
 ONS_155	marker-mismatch	0	0	0		2026-12-13
 ONS_155	marker-pages	0	0	0		2026-12-09
 ONS_155	markers	0	0	0		2026-12-09
+ONS_155	proposals	5	0	0	1/718	2026-12-17
 ONS_155	punctuation	1	0	0		2026-12-09
 ONS_155	quotes	0	0	0		2026-12-09
 ONS_155	script	12	0	0		2026-12-13
@@ -3026,6 +3163,7 @@ ONS_156	lists	6	0	0		2026-12-06
 ONS_156	marker-mismatch	1	0	0		2026-12-13
 ONS_156	marker-pages	0	0	0		2026-12-09
 ONS_156	markers	47	0	0		2026-11-16
+ONS_156	proposals	0	0	0	1/36	2026-12-17
 ONS_156	punctuation	1	0	0		2026-11-16
 ONS_156	quotes	0	0	0		2026-11-16
 ONS_156	script	4	0	0		2026-12-13
@@ -3048,6 +3186,7 @@ ONS_157	lists	3	0	0		2026-12-06
 ONS_157	marker-mismatch	0	0	0		2026-12-13
 ONS_157	marker-pages	0	0	0		2026-12-09
 ONS_157	markers	17	0	0		2026-11-16
+ONS_157	proposals	1	0	0	1/33	2026-12-17
 ONS_157	punctuation	1	0	0		2026-11-16
 ONS_157	quotes	0	0	0		2026-11-16
 ONS_157	script	5	0	0		2026-12-13
@@ -3070,6 +3209,7 @@ ONS_158	lists	2	0	0		2026-12-09
 ONS_158	marker-mismatch	3	0	0		2026-12-13
 ONS_158	marker-pages	1	0	0		2026-12-09
 ONS_158	markers	0	0	0		2026-12-09
+ONS_158	proposals	11	0	0	2/622	2026-12-17
 ONS_158	punctuation	1	0	0		2026-12-09
 ONS_158	quotes	0	0	0		2026-12-09
 ONS_158	script	4	0	0		2026-12-13
@@ -3092,6 +3232,7 @@ ONS_159	lists	3	0	0		2026-12-09
 ONS_159	marker-mismatch	3	0	0		2026-12-13
 ONS_159	marker-pages	1	0	0		2026-12-09
 ONS_159	markers	0	0	0		2026-12-09
+ONS_159	proposals	0	0	2	3/1372	2026-12-17
 ONS_159	punctuation	1	0	0		2026-12-09
 ONS_159	quotes	0	0	0		2026-12-09
 ONS_159	script	0	0	0		2026-12-13
@@ -3114,6 +3255,7 @@ ONS_160	lists	1	0	0		2026-12-13
 ONS_160	marker-mismatch	5	0	0		2026-12-13
 ONS_160	marker-pages	0	0	0		2026-12-09
 ONS_160	markers	78	0	0		2026-12-13
+ONS_160	proposals	20	0	0	1/592	2026-12-17
 ONS_160	punctuation	199	0	0		2026-12-13
 ONS_160	quotes	0	0	0		2026-12-13
 ONS_160	script	4	0	0		2026-12-13
@@ -3136,6 +3278,7 @@ ONS_161	lists	3	0	0		2026-12-13
 ONS_161	marker-mismatch	9	0	0		2026-12-13
 ONS_161	marker-pages	1	0	0		2026-12-09
 ONS_161	markers	30	0	0		2026-12-13
+ONS_161	proposals	4	0	0	6/683	2026-12-17
 ONS_161	punctuation	216	0	0		2026-12-13
 ONS_161	quotes	0	0	0		2026-12-13
 ONS_161	script	5	0	0		2026-12-13
@@ -3158,6 +3301,7 @@ ONS_162	lists	0	0	0		2026-12-06
 ONS_162	marker-mismatch	1	0	0		2026-12-13
 ONS_162	marker-pages	3	0	0		2026-12-09
 ONS_162	markers	0	0	0		2026-11-16
+ONS_162	proposals	1	0	0	5/85	2026-12-17
 ONS_162	punctuation	19	0	0		2026-11-16
 ONS_162	quotes	0	0	0		2026-11-16
 ONS_162	script	0	0	0		2026-12-13
@@ -3180,6 +3324,7 @@ ONS_163	lists	3	0	0		2026-12-13
 ONS_163	marker-mismatch	2	0	0		2026-12-13
 ONS_163	marker-pages	0	0	0		2026-12-09
 ONS_163	markers	76	0	0		2026-12-13
+ONS_163	proposals	97	0	0	1/732	2026-12-17
 ONS_163	punctuation	137	0	0		2026-12-13
 ONS_163	quotes	0	0	0		2026-12-13
 ONS_163	script	8	0	0		2026-12-13
@@ -3202,6 +3347,7 @@ ONS_164	lists	3	0	0		2026-12-06
 ONS_164	marker-mismatch	0	0	0		2026-12-13
 ONS_164	marker-pages	0	0	0		2026-12-09
 ONS_164	markers	42	0	0		2026-11-16
+ONS_164	proposals	5	0	0	1/56	2026-12-17
 ONS_164	punctuation	35	0	0		2026-11-16
 ONS_164	quotes	0	0	0		2026-11-16
 ONS_164	script	2	0	0		2026-12-13
@@ -3224,6 +3370,7 @@ ONS_165	lists	1	0	0		2026-12-06
 ONS_165	marker-mismatch	6	0	0		2026-12-13
 ONS_165	marker-pages	2	0	0		2026-12-09
 ONS_165	markers	18	0	0		2026-11-16
+ONS_165	proposals	64	0	0	1/1630	2026-12-17
 ONS_165	punctuation	4	0	0		2026-11-16
 ONS_165	quotes	2	0	0		2026-11-16
 ONS_165	script	2	0	0		2026-12-13
@@ -3246,6 +3393,7 @@ ONS_166	lists	4	0	0		2026-12-06
 ONS_166	marker-mismatch	0	0	0		2026-12-13
 ONS_166	marker-pages	0	0	0		2026-12-09
 ONS_166	markers	130	0	0		2026-11-16
+ONS_166	proposals	18	0	0	3/419	2026-12-17
 ONS_166	punctuation	122	0	0		2026-11-16
 ONS_166	quotes	1	0	0		2026-11-16
 ONS_166	script	1	0	0		2026-12-13
@@ -3268,6 +3416,7 @@ ONS_167	lists	9	0	0		2026-12-06
 ONS_167	marker-mismatch	0	0	0		2026-12-13
 ONS_167	marker-pages	0	0	0		2026-12-09
 ONS_167	markers	42	0	0		2026-11-16
+ONS_167	proposals	32	0	0	1/887	2026-12-17
 ONS_167	punctuation	105	0	0		2026-11-16
 ONS_167	quotes	0	0	0		2026-11-16
 ONS_167	script	4	0	0		2026-12-13
@@ -3290,6 +3439,7 @@ ONS_168	lists	1	0	0		2026-12-13
 ONS_168	marker-mismatch	7	0	0		2026-12-13
 ONS_168	marker-pages	2	0	0		2026-12-09
 ONS_168	markers	0	0	0		2026-12-13
+ONS_168	proposals	125	0	0	1/2181	2026-12-17
 ONS_168	punctuation	9	0	0		2026-12-13
 ONS_168	quotes	0	0	0		2026-12-13
 ONS_168	script	7	0	0		2026-12-13
@@ -3312,6 +3462,7 @@ ONS_169	lists	0	0	0		2026-12-06
 ONS_169	marker-mismatch	0	0	0		2026-12-13
 ONS_169	marker-pages	2	0	0		2026-12-09
 ONS_169	markers	1	0	0		2026-12-06
+ONS_169	proposals	1	0	0	2/117	2026-12-17
 ONS_169	punctuation	0	0	0		2026-12-06
 ONS_169	quotes	0	0	0		2026-12-06
 ONS_169	script	0	0	0		2026-12-13
@@ -3334,6 +3485,7 @@ ONS_170	lists	19	0	0		2026-12-13
 ONS_170	marker-mismatch	0	0	0		2026-12-13
 ONS_170	marker-pages	0	0	0		2026-12-09
 ONS_170	markers	60	0	0		2026-12-13
+ONS_170	proposals	56	0	0	1/793	2026-12-17
 ONS_170	punctuation	183	0	0		2026-12-13
 ONS_170	quotes	0	0	0		2026-12-13
 ONS_170	script	1	0	0		2026-12-13
@@ -3356,6 +3508,7 @@ ONS_171	lists	0	0	0		2026-12-09
 ONS_171	marker-mismatch	2	0	0		2026-12-13
 ONS_171	marker-pages	3	0	0		2026-12-09
 ONS_171	markers	0	0	0		2026-12-09
+ONS_171	proposals	4	0	0	1/579	2026-12-17
 ONS_171	punctuation	51	0	0		2026-12-09
 ONS_171	quotes	0	0	0		2026-12-09
 ONS_171	script	1	0	0		2026-12-13
@@ -3378,6 +3531,7 @@ ONS_172	lists	6	0	0		2026-12-13
 ONS_172	marker-mismatch	0	0	0		2026-12-13
 ONS_172	marker-pages	0	0	0		2026-12-09
 ONS_172	markers	77	0	0		2026-12-13
+ONS_172	proposals	64	0	0	2/768	2026-12-17
 ONS_172	punctuation	152	0	0		2026-12-13
 ONS_172	quotes	0	0	0		2026-12-13
 ONS_172	script	14	0	0		2026-12-13
@@ -3400,6 +3554,7 @@ ONS_173	lists	16	0	0		2026-12-13
 ONS_173	marker-mismatch	0	0	0		2026-12-13
 ONS_173	marker-pages	0	0	0		2026-12-09
 ONS_173	markers	41	0	0		2026-12-13
+ONS_173	proposals	53	0	0	1/531	2026-12-17
 ONS_173	punctuation	153	0	0		2026-12-13
 ONS_173	quotes	1	0	0		2026-12-13
 ONS_173	script	1	0	0		2026-12-13
@@ -3422,6 +3577,7 @@ ONS_174	lists	9	0	0		2026-12-13
 ONS_174	marker-mismatch	0	0	0		2026-12-13
 ONS_174	marker-pages	0	0	0		2026-12-09
 ONS_174	markers	36	0	0		2026-12-13
+ONS_174	proposals	50	0	0	3/802	2026-12-17
 ONS_174	punctuation	192	0	0		2026-12-13
 ONS_174	quotes	0	0	0		2026-12-13
 ONS_174	script	4	0	0		2026-12-13
@@ -3444,6 +3600,7 @@ ONS_175	lists	4	0	0		2026-12-13
 ONS_175	marker-mismatch	0	0	0		2026-12-13
 ONS_175	marker-pages	0	0	0		2026-12-09
 ONS_175	markers	59	0	0		2026-12-13
+ONS_175	proposals	224	0	0	1/1840	2026-12-17
 ONS_175	punctuation	156	0	0		2026-12-13
 ONS_175	quotes	0	0	0		2026-12-13
 ONS_175	script	13	0	0		2026-12-13
@@ -3466,6 +3623,7 @@ ONS_176	lists	0	0	0		2026-12-13
 ONS_176	marker-mismatch	0	0	0		2026-12-13
 ONS_176	marker-pages	0	0	0		2026-12-09
 ONS_176	markers	34	0	0		2026-12-13
+ONS_176	proposals	60	0	0	1/1049	2026-12-17
 ONS_176	punctuation	83	0	0		2026-12-13
 ONS_176	quotes	0	0	0		2026-12-13
 ONS_176	script	17	0	0		2026-12-13
@@ -3487,6 +3645,7 @@ ONS_177	lists	0	0	0		2026-12-06
 ONS_177	marker-mismatch	0	0	0		2026-12-13
 ONS_177	marker-pages	0	0	0		2026-12-09
 ONS_177	markers	2	0	0		2026-11-09
+ONS_177	proposals	18	0	0	3/1270	2026-12-17
 ONS_177	punctuation	6	0	0		2026-11-09
 ONS_177	quotes	2	1	0		2026-11-09
 ONS_177	script	7	0	0		2026-12-13
@@ -3509,6 +3668,7 @@ ONS_178	lists	6	0	0		2026-12-13
 ONS_178	marker-mismatch	0	0	0		2026-12-13
 ONS_178	marker-pages	0	0	0		2026-12-09
 ONS_178	markers	102	0	0		2026-12-13
+ONS_178	proposals	105	0	0	1/1932	2026-12-17
 ONS_178	punctuation	337	0	0		2026-12-13
 ONS_178	quotes	0	0	0		2026-12-13
 ONS_178	script	20	0	0		2026-12-13
@@ -3531,6 +3691,7 @@ ONS_179	lists	9	0	0		2026-12-13
 ONS_179	marker-mismatch	0	0	0		2026-12-13
 ONS_179	marker-pages	0	0	0		2026-12-09
 ONS_179	markers	172	0	0		2026-12-13
+ONS_179	proposals	77	0	0	9/1386	2026-12-17
 ONS_179	punctuation	289	0	0		2026-12-13
 ONS_179	quotes	0	0	0		2026-12-13
 ONS_179	script	19	0	0		2026-12-13
@@ -3553,6 +3714,7 @@ ONS_180	lists	6	0	0		2026-12-13
 ONS_180	marker-mismatch	0	0	0		2026-12-13
 ONS_180	marker-pages	0	0	0		2026-12-09
 ONS_180	markers	33	0	0		2026-12-13
+ONS_180	proposals	27	0	0	2/547	2026-12-17
 ONS_180	punctuation	152	0	0		2026-12-13
 ONS_180	quotes	0	0	0		2026-12-13
 ONS_180	script	3	0	0		2026-12-13
@@ -3575,6 +3737,7 @@ ONS_181	lists	8	0	0		2026-12-13
 ONS_181	marker-mismatch	0	0	0		2026-12-13
 ONS_181	marker-pages	0	0	0		2026-12-09
 ONS_181	markers	54	0	0		2026-12-13
+ONS_181	proposals	69	0	0	1/545	2026-12-17
 ONS_181	punctuation	140	0	0		2026-12-13
 ONS_181	quotes	0	0	0		2026-12-13
 ONS_181	script	2	0	0		2026-12-13
@@ -3597,6 +3760,7 @@ ONS_182	lists	1	0	0		2026-12-13
 ONS_182	marker-mismatch	0	0	0		2026-12-13
 ONS_182	marker-pages	0	0	0		2026-12-09
 ONS_182	markers	163	0	0		2026-12-13
+ONS_182	proposals	68	0	0	3/741	2026-12-17
 ONS_182	punctuation	142	0	0		2026-12-13
 ONS_182	quotes	0	0	0		2026-12-13
 ONS_182	script	2	0	0		2026-12-13
@@ -3619,6 +3783,7 @@ ONS_183	lists	8	0	0		2026-12-13
 ONS_183	marker-mismatch	0	0	0		2026-12-13
 ONS_183	marker-pages	0	0	0		2026-12-09
 ONS_183	markers	161	0	0		2026-12-13
+ONS_183	proposals	94	0	0	1/912	2026-12-17
 ONS_183	punctuation	253	0	0		2026-12-13
 ONS_183	quotes	0	0	0		2026-12-13
 ONS_183	script	2	0	0		2026-12-13
@@ -3641,6 +3806,7 @@ ONS_184	lists	5	0	0		2026-12-13
 ONS_184	marker-mismatch	0	0	0		2026-12-13
 ONS_184	marker-pages	0	0	0		2026-12-09
 ONS_184	markers	52	0	0		2026-12-13
+ONS_184	proposals	26	0	0	1/367	2026-12-17
 ONS_184	punctuation	148	0	0		2026-12-13
 ONS_184	quotes	0	0	0		2026-12-13
 ONS_184	script	0	0	0		2026-12-13
@@ -3663,6 +3829,7 @@ ONS_185	lists	1	0	0		2026-12-13
 ONS_185	marker-mismatch	0	0	0		2026-12-13
 ONS_185	marker-pages	0	0	0		2026-12-09
 ONS_185	markers	109	0	0		2026-12-13
+ONS_185	proposals	41	0	0	3/774	2026-12-17
 ONS_185	punctuation	111	0	0		2026-12-13
 ONS_185	quotes	0	0	0		2026-12-13
 ONS_185	script	22	0	0		2026-12-13
@@ -3685,6 +3852,7 @@ ONS_186	lists	8	0	0		2026-12-08
 ONS_186	marker-mismatch	0	0	0		2026-12-13
 ONS_186	marker-pages	0	0	0		2026-12-09
 ONS_186	markers	4	0	0		2026-11-16
+ONS_186	proposals	3	0	0	3/897	2026-12-17
 ONS_186	punctuation	1	0	0		2026-11-16
 ONS_186	quotes	0	0	0		2026-11-16
 ONS_186	script	1	0	0		2026-12-13
@@ -3706,6 +3874,7 @@ ONS_187	lists	10	0	0		2026-12-06
 ONS_187	marker-mismatch	0	0	0		2026-12-13
 ONS_187	marker-pages	0	0	0		2026-12-09
 ONS_187	markers	0	0	0		2026-11-16
+ONS_187	proposals	1	0	0	1/515	2026-12-17
 ONS_187	punctuation	10	0	0		2026-11-16
 ONS_187	quotes	11	0	0		2026-11-16
 ONS_187	script	1	0	0		2026-12-13
@@ -3727,6 +3896,7 @@ ONS_188	lists	8	0	0		2026-12-08
 ONS_188	marker-mismatch	0	0	0		2026-12-13
 ONS_188	marker-pages	0	0	0		2026-12-09
 ONS_188	markers	4	0	0		2026-11-16
+ONS_188	proposals	0	0	0	1/691	2026-12-17
 ONS_188	punctuation	10	0	0		2026-11-16
 ONS_188	quotes	0	0	0		2026-11-16
 ONS_188	script	0	0	0		2026-12-13
@@ -3748,6 +3918,7 @@ ONS_189	lists	7	0	0		2026-12-06
 ONS_189	marker-mismatch	0	0	0		2026-12-13
 ONS_189	marker-pages	0	0	0		2026-12-09
 ONS_189	markers	0	0	0		2026-11-16
+ONS_189	proposals	1	0	0	1/544	2026-12-17
 ONS_189	punctuation	0	0	0		2026-11-16
 ONS_189	quotes	0	0	0		2026-11-16
 ONS_189	script	1	0	0		2026-12-13
@@ -3769,6 +3940,7 @@ ONS_190	lists	17	0	0		2026-12-08
 ONS_190	marker-mismatch	0	0	0		2026-12-13
 ONS_190	marker-pages	0	0	0		2026-12-09
 ONS_190	markers	3	0	0		2026-11-16
+ONS_190	proposals	3	0	14	1/970	2026-12-17
 ONS_190	punctuation	1	0	0		2026-11-16
 ONS_190	quotes	4	0	0		2026-11-16
 ONS_190	script	38	0	0		2026-12-13
@@ -3790,6 +3962,7 @@ ONS_191	lists	11	0	0		2026-12-08
 ONS_191	marker-mismatch	0	0	0		2026-12-13
 ONS_191	marker-pages	0	0	0		2026-12-09
 ONS_191	markers	2	0	0		2026-11-16
+ONS_191	proposals	2	0	0	1/888	2026-12-17
 ONS_191	punctuation	1	0	0		2026-11-16
 ONS_191	quotes	0	0	0		2026-11-16
 ONS_191	script	37	0	0		2026-12-13
@@ -3811,6 +3984,7 @@ ONS_192	lists	8	0	0		2026-12-06
 ONS_192	marker-mismatch	0	0	0		2026-12-13
 ONS_192	marker-pages	0	0	0		2026-12-09
 ONS_192	markers	0	0	0		2026-11-16
+ONS_192	proposals	0	0	0	1/639	2026-12-17
 ONS_192	punctuation	2	0	0		2026-11-16
 ONS_192	quotes	12	0	0		2026-11-16
 ONS_192	script	3	0	0		2026-12-13
@@ -3832,6 +4006,7 @@ ONS_193	lists	5	0	0		2026-12-08
 ONS_193	marker-mismatch	0	0	0		2026-12-13
 ONS_193	marker-pages	0	0	0		2026-12-09
 ONS_193	markers	0	0	0		2026-11-16
+ONS_193	proposals	0	0	0	3/340	2026-12-17
 ONS_193	punctuation	2	0	0		2026-11-16
 ONS_193	quotes	5	0	0		2026-11-16
 ONS_193	script	0	0	0		2026-12-13
@@ -3853,6 +4028,7 @@ ONS_194	lists	8	0	0		2026-12-08
 ONS_194	marker-mismatch	0	0	0		2026-12-13
 ONS_194	marker-pages	0	0	0		2026-12-09
 ONS_194	markers	4	0	0		2026-11-16
+ONS_194	proposals	0	0	4	1/546	2026-12-17
 ONS_194	punctuation	2	0	0		2026-11-16
 ONS_194	quotes	2	0	0		2026-11-16
 ONS_194	script	6	0	0		2026-12-13
@@ -3874,6 +4050,7 @@ ONS_195	lists	6	0	0		2026-12-08
 ONS_195	marker-mismatch	0	0	0		2026-12-13
 ONS_195	marker-pages	0	0	0		2026-12-09
 ONS_195	markers	11	0	0		2026-11-16
+ONS_195	proposals	2	0	1	1/98	2026-12-17
 ONS_195	punctuation	2	0	0		2026-11-16
 ONS_195	quotes	0	0	0		2026-11-16
 ONS_195	script	3	0	0		2026-12-13
@@ -3895,6 +4072,7 @@ ONS_196	lists	19	0	0		2026-12-08
 ONS_196	marker-mismatch	0	0	0		2026-12-13
 ONS_196	marker-pages	0	0	0		2026-12-09
 ONS_196	markers	1	0	0		2026-11-16
+ONS_196	proposals	0	0	2	1/1307	2026-12-17
 ONS_196	punctuation	3	0	0		2026-11-16
 ONS_196	quotes	0	0	0		2026-11-16
 ONS_196	script	8	0	0		2026-12-13
@@ -3915,6 +4093,7 @@ ONS_197	lists	0	0	0		2026-12-06
 ONS_197	marker-mismatch	0	0	0		2026-12-13
 ONS_197	marker-pages	0	0	0		2026-12-09
 ONS_197	markers	12	0	0		2026-10-26
+ONS_197	proposals	14	0	0	1/1006	2026-12-17
 ONS_197	punctuation	36	0	0		2026-12-13
 ONS_197	quotes	22	4	0		2026-12-13
 ONS_197	script	11	0	0		2026-12-13
@@ -3937,6 +4116,7 @@ ONS_198	lists	5	0	0		2026-12-08
 ONS_198	marker-mismatch	0	0	0		2026-12-13
 ONS_198	marker-pages	0	0	0		2026-12-09
 ONS_198	markers	4	0	0		2026-11-16
+ONS_198	proposals	1	0	1	1/411	2026-12-17
 ONS_198	punctuation	3	0	0		2026-11-16
 ONS_198	quotes	0	0	0		2026-11-16
 ONS_198	script	4	0	0		2026-12-13
@@ -3958,6 +4138,7 @@ ONS_199	lists	11	0	0		2026-12-08
 ONS_199	marker-mismatch	0	0	0		2026-12-13
 ONS_199	marker-pages	0	0	0		2026-12-09
 ONS_199	markers	31	0	0		2026-11-16
+ONS_199	proposals	1	0	3	1/823	2026-12-17
 ONS_199	punctuation	4	0	0		2026-11-16
 ONS_199	quotes	0	0	0		2026-11-16
 ONS_199	script	9	0	0		2026-12-13
@@ -3979,6 +4160,7 @@ ONS_200	lists	20	0	0		2026-12-08
 ONS_200	marker-mismatch	0	0	0		2026-12-13
 ONS_200	marker-pages	0	0	0		2026-12-09
 ONS_200	markers	7	0	0		2026-11-16
+ONS_200	proposals	1	0	0	3/2866	2026-12-17
 ONS_200	punctuation	0	0	0		2026-11-16
 ONS_200	quotes	0	0	0		2026-11-16
 ONS_200	script	13	0	0		2026-12-13
@@ -4000,6 +4182,7 @@ ONS_201	lists	13	0	0		2026-12-13
 ONS_201	marker-mismatch	0	0	0		2026-12-13
 ONS_201	marker-pages	0	0	0		2026-12-09
 ONS_201	markers	182	0	0		2026-12-13
+ONS_201	proposals	40	0	2	2/987	2026-12-17
 ONS_201	punctuation	141	0	0		2026-12-13
 ONS_201	quotes	1	0	0		2026-12-13
 ONS_201	script	36	0	0		2026-12-13
@@ -4022,6 +4205,7 @@ ONS_202	lists	0	0	0		2026-12-13
 ONS_202	marker-mismatch	10	0	0		2026-12-13
 ONS_202	marker-pages	15	0	0		2026-12-11
 ONS_202	markers	85	0	0		2026-12-13
+ONS_202	proposals	5	0	0	6/855	2026-12-17
 ONS_202	punctuation	55	0	0		2026-12-13
 ONS_202	quotes	0	0	0		2026-12-13
 ONS_202	script	7	0	0		2026-12-13
@@ -4044,6 +4228,7 @@ ONS_203	lists	10	0	0		2026-12-06
 ONS_203	marker-mismatch	0	0	0		2026-12-13
 ONS_203	marker-pages	0	0	0		2026-12-09
 ONS_203	markers	10	0	0		2026-11-16
+ONS_203	proposals	3	0	0	1/177	2026-12-17
 ONS_203	punctuation	2	0	0		2026-11-16
 ONS_203	quotes	17	0	0		2026-11-16
 ONS_203	script	5	0	0		2026-12-13
@@ -4065,6 +4250,7 @@ ONS_204	lists	2	0	0		2026-12-06
 ONS_204	marker-mismatch	0	0	0		2026-12-13
 ONS_204	marker-pages	0	0	0		2026-12-09
 ONS_204	markers	4	0	0		2026-11-16
+ONS_204	proposals	0	0	0	3/135	2026-12-17
 ONS_204	punctuation	1	0	0		2026-11-16
 ONS_204	quotes	0	0	0		2026-11-16
 ONS_204	script	1	0	0		2026-12-13
@@ -4086,6 +4272,7 @@ ONS_205	lists	0	0	0		2026-12-08
 ONS_205	marker-mismatch	0	0	0		2026-12-13
 ONS_205	marker-pages	0	0	0		2026-12-09
 ONS_205	markers	4	0	0		2026-11-16
+ONS_205	proposals	0	0	0	1/333	2026-12-17
 ONS_205	punctuation	0	0	0		2026-11-16
 ONS_205	quotes	0	0	0		2026-11-16
 ONS_205	script	3	0	0		2026-12-13
@@ -4107,6 +4294,7 @@ ONS_206	lists	2	0	0		2026-12-08
 ONS_206	marker-mismatch	0	0	0		2026-12-13
 ONS_206	marker-pages	0	0	0		2026-12-09
 ONS_206	markers	0	0	0		2026-11-16
+ONS_206	proposals	1	0	0	1/370	2026-12-17
 ONS_206	punctuation	0	0	0		2026-11-16
 ONS_206	quotes	0	0	0		2026-11-16
 ONS_206	script	3	0	0		2026-12-13
@@ -4128,6 +4316,7 @@ ONS_207	lists	11	0	0		2026-12-08
 ONS_207	marker-mismatch	0	0	0		2026-12-13
 ONS_207	marker-pages	0	0	0		2026-12-09
 ONS_207	markers	3	0	0		2026-11-16
+ONS_207	proposals	2	0	1	2/335	2026-12-17
 ONS_207	punctuation	0	0	0		2026-11-16
 ONS_207	quotes	1	0	0		2026-11-16
 ONS_207	script	26	0	0		2026-12-13
@@ -4149,6 +4338,7 @@ ONS_208	lists	4	0	0		2026-12-06
 ONS_208	marker-mismatch	0	0	0		2026-12-13
 ONS_208	marker-pages	0	0	0		2026-12-09
 ONS_208	markers	0	0	0		2026-11-16
+ONS_208	proposals	0	0	0	1/685	2026-12-17
 ONS_208	punctuation	4	0	0		2026-11-16
 ONS_208	quotes	1	0	0		2026-11-16
 ONS_208	script	3	0	0		2026-12-13
@@ -4170,6 +4360,7 @@ ONS_209	lists	1	0	0		2026-12-08
 ONS_209	marker-mismatch	0	0	0		2026-12-13
 ONS_209	marker-pages	0	0	0		2026-12-09
 ONS_209	markers	0	0	0		2026-11-16
+ONS_209	proposals	1	0	0	1/283	2026-12-17
 ONS_209	punctuation	0	0	0		2026-11-16
 ONS_209	quotes	0	0	0		2026-11-16
 ONS_209	script	0	0	0		2026-12-13
@@ -4191,6 +4382,7 @@ ONS_210	lists	1	0	0		2026-12-08
 ONS_210	marker-mismatch	0	0	0		2026-12-13
 ONS_210	marker-pages	0	0	0		2026-12-09
 ONS_210	markers	34	0	0		2026-11-16
+ONS_210	proposals	30	0	0	1/686	2026-12-17
 ONS_210	punctuation	1	0	0		2026-11-16
 ONS_210	quotes	13	2	0		2026-11-16
 ONS_210	script	51	0	0		2026-12-13
@@ -4212,6 +4404,7 @@ ONS_211	lists	9	0	0		2026-12-08
 ONS_211	marker-mismatch	0	0	0		2026-12-13
 ONS_211	marker-pages	0	0	0		2026-12-09
 ONS_211	markers	1	0	0		2026-11-16
+ONS_211	proposals	0	0	0	1/274	2026-12-17
 ONS_211	punctuation	0	0	0		2026-11-16
 ONS_211	quotes	0	0	0		2026-11-16
 ONS_211	script	10	0	0		2026-12-13
@@ -4233,6 +4426,7 @@ ONS_212	lists	8	0	0		2026-12-08
 ONS_212	marker-mismatch	0	0	0		2026-12-13
 ONS_212	marker-pages	0	0	0		2026-12-09
 ONS_212	markers	6	0	0		2026-11-16
+ONS_212	proposals	2	0	0	1/1228	2026-12-17
 ONS_212	punctuation	0	0	0		2026-11-16
 ONS_212	quotes	1	0	0		2026-11-16
 ONS_212	script	59	0	0		2026-12-13
@@ -4254,6 +4448,7 @@ ONS_213	lists	5	0	0		2026-12-08
 ONS_213	marker-mismatch	0	0	0		2026-12-13
 ONS_213	marker-pages	0	0	0		2026-12-09
 ONS_213	markers	0	0	0		2026-11-16
+ONS_213	proposals	0	0	0	1/118	2026-12-17
 ONS_213	punctuation	1	0	0		2026-11-16
 ONS_213	quotes	0	0	0		2026-11-16
 ONS_213	script	1	0	0		2026-12-13
@@ -4275,6 +4470,7 @@ ONS_214	lists	0	0	0		2026-12-08
 ONS_214	marker-mismatch	0	0	0		2026-12-13
 ONS_214	marker-pages	0	0	0		2026-12-09
 ONS_214	markers	22	0	0		2026-11-16
+ONS_214	proposals	0	0	0	1/444	2026-12-17
 ONS_214	punctuation	0	0	0		2026-11-16
 ONS_214	quotes	2	0	0		2026-11-16
 ONS_214	script	11	0	0		2026-12-13
@@ -4296,6 +4492,7 @@ ONS_215	lists	34	0	0		2026-12-08
 ONS_215	marker-mismatch	0	0	0		2026-12-13
 ONS_215	marker-pages	0	0	0		2026-12-09
 ONS_215	markers	0	0	0		2026-11-16
+ONS_215	proposals	0	0	0	1/609	2026-12-17
 ONS_215	punctuation	1	0	0		2026-11-16
 ONS_215	quotes	10	1	0		2026-11-16
 ONS_215	script	20	0	0		2026-12-13
@@ -4317,6 +4514,7 @@ ONS_216	lists	0	0	0		2026-12-08
 ONS_216	marker-mismatch	0	0	0		2026-12-13
 ONS_216	marker-pages	0	0	0		2026-12-09
 ONS_216	markers	0	0	0		2026-11-16
+ONS_216	proposals	1	0	0	8/467	2026-12-17
 ONS_216	punctuation	0	0	0		2026-11-16
 ONS_216	quotes	0	0	0		2026-11-16
 ONS_216	script	6	0	0		2026-12-13
@@ -4338,6 +4536,7 @@ ONS_217	lists	38	0	0		2026-12-08
 ONS_217	marker-mismatch	0	0	0		2026-12-13
 ONS_217	marker-pages	0	0	0		2026-12-09
 ONS_217	markers	4	0	0		2026-11-16
+ONS_217	proposals	0	0	0	1/762	2026-12-17
 ONS_217	punctuation	1	0	0		2026-11-16
 ONS_217	quotes	0	0	0		2026-11-16
 ONS_217	script	58	0	0		2026-12-13
@@ -4359,6 +4558,7 @@ ONS_218	lists	27	0	0		2026-12-08
 ONS_218	marker-mismatch	0	0	0		2026-12-13
 ONS_218	marker-pages	0	0	0		2026-12-09
 ONS_218	markers	0	0	0		2026-11-16
+ONS_218	proposals	0	0	0	1/670	2026-12-17
 ONS_218	punctuation	1	0	0		2026-11-16
 ONS_218	quotes	0	0	0		2026-11-16
 ONS_218	script	5	0	0		2026-12-13
@@ -4380,6 +4580,7 @@ ONS_219	lists	16	0	0		2026-12-08
 ONS_219	marker-mismatch	0	0	0		2026-12-13
 ONS_219	marker-pages	0	0	0		2026-12-09
 ONS_219	markers	2	0	0		2026-11-16
+ONS_219	proposals	0	0	0	1/1208	2026-12-17
 ONS_219	punctuation	3	0	0		2026-11-16
 ONS_219	quotes	1	0	0		2026-11-16
 ONS_219	script	5	0	0		2026-12-13
@@ -4401,6 +4602,7 @@ ONS_220	lists	6	0	0		2026-12-06
 ONS_220	marker-mismatch	0	0	0		2026-12-13
 ONS_220	marker-pages	0	0	0		2026-12-09
 ONS_220	markers	0	0	0		2026-11-16
+ONS_220	proposals	1	0	0	2/706	2026-12-17
 ONS_220	punctuation	0	0	0		2026-11-16
 ONS_220	quotes	0	0	0		2026-11-16
 ONS_220	script	21	0	0		2026-12-13
@@ -4422,6 +4624,7 @@ ONS_221	lists	0	0	0		2026-12-08
 ONS_221	marker-mismatch	0	0	0		2026-12-13
 ONS_221	marker-pages	0	0	0		2026-12-09
 ONS_221	markers	45	0	0		2026-11-16
+ONS_221	proposals	1	0	0	18/1083	2026-12-17
 ONS_221	punctuation	1	0	0		2026-11-16
 ONS_221	quotes	1	0	0		2026-11-16
 ONS_221	script	1	0	0		2026-12-13
@@ -4443,6 +4646,7 @@ ONS_222	lists	0	0	0		2026-12-08
 ONS_222	marker-mismatch	0	0	0		2026-12-13
 ONS_222	marker-pages	0	0	0		2026-12-09
 ONS_222	markers	0	0	0		2026-11-16
+ONS_222	proposals	1	0	0	17/623	2026-12-17
 ONS_222	punctuation	0	0	0		2026-11-16
 ONS_222	quotes	0	0	0		2026-11-16
 ONS_222	script	30	0	0		2026-12-13
@@ -4464,6 +4668,7 @@ ONS_223	lists	0	0	0		2026-12-08
 ONS_223	marker-mismatch	0	0	0		2026-12-13
 ONS_223	marker-pages	0	0	0		2026-12-09
 ONS_223	markers	0	0	0		2026-11-16
+ONS_223	proposals	0	0	0	3/1195	2026-12-17
 ONS_223	punctuation	1	0	0		2026-11-16
 ONS_223	quotes	0	0	0		2026-11-16
 ONS_223	script	3	0	0		2026-12-13
@@ -4485,6 +4690,7 @@ ONS_224	lists	5	0	0		2026-12-08
 ONS_224	marker-mismatch	0	0	0		2026-12-13
 ONS_224	marker-pages	0	0	0		2026-12-09
 ONS_224	markers	0	0	0		2026-11-16
+ONS_224	proposals	1	0	0	1/949	2026-12-17
 ONS_224	punctuation	2	0	0		2026-11-16
 ONS_224	quotes	3	0	0		2026-11-16
 ONS_224	script	0	0	0		2026-12-13
@@ -4506,6 +4712,7 @@ ONS_225	lists	12	0	0		2026-12-08
 ONS_225	marker-mismatch	0	0	0		2026-12-13
 ONS_225	marker-pages	0	0	0		2026-12-09
 ONS_225	markers	2	0	0		2026-11-16
+ONS_225	proposals	0	0	0	1/842	2026-12-17
 ONS_225	punctuation	0	0	0		2026-11-16
 ONS_225	quotes	0	0	0		2026-11-16
 ONS_225	script	3	0	0		2026-12-13
@@ -4527,6 +4734,7 @@ ONS_226	lists	8	0	0		2026-12-08
 ONS_226	marker-mismatch	0	0	0		2026-12-13
 ONS_226	marker-pages	0	0	0		2026-12-09
 ONS_226	markers	0	0	0		2026-11-16
+ONS_226	proposals	0	0	0	1/342	2026-12-17
 ONS_226	punctuation	9	0	0		2026-11-16
 ONS_226	quotes	1	0	0		2026-11-16
 ONS_226	script	1	0	0		2026-12-13
@@ -4548,6 +4756,7 @@ ONS_227	lists	7	0	0		2026-12-08
 ONS_227	marker-mismatch	0	0	0		2026-12-13
 ONS_227	marker-pages	0	0	0		2026-12-09
 ONS_227	markers	0	0	0		2026-11-16
+ONS_227	proposals	0	0	0	1/460	2026-12-17
 ONS_227	punctuation	1	0	0		2026-11-16
 ONS_227	quotes	0	0	0		2026-11-16
 ONS_227	script	0	0	0		2026-12-13
@@ -4569,6 +4778,7 @@ ONS_228	lists	6	0	0		2026-12-08
 ONS_228	marker-mismatch	0	0	0		2026-12-13
 ONS_228	marker-pages	0	0	0		2026-12-09
 ONS_228	markers	4	0	0		2026-11-16
+ONS_228	proposals	0	0	0	1/412	2026-12-17
 ONS_228	punctuation	1	0	0		2026-11-16
 ONS_228	quotes	3	0	0		2026-11-16
 ONS_228	script	18	0	0		2026-12-13
@@ -4590,6 +4800,7 @@ ONS_229	lists	2	0	0		2026-12-08
 ONS_229	marker-mismatch	0	0	0		2026-12-13
 ONS_229	marker-pages	0	0	0		2026-12-09
 ONS_229	markers	0	0	0		2026-11-16
+ONS_229	proposals	0	0	0	1/271	2026-12-17
 ONS_229	punctuation	1	0	0		2026-11-16
 ONS_229	quotes	0	0	0		2026-11-16
 ONS_229	script	0	0	0		2026-12-13
@@ -4611,6 +4822,7 @@ ONS_230	lists	12	0	0		2026-12-06
 ONS_230	marker-mismatch	0	0	0		2026-12-13
 ONS_230	marker-pages	0	0	0		2026-12-09
 ONS_230	markers	0	0	0		2026-11-16
+ONS_230	proposals	1	0	0	1/684	2026-12-17
 ONS_230	punctuation	0	0	0		2026-11-16
 ONS_230	quotes	1	0	0		2026-11-16
 ONS_230	script	46	0	0		2026-12-13
@@ -4632,6 +4844,7 @@ ONS_231	lists	1	0	0		2026-12-08
 ONS_231	marker-mismatch	0	0	0		2026-12-13
 ONS_231	marker-pages	0	0	0		2026-12-09
 ONS_231	markers	6	0	0		2026-11-16
+ONS_231	proposals	1	0	0	2/520	2026-12-17
 ONS_231	punctuation	2	0	0		2026-11-16
 ONS_231	quotes	2	0	0		2026-11-16
 ONS_231	script	8	0	0		2026-12-13
@@ -4653,6 +4866,7 @@ ONS_232	lists	5	0	0		2026-12-08
 ONS_232	marker-mismatch	0	0	0		2026-12-13
 ONS_232	marker-pages	0	0	0		2026-12-09
 ONS_232	markers	2	0	0		2026-11-16
+ONS_232	proposals	0	0	0	1/208	2026-12-17
 ONS_232	punctuation	2	0	0		2026-11-16
 ONS_232	quotes	0	0	0		2026-11-16
 ONS_232	script	4	0	0		2026-12-13
@@ -4674,6 +4888,7 @@ ONS_233	lists	10	0	0		2026-12-06
 ONS_233	marker-mismatch	0	0	0		2026-12-13
 ONS_233	marker-pages	0	0	0		2026-12-09
 ONS_233	markers	3	0	0		2026-11-16
+ONS_233	proposals	0	0	0	1/509	2026-12-17
 ONS_233	punctuation	0	0	0		2026-11-16
 ONS_233	quotes	0	0	0		2026-11-16
 ONS_233	script	5	0	0		2026-12-13
@@ -4695,6 +4910,7 @@ ONS_234	lists	11	0	0		2026-12-06
 ONS_234	marker-mismatch	0	0	0		2026-12-13
 ONS_234	marker-pages	0	0	0		2026-12-09
 ONS_234	markers	0	0	0		2026-11-16
+ONS_234	proposals	1	0	0	1/590	2026-12-17
 ONS_234	punctuation	2	0	0		2026-11-16
 ONS_234	quotes	0	0	0		2026-11-16
 ONS_234	script	7	0	0		2026-12-13
@@ -4716,6 +4932,7 @@ ONS_235	lists	9	0	0		2026-12-06
 ONS_235	marker-mismatch	0	0	0		2026-12-13
 ONS_235	marker-pages	0	0	0		2026-12-09
 ONS_235	markers	0	0	0		2026-11-16
+ONS_235	proposals	0	0	0	1/194	2026-12-17
 ONS_235	punctuation	0	0	0		2026-11-16
 ONS_235	quotes	0	0	0		2026-11-16
 ONS_235	script	5	0	0		2026-12-13
@@ -4737,6 +4954,7 @@ ONS_236	lists	7	0	0		2026-12-06
 ONS_236	marker-mismatch	0	0	0		2026-12-13
 ONS_236	marker-pages	0	0	0		2026-12-09
 ONS_236	markers	0	0	0		2026-11-16
+ONS_236	proposals	0	0	0	1/70	2026-12-17
 ONS_236	punctuation	2	0	0		2026-11-16
 ONS_236	quotes	0	0	0		2026-11-16
 ONS_236	script	0	0	0		2026-12-13
@@ -4758,6 +4976,7 @@ ONS_237	lists	16	0	0		2026-12-06
 ONS_237	marker-mismatch	0	0	0		2026-12-13
 ONS_237	marker-pages	0	0	0		2026-12-09
 ONS_237	markers	0	0	0		2026-11-16
+ONS_237	proposals	0	0	0	1/150	2026-12-17
 ONS_237	punctuation	2	0	0		2026-11-16
 ONS_237	quotes	0	0	0		2026-11-16
 ONS_237	script	24	0	0		2026-12-13
@@ -4779,6 +4998,7 @@ ONS_238	lists	9	0	0		2026-12-06
 ONS_238	marker-mismatch	0	0	0		2026-12-13
 ONS_238	marker-pages	0	0	0		2026-12-09
 ONS_238	markers	0	0	0		2026-11-16
+ONS_238	proposals	0	0	0	4/140	2026-12-17
 ONS_238	punctuation	1	0	0		2026-11-16
 ONS_238	quotes	0	0	0		2026-11-16
 ONS_238	script	1	0	0		2026-12-13
@@ -4800,6 +5020,7 @@ ONS_239	lists	2	0	0		2026-12-06
 ONS_239	marker-mismatch	0	0	0		2026-12-13
 ONS_239	marker-pages	0	0	0		2026-12-09
 ONS_239	markers	2	0	0		2026-11-16
+ONS_239	proposals	0	0	0	1/74	2026-12-17
 ONS_239	punctuation	1	0	0		2026-11-16
 ONS_239	quotes	0	0	0		2026-11-16
 ONS_239	script	8	0	0		2026-12-13
@@ -4821,6 +5042,7 @@ ONS_240	lists	0	0	0		2026-12-06
 ONS_240	marker-mismatch	0	0	0		2026-12-13
 ONS_240	marker-pages	0	0	0		2026-12-09
 ONS_240	markers	0	0	0		2026-11-16
+ONS_240	proposals	0	0	0	1/115	2026-12-17
 ONS_240	punctuation	0	0	0		2026-11-16
 ONS_240	quotes	0	0	0		2026-11-16
 ONS_240	script	41	0	0		2026-12-13
@@ -4842,6 +5064,7 @@ ONS_241	lists	5	0	0		2026-12-06
 ONS_241	marker-mismatch	0	0	0		2026-12-13
 ONS_241	marker-pages	0	0	0		2026-12-09
 ONS_241	markers	7	0	0		2026-11-16
+ONS_241	proposals	0	0	0	1/19	2026-12-17
 ONS_241	punctuation	5	0	0		2026-11-16
 ONS_241	quotes	0	0	0		2026-11-16
 ONS_241	script	17	0	0		2026-12-13
@@ -4863,6 +5086,7 @@ ONS_242	lists	5	0	0		2026-12-06
 ONS_242	marker-mismatch	0	0	0		2026-12-13
 ONS_242	marker-pages	0	0	0		2026-12-09
 ONS_242	markers	0	0	0		2026-11-16
+ONS_242	proposals	0	0	0	1/76	2026-12-17
 ONS_242	punctuation	4	0	0		2026-11-16
 ONS_242	quotes	0	0	0		2026-11-16
 ONS_242	script	9	0	0		2026-12-13
@@ -4884,6 +5108,7 @@ ONS_243	lists	4	0	0		2026-12-06
 ONS_243	marker-mismatch	0	0	0		2026-12-13
 ONS_243	marker-pages	0	0	0		2026-12-09
 ONS_243	markers	0	0	0		2026-11-16
+ONS_243	proposals	0	0	0	1/40	2026-12-17
 ONS_243	punctuation	1	0	0		2026-11-16
 ONS_243	quotes	0	0	0		2026-11-16
 ONS_243	script	1	0	0		2026-12-13
@@ -4905,6 +5130,7 @@ ONS_244	lists	3	0	0		2026-12-06
 ONS_244	marker-mismatch	0	0	0		2026-12-13
 ONS_244	marker-pages	0	0	0		2026-12-09
 ONS_244	markers	0	0	0		2026-11-16
+ONS_244	proposals	0	0	0	1/140	2026-12-17
 ONS_244	punctuation	3	0	0		2026-11-16
 ONS_244	quotes	0	0	0		2026-11-16
 ONS_244	script	0	0	0		2026-12-13
@@ -4926,6 +5152,7 @@ ONS_245	lists	2	0	0		2026-12-06
 ONS_245	marker-mismatch	0	0	0		2026-12-13
 ONS_245	marker-pages	0	0	0		2026-12-09
 ONS_245	markers	0	0	0		2026-11-16
+ONS_245	proposals	0	0	0	1/43	2026-12-17
 ONS_245	punctuation	3	0	0		2026-11-16
 ONS_245	quotes	0	0	0		2026-11-16
 ONS_245	script	1	0	0		2026-12-13
@@ -4947,6 +5174,7 @@ ONS_246	lists	2	0	0		2026-12-06
 ONS_246	marker-mismatch	0	0	0		2026-12-13
 ONS_246	marker-pages	0	0	0		2026-12-09
 ONS_246	markers	0	0	0		2026-11-16
+ONS_246	proposals	0	0	0	1/92	2026-12-17
 ONS_246	punctuation	2	0	0		2026-11-16
 ONS_246	quotes	0	0	0		2026-11-16
 ONS_246	script	1	0	0		2026-12-13
@@ -4968,6 +5196,7 @@ ONS_247	lists	2	0	0		2026-12-06
 ONS_247	marker-mismatch	0	0	0		2026-12-13
 ONS_247	marker-pages	0	0	0		2026-12-09
 ONS_247	markers	0	0	0		2026-11-16
+ONS_247	proposals	0	0	0	1/149	2026-12-17
 ONS_247	punctuation	1	0	0		2026-11-16
 ONS_247	quotes	0	0	0		2026-11-16
 ONS_247	script	7	0	0		2026-12-13
@@ -4989,6 +5218,7 @@ ONS_248	lists	3	0	0		2026-12-06
 ONS_248	marker-mismatch	0	0	0		2026-12-13
 ONS_248	marker-pages	0	0	0		2026-12-09
 ONS_248	markers	0	0	0		2026-11-16
+ONS_248	proposals	0	0	0	1/718	2026-12-17
 ONS_248	punctuation	2	0	0		2026-11-16
 ONS_248	quotes	0	0	0		2026-11-16
 ONS_248	script	0	0	0		2026-12-13
@@ -5010,6 +5240,7 @@ ONS_249	lists	0	0	0		2026-12-08
 ONS_249	marker-mismatch	0	0	0		2026-12-13
 ONS_249	marker-pages	0	0	0		2026-12-09
 ONS_249	markers	0	0	0		2026-11-16
+ONS_249	proposals	1	0	0	13/619	2026-12-17
 ONS_249	punctuation	0	0	0		2026-11-16
 ONS_249	quotes	0	0	0		2026-11-16
 ONS_249	script	0	0	0		2026-12-13
@@ -5031,6 +5262,7 @@ ONS_Supplement_193	lists	3	0	0		2026-12-06
 ONS_Supplement_193	marker-mismatch	0	0	0		2026-12-13
 ONS_Supplement_193	marker-pages	0	0	0		2026-12-09
 ONS_Supplement_193	markers	0	0	0		2026-11-16
+ONS_Supplement_193	proposals	1	0	0	1/857	2026-12-17
 ONS_Supplement_193	punctuation	2	0	0		2026-11-16
 ONS_Supplement_193	quotes	0	0	0		2026-11-16
 ONS_Supplement_193	script	0	0	0		2026-12-13
@@ -5052,6 +5284,7 @@ ONS_Supplement_197	lists	6	0	0		2026-12-06
 ONS_Supplement_197	marker-mismatch	0	0	0		2026-12-13
 ONS_Supplement_197	marker-pages	0	0	0		2026-12-09
 ONS_Supplement_197	markers	221	0	0		2026-11-16
+ONS_Supplement_197	proposals	36	0	0	4/736	2026-12-17
 ONS_Supplement_197	punctuation	172	0	0		2026-11-16
 ONS_Supplement_197	quotes	5	0	0		2026-11-16
 ONS_Supplement_197	script	46	0	0		2026-12-13
@@ -5074,6 +5307,7 @@ ONS_Supplement_205	lists	16	0	0		2026-12-06
 ONS_Supplement_205	marker-mismatch	0	0	0		2026-12-13
 ONS_Supplement_205	marker-pages	0	0	0		2026-12-09
 ONS_Supplement_205	markers	0	0	0		2026-11-16
+ONS_Supplement_205	proposals	1	0	0	1/956	2026-12-17
 ONS_Supplement_205	punctuation	12	0	0		2026-11-16
 ONS_Supplement_205	quotes	1	0	0		2026-11-16
 ONS_Supplement_205	script	3	0	0		2026-12-13
@@ -5095,6 +5329,7 @@ OP_001	lists	0	0	0		2026-12-06
 OP_001	marker-mismatch	0	0	0		2026-12-13
 OP_001	marker-pages	0	0	0		2026-12-09
 OP_001	markers	1	0	0		2026-11-16
+OP_001	proposals	0	0	0	1/7	2026-12-17
 OP_001	punctuation	0	0	0		2026-11-16
 OP_001	quotes	0	0	0		2026-11-16
 OP_001	script	0	0	0		2026-12-13
@@ -5117,6 +5352,7 @@ OP_002	lists	0	0	0		2026-12-06
 OP_002	marker-mismatch	0	0	0		2026-12-13
 OP_002	marker-pages	0	0	0		2026-12-09
 OP_002	markers	0	0	0		2026-11-16
+OP_002	proposals	0	0	0	1/12	2026-12-17
 OP_002	punctuation	0	0	0		2026-11-16
 OP_002	quotes	0	0	0		2026-11-16
 OP_002	script	0	0	0		2026-12-13
@@ -5139,6 +5375,7 @@ OP_003	lists	0	0	0		2026-12-06
 OP_003	marker-mismatch	0	0	0		2026-12-13
 OP_003	marker-pages	0	0	0		2026-12-09
 OP_003	markers	0	0	0		2026-11-16
+OP_003	proposals	0	0	0	1/1	2026-12-17
 OP_003	punctuation	0	0	0		2026-11-16
 OP_003	quotes	0	0	0		2026-11-16
 OP_003	script	0	0	0		2026-12-13
@@ -5161,6 +5398,7 @@ OP_004	lists	0	0	0		2026-12-06
 OP_004	marker-mismatch	0	0	0		2026-12-13
 OP_004	marker-pages	0	0	0		2026-12-09
 OP_004	markers	0	0	0		2026-11-16
+OP_004	proposals	0	0	0	1/1	2026-12-17
 OP_004	punctuation	0	0	0		2026-11-16
 OP_004	quotes	0	0	0		2026-11-16
 OP_004	script	0	0	0		2026-12-13
@@ -5183,6 +5421,7 @@ OP_005	lists	0	0	0		2026-12-06
 OP_005	marker-mismatch	0	0	0		2026-12-13
 OP_005	marker-pages	0	0	0		2026-12-09
 OP_005	markers	0	0	0		2026-11-16
+OP_005	proposals	0	0	0	1/3	2026-12-17
 OP_005	punctuation	0	0	0		2026-11-16
 OP_005	quotes	0	0	0		2026-11-16
 OP_005	script	0	0	0		2026-12-13
@@ -5205,6 +5444,7 @@ OP_006	lists	0	0	0		2026-12-06
 OP_006	marker-mismatch	0	0	0		2026-12-13
 OP_006	marker-pages	0	0	0		2026-12-09
 OP_006	markers	0	0	0		2026-11-16
+OP_006	proposals	0	0	0	1/1	2026-12-17
 OP_006	punctuation	0	0	0		2026-11-16
 OP_006	quotes	1	0	0		2026-11-16
 OP_006	script	0	0	0		2026-12-13
@@ -5227,6 +5467,7 @@ OP_007	lists	0	0	0		2026-12-06
 OP_007	marker-mismatch	0	0	0		2026-12-13
 OP_007	marker-pages	0	0	0		2026-12-09
 OP_007	markers	0	0	0		2026-11-16
+OP_007	proposals	0	0	0	1/1	2026-12-17
 OP_007	punctuation	0	0	0		2026-11-16
 OP_007	quotes	0	0	0		2026-11-16
 OP_007	script	0	0	0		2026-12-13
@@ -5249,6 +5490,7 @@ OP_008	lists	0	0	0		2026-12-06
 OP_008	marker-mismatch	0	0	0		2026-12-13
 OP_008	marker-pages	0	0	0		2026-12-09
 OP_008	markers	0	0	0		2026-11-16
+OP_008	proposals	0	0	0	1/7	2026-12-17
 OP_008	punctuation	0	0	0		2026-11-16
 OP_008	quotes	0	0	0		2026-11-16
 OP_008	script	0	0	0		2026-12-13
@@ -5271,6 +5513,7 @@ OP_009	lists	0	0	0		2026-12-06
 OP_009	marker-mismatch	0	0	0		2026-12-13
 OP_009	marker-pages	0	0	0		2026-12-09
 OP_009	markers	0	0	0		2026-11-16
+OP_009	proposals	0	0	0	1/1	2026-12-17
 OP_009	punctuation	0	0	0		2026-11-16
 OP_009	quotes	0	0	0		2026-11-16
 OP_009	script	0	0	0		2026-12-13
@@ -5293,6 +5536,7 @@ OP_010	lists	0	0	0		2026-12-06
 OP_010	marker-mismatch	0	0	0		2026-12-13
 OP_010	marker-pages	0	0	0		2026-12-09
 OP_010	markers	0	0	0		2026-11-16
+OP_010	proposals	0	0	0	1/4	2026-12-17
 OP_010	punctuation	0	0	0		2026-11-16
 OP_010	quotes	0	0	0		2026-11-16
 OP_010	script	0	0	0		2026-12-13
@@ -5315,6 +5559,7 @@ OP_011	lists	0	0	0		2026-12-06
 OP_011	marker-mismatch	0	0	0		2026-12-13
 OP_011	marker-pages	0	0	0		2026-12-09
 OP_011	markers	0	0	0		2026-11-16
+OP_011	proposals	0	0	0	1/5	2026-12-17
 OP_011	punctuation	0	0	0		2026-11-16
 OP_011	quotes	0	0	0		2026-11-16
 OP_011	script	0	0	0		2026-12-13
@@ -5337,6 +5582,7 @@ OP_012	lists	0	0	0		2026-12-06
 OP_012	marker-mismatch	1	0	0		2026-12-13
 OP_012	marker-pages	2	0	0		2026-12-09
 OP_012	markers	0	0	0		2026-11-16
+OP_012	proposals	0	0	0	1/3	2026-12-17
 OP_012	punctuation	0	0	0		2026-11-16
 OP_012	quotes	0	0	0		2026-11-16
 OP_012	script	0	0	0		2026-12-13
@@ -5359,6 +5605,7 @@ OP_013	lists	0	0	0		2026-12-06
 OP_013	marker-mismatch	0	0	0		2026-12-13
 OP_013	marker-pages	0	0	0		2026-12-09
 OP_013	markers	0	0	0		2026-11-16
+OP_013	proposals	0	0	0	1/2	2026-12-17
 OP_013	punctuation	0	0	0		2026-11-16
 OP_013	quotes	0	0	0		2026-11-16
 OP_013	script	0	0	0		2026-12-13
@@ -5381,6 +5628,7 @@ OP_014	lists	0	0	0		2026-12-06
 OP_014	marker-mismatch	0	0	0		2026-12-13
 OP_014	marker-pages	0	0	0		2026-12-09
 OP_014	markers	0	0	0		2026-11-16
+OP_014	proposals	0	0	0	1/23	2026-12-17
 OP_014	punctuation	0	0	0		2026-11-16
 OP_014	quotes	0	0	0		2026-11-16
 OP_014	script	0	0	0		2026-12-13
@@ -5403,6 +5651,7 @@ OP_015	lists	0	0	0		2026-12-09
 OP_015	marker-mismatch	1	0	0		2026-12-13
 OP_015	marker-pages	0	0	0		2026-12-09
 OP_015	markers	0	0	0		2026-12-09
+OP_015	proposals	0	0	0	1/4	2026-12-17
 OP_015	punctuation	0	0	0		2026-12-09
 OP_015	quotes	0	0	0		2026-12-09
 OP_015	script	0	0	0		2026-12-13
@@ -5425,6 +5674,7 @@ OP_016	lists	0	0	0		2026-12-06
 OP_016	marker-mismatch	1	0	0		2026-12-13
 OP_016	marker-pages	1	0	0		2026-12-09
 OP_016	markers	0	0	0		2026-11-16
+OP_016	proposals	0	0	0	1/27	2026-12-17
 OP_016	punctuation	0	0	0		2026-11-16
 OP_016	quotes	0	0	0		2026-11-16
 OP_016	script	0	0	0		2026-12-13
@@ -5447,6 +5697,7 @@ OP_017	lists	0	0	0		2026-12-09
 OP_017	marker-mismatch	0	0	0		2026-12-13
 OP_017	marker-pages	0	0	0		2026-12-09
 OP_017	markers	0	0	0		2026-12-09
+OP_017	proposals	3	0	0	1/28	2026-12-17
 OP_017	punctuation	0	0	0		2026-12-09
 OP_017	quotes	0	0	0		2026-12-09
 OP_017	script	0	0	0		2026-12-13
@@ -5469,6 +5720,7 @@ OP_018	lists	0	0	0		2026-12-09
 OP_018	marker-mismatch	2	0	0		2026-12-13
 OP_018	marker-pages	0	0	0		2026-12-09
 OP_018	markers	0	0	0		2026-12-09
+OP_018	proposals	0	0	0	1/4	2026-12-17
 OP_018	punctuation	0	0	0		2026-12-09
 OP_018	quotes	0	0	0		2026-12-09
 OP_018	script	0	0	0		2026-12-13
@@ -5491,6 +5743,7 @@ OP_019	lists	0	0	0		2026-12-06
 OP_019	marker-mismatch	0	0	0		2026-12-13
 OP_019	marker-pages	0	0	0		2026-12-09
 OP_019	markers	1	0	0		2026-11-16
+OP_019	proposals	0	0	0	1/112	2026-12-17
 OP_019	punctuation	0	0	0		2026-11-16
 OP_019	quotes	0	0	0		2026-11-16
 OP_019	script	0	0	0		2026-12-13
@@ -5513,6 +5766,7 @@ OP_020	lists	0	0	0		2026-12-06
 OP_020	marker-mismatch	0	0	0		2026-12-13
 OP_020	marker-pages	0	0	0		2026-12-09
 OP_020	markers	0	0	0		2026-11-16
+OP_020	proposals	0	0	0	1/31	2026-12-17
 OP_020	punctuation	0	0	0		2026-11-16
 OP_020	quotes	0	0	0		2026-11-16
 OP_020	script	0	0	0		2026-12-13
@@ -5535,6 +5789,7 @@ OP_021	lists	0	0	0		2026-12-06
 OP_021	marker-mismatch	0	0	0		2026-12-13
 OP_021	marker-pages	0	0	0		2026-12-09
 OP_021	markers	1	0	0		2026-11-16
+OP_021	proposals	0	0	0	1/62	2026-12-17
 OP_021	punctuation	0	0	0		2026-11-16
 OP_021	quotes	0	0	0		2026-11-16
 OP_021	script	0	0	0		2026-12-13
@@ -5557,6 +5812,7 @@ OP_022	lists	0	0	0		2026-12-06
 OP_022	marker-mismatch	0	0	0		2026-12-13
 OP_022	marker-pages	0	0	0		2026-12-09
 OP_022	markers	0	0	0		2026-11-16
+OP_022	proposals	0	0	0	1/11	2026-12-17
 OP_022	punctuation	0	0	0		2026-11-16
 OP_022	quotes	0	0	0		2026-11-16
 OP_022	script	0	0	0		2026-12-13
@@ -5579,6 +5835,7 @@ OP_023	lists	0	0	0		2026-12-09
 OP_023	marker-mismatch	0	0	0		2026-12-13
 OP_023	marker-pages	2	0	0		2026-12-09
 OP_023	markers	0	0	0		2026-12-09
+OP_023	proposals	0	0	0	1/6	2026-12-17
 OP_023	punctuation	0	0	0		2026-12-09
 OP_023	quotes	0	0	0		2026-12-09
 OP_023	script	0	0	0		2026-12-13
@@ -5601,6 +5858,7 @@ OP_024	lists	0	0	0		2026-12-06
 OP_024	marker-mismatch	0	0	0		2026-12-13
 OP_024	marker-pages	0	0	0		2026-12-09
 OP_024	markers	0	0	0		2026-11-16
+OP_024	proposals	0	0	0	1/2	2026-12-17
 OP_024	punctuation	0	0	0		2026-11-16
 OP_024	quotes	0	0	0		2026-11-16
 OP_024	script	0	0	0		2026-12-13
@@ -5623,6 +5881,7 @@ OP_025	lists	1	0	0		2026-12-06
 OP_025	marker-mismatch	5	0	0		2026-12-13
 OP_025	marker-pages	1	0	0		2026-12-09
 OP_025	markers	27	0	0		2026-11-16
+OP_025	proposals	0	0	0	1/11	2026-12-17
 OP_025	punctuation	3	0	0		2026-11-16
 OP_025	quotes	0	0	0		2026-11-16
 OP_025	script	0	0	0		2026-12-13
@@ -5645,6 +5904,7 @@ OP_026	lists	2	0	0		2026-12-06
 OP_026	marker-mismatch	0	0	0		2026-12-13
 OP_026	marker-pages	1	0	0		2026-12-09
 OP_026	markers	0	0	0		2026-11-16
+OP_026	proposals	0	0	0	1/1	2026-12-17
 OP_026	punctuation	0	0	0		2026-11-16
 OP_026	quotes	0	0	0		2026-11-16
 OP_026	script	0	0	0		2026-12-13
@@ -5667,6 +5927,7 @@ OP_027	lists	0	0	0		2026-12-09
 OP_027	marker-mismatch	1	0	0		2026-12-13
 OP_027	marker-pages	0	0	0		2026-12-09
 OP_027	markers	0	0	0		2026-12-09
+OP_027	proposals	0	0	0	1/1	2026-12-17
 OP_027	punctuation	0	0	0		2026-12-09
 OP_027	quotes	0	0	0		2026-12-09
 OP_027	script	0	0	0		2026-12-13
@@ -5689,6 +5950,7 @@ OP_028	lists	0	0	0		2026-12-06
 OP_028	marker-mismatch	1	0	0		2026-12-13
 OP_028	marker-pages	1	0	0		2026-12-09
 OP_028	markers	0	0	0		2026-11-16
+OP_028	proposals	0	0	0	1/7	2026-12-17
 OP_028	punctuation	0	0	0		2026-11-16
 OP_028	quotes	0	0	0		2026-11-16
 OP_028	script	0	0	0		2026-12-13
@@ -5711,6 +5973,7 @@ OP_029	lists	0	0	0		2026-12-06
 OP_029	marker-mismatch	0	0	0		2026-12-13
 OP_029	marker-pages	0	0	0		2026-12-09
 OP_029	markers	0	0	0		2026-11-16
+OP_029	proposals	0	0	0	1/4	2026-12-17
 OP_029	punctuation	0	0	0		2026-11-16
 OP_029	quotes	0	0	0		2026-11-16
 OP_029	script	0	0	0		2026-12-13
@@ -5733,6 +5996,7 @@ OP_030	lists	0	0	0		2026-12-09
 OP_030	marker-mismatch	0	0	0		2026-12-13
 OP_030	marker-pages	2	0	0		2026-12-09
 OP_030	markers	0	0	0		2026-12-09
+OP_030	proposals	0	0	0	1/2	2026-12-17
 OP_030	punctuation	0	0	0		2026-12-09
 OP_030	quotes	0	0	0		2026-12-09
 OP_030	script	0	0	0		2026-12-13

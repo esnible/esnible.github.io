@@ -55,20 +55,17 @@ import subprocess
 import sys
 import tempfile
 
-# Glyph sequences the OCR engine confuses, each tried in both directions.
-CONFUSIONS = [
-    ("rn", "m"),
-    ("nm", "m"),
-    ("ri", "n"),
-    ("ii", "n"),
-    ("ii", "u"),
-    ("li", "h"),
-    ("cl", "d"),
-    ("vv", "w"),
-    ("c", "d"),
-    ("c", "e"),
-    ("h", "b"),
-]
+# The matrix is shared with the `words` and `proposals` screens; see
+# `fix-ocr/confusions.tsv`. `letter_pairs()` returns every letter
+# substitution in both directions, which is what this review tool wants: it
+# is asking which real-word pairs the corpus contains, not where in a token
+# the confusion sits.
+sys.path.insert(0, os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "..", ".claude", "skills", "fix-ocr", "scripts"))
+from confusions import letter_pairs  # noqa: E402 -- after the path insert
+
+CONFUSIONS = letter_pairs()
 
 # A run of letters. Tokens containing non-ASCII letters (transliterations such
 # as `Shāh`, Arabic legends) are skipped: the confusions above are about Latin
@@ -116,12 +113,11 @@ def read_reviewed(path):
 
 def variants(word):
     """Yield (variant, rule) for each single confusion applied to *word*."""
-    for a, b in CONFUSIONS:
-        for old, new in ((a, b), (b, a)):
-            start = word.find(old)
-            while start != -1:
-                yield word[:start] + new + word[start + len(old):], f"{old}->{new}"
-                start = word.find(old, start + 1)
+    for old, new in CONFUSIONS:
+        start = word.find(old)
+        while start != -1:
+            yield word[:start] + new + word[start + len(old):], f"{old}->{new}"
+            start = word.find(old, start + 1)
 
 
 def is_proper(word, capitalized, cased):

@@ -271,6 +271,16 @@ SCREENS = {
     "punctuation": {
         "rows": ["fix-ocr/scripts/detect_dropped_punct.py", "rows", "@md"],
     },
+    # The other half of the same damage: a scan that lost its sentence stops
+    # lost the ones inside authors' initials too, and `punctuation` above is
+    # blind to those by construction -- its shape needs three lowercase
+    # letters before a capital and a single initial cannot match it. Its own
+    # row rather than part of `punctuation`, because the economics differ:
+    # most of these carry a dotted twin printed elsewhere in the corpus, so
+    # a pass settles them from the Markdown and spends no render at all.
+    "initials": {
+        "rows": ["fix-ocr/scripts/detect_bare_initials.py", "rows", "@md"],
+    },
     "markers": {
         "rows": ["fix-ocr/scripts/detect_marker_noise.py", "rows", "@md"],
     },
@@ -1099,7 +1109,8 @@ def cmd_run(args):
 ORDER = ["boundaries", "tables", "lists", "headings", "sections", "figures",
          "eaten", "legends", "unmasked", "inline", "greek", "script",
          "marker-pages", "marker-mismatch", "quotes", "glyphs", "variants",
-         "clusters", "proposals", "markers", "words", "tiles", "punctuation"]
+         "clusters", "proposals", "markers", "words", "tiles", "initials",
+         "punctuation"]
 PHASE = {
     # First of all, where it can run: it says a heading, a list item or a
     # byline is sitting inside a paragraph, and the three structure screens
@@ -1164,6 +1175,10 @@ PHASE = {
     # which is run-once.
     "tiles":       "content -- letters by eye, after the cheaper letter rows; "
                    "needs the scan",
+    # Before `punctuation` because it needs no render on the share of its
+    # findings the corpus already settles, and those come off the worklist
+    # whatever the rendering pass later does.
+    "initials":    "content -- most findings settle from the corpus twin",
     "punctuation": "content -- run last, --apply is run-once",
 }
 
@@ -1737,6 +1752,7 @@ TIER = {
     "boundaries": 3, "words": 3, "glyphs": 3, "clusters": 3, "tiles": 3,
     "proposals": 3,
     "punctuation": 3, "quotes": 3, "markers": 3, "marker-pages": 3,
+    "initials": 3,
     "marker-mismatch": 3,
     # 4. Dots and diacritics. A mismatch is a real finding and findings
     #    already read are kept -- but budget is not to be spent looking for

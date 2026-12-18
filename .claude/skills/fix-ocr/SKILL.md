@@ -126,11 +126,14 @@ text at a quarter of the tokens.
 
    ```
    python3 .claude/skills/fix-ocr/scripts/detect_dropped_punct.py scan "<path>"
+   python3 .claude/skills/fix-ocr/scripts/detect_bare_initials.py scan "<path>"
    python3 .claude/skills/fix-ocr/scripts/detect_marker_noise.py scan "<path>"
    python3 .claude/skills/fix-ocr/scripts/detect_presentation_forms.py scan <STEM>
    ```
 
-   The first says whether this file is one of those that lost their sentence-ending periods wholesale (see `references/dropped-punctuation.md`); the second finds the bare `^` the quote screen cannot match. Neither writes anything: both report candidates for a render to settle, which is the only evidence Hard constraints allow.
+   The first says whether this file is one of those that lost their sentence-ending periods wholesale (see `references/dropped-punctuation.md`). The second finds the same loss inside authors' initials, which the first cannot match at all — its shape needs three lowercase letters before a capital, and a lone initial has none (see `references/bare-initials.md`). The third finds the bare `^` the quote screen cannot match. None of them writes anything: all three report candidates for a render to settle, which is the only evidence Hard constraints allow.
+
+   The initials screen is the one worth running even on a file nothing else has flagged, because most of its findings do not need the render: a name damaged in one issue is usually printed correctly in another, and the screen reports that twin beside the hit.
 
    The third is different, and is the one screen in this skill allowed to write on its own evidence. It folds Arabic Presentation Forms — `U+FB50–FDFF`, `U+FE70–FEFF` — back to ordinary Arabic. Those codepoints encode a letter together with its contextual shape, which correct Arabic never needs; the publisher's typesetting software emits them into the PDF text layer and `pdfmd` copies them faithfully. **This is not OCR**: every affected file is born-digital, and no scanned-era file has one. `apply` changes no word and makes no judgement — it replaces a letter's compatibility encoding with the letter, and asserts that the text with all Arabic removed is byte-identical before and after. Because every new issue is born-digital, new issues are the ones that keep producing these, so run it on each new file rather than treating the corpus sweep as finished:
 
@@ -230,6 +233,7 @@ page you never pay for.
 | `detect_quote_pairs.py scan "<path>"` | one printed `"` read as two or three; a `''` that closes nothing and is a `?`; a quote run after a digit that is an ordinal or a footnote marker | [`references/quote-pairs.md`](references/quote-pairs.md) |
 | `detect_marker_noise.py scan <STEM>` | the characters pdfmd leaves standing where the scan printed something else — `^` for a superscript, `«`, `¬`, a `\>` for a letter | [`references/garble-traces.md`](references/garble-traces.md) |
 | `detect_dropped_punct.py scan <STEM>` | the files whose text layer dropped nearly every sentence-ending period, and the ones carrying an isolated handful | [`references/dropped-punctuation.md`](references/dropped-punctuation.md) |
+| `detect_bare_initials.py scan <STEM>` | the stops the same pass dropped from authors' initials, which no other screen can match: `Y T Nercessian` for `Y.T. Nercessian`, `Gopal, S` for `Gopal, S.`, `J -Ch` for `J.-Ch.` Reports the dotted twin the corpus prints elsewhere, so most findings settle with no render | [`references/bare-initials.md`](references/bare-initials.md) |
 | `detect_confused_glyphs.py scan <STEM>` | the confusions that land *on a word* and so hide from cspell: a diacritic read as a capital (`MansQr`), a digit read as a letter (`K6ln`), a welded range (`AD 17191748`), a bracket for a letter (`t)pe`), punctuation standing in for a letter with the word it should be (`sei/ed` → `seized`) | [`references/confused-glyphs.md`](references/confused-glyphs.md) |
 | `detect_rare_clusters.py scan <STEM>` | the cspell unknowns whose rarest letter cluster the corpus's own accepted vocabulary never produces — `Rcjoim`, `daikncss`, `inscnption` — ranked out of an unknown list that is mostly undictionaried vocabulary. No render, no second encoding | [`references/rare-clusters.md`](references/rare-clusters.md) |
 | `propose_confusions.py scan <STEM>` | a reading the confusion matrix can pre-fill, scored against the corpus lexicon: `Smimova` → `Smirnova`, `kuru5` → `kuruş`. Two populations, one for cspell unknowns and one for digit/mark damage cspell splits before lookup | [`references/confusion-matrix.md`](references/confusion-matrix.md) |

@@ -3950,27 +3950,27 @@ ONS_190	unmasked	0	0	0		2026-12-21
 ONS_190	variants	5	0	0		2026-12-21
 ONS_190	words	101	0	0	1665/47859	2026-12-21
 ONS_191	boundaries	424	0	0		2026-12-21
-ONS_191	clusters	10	0	0	22/840	2026-12-21
-ONS_191	eaten	77	0	0		2026-12-21
+ONS_191	clusters	8	0	0	16/832	2026-12-21
+ONS_191	eaten	91	0	0		2026-12-21
 ONS_191	figures	18	0	0		2026-12-21
-ONS_191	glyphs	90	0	0		2026-12-21
+ONS_191	glyphs	57	0	0		2026-12-21
 ONS_191	greek	0	0	0		2026-12-21
 ONS_191	headings	46	0	0		2026-12-21
 ONS_191	inline	1	0	0		2026-12-21
-ONS_191	legends	9	0	28		2026-12-21
+ONS_191	legends	9	0	42		2026-12-21
 ONS_191	lists	11	0	0		2026-12-21
-ONS_191	marker-mismatch	5	0	0		2026-12-21
-ONS_191	marker-pages	4	0	0		2026-12-21
-ONS_191	markers	2	0	0		2026-12-21
-ONS_191	proposals	0	0	0	1/855	2026-12-21
+ONS_191	marker-mismatch	6	0	0		2026-12-21
+ONS_191	marker-pages	3	0	0		2026-12-21
+ONS_191	markers	0	0	0		2026-12-21
+ONS_191	proposals	0	0	0	1/847	2026-12-21
 ONS_191	punctuation	1	0	0		2026-12-21
 ONS_191	quotes	0	0	0		2026-12-21
-ONS_191	script	8	0	0		2026-12-21
+ONS_191	script	3	0	0		2026-12-21
 ONS_191	sections	3	12	0		2026-12-21
 ONS_191	tables	5	0	0		2026-12-21
 ONS_191	unmasked	0	0	0		2026-12-21
 ONS_191	variants	6	0	0		2026-12-21
-ONS_191	words	224	0	0	2929/37180	2026-12-21
+ONS_191	words	224	0	0	2696/36917	2026-12-21
 ONS_192	boundaries	374	0	0		2026-12-18
 ONS_192	clusters	40	0	0	12/615	2026-12-18
 ONS_192	eaten	1	0	0		2026-12-13
@@ -4391,28 +4391,28 @@ ONS_210	tables	1	0	0		2026-12-18
 ONS_210	unmasked	0	0	0		2026-12-18
 ONS_210	variants	98	0	0		2026-12-18
 ONS_210	words	95	0	0	1314/48091	2026-12-18
-ONS_211	boundaries	549	0	0		2026-12-20
-ONS_211	clusters	51	0	0	2/250	2026-12-20
-ONS_211	eaten	10	0	0		2026-12-20
-ONS_211	figures	26	0	0		2026-12-20
-ONS_211	glyphs	43	0	0		2026-12-20
-ONS_211	greek	0	0	0		2026-12-20
-ONS_211	headings	33	0	0		2026-12-20
-ONS_211	inline	0	0	0		2026-12-20
-ONS_211	legends	118	0	10		2026-12-20
-ONS_211	lists	9	0	0		2026-12-20
-ONS_211	marker-mismatch	7	0	0		2026-12-20
-ONS_211	marker-pages	0	0	0		2026-12-20
-ONS_211	markers	1	0	0		2026-12-20
-ONS_211	proposals	0	0	0	1/273	2026-12-20
-ONS_211	punctuation	0	0	0		2026-12-20
-ONS_211	quotes	0	0	0		2026-12-20
-ONS_211	script	6	0	0		2026-12-20
-ONS_211	sections	0	12	0		2026-12-20
-ONS_211	tables	11	0	0		2026-12-20
-ONS_211	unmasked	0	0	0		2026-12-20
-ONS_211	variants	130	0	0		2026-12-20
-ONS_211	words	57	0	0	809/42918	2026-12-20
+ONS_211	boundaries	549	0	0		2026-12-21
+ONS_211	clusters	51	0	0	2/250	2026-12-21
+ONS_211	eaten	19	0	0		2026-12-21
+ONS_211	figures	27	0	0		2026-12-21
+ONS_211	glyphs	43	0	0		2026-12-21
+ONS_211	greek	0	0	0		2026-12-21
+ONS_211	headings	33	0	0		2026-12-21
+ONS_211	inline	0	0	0		2026-12-21
+ONS_211	legends	118	0	11		2026-12-21
+ONS_211	lists	9	0	0		2026-12-21
+ONS_211	marker-mismatch	2	0	0		2026-12-21
+ONS_211	marker-pages	1	0	0		2026-12-21
+ONS_211	markers	1	0	0		2026-12-21
+ONS_211	proposals	0	0	0	1/273	2026-12-21
+ONS_211	punctuation	0	0	0		2026-12-21
+ONS_211	quotes	0	0	0		2026-12-21
+ONS_211	script	6	0	0		2026-12-21
+ONS_211	sections	0	12	0		2026-12-21
+ONS_211	tables	11	0	0		2026-12-21
+ONS_211	unmasked	0	0	0		2026-12-21
+ONS_211	variants	130	0	0		2026-12-21
+ONS_211	words	57	0	0	800/42907	2026-12-21
 ONS_212	boundaries	20	0	0		2026-12-21
 ONS_212	clusters	53	0	0	8/1141	2026-12-21
 ONS_212	eaten	50	0	27		2026-12-21
@@ -4919,28 +4919,28 @@ ONS_234	tables	7	0	0		2026-12-06
 ONS_234	unmasked	0	0	0		2026-12-13
 ONS_234	variants	28	0	0		2026-12-13
 ONS_234	words	37	0	0	584/22234	2026-12-18
-ONS_235	boundaries	174	0	0		2026-12-18
-ONS_235	clusters	9	0	0	3/178	2026-12-18
-ONS_235	eaten	0	0	0		2026-12-13
-ONS_235	figures	29	0	0		2026-12-06
-ONS_235	glyphs	59	0	0		2026-12-13
-ONS_235	greek	1	0	0		2026-12-18
-ONS_235	headings	26	0	0		2026-12-09
-ONS_235	inline	0	0	0		2026-12-18
-ONS_235	legends	5	0	0		2026-12-18
-ONS_235	lists	9	0	0		2026-12-06
-ONS_235	marker-mismatch	0	0	0		2026-12-20
-ONS_235	marker-pages	0	0	0		2026-12-20
-ONS_235	markers	0	0	0		2026-12-18
-ONS_235	proposals	0	0	0	1/194	2026-12-18
-ONS_235	punctuation	0	0	0		2026-11-16
-ONS_235	quotes	0	0	0		2026-11-16
-ONS_235	script	5	0	0		2026-12-18
-ONS_235	sections	1	9	0		2026-12-13
-ONS_235	tables	2	0	0		2026-12-06
-ONS_235	unmasked	0	0	0		2026-12-13
-ONS_235	variants	4	0	0		2026-12-13
-ONS_235	words	30	0	0	1050/21281	2026-12-18
+ONS_235	boundaries	174	0	0		2026-12-21
+ONS_235	clusters	8	0	0	3/177	2026-12-21
+ONS_235	eaten	2	0	0		2026-12-21
+ONS_235	figures	28	0	0		2026-12-21
+ONS_235	glyphs	56	0	0		2026-12-21
+ONS_235	greek	1	0	0		2026-12-21
+ONS_235	headings	26	0	0		2026-12-21
+ONS_235	inline	0	0	0		2026-12-21
+ONS_235	legends	5	0	6		2026-12-21
+ONS_235	lists	9	0	0		2026-12-21
+ONS_235	marker-mismatch	0	0	0		2026-12-21
+ONS_235	marker-pages	0	0	0		2026-12-21
+ONS_235	markers	0	0	0		2026-12-21
+ONS_235	proposals	0	0	0	1/193	2026-12-21
+ONS_235	punctuation	0	0	0		2026-12-21
+ONS_235	quotes	0	0	0		2026-12-21
+ONS_235	script	2	0	0		2026-12-21
+ONS_235	sections	1	9	0		2026-12-21
+ONS_235	tables	2	0	0		2026-12-21
+ONS_235	unmasked	0	0	0		2026-12-21
+ONS_235	variants	4	0	0		2026-12-21
+ONS_235	words	30	0	0	1009/21238	2026-12-21
 ONS_236	boundaries	154	0	0		2026-12-18
 ONS_236	clusters	1	0	0	1/40	2026-12-18
 ONS_236	eaten	2	0	0		2026-12-13

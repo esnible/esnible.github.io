@@ -364,8 +364,9 @@ def scorable(word):
 # rather than trusted. 2: `TAG_RE` stopped crossing lines (#407). 3: the
 # oracle is asked about the case-folded form of a token carrying an internal
 # case change, so cspell's camelCase split stops booking garble as vocabulary
-# (#439).
-TOKENS_VERSION = "3"
+# (#439). 4: a token is booked by its quote-stripped form, which is the form
+# cspell answered about (#408).
+TOKENS_VERSION = "4"
 
 
 def oracle_hash():
@@ -411,6 +412,17 @@ def stems():
 # `McGennis` -- are unknown once folded, about seven occurrences corpus-wide.
 # `detect_confused_glyphs.py`'s `CAPITAL_STOP` excludes that shape on purpose;
 # this screen reports them and the dictionary retires them.
+#
+# A quote mark at a token's edge is the same hole reached by the other side.
+# cspell answers about the word, not the punctuation around it: asked about
+# `'juliis`, it reports `juliis`, which the raw membership test never matches,
+# so the token was filed as vocabulary too. The booking below therefore asks
+# about the stripped form -- `strip(QUOTES)` and not `bare()`, because `bare`
+# also drops a possessive and cspell answers about `Fedorov's` on its own
+# terms. Measured over `jons/`: 1,429 distinct tokens, 1,949 occurrences in
+# 105 files (#408). Most of them are vocabulary rather than damage -- an ʿayn
+# or hamza written as `'` is how this corpus transliterates -- so the gain is
+# a population the screens may judge, not a worklist of errors.
 INTERNAL_CASE = re.compile(r"[a-z][A-Z]")
 
 
@@ -517,7 +529,8 @@ def ensure_cached(want, oracle):
         for stem in stale:
             known, unknown = collections.Counter(), collections.Counter()
             for token, n in counts[stem].items():
-                (unknown if token.lower() in unknown_lower else known)[token] = n
+                key = token.strip(QUOTES).lower()
+                (unknown if key in unknown_lower else known)[token] = n
             write_cache(stem, oracle, known, unknown)
             out[stem] = (known, unknown)
     return out

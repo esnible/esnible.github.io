@@ -23,8 +23,10 @@ measured to be. That is a corpus question, and the table is the cheap proof --
 """
 import collections
 import pathlib
+import re
 import sys
 import tempfile
+import types
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / ".claude/skills/fix-ocr/scripts"))
@@ -70,6 +72,41 @@ def fake_scan(body, profile, unknown):
         C._LINES.clear()
 
 
+def book(*tokens):
+    """`{token: "K"|"U"}` as `ensure_cached` files them, cspell modelled.
+
+    The stub goes under `cspell_unknown` rather than over it, because what
+    that function asks is half of what is being checked here. It imitates what
+    cspell does to the words it is handed: strips the quotes at a word's edge,
+    splits at an internal case change, and reports every fragment its
+    vocabulary does not hold -- under the fragment's own name, which is how a
+    rejected fragment hid the token it came from. Its floor is the real one: a
+    fragment under `MIN_LEN` draws no opinion either way.
+    """
+    vocabulary = {"azim", "ordinary"}
+
+    def run(cmd, input="", **kw):
+        out = set()
+        for w in input.split():
+            for part in re.split(r"(?<=[a-z])(?=[A-Z])", w.strip(C.QUOTES)):
+                if len(part) >= C.MIN_LEN and part.lower() not in vocabulary:
+                    out.add(part)
+        return types.SimpleNamespace(stdout="\n".join(sorted(out)))
+
+    tmp = pathlib.Path(tempfile.mkdtemp())
+    (tmp / "T.md").write_text(" ".join(tokens) + "\n", encoding="utf-8")
+    md_dir, cache, proc = C.MD_DIR, C.CACHE, C.subprocess
+    C.MD_DIR, C.CACHE = tmp, tmp / "cache"
+    C.subprocess = types.SimpleNamespace(run=run)
+    C._LINES.clear()
+    try:
+        known, unknown = C.ensure_cached(["T"], "oracle")["T"]
+    finally:
+        C.MD_DIR, C.CACHE, C.subprocess = md_dir, cache, proc
+        C._LINES.clear()
+    return {t: ("U" if t in unknown else "K") for t in tokens}
+
+
 def main():
     print("folding, and what a trigram is")
     # A macron is typography, not a cluster: the accented and unaccented forms
@@ -109,6 +146,22 @@ def main():
        C.trigrams("Pndmore"))
     ck("and the tier reads the bare word's case",
        C.tier_of("Pndmore's", 0, 2), "ZERO-NAME")
+
+    print("\nthe form the oracle was asked about")
+    # cspell answers about a word, not about the punctuation around it or the
+    # case changes inside it, and `ensure_cached` books by its answer. Both
+    # halves of that mismatch filed garble as vocabulary, where it was never
+    # scored and -- being "accepted" -- taught the profile its own clusters.
+    booked = book("'juliis", "jSLkii", "'Azim", "ordinary")
+    ck("a quote-edged token is booked by its bare form (#408)",
+       booked["'juliis"], "U")
+    ck("an internal case change is booked by its folded form (#439)",
+       booked["jSLkii"], "U")
+    # The fix must not move a token cspell has no complaint about: most
+    # quote-edged tokens in this corpus are an ayn or hamza on real vocabulary.
+    ck("a quote on a word the oracle knows stays known",
+       booked["'Azim"], "K")
+    ck("and an ordinary token is untouched", booked["ordinary"], "K")
 
     print("\nthe tiers: count first, then capitalisation")
     ck("zero, lowercase", C.tier_of("daikncss", 0, 20), "ZERO-WORD")

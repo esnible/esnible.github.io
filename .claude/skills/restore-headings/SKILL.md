@@ -388,10 +388,67 @@ and nothing else. Run it **with `ONS_ARCHIVE_DIR` set**, or this screen
 reports that it could not reach the scan and the row is left exactly as it
 was (#300).
 
+## A heading with no word in it: `detect_wordless_heads.py`
+
+Both screens above look for a head that ought to be marked and is not. The
+third screen in this skill asks the opposite question -- which lines are marked
+as heads and are not heads at all -- and it asks it of the Markdown alone:
+
+```
+detect_wordless_heads.py screen <STEM>          # the count, and an exit code
+detect_wordless_heads.py scan <STEM>            # the lines, with their runs
+detect_wordless_heads.py scan --all             # sweep jons/
+```
+
+**A table or a plate promoted to a heading.** A column header set *vertically*
+on the page is read horizontally by the OCR, one glyph at a time, and `pdfmd`
+meets the result as a short text block standing on its own -- so it writes a
+Markdown heading. The same thing happens to a ruled grid, which arrives a cell
+at a time, and to the labels under a plate of drawings.
+
+`detect_headings.py` has an `UNMATCHED` tier for this and the coverage is
+real, but it is a Markdown-against-PDF comparison, which costs a page open per
+file and is **blind by construction wherever `pdfmd` reused the PDF's own OCR
+text layer** (#380): there the Markdown and the layer agree on the garble, the
+fuzzy match succeeds, and no verdict fires. That is where this damage
+concentrates, so the tier misses it exactly where it is worst.
+
+The discriminator is not the symbols -- a legend in Latin capitals, a row of
+plate references and a denominations table all carry punctuation and no prose.
+It is that **there is no word on the line at all**: four or more tokens and not
+one alphabetic run of three characters, once emphasis, the `pdfmd` backslash
+escapes, comments and image paths come off. The screen opens no PDF, so it
+reads the whole corpus in a fraction of a second and it calls no `quiet()`.
+
+Two gates, and neither is a tuning knob -- #416 earned both with a page read
+that retired every candidate they exclude:
+
+- **`LABEL`** a real figure sub-label or catalogue id (`# A.`, `# 3`,
+  `# I-XXIX-A-29`) is one or two tokens. The four-token floor is what keeps
+  them out, which is why the screen counts tokens before it looks at any.
+- **`SCRIPT`** a line carrying two or more foreign-script codepoints is a
+  legend `transcribe-foreign-script` has usually already transcribed
+  correctly. The wordless test would fire on finished work.
+
+Findings are grouped into **runs** -- consecutive wordless headings, broken by
+content and not by a cell under the `LABEL` floor -- because one destroyed grid
+emits a heading per cell. A run of nine is one defect, and a reader who opens
+that page settles all of it at once.
+
+Two verdicts, because the repairs are different. `DEBRIS` is a line of raw C0
+control bytes: font codes the cmap could not decode, which #222 owns and which
+no page read can answer. `WORDLESS` is everything else.
+
+**It has no `screens.tsv` row.** A screen earns one once its verdicts have been
+settled on real files, and these have not been: the shapes the screen was built
+from were confirmed against a rendered page, and the rest of its findings are a
+candidate list.
+
 ## When to open a reference
 
-Both screens read cheaply: `detect_section_heads.py` needs no PDF at all, and
-`detect_headings.py` needs the text layer and the page pixels but no model.
+All three screens read cheaply: `detect_section_heads.py` and
+`detect_wordless_heads.py` need no PDF at all, and `detect_headings.py` needs
+the text layer and the page pixels but no model.
 **Run them first and read the report — then open a reference only when a
 finding calls for it.** On a file whose verdicts are all plain, none of these
 is a page you pay for.

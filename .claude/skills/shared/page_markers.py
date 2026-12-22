@@ -99,6 +99,16 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 # anchored -- the archive is a fixed external location with its own override.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from mdpath import md_dir, resolve          # noqa: E402 -- after the path insert
+# MuPDF writes a dead font or a broken cmap to *stdout*, where `survey.py`
+# counts a screen's non-blank stdout lines as findings (#316). This module is
+# usually imported rather than run, and the call is still right here: `quiet()`
+# is idempotent, every importer in this repo wants exactly this, and the only
+# effect on one that does not call it is that MuPDF's diagnostics move from
+# stdout to stderr, which is where they belong. The alternative -- guarding
+# `main()` alone -- leaves `align()` unguarded for every caller that imports
+# it, which is the whole population at risk (#437).
+from mupdf_quiet import quiet              # noqa: E402 -- after the path insert
+quiet()
 
 # `line=` carries its sign both ways (`marker()` formats it `%+d`), so the
 # value class has to admit `+` as well as `-`: a regex that reads back only

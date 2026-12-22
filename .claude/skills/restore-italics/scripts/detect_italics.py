@@ -85,6 +85,14 @@ if not PDF_DIR.is_dir():
     print(f"warning: PDF archive {PDF_DIR} does not exist -- set ONS_ARCHIVE_DIR "
           "to the ons-website static/archive checkout", file=sys.stderr)
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "shared"))
+# MuPDF writes a dead font, a broken cmap or a bad stream length to
+# *stdout*, ahead of whatever this prints, and `survey.py` counts a
+# screen's non-blank stdout lines as findings (#316). Nothing counts this script's stdout today, but promoting it to a
+# screen would import that bug, and the guard is three lines.
+# `quiet()` turns the display off; its atexit `drain()` re-emits the
+# buffer on stderr, where a diagnostic belongs (#437).
+from mupdf_quiet import quiet  # noqa: E402 -- after the path insert
+quiet()
 # Imported outright, not behind a try/except: where a `fix` writes is
 # structural, and a quiet fallback would be the repo-anchored path #279 is
 # about. `PDF_DIR` above stays anchored to the script -- the archive really is

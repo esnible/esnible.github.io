@@ -42,6 +42,11 @@ except ImportError as exc:                                   # pragma: no cover
              f"(see .claude/skills/requirements.txt).")
 
 import render_budget  # same directory -- what a sheet really costs to look at
+# Safe despite this script's per-row placement lines: `quiet()` toggles
+# MuPDF's own display flags and never touches Python's stdout, so what
+# a caller is meant to read is untouched (#437).
+from mupdf_quiet import quiet   # same directory
+quiet()
 
 PDF_DIR = Path(os.environ.get(
     "ONS_ARCHIVE_DIR", "~/personal/src/ons-website/static/archive")).expanduser()

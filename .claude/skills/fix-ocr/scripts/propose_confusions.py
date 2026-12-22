@@ -253,6 +253,8 @@ def layer_tokens(stem):
         pass
     try:
         import pymupdf
+        from mupdf_quiet import quiet   # noqa: PLC0415 -- optional dep
+        quiet()
         with pymupdf.open(pdf) as doc:
             words = {m.group(0) for page in doc
                      for m in TOKEN_RE.finditer(

@@ -356,6 +356,27 @@ SCREENS = {
         "rows": ["transcribe-foreign-script/scripts/detect_script_garble.py",
                  "rows", "@stem", "--only", "GREEK"],
     },
+    # The one row here whose oracle is the source PDF's *fonts*. Every other
+    # script verdict reads our Markdown and decides from its shape; CODES asks
+    # which spans are set in a broken display font and reports the tokens of
+    # one still standing in our text. That is what reached `##?p\\pm` on
+    # ONS_233 -- no Arabic codepoint in it, one token on a line of its own, so
+    # RAW, LATIN, CARET, INLINE, GREEK and SCRIPT were blind to it at once
+    # (#434).
+    #
+    # It exits 2 on a PDF that sets no such font, and that is most of the
+    # corpus: 16 files of 267 are reachable at all. A missing `codes` row is
+    # therefore usually permanent, like `script` on a file with no second
+    # encoding -- but it is not in NEEDS_SECOND, because what it lacks is a
+    # font and not an `.ou.md`, and `show --unmeasured` must not conflate the
+    # two. Re-running the screen is what tells them apart; it says which.
+    #
+    # Minutes, not seconds: it opens every page of every PDF. That is why it
+    # is a row and not part of the `screen` subcommand.
+    "codes": {
+        "rows": ["transcribe-foreign-script/scripts/detect_script_garble.py",
+                 "rows", "@stem", "--only", "CODES"],
+    },
     # The third screen needing a second encoding, with `boundaries` and
     # `words`, and like them it exits 2 without one.
     "script": {
@@ -1126,6 +1147,7 @@ def cmd_run(args):
 # a run-once pass, so the structure should be settled before it is spent.
 ORDER = ["boundaries", "tables", "lists", "headings", "sections", "figures",
          "eaten", "legends", "unmasked", "inline", "greek", "script",
+         "codes",
          "marker-pages", "marker-mismatch", "quotes", "glyphs", "variants",
          "clusters", "proposals", "markers", "words", "tiles", "punctuation"]
 PHASE = {
@@ -1162,6 +1184,12 @@ PHASE = {
     "greek":       "script -- before markers; no render",
     "script":      "script -- before markers; needs a second encoding "
                    "(no row: not asked)",
+    # Beside `script` and for the same reason: an oracle outside our Markdown,
+    # so a missing row is "not asked" and not "clean". Its witness is the
+    # PDF's own fonts rather than a second OCR, and most of the corpus has
+    # none -- 16 files of 267 are reachable.
+    "codes":       "script -- before markers; needs a display font in the "
+                   "PDF (no row: not asked)",
     # Beside the script rows because `check-markers` is this skill's, and
     # after them because a legend that is still garble gives the word score
     # nothing to place the marker with.
@@ -1755,6 +1783,7 @@ TIER = {
     # 1. Foreign script turned into Latin garble, carets, false punctuation.
     #    The content is simply absent and nothing downstream recovers it.
     "script": 1, "legends": 1, "inline": 1, "greek": 1, "unmasked": 1,
+    "codes": 1,
     # 2. Approximate tables and columns instead of garble -- structure is
     #    worth more than per-cell fidelity. The structural screens.
     "tables": 2, "lists": 2, "figures": 2, "headings": 2, "sections": 2,

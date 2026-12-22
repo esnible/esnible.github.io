@@ -224,6 +224,9 @@ def main():
             import fitz
         except ImportError as exc:
             sys.exit(f"missing dependency: {exc}. Needs PyMuPDF.")
+    sys.path.insert(0, str(SD.parents[1] / "shared"))
+    from mupdf_quiet import quiet  # noqa: PLC0415 -- after the path insert
+    quiet()
     if not PDF_DIR.is_dir():
         sys.exit(f"PDF archive {PDF_DIR} does not exist -- set ONS_ARCHIVE_DIR")
 

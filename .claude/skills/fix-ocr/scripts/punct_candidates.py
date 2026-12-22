@@ -85,6 +85,16 @@ except ImportError:
     except ImportError as exc:
         sys.exit(f"missing dependency: {exc}. Needs PyMuPDF.")
 
+# MuPDF writes a dead font, a broken cmap or a bad stream length to
+# *stdout*, ahead of whatever this prints, and `survey.py` counts a
+# screen's non-blank stdout lines as findings (#316). Nothing counts this script's stdout today, but promoting it to a
+# screen would import that bug, and the guard is three lines.
+# `quiet()` turns the display off; its atexit `drain()` re-emits the
+# buffer on stderr, where a diagnostic belongs (#437).
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "shared"))
+from mupdf_quiet import quiet  # noqa: E402 -- after the path insert
+quiet()
+
 PDF_DIR = pathlib.Path(
     os.environ.get("ONS_ARCHIVE_DIR", "~/personal/src/ons-website/static/archive")
 ).expanduser()

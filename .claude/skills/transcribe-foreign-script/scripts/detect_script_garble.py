@@ -42,10 +42,21 @@ all reliably. Three failure shapes show up in this corpus:
      with a Greek case ending on it or a second such token beside it. That
      is the GREEK verdict -- a lead, out of the exit status. 109 spans in
      36 files, 70 of them not reported by any other verdict.
+  8. A raw display-font glyph code with no foreign codepoint in it at all --
+     `##?p\\pm` on ONS_233 p23, which is ArabicWeb's `?p\u00b1` and reads
+     `\u0639\u0632`. Verdicts 1-7 all read our own Markdown and all miss it
+     for a different reason; this one asks the PDF which spans are set in a
+     broken display font, so a token of one still standing in our text is a
+     code nobody decoded. That is the CODES verdict -- a `rows` population
+     only (it opens every page, so it is minutes rather than seconds and does
+     not belong in `screen`), and it exits 2 where the PDF sets no such font,
+     because a file it could not ask has not been measured clean. 37 findings
+     in 6 files; 16 of 267 files are reachable at all (#434).
 
 Usage:
     detect_script_garble.py screen IS_001 [IS_002 ...]     # Tier 0
     detect_script_garble.py rows ONS_171                   # survey.py `script` row
+    detect_script_garble.py rows ONS_228 --only CODES      # survey.py `codes` row
     detect_script_garble.py locate IS_004 --line 92        # Tier 1a
     detect_script_garble.py render IS_004 --page 4                 # Tier 1b
     detect_script_garble.py spellcheck "اکبر شاه"           # Tier 2 helper
@@ -90,7 +101,7 @@ except ImportError:  # pragma: no cover -- keep render usable if shared/ moves
 # MuPDF writes a dead font, a broken cmap or a bad stream length to
 # *stdout*, where `survey.py` counts it as one more finding (#316).
 # Display off; the buffer is re-emitted on stderr, where it belongs.
-from mupdf_quiet import quiet            # noqa: E402 -- after the path insert
+from mupdf_quiet import drain, quiet     # noqa: E402 -- after the path insert
 # The second witness for `check-markers`: `page-start` boundaries, written by
 # word-level alignment and already in 261 of the files. Optional, because a
 # checkout without them still screens for everything else.
@@ -805,6 +816,175 @@ def script_candidates(stem, lines):
         out.append((i, " ".join(text_of(i).split())[:100]))
     return out
 
+# --- the CODES verdict -------------------------------------------------------
+# Raw display-font glyph codes still standing in our Markdown, found by asking
+# the PDF rather than by looking at our own text (#434).
+#
+# Every other verdict on this page reads the Markdown and decides from its
+# shape whether a run is garble. That is why all of them missed `##?p\\pm` on
+# `ONS_233` p23: it is the ArabicWeb codes `?p±` with the `±` mangled into a
+# LaTeX `\pm` by pdfmd, and it reads `عز`. RAW keys on Arabic codepoints and
+# there is not one in it; LATIN wants four noise tokens and this is one;
+# CARET wants a caret; INLINE wants two anchored tokens inside a paragraph and
+# this is a seven-character line of its own; SCRIPT wants a second encoding
+# that disagrees and `ONS_233` has none. The line screened clean in every pass
+# and was found only because a human happened to be reading that page.
+#
+# The oracle here is outside our Markdown: the PDF says which spans are set in
+# a display font, so a token in one of those spans that is *still in our text*
+# is a code nobody decoded. That is the same shape as SCRIPT -- an external
+# witness -- and it is why this exits 2 rather than 0 when it cannot reach it
+# (#300). A file whose PDF has no display font has not been measured clean;
+# it has not been measured.
+#
+# The font list is normalised to letters only, so a subset prefix
+# (`KFOANT+ArabicWeb`), a hyphen (`Arabic-Web`) and a space (`Arabic Web`) are
+# one name. The issue proposed matching three literal names; the archive
+# actually spells them nine ways across 16 files, and `WL-ArabicNaskh`,
+# `ArabicTypesetting` and `AdobeArabic-Italic` would all have answered 0.
+CODES_FONT_STEMS = ("arabicweb", "persianweb", "arabicnaskh",
+                    "arabictypesetting", "adobearabic")
+CODES_FONT_SPLIT = re.compile(r"[^a-z]")
+# The high-Latin glyph slots a broken cmap dumps into: the ç Ç Æ Ë ö Ü Û ±
+# the Family A table decodes.
+#
+# C0 control characters are *not* in here, and the reason is measured rather
+# than chosen. #430 found 2,370 of them across 19 files -- the same undecoded
+# debris, in the families (B/C/D, `ONS_195/198/199/228`) #222 has not reached.
+# Adding C0 to this class changes this screen's corpus answer by exactly
+# nothing: 84 findings in 6 files either way. Those 19 files are in the 251
+# this verdict cannot reach at all, because their PDFs set no display font of
+# any name below -- the gate is the font, not the character class. A C0 screen
+# is therefore a different screen, reading our own Markdown, and it is still
+# owed. Offering a `--c0` switch here would be worse than not having one: it
+# would answer 0 on all 19 and read as a clean bill.
+CODES_CODEISH = re.compile(r"[\u00a1-\u024f\u02b0-\u02ff]")
+# pdfmd writes a few of the slots as LaTeX. Three entries because three were
+# observed; this is a patch over a pdfmd behaviour and the real fix is
+# upstream of the Markdown.
+CODES_LATEXISH = {r"\pm": "\u00b1", r"\times": "\u00d7", r"\div": "\u00f7"}
+CODES_ESCAPE_RE = re.compile(r"\\([!-/:-@\[-`{-~])")
+CODES_COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
+CODES_TRIM = "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~"
+CODES_PLAIN_WORD_RE = re.compile(r"[A-Za-z][a-z]*\Z")
+
+
+def _codes_is_display(font):
+    """True for the broken Arabic/Persian display fonts, however spelled."""
+    name = CODES_FONT_SPLIT.sub("", font.split("+")[-1].lower())
+    return any(stem in name for stem in CODES_FONT_STEMS)
+
+
+def _codes_deescape(text):
+    """Our Markdown as the glyph codes would appear in it, lines preserved.
+
+    Two details that are easy to get backwards and both cost a silent zero:
+
+    *Punctuation before LaTeX.* pdfmd writes `±` as `\\\\pm` -- an **escaped
+    backslash** and then `pm`, not a LaTeX macro -- so the escape has to be
+    collapsed first for the macro to exist at all. Run the other way round,
+    `\\\\pm` becomes `\\±`, the token `?p±` no longer matches, and the screen
+    reports nothing while looking like a clean result.
+
+    *Comments blanked, not deleted.* A marker quoting the garble it replaced
+    is this corpus's documented convention; counting it would make every
+    repaired legend a finding. Blanked with `_blank` so line numbers survive.
+    """
+    text = CODES_COMMENT_RE.sub(_blank, text)
+    text = CODES_ESCAPE_RE.sub(r"\1", text)
+    for macro, char in CODES_LATEXISH.items():
+        text = text.replace(macro, char)
+    return text
+
+
+def _codes_token_ok(tok):
+    """Does this display-font token look like an undecoded code?
+
+    Both arms need the digit/punctuation filter: `...`, `(?)`, `10` and
+    `10301` all appear in display-font spans as separators and in English
+    prose as themselves.
+    """
+    if len(tok) < 2 or RAW_RE.search(tok):
+        return False                      # real script: already decoded
+    if CODES_CODEISH.search(tok):
+        return True
+    # The ASCII arm -- `DL`, `sP`. Needs a letter, and must not be an English
+    # word: `dr.` on ONS_221 and `"A` on ONS_214 are display-font spans whose
+    # tokens also occur in ordinary prose, and without this they match there
+    # and report a finding the page does not have.
+    core = tok.strip(CODES_TRIM)
+    if len(core) < 2 or not core.isascii() or not core.isalpha():
+        return False
+    return not CODES_PLAIN_WORD_RE.match(core)
+
+
+def codes_candidates(stem, lines):
+    """Lines holding a token the PDF sets in a display font.
+
+    `None` -- not `[]` -- when the PDF is missing or sets no display font, so
+    `cmd_rows` can exit 2. `boundaries`, `words` and `script` read their own
+    zeroes the same way; see survey.py's note on all three.
+    """
+    pdf_path, _md = resolve(stem)
+    if not pdf_path.exists():
+        return None
+    try:
+        doc = fitz.open(pdf_path)
+    except Exception as exc:                            # pragma: no cover
+        print(f"{stem}: cannot open {pdf_path}: {exc}", file=sys.stderr)
+        return None
+    pages, saw_font = {}, False
+    try:
+        for pno, page in enumerate(doc):
+            for block in page.get_text("dict").get("blocks", ()):
+                for line in block.get("lines", ()):
+                    for span in line.get("spans", ()):
+                        if not _codes_is_display(span.get("font", "")):
+                            continue
+                        saw_font = True
+                        for tok in span.get("text", "").split():
+                            if _codes_token_ok(tok):
+                                pages.setdefault(tok, set()).add(pno)
+    finally:
+        doc.close()
+        # Drained here, per file, and not left to the atexit backstop:
+        # `survey.py` takes a screen's *last* stderr line as the reason a
+        # measurement is missing, so noise emitted after the refusal below
+        # becomes the explanation and "no display font" is never seen.
+        drain(stem)
+    if not saw_font:
+        return None
+    text = "\n".join(lines)
+    starts = (page_markers.boundaries(text)
+              if page_markers is not None else [])
+    flat = _codes_deescape(text).split("\n")
+    out, seen = [], set()
+    for tok, tok_pages in pages.items():
+        pattern = re.compile(r"(?<![0-9A-Za-z])" + re.escape(tok)
+                             + r"(?![0-9A-Za-z])")
+        for i, line in enumerate(flat):
+            match = pattern.search(line)
+            if match is None or i in seen:
+                continue
+            # The page gate. A short code can occur innocently elsewhere in
+            # the same file -- `dr.` is an abbreviation on ONS_221 as well as
+            # a legend -- so an occurrence counts only where the file's own
+            # `page-start` boundaries put it on a page the span came from.
+            # Files without boundaries are ungated rather than unmeasured:
+            # 261 of the corpus have them, and a missing one is not a reason
+            # to drop the other witness.
+            if starts:
+                win = page_markers.window(starts, i + 1, match.start())
+                if win is not None:
+                    lo, hi = win
+                    hi = len(doc) - 1 if hi is None else hi
+                    if not any(lo <= p <= hi for p in tok_pages):
+                        continue
+            seen.add(i)
+            out.append((i, " ".join(lines[i].split())[:100]))
+    return sorted(out)
+
+
 
 def _latin_token_kind(tok):
     t = tok.strip("*_`")
@@ -1279,6 +1459,25 @@ def cmd_rows(args):
             if settled:
                 print(f"# excepted {settled} {stem}")
             continue
+        if only == "CODES":
+            # Its own branch rather than a line in `found`, because the
+            # filter below drops a finding whose line is already `handled`
+            # and a CODES finding on a marked line is the one this verdict
+            # most wants to report: a `script-ok` over a line that still
+            # holds raw codes is a marker overstating what was decoded,
+            # which is how #430's half-decoded legend passed every screen.
+            spans = codes_candidates(stem, lines)
+            if spans is None:
+                pdf_path, _ = resolve(stem)
+                why = ("no PDF at " + str(pdf_path) if not pdf_path.exists()
+                       else "no display font in " + pdf_path.name)
+                print(f"{stem}: {why} -- CODES not measured", file=sys.stderr)
+                unreachable += 1
+            else:
+                for i, snippet in spans:
+                    rows.append(f"{stem}\tCODES line {i + 1}\t"
+                                f"{snippet.strip('. ')}")
+            continue
         if only in (None, "INLINE"):
             found += [("INLINE", i, why) for i, why in inline_c]
         # GREEK reads our own Markdown, so like INLINE it is measurable on
@@ -1719,6 +1918,7 @@ def main():
     p = sub.add_parser("rows", help="INLINE + SCRIPT spans as crop_sheets.py rows")
     p.add_argument("stems", nargs="+")
     p.add_argument("--only", choices=("LEGENDS", "INLINE", "GREEK", "SCRIPT",
+                                      "CODES",
                                       "MARKER-PAGES", "MARKER-MISMATCH"),
                    help="one population only. LEGENDS is the screen's own "
                         "worklist -- RAW, COMMENT and UNCHECKED, what the "
@@ -1729,7 +1929,9 @@ def main():
                         "population gets a row of its own and none can hide "
                         "another's silence. GREEK reads our Markdown too and "
                         "never exits 2. Without it: INLINE and SCRIPT, "
-                        "the crop-sheet pair, unchanged")
+                        "the crop-sheet pair, unchanged. CODES asks the "
+                        "PDF which spans are set in a broken display font "
+                        "and exits 2 where there is none")
     p.set_defaults(func=cmd_rows)
 
     p = sub.add_parser("locate")

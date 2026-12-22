@@ -1,14 +1,14 @@
 ---
 name: clean-ocr-formatting
-description: Repair four OCR layout artifacts in a `jons/` Markdown file -- per-word asterisks (`*word *` or `**word **`), words split with internal spaces (`Numi smat i c` → `Numismatic`), paragraphs severed mid-sentence by a stray blank line where `pdfmd` read one physical line of the scan as its own block (including the case where the continuation begins with an OCR'd dash that Markdown then renders as a bullet), and the mirror of that -- two blocks of the scan run together into one, so a section head, a signature or a list item renders mid-sentence. Use when an OCR'd file has passages wrapped in per-word emphasis marks, letter-spaced words, a sentence that breaks off mid-clause and resumes in the next paragraph (including across an unclosed bracket), a one-item bullet list that is really the middle of a sentence, or a heading or byline swallowed by the paragraph beside it. Typically followed by the `fix-ocr` skill to clean up remaining single-word OCR errors.
+description: Repair four OCR layout artifacts in a `jons/` Markdown file -- per-word asterisks (`*word *` or `**word **`), words split with internal spaces (`Numi smat i c` → `Numismatic`, and the one-letter-wide form `B ā k ū ya` → `Bākūya` where a space landed on each side of a diacritic, which no spellchecker can flag), paragraphs severed mid-sentence by a stray blank line where `pdfmd` read one physical line of the scan as its own block (including the case where the continuation begins with an OCR'd dash that Markdown then renders as a bullet), and the mirror of that -- two blocks of the scan run together into one, so a section head, a signature or a list item renders mid-sentence. Use when an OCR'd file has passages wrapped in per-word emphasis marks, letter-spaced words, a word broken around its own macron or diacritic, a sentence that breaks off mid-clause and resumes in the next paragraph (including across an unclosed bracket), a one-item bullet list that is really the middle of a sentence, or a heading or byline swallowed by the paragraph beside it. Typically followed by the `fix-ocr` skill to clean up remaining single-word OCR errors.
 ---
 
 # clean-ocr-formatting
 
-This skill handles four OCR artifacts. The first three show up together when the source PDF used letter-spaced text or per-character styling (common with title styling, italic body text, or laser-printed pre-1980 typescripts); the fourth is independent of them and needs a second encoding of the PDF to see at all:
+This skill handles four OCR artifacts, and the second of them has two forms. The first three show up together when the source PDF used letter-spaced text or per-character styling (common with title styling, italic body text, or laser-printed pre-1980 typescripts); the fourth is independent of them and needs a second encoding of the PDF to see at all:
 
 1. **Per-word asterisks** — every word wrapped in `*word *` or `**word **` instead of one span enclosing the phrase. Merged into one span per phrase by `scripts/merge_emphasis_runs.py`, never stripped: the emphasis is the page's and the Markdown is the only record of it.
-2. **Word-internal spaces** — `Numi smat i c` for `Numismatic`; `re lat i vely` for `relatively`.
+2. **Word-internal spaces** — `Numi smat i c` for `Numismatic`; `re lat i vely` for `relatively`; and the one-letter-wide form, `B ā k ū ya` for `Bākūya`, where the extractor put a space on each side of a diacritic. The letter-spaced form is surfaced with cspell (step 5); the diacritic form **cannot be**, because a break one letter wide leaves no misspelling to flag, so it has its own screen — `scripts/detect_split_words.py`, which keys on the shape of the break and confirms every join against the PDF's own text layer (step 6).
 3. **Severed paragraphs** — a physical line of the source PDF becomes its own Markdown "paragraph" with a `\n\n` after it, so one paragraph breaks into blocks that stop mid-clause. The tell is the line *before* the break (it ends with no terminal punctuation), not the capitalisation of what follows.
 4. **Lost block boundaries** — the mirror of 3. Two blocks of the scan arrive as one, because `pdfmd` dropped the blank line between them, so a section head, a signature, a bibliography entry or a list item renders in the middle of the paragraph beside it. There is no tell *in the Markdown*: the evidence was the whitespace on the page. Found by `scripts/detect_lost_boundaries.py`, which asks a second OCR of the same PDF where the blank lines went — see step 4.
 
@@ -30,6 +30,7 @@ a finding calls for it.
 |---|---|
 | a `paren-split` / `paren-far`, `margin-cut`, `fake-list` or `fake-ol` label appears, or a sweep tempts you to batch `fix` | [`references/severed-paragraphs.md`](references/severed-paragraphs.md) |
 | a boundary refusal you did not expect, a finding you think the screen should have reported, a change to its guards, or a `CLEAN` finding you mean to reject or a `boundary-ok` marker gone `STALE` | [`references/lost-boundaries.md`](references/lost-boundaries.md) |
+| an `UNCONFIRMED` or `MARKUP` split word, a `split-ok` marker gone `STALE`, or a change to what `detect_split_words.py` will write | [`references/split-words.md`](references/split-words.md) |
 
 ## Workflow
 
@@ -82,7 +83,10 @@ a finding calls for it.
    must stay two spans), a span with a `*` inside it, an escaped `\*`, or a
    gap with anything but whitespace in it -- `*A* and *B*` are two titles with
    a roman `and` between them, and `*Gharn* ā *ta*` is a word split by a
-   diacritic the OCR set in another face, which is `fix-ocr`'s.
+   diacritic (#429). That gap is not whitespace, so this screen leaves it --
+   but it is one accident with the split, and `detect_split_words.py` in step
+   6 now repairs both halves at once, calling this screen over the mended line
+   to settle the spans. It is not `fix-ocr`'s, as this line used to say.
 
    Run this **before** `restore-italics`: that skill refuses a file whose
    emphasis is mangled, because it cannot tell a missing italic from a
@@ -329,7 +333,7 @@ a finding calls for it.
    `scripts/fix_list_starts.rb --fix jons/<STEM>.md` afterwards and re-run
    `lint_structure.py`; it took the file to 0 errors and 1 warning.
 
-5. **Rejoin word-internal spaces** one fragment at a time. No regex is safe across the board, because not every short token should be merged. For each broken phrase:
+5. **Rejoin letter-spaced words** one fragment at a time. No regex is safe across the board, because not every short token should be merged. This step is for the `Numi smat i c` form; the diacritic form is step 6 and is not done by hand. For each broken phrase:
 
    - Read the surrounding sentence so you can judge what the original word should be.
    - Run cspell to surface broken fragments:
@@ -339,7 +343,66 @@ a finding calls for it.
    - Try joining adjacent fragments and verify the result is a real word.
    - Apply via `Edit`, quoting enough surrounding context that `old_string` is unique.
 
-6. **Re-run cspell** when done. Remaining unknowns should be proper nouns or numismatic terms — hand those off to the `fix-ocr` skill for normal classification and dictionary updates.
+6. **Rejoin the words broken around a diacritic** with the screen, which
+   confirms each join against the PDF and needs no render:
+
+   ```
+   scripts/detect_split_words.py scan ONS_190       # report, change nothing
+   scripts/detect_split_words.py scan ONS_190 -v    # every class, not only
+                                                    #   the ones needing a page
+   scripts/detect_split_words.py rows  ONS_190      # what needs a page read
+   scripts/detect_split_words.py batch ONS_190      # what the text layer settles
+   scripts/detect_split_words.py fix   ONS_190      # write CONFIRMED + LEXICON
+   ```
+
+   `B ā k ū ya` for `Bākūya`, `Lach ī n` for `Lachīn`: `pdfmd` put a space on
+   each side of the diacritic, and the word is now unfindable by search and
+   unreadable as a word. **cspell is structurally blind to it** — the break is
+   one letter wide, so no misspelling survives it — which is why this never
+   showed up in the dictionary pass, and why 4,540 of them reached the
+   rendered corpus.
+
+   | Verdict | What it means | What happens |
+   |:--- |:--- |:--- |
+   | `CONFIRMED` | the join is a whole word in this file's own PDF text layer | `fix` writes it |
+   | `LEXICON` | not there, but attested twice or more in the pooled text layers of the affected files | `fix` writes it |
+   | `UNCONFIRMED` | no witness — often a diacritic standing alone on purpose (`the retroflex ' Ļ '`, a French `à`) | read the page, then repair or write a `split-ok` |
+   | `SPAN` | the break sits inside emphasis `pdfmd` cut at the diacritic (`*Al-K* ā *mil f* ī *at-T* ā *r* ī *kh*`) | `fix` mends the word and rewrites the group as one span: `*Al-Kāmil fī at-Tārīkh*` |
+   | `MARKUP` | emphasis this screen may not rewrite: it would reach into roman prose, cross a `[`, `|` or backtick, mix `*` with `**`, or close over a break it cannot repair | left alone |
+   | `CMAP` | the word is broken by a codepoint nobody has decoded (`Gharn ā \x08 a`) | left for #222: a join would repair half the word |
+   | `WORD` | the publisher set the diacritic as a word, and the text layer says so (`trouvé à Umm-Hajarah`) | settled, no marker needed |
+   | `ISOLATED` | no word token on either side (`# ë` alone on a line) | nothing to join |
+   | `REFUSED` | the join would land in an HTML comment or a fenced block | left alone |
+
+   `fix --all` is not offered. A file is either finished or untouched (#429),
+   and one typo should not be able to rewrite the corpus.
+
+   **Run `fix` until `batch` prints nothing.** A pass can expose a join the
+   one before it could not see, so the file is finished at the fixpoint, not
+   after one run.
+
+   **Verify by counts, not by a diff.** The pass deletes spaces, and on a
+   `SPAN` line the delimiters it closes over, so the file must come out
+   byte-identical with whitespace *and* asterisks stripped -- that is the
+   whole claim, that nothing but spacing and a span boundary moved. Every
+   repaired line must also be a `merge_emphasis_runs` fixpoint, and the count
+   of markers kramdown cannot close (`\*\s` or `\s\*`) must fall. `scan` re-run
+   must report no `CONFIRMED` or `LEXICON` left. Then audit the *words* the
+   pass created -- the whitespace invariant cannot tell a join in the right
+   place from one in the wrong place -- by requiring every token new since the
+   pre-pass file to be attested in a text layer
+   ([`references/split-words.md`](references/split-words.md)). That last check is what
+   caught the two bugs a diff read had passed over. **Expect cspell's unknown
+   count to rise** — `Akhl` and `Ardab` leave the list and `Akhlāt` and
+   `Ardabīl` join it, which is the repair working.
+
+   Run it **after** `merge_emphasis_runs.py`, which settles where the emphasis
+   markers are, and before `restore-italics`. The order is not a convenience:
+   a `SPAN` repair is refused on any line that screen would still rewrite on
+   its own, so a file it has not been run over keeps findings this one could
+   otherwise have closed.
+
+7. **Re-run cspell** when done. Remaining unknowns should be proper nouns or numismatic terms — hand those off to the `fix-ocr` skill for normal classification and dictionary updates.
 
 ## Common merge patterns
 

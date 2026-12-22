@@ -406,6 +406,44 @@ the dozen for exactly that reason. Brief one reader for several pages, or for
 several questions about one page, and hand it the same images: same isolation,
 a fraction of the briefings.
 
+## Find a reader's page by searching the text, not by counting markers
+
+A reader given the wrong page cannot say so cheaply: it reads a whole page
+image, finds nothing, and the only honest answer left is `?`. On the #429
+residue every one of eleven pages was wrong, because they had been worked out
+from the Markdown's own `<!-- page-start page=N -->` markers. Those name the
+page *the issue prints*, and the offset from that to the PDF's page index is
+whatever the front matter happens to be -- one page in `ONS_Supplement_205`,
+two in `ONS_206`, and four at the end of `ONS_161`, where the markers stop
+early and the arithmetic drifts on past them.
+
+Search the PDF instead. Normalise a distinctive phrase from the line -- case
+folded, diacritics stripped, spaces and hyphens removed, because the text
+layer breaks words where the page does -- and ask which page contains it:
+
+```python
+def norm(s):
+    return re.sub(r"[^a-z]", "", unicodedata.normalize("NFD", s).lower())
+
+hits = [i for i, pg in enumerate(doc, 1) if norm(phrase) in norm(pg.get_text())]
+```
+
+When that comes back empty, it has told you something too. `ONS_209`'s
+`al-Mā'mūn` is on the page in plain sight and nowhere in its text layer,
+because the file's font cmap is undecoded (#222) -- the same reason the
+finding had no witness and needed a reader at all. Fall back to a neighbouring
+ASCII-only phrase from the same paragraph (`"came the"`, `"rebellion"`) to pin
+the page, and hand the reader the two or three candidates with the sentence to
+look for. One reader checking three images still costs less than one wrong
+image.
+
+The same arithmetic breaks `crop_sheets.py`, which places a band by matching a
+row's words against the page's text layer: ten of the 47 crop rows came back
+"no page matches the words before the mark" or "matches 2 pages equally well",
+and they were disproportionately the rows whose own line was garbled. A sheet
+that locates 6 of 10 rows is not a failed sheet -- send the remainder to a
+whole page.
+
 ## A handback is a claim, not a result
 
 A subagent's summary is evidence about what it says it did, and nothing more.

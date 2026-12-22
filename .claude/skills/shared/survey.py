@@ -507,6 +507,11 @@ READS = {
                            ".claude/skills/fix-ocr/confusions.tsv",
                            "docs/pdf-sources.tsv"),
     "words":    CSPELL + ("docs/exceptions.tsv",),
+    # The source table decides one of this screen's verdicts: a diacritic the
+    # text layer also sets alone is the publisher's own spacing on a digital
+    # file, and two OCRs making the same mistake on a scan. Reclassify a file
+    # and findings move between WORD and UNCONFIRMED.
+    "splits":   ("docs/pdf-sources.tsv",),
     "variants": ("docs/exceptions.tsv",),
     "headings": ("docs/exceptions.tsv",),
     "sections": ("docs/exceptions.tsv",),

@@ -33,12 +33,25 @@ written, and that costs no render:
                  shows once could be the same extraction bug reproduced.
     UNCONFIRMED  no witness. Reported, never written -- these are the page
                  reads, and they are about 7% of the findings.
+    CMAP         the word is broken by a codepoint `pdfmd` could not decode
+                 (`Gharn ā \x08 a`), so it stays broken whatever this screen
+                 does -- #222 owns the glyph.
+    WORD         the publisher set this diacritic as a word of its own, and
+                 the text layer says so: a French `à`, a transliteration key.
+                 Not a break. Born-digital files only -- see `stands_alone()`.
+    ISOLATED     a lone diacritic with no word token on either side, so no
+                 join exists: `# ë` alone on a line, or `the retroflex ' Ļ '`
+                 where the letter is what the sentence is about. Counted, and
+                 deliberately in neither `rows` nor `batch` -- where it is
+                 damage at all it is another screen's (`eaten` for a dropped
+                 glyph, `glyphs` for a mis-decoded one).
     MARKUP       the run touches emphasis or bracket markup
                  (`*Kit* ā *b*`). A blind join there corrupts the italics, so
                  it is counted and left alone: #429's second class, which is
                  not started in the same pass as the first.
-    REFUSED      a join that cannot be written where it stands -- inside an
-                 HTML comment or a fenced block.
+    REFUSED      a join that cannot be written where it stands: inside a
+                 fenced block. (Inside an HTML comment there is no finding at
+                 all -- see `scan()`.)
 
 **Do not build the witness from the corpus Markdown.** It was the obvious
 second witness and it is wrong: the broken *prefix* is itself attested as a
@@ -174,6 +187,33 @@ def key_of(candidate):
 
 
 # --- the witness ----------------------------------------------------------
+
+# Where a file's own text layer comes from matters for one verdict below. On a
+# born-digital issue it is what the publisher typed; on a scan it is ABBYY's
+# reading of the same pixels our Markdown was read from, so the two agreeing
+# proves nothing (`detect_word_disagreements.py` is the screen built on that
+# distinction). `docs/pdf-sources.tsv` is the measured answer, per #429's own
+# note that a class must not be guessed from a sample.
+SOURCES = pathlib.Path(__file__).resolve().parents[4] / "docs" / "pdf-sources.tsv"
+
+
+def source_class(stem):
+    """`scan`, `digital`, `plate` -- or None where the table has no row."""
+    if not SOURCES.is_file():
+        return None
+    for line in SOURCES.read_text().split("\n"):
+        if line.startswith(stem + "\t"):
+            return line.split("\t")[1]
+    return None
+
+
+def undecoded(tok):
+    """A codepoint `pdfmd` could not decode: a C0 control, or a private-use
+    character from a subsetted font's own cmap. #222's defect, and in the
+    Markdown rather than only in the PDF: `Gharn ā \x08 a` for `Gharnāta`."""
+    return any((not ch.isprintable()) or unicodedata.category(ch) == "Co"
+               for ch in tok)
+
 
 def cache_dir():
     base = os.environ.get("XDG_CACHE_HOME") or "~/.cache"
@@ -354,17 +394,25 @@ def find_runs(line):
         # publisher's own text layer has it as a whole word, so a window that
         # reaches too far proposes a string no PDF contains and is discarded.
         lo, hi = core_lo, core_hi
+        # A token that is *only* a word-joining punctuation mark is part of
+        # the word, not a boundary: `Tabātabā ' ī`, `al-T ā ' ī ' li-llāh`,
+        # `Ism ā ' ī l ī`. Refusing to cross it stopped the window one token
+        # short of the name in a third of the residue -- 126 findings that
+        # looked like page reads and were not.
+        joiner = re.compile(r"^['\u2019\u2018-]+$")
         for _ in range(WINDOW):
-            if lo > 0 and gap(lo - 1) and re.search(
-                    r"[^\W\d_]['\u2019-]?$", toks[lo - 1][0], re.UNICODE):
+            if lo > 0 and gap(lo - 1) and (re.search(
+                    r"[^\W\d_]['\u2019-]?$", toks[lo - 1][0], re.UNICODE)
+                    or joiner.match(toks[lo - 1][0])):
                 lo -= 1
         for _ in range(WINDOW):
             # `'At ā -Malik` is one word: the token after the break opens
             # with the hyphen that joins it. Refusing such a token left
             # `'Atā-Malik` unmatchable, because the text layer holds the whole
             # compound and never the half of it.
-            if hi < n - 1 and gap(hi) and re.match(
-                    r"^['\u2019-]?[^\W\d_]", toks[hi + 1][0], re.UNICODE):
+            if hi < n - 1 and gap(hi) and (re.match(
+                    r"^['\u2019-]?[^\W\d_]", toks[hi + 1][0], re.UNICODE)
+                    or joiner.match(toks[hi + 1][0])):
                 hi += 1
         runs.append({
             "toks": toks, "lo": lo, "hi": hi,
@@ -410,6 +458,19 @@ def candidates(run):
         for h in range(l + 1, run["hi"] + 1):
             if not any(l <= c <= h for c in cores):
                 continue
+            # A join has to bring **two letter-bearing fragments** together.
+            # Gluing a letter to its own punctuation is not this defect, and
+            # `key_of` strips that punctuation before the lookup, so such a
+            # candidate is confirmed by the bare letter standing somewhere in
+            # the text layer: `the retroflex ' Ļ ' for normal 'L'` scored
+            # CONFIRMED for `'Ļ'` on the strength of a lone `Ļ`. Counting
+            # letter tokens rather than guarding the extent's edges is what
+            # keeps `al-T ā ' ī '` -> `al-Tā'ī'` whole: the hamza the title
+            # ends on is inside the word, and an edge guard would have left it
+            # stranded as `al-Tā'ī ' li-llāh`.
+            if sum(1 for t in toks[l:h + 1]
+                   if re.search(r"[^\W\d_]", t[0], re.UNICODE)) < 2:
+                continue
             cand = "".join(t[0] for t in toks[l:h + 1])
             # A join never crosses markup, whatever the text layer says: the
             # emphasis is the page's and the Markdown is the only record of it.
@@ -428,6 +489,28 @@ def vocabulary_has(vocabulary, word, floor):
     if floor <= 1:
         return word in vocabulary
     return vocabulary.count(word) >= floor
+
+
+def stands_alone(run, own, stem):
+    """Did the publisher set this diacritic as a word of its own?
+
+    The witness is the same text layer, asked the opposite question: not "is
+    the join a word" but "is the fragment one". French and Spanish
+    bibliography titles are most of it -- `trouvé à Umm-Hajarah`, `marca de
+    sello ó de estampilla` -- along with transliteration keys, where `the long
+    a and e vowels are represented by ā and ē` is a sentence about letters.
+    101 findings, settled with no page and no marker.
+
+    **Only on a born-digital file.** On a scan the text layer is another OCR
+    of the pixels ours was read from, so the two agreeing is not evidence:
+    `General M. ü Chemiaev` is `M. G. Cherniaev` and `Constans ö (641-668)` is
+    `Constans II`, and both encodings make the same mistake. Those 12 stay
+    UNCONFIRMED, where a page settles them.
+    """
+    if source_class(stem) != "digital":
+        return False
+    cores = [key_of(run["toks"][i][0]) for i in run["cores"]]
+    return all(own.get(c, 0) for c in cores)
 
 
 def overlaps(run, joins, claimed):
@@ -508,13 +591,44 @@ def scan(md, stem, pooled):
         for run in find_runs(line):
             f = {"line": line_no, "key": run_key(run), "run": run,
                  "context": line[max(0, run["start"] - 34):run["end"] + 34]}
-            if fenced or any(a < run["end"] and run["start"] < b
-                             for a, b in comments):
+            if any(a < run["end"] and run["start"] < b for a, b in comments):
+                # Not a finding at all. A comment is apparatus, not prose, and
+                # this screen's own markers quote the phrase they are judging
+                # -- `reason=French prose: "servaient enfin à faire"` -- so
+                # reporting inside comments made every verdict written here
+                # produce a fresh finding of its own, ten of them in ONS_064.
+                continue
+            if fenced:
                 f["verdict"], f["joins"] = "REFUSED", []
                 findings.append(f)
                 continue
             if touches_markup(run, line):
                 f["verdict"], f["joins"] = "MARKUP", []
+                findings.append(f)
+                continue
+            toks = run["toks"]
+            near = [toks[i][0] for i in
+                    range(max(0, run["lo"] - 1),
+                          min(len(toks), run["hi"] + 2))]
+            if any(undecoded(t) for t in near):
+                # The word is broken by a glyph nobody has decoded yet, so a
+                # join here repairs half of it and leaves the half that
+                # matters: `\x01 abar ī` is `Ṭabarī`, and joining `abarī`
+                # would say the word was `abarī`. #222 owns the glyph; this
+                # screen waits for it.
+                f["verdict"], f["joins"] = "CMAP", []
+                findings.append(f)
+                continue
+            if run["lo"] == run["core_lo"] and run["hi"] == run["core_hi"] \
+                    and len(run["cores"]) == len(run["toks"][run["lo"]:run["hi"] + 1]):
+                # Nothing to join: a diacritic with no word token on either
+                # side. `# ë` alone on a line, `the retroflex ' Ļ ' for normal
+                # 'L'` where the letter is the subject of the sentence, and
+                # ONS_198's `'  ā  ī *b qir* ā *n* '` where the double spaces
+                # are glyphs `pdfmd` dropped (`eaten`, not this screen). 72 of
+                # them were reported UNCONFIRMED, which put files on a
+                # page-read worklist for a repair that does not exist.
+                f["verdict"], f["joins"] = "ISOLATED", []
                 findings.append(f)
                 continue
             joins, covered = cover(run, own) if own else ([], False)
@@ -544,6 +658,8 @@ def scan(md, stem, pooled):
                     continue
                 if covered:
                     f["verdict"], f["joins"] = "LEXICON", joins
+                elif stands_alone(run, own, stem):
+                    f["verdict"], f["joins"] = "WORD", []
                 else:
                     f["verdict"], f["joins"] = "UNCONFIRMED", []
             findings.append(f)
@@ -603,7 +719,7 @@ def report(stem, findings, settled, stale, verbose, out=sys.stdout):
               f" {m['text']}", file=out)
     counts = "  ".join(f"{v} {tally[v]}" for v in
                        ("CONFIRMED", "LEXICON", "UNCONFIRMED", "MARKUP",
-                        "REFUSED") if tally[v])
+                        "ISOLATED", "REFUSED") if tally[v])
     print(f"{stem}: {sum(tally.values())} split word(s)"
           + (f" -- {counts}" if counts else "")
           + (f"  [{len(settled)} settled by split-ok]" if settled else "")
@@ -662,8 +778,12 @@ def _main(args, stems, pooled):
             # with no text layer this screen has no witness, so the run
             # measured nothing and a `0` here would be a lie. A scanned file
             # whose characters live in the image reads the same way.
+            # stderr in every machine-readable mode, not just `rows`. A
+            # diagnostic on stdout is a row to anything that counts lines --
+            # #316's lesson, and this line walked into it: `batch --all | cut
+            # -f1` put "ONS_177: no PDF text layer" into a list of stems.
             print(f"{stem}: no PDF text layer (looked in {PDF_DIR})",
-                  file=sys.stderr if args.mode == "rows" else sys.stdout)
+                  file=sys.stdout if args.mode == "scan" else sys.stderr)
             status = max(status, 2)
             continue
 
@@ -699,6 +819,11 @@ def _main(args, stems, pooled):
             # pass that costs nothing and the first does not.
             wanted = (("UNCONFIRMED", "MARKUP", "REFUSED") if args.mode == "rows"
                       else ("CONFIRMED", "LEXICON"))
+            # ISOLATED, CMAP and WORD are in neither column. Each is a
+            # verdict rather than an outstanding job: nothing to join, a glyph
+            # #222 owes us, or the publisher's own spacing. `rows` is what
+            # somebody has to open a page for, and a count nobody can act on
+            # -- or that is already settled -- does not belong in a worklist.
             rows = [f for f in findings if f["verdict"] in wanted]
             if settled and args.mode == "rows":
                 print(f"# excepted {len(settled)} {stem}")

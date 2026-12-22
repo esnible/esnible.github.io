@@ -110,6 +110,34 @@ own break is plain prose and whose only sin was standing three tokens from an
 italic title. A join is separately forbidden to contain a markup character, so
 nothing crosses a marker even when the window reaches one.
 
+## What the residue turned out to be
+
+The first pass left 363 UNCONFIRMED findings, and sending a reader to a page
+for each would have been the wrong answer to most of them. Measured, they were
+four populations, and only one needs a page:
+
+- **99 `CMAP`.** The word is broken by a codepoint `pdfmd` could not decode --
+  `Gharn ā  a` for `Gharnāta`, ` abar ī` for `Ṭabarī`, ` afaw ī`
+  for `Ṣafawī`. The PDF holds the same character (`Fatābād`,
+  `Safawī`): it is a subsetted font's own cmap, which is #222's work.
+  Joining here repairs half a word and leaves the half that carries the
+  meaning, so the screen defers instead.
+- **101 `WORD`.** The publisher set the diacritic as a word: `trouvé à
+  Umm-Hajarah`, `marca de sello ó de estampilla`, `the long a and e vowels are
+  represented by ā and ē`. The text layer settles these with no page and no
+  marker, which is better than a marker -- there is no file edit to go stale.
+- **37 `ISOLATED`.** Nothing adjacent to join.
+- **126 UNCONFIRMED.** What is actually left: a hyphenated compound
+  (`Sh ā h-j ī -k ī -Dh ē ri`), a name with an `ʿayn` the text layer spells
+  differently (`Ism ā ' ī l ī`), `Gajalak ṣ m ī`, and on scanned files the
+  letter-level garble that only a page can settle.
+
+The 12 `stands-alone` findings on *scanned* files stay in that last group on
+purpose. `General M. ü Chemiaev` is `M. G. Cherniaev` and `Constans ö
+(641-668)` is `Constans II`: both encodings read the same pixels and made the
+same mistake, so their agreement is not a witness. That is the whole reason
+`stands_alone()` asks `docs/pdf-sources.tsv` first.
+
 ## What an UNCONFIRMED finding usually is
 
 About 7% of findings, and on a repaired file they are most of what is left.

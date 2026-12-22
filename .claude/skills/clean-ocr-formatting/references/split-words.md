@@ -54,6 +54,27 @@ Two guards on it, both the result of a bug found in rehearsal:
   was rehearsing. Only the Markdown side moves for a rehearsal
   (`shared/mdpath.py`); the witness stays where it is.
 
+## The cache is not an optimisation
+
+`survey.py run --all --screens splits` invokes this screen twice a file, in a
+fresh process each time, and a cold pooled build is 25 seconds: four hours of
+PDF parsing to write one number per file. Each PDF's word list and the
+affected-file listing are therefore kept under `$XDG_CACHE_HOME/ons-split-words`,
+keyed by a digest of what the answer depends on — the PDF's size and mtime, or
+the corpus listing. A stale cache cannot happen: a changed input is a
+different key and a different file. Warm, a scan is 0.3 seconds instead of 20.
+
+Repairing a file changes its size, so the affected listing is rebuilt exactly
+when the affected set can have shrunk.
+
+**The temporary file is named per process.** `survey.py` runs screens in
+parallel, and a shared temporary meant two processes writing one cache file
+while a third read it: ONS_058 measured 1 finding during the corpus run and 0
+a few minutes later, because a truncated vocabulary cannot confirm a join. The
+direction of that failure is benign — a short vocabulary confirms less, never
+more, so no wrong join can come of it — but a measurement nobody can reproduce
+is not a measurement, which is the whole point of the table it feeds.
+
 ## How far a run reaches
 
 A run is an alternating chain — fragment, diacritic, fragment — widened by up

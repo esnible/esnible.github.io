@@ -89,6 +89,7 @@ Requires PyMuPDF.
 """
 import argparse
 import collections
+import hashlib
 import os
 import pathlib
 import re
@@ -112,6 +113,16 @@ PDF_DIR = pathlib.Path(
 ).expanduser()
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "shared"))
 from mdpath import md_dir, resolve           # noqa: E402 -- after the path insert
+# MuPDF writes its own diagnostics to *stdout*, where `survey.py` counts every
+# non-blank line as a finding (#316). ONS_058 is that issue's worked example
+# and it was this screen's too: a cold cache opens the PDFs, MuPDF said
+# `FT_New_Memory_Face(*Tahoma-Bold-12379): unknown file format`, and the
+# corpus run recorded a phantom row for a file that has no splits in it at
+# all. `drain()` puts the messages on stderr, where they belong and cannot be
+# miscounted.
+from mupdf_quiet import drain, quiet         # noqa: E402 -- after the path insert
+
+quiet()
 
 # Markup a join must not cross. `*` and `_` carry emphasis, `[`/`]` a figure or
 # footnote marker, a backtick code. #429's second class.
@@ -164,6 +175,46 @@ def key_of(candidate):
 
 # --- the witness ----------------------------------------------------------
 
+def cache_dir():
+    base = os.environ.get("XDG_CACHE_HOME") or "~/.cache"
+    path = pathlib.Path(base).expanduser() / "ons-split-words"
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def _cached(name, key, build):
+    """`build()`'s answer, kept on disk under `name` until `key` changes.
+
+    `survey.py run --all` invokes this screen twice a file, in a fresh process
+    each time, and the pooled witness costs 25 seconds to build -- which is
+    four hours over the corpus, for one number per file. The cache makes it
+    one build. The key is a digest of what the answer depends on, so a stale
+    cache is not a thing that can happen: a changed PDF or a changed corpus
+    listing is a different key and a different file.
+    """
+    digest = hashlib.sha256(key.encode()).hexdigest()[:16]
+    path = cache_dir() / f"{name}-{digest}.tsv"
+    if path.exists():
+        out = collections.Counter()
+        for row in path.read_text().split("\n"):
+            if row:
+                word, _, count = row.rpartition("\t")
+                out[word] = int(count)
+        return out
+    out = build()
+    # The temporary name carries this process's pid. `survey.py` runs screens
+    # in parallel, and a shared temporary meant two processes writing one file
+    # while a third read it: ONS_058 was measured at 1 finding during the
+    # corpus run and at 0 a few minutes later, because a truncated vocabulary
+    # cannot confirm a join. The damage was confined to verdicts -- a short
+    # vocabulary confirms less, never more, so no wrong join could come of it
+    # -- but a measurement that cannot be reproduced is not a measurement.
+    tmp = path.with_name(f"{path.stem}.{os.getpid()}.tmp")
+    tmp.write_text("".join(f"{w}\t{n}\n" for w, n in out.items()))
+    tmp.replace(path)
+    return out
+
+
 def pdf_words(stem):
     """Every whole word in one PDF's text layer, or None if there is no PDF.
 
@@ -177,14 +228,21 @@ def pdf_words(stem):
     path = PDF_DIR / f"{stem}.pdf"
     if not path.exists():
         return None
-    words = collections.Counter()
-    with fitz.open(path) as doc:
-        for page in doc:
-            text = re.sub(r"-\n", "", page.get_text())
-            for word in text.split():
-                word = key_of(word)
-                if word:
-                    words[word] += 1
+
+    def build():
+        words = collections.Counter()
+        with fitz.open(path) as doc:
+            for page in doc:
+                text = re.sub(r"-\n", "", page.get_text())
+                for word in text.split():
+                    word = key_of(word)
+                    if word:
+                        words[word] += 1
+        return words
+
+    info = path.stat()
+    words = _cached(f"pdf-{stem}", f"{path}:{info.st_size}:{info.st_mtime_ns}",
+                    build)
     return words or None
 
 
@@ -195,11 +253,21 @@ def affected_stems(directory):
     whose publishers set this vocabulary, and reading the whole archive to
     answer a question about 27 issues is cost for nothing.
     """
-    out = []
-    for path in sorted(pathlib.Path(directory).glob("*.md")):
-        if any(find_runs(line) for line in path.read_text().split("\n")):
-            out.append(path.stem)
-    return out
+    paths = sorted(pathlib.Path(directory).glob("*.md"))
+    # Keyed on the listing -- names, sizes, modification times -- so the scan
+    # happens again when the corpus changes and not once a file. Repairing a
+    # file changes its size, which is exactly when the affected set can shrink.
+    key = "|".join(f"{p}:{p.stat().st_size}:{p.stat().st_mtime_ns}"
+                   for p in paths)
+
+    def build():
+        found = collections.Counter()
+        for path in paths:
+            if any(find_runs(line) for line in path.read_text().split("\n")):
+                found[path.stem] = 1
+        return found
+
+    return sorted(_cached("affected", key, build))
 
 
 def corpus_dir():
@@ -572,6 +640,14 @@ def main():
         sys.exit("name a file, or pass --all")
 
     pooled = Pooled(args.pool_dir)
+    status = 0
+    try:
+        return _main(args, stems, pooled)
+    finally:
+        drain()
+
+
+def _main(args, stems, pooled):
     status = 0
     for stem_arg in stems:
         md = resolve(stem_arg)

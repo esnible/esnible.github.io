@@ -134,6 +134,16 @@ thing with the staleness of each row settled first and the phases read out.
    separate so it cannot hold a file's worklist off zero for years. Both need
    the scan and exit **2** without it. The `BOUNDARY` lead is in neither row:
    an uncalibrated verdict must not put a file on a worklist.
+   Inside `clean-ocr-formatting`, `merge_emphasis_runs.py` comes before
+   `detect_split_words.py` (the `splits` row and its `batch`): the merge
+   settles where the emphasis markers are, and the split screen refuses any
+   join that would cross one. Both come before `restore-italics`, which
+   refuses a file whose emphasis is mangled. The `splits` `batch` column is
+   the cheapest repair in the table -- the publisher's own text layer
+   confirms each join, so a file's whole mechanical share is written without
+   a page being opened -- and it is worth taking before any eye read of that
+   file, because it removes thousands of broken tokens the letter pass would
+   otherwise read one at a time.
 4. **Content** — `clean-ocr-formatting`, then `fix-ocr`: letters, then
    markers, then punctuation. Where the file has a `<stem>.ou.md`, run
    `detect_word_disagreements.py` with the letters: it proposes a reading for

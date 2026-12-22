@@ -83,7 +83,9 @@ a finding calls for it.
    must stay two spans), a span with a `*` inside it, an escaped `\*`, or a
    gap with anything but whitespace in it -- `*A* and *B*` are two titles with
    a roman `and` between them, and `*Gharn* ā *ta*` is a word split by a
-   diacritic the OCR set in another face, which is `fix-ocr`'s.
+   diacritic the OCR set in another face -- the markup-adjacent half of step
+   6's defect (#429), which `detect_split_words.py` counts as `MARKUP` and
+   nobody has started. It is not `fix-ocr`'s, as this line used to say.
 
    Run this **before** `restore-italics`: that skill refuses a file whose
    emphasis is mangled, because it cannot tell a missing italic from a

@@ -207,7 +207,7 @@ Use these instead:
 git diff --no-index --numstat old.md new.md
 
 # the substitution tally: every edit reconciled against its expected count
-git diff -U0 | grep -oE "\[-[^]]*-\]\{\+[^}]*\+\}" | sort | uniq -c
+git diff -U0 | grep -aoE "\[-[^]]*-\]\{\+[^}]*\+\}" | sort | uniq -c
 ```
 
 The tally is not merely cheaper, it is better evidence. It reconciles each
@@ -222,6 +222,38 @@ bucket.
 This is not only the cheaper proof, it is the one that works. On ONS_202 the
 line invariant, a word multiset and the screen deltas between them caught two
 real bugs that a reading of the diff had already passed over.
+
+### Count with `git grep` or `rg`, never with plain `grep`
+
+A single NUL byte anywhere in a file makes plain `grep` treat the whole of it
+as binary and report **nothing** for it, whatever you search for -- no match,
+no warning, exit 1. It does not fail loudly so that a pass notices. It fails
+exactly the way a clean file does:
+
+```sh
+$ grep -c 'Lashkar' jons/ONS_190.md     # the word occurred 6 times
+$ echo $?
+1
+```
+
+The form that actually bites is the corpus-wide sweep, because the answer
+looks complete:
+
+```sh
+$ grep -rl 'Lashkar' jons/              # 15 files, and ONS_190 silently absent
+```
+
+`grep -a`, `git grep` and `rg` all answer correctly, as does reading the file
+in Python -- so the repo's own screens were never affected. What is affected
+is the ad-hoc verification typed at a shell during a pass, which is precisely
+where "0 lines still hold X" gets established. This is
+[a `0` is a measurement](#a-0-is-a-measurement-a-missing-row-is-not) with the
+measurement removed: a count nobody took, wearing the face of a count of zero.
+
+`jons/` holds no NUL today, and the `control-code` trace in
+`.claude/skills/fix-ocr/traces.tsv` now reports one as a finding if it comes
+back. Neither is a reason to type `grep`: the trap costs nothing to avoid and
+leaves no trace when it springs (#430).
 
 ## Build the inventory once
 
@@ -484,7 +516,7 @@ The retry did run — ~110 real edits and ~400 dictionary additions — and stil
 
 - missed 3 of ~19 `coin`→`com` instances, including the book-title case
   `Com Finds`, which cspell cannot catch and only a manual
-  `grep -noE '\b[Cc]oms?\b'` sweep turns up;
+  `git grep -noE '\b[Cc]oms?\b'` sweep turns up;
 - claimed to have saved two findings to a memory file that was never touched;
 - left a duplicate dictionary word (`Jotiswaroopa`) and unsorted stragglers
   from its second batch;
@@ -492,7 +524,7 @@ The retry did run — ~110 real edits and ~400 dictionary additions — and stil
   `docs/ocr-conventions.md`).
 
 None of that was visible from the fork's own summary. Each needed cspell,
-`grep`, `git diff --numstat` or a spot render re-run independently. Check the
+`git grep`, `git diff --numstat` or a spot render re-run independently. Check the
 counts after a handback, the same way you would check your own work — the
 tally is cheap and the summary is free, which is exactly the problem.
 

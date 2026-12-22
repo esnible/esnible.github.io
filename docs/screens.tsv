@@ -4968,18 +4968,18 @@ ONS_237	clusters	13	0	0	3/134	2026-12-18
 ONS_237	eaten	1	0	0		2026-12-13
 ONS_237	figures	27	0	0		2026-12-06
 ONS_237	glyphs	38	0	0		2026-12-13
-ONS_237	greek	1	0	0		2026-12-18
+ONS_237	greek	1	0	0		2026-12-21
 ONS_237	headings	33	0	0		2026-12-09
-ONS_237	inline	0	0	0		2026-12-18
-ONS_237	legends	24	0	0		2026-12-18
+ONS_237	inline	0	0	0		2026-12-21
+ONS_237	legends	24	0	18		2026-12-21
 ONS_237	lists	16	0	0		2026-12-06
-ONS_237	marker-mismatch	0	0	0		2026-12-20
-ONS_237	marker-pages	0	0	0		2026-12-20
+ONS_237	marker-mismatch	0	0	0		2026-12-21
+ONS_237	marker-pages	0	0	0		2026-12-21
 ONS_237	markers	0	0	0		2026-12-18
 ONS_237	proposals	0	0	0	1/150	2026-12-18
 ONS_237	punctuation	2	0	0		2026-11-16
 ONS_237	quotes	0	0	0		2026-11-16
-ONS_237	script	24	0	0		2026-12-18
+ONS_237	script	8	0	0		2026-12-21
 ONS_237	sections	3	13	0		2026-12-13
 ONS_237	tables	1	0	0		2026-12-06
 ONS_237	unmasked	0	0	0		2026-12-13

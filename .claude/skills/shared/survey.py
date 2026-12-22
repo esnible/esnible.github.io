@@ -163,6 +163,29 @@ SCREENS = {
         "batch": ["restore-headings/scripts/detect_section_heads.py",
                   "fixable", "@stem"],
     },
+    # The detector `clean-ocr-formatting`'s second artifact never had (#429):
+    # a word the extractor broke around its own diacritic, `B ā k ū ya` for
+    # `Bākūya`. It is in this table rather than left to cspell because cspell
+    # is structurally blind to it -- a break one letter wide leaves no
+    # misspelling to flag -- so without a row the damage is unmeasured, and
+    # 4,540 occurrences of it reached the rendered corpus unseen.
+    #
+    # The split between the columns is `sections`', and sharper: `batch` is a
+    # join the file's own PDF text layer confirms, which `fix` writes with no
+    # render and no judgement; `rows` is the residue -- a break with no
+    # witness, and the markup-adjacent class #429 holds back -- which costs a
+    # page read each. On ONS_190 that is 392 against 111.
+    #
+    # Its pooled-text-layer witness reads every affected file's PDF, so the
+    # corpus is an input of a kind. It is not declared, for the reason
+    # `clusters` gives: a declaration that marks every row stale on every edit
+    # to any file is a staleness signal nobody can act on.
+    "splits": {
+        "rows": ["clean-ocr-formatting/scripts/detect_split_words.py",
+                 "rows", "@stem"],
+        "batch": ["clean-ocr-formatting/scripts/detect_split_words.py",
+                  "batch", "@stem"],
+    },
     "tables": {
         "rows": ["detect-missing-tables/scripts/detect_tables.py", "rows", "@stem"],
     },

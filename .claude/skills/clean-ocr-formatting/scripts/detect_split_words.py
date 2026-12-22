@@ -1,0 +1,598 @@
+#!/usr/bin/env python3
+r"""Rejoin a word the extractor broke around its own diacritic: `B ā k ū ya`.
+
+`clean-ocr-formatting`'s second artifact -- word-internal spaces -- is the one
+that never had a detector, and step 5 of its SKILL.md sent the pass to cspell
+instead. For this shape of the artifact cspell is structurally blind. A
+spellchecker needs a *non-word* fragment to flag, and a break one letter wide
+leaves none: `B ā k ū ya` leaves `B`, `ā`, `k`, `ū` -- single characters, which
+cspell ignores -- and `ya`, which is a real word. Four of the nine mints in the
+sentence that opened #429 got through a clean cspell run. `Lach ī n` was caught
+only because `Lach` happens to be two letters and not a word.
+
+So this screen keys on **the shape of the break**, never on a dictionary: a
+token that is one diacritic letter, with exactly one space on each side, inside
+a word. The diacritic is not the defect -- it is correct, and #392 is right that
+diacritics are not worth hunting. The defect is the word boundary, which leaves
+`Bākūya` unfindable by search, uncheckable by any spellchecker, and unreadable
+as a word.
+
+## The witness
+
+`pdfmd` inserted those spaces; the publisher's text is whole and is still in
+the PDF. So each join is checked against the PDF's own text layer before it is
+written, and that costs no render:
+
+    CONFIRMED    the join appears as a whole word in this file's own text
+                 layer. Preferred at the longest extent that matches, which is
+                 what distinguishes `al-N ā sir` -> `al-Nāsir` (one word) from
+                 `Al ī ibn` -> `Alī` + `ibn` (two). Both are written.
+    LEXICON      not in this file's text layer, but attested more than once
+                 in the pooled text layers of every file carrying this defect.
+                 The attestation floor is the guard: a word a single issue
+                 shows once could be the same extraction bug reproduced.
+    UNCONFIRMED  no witness. Reported, never written -- these are the page
+                 reads, and they are about 7% of the findings.
+    MARKUP       the run touches emphasis or bracket markup
+                 (`*Kit* ā *b*`). A blind join there corrupts the italics, so
+                 it is counted and left alone: #429's second class, which is
+                 not started in the same pass as the first.
+    REFUSED      a join that cannot be written where it stands -- inside an
+                 HTML comment or a fenced block.
+
+**Do not build the witness from the corpus Markdown.** It was the obvious
+second witness and it is wrong: the broken *prefix* is itself attested as a
+whole token elsewhere in `jons/`, so a lexicon built that way truncates the
+word instead of joining it -- `al-Nā sir`, `Mahā sena`, `Musā firids`,
+`Atā beg`, 24 bad joins in the four files it was tried on. The pooled text
+layers hold what the publisher set, which is the only vocabulary that can
+answer this question.
+
+## Verifying a pass
+
+This repair only ever deletes spaces, so the file with all whitespace stripped
+must come out byte-identical. That is exact, and it is one command:
+
+    python3 -c "import re,sys;print(re.sub(r'\s+','',open(sys.argv[1]).read())==
+                re.sub(r'\s+','',open(sys.argv[2]).read()))" old.md jons/ONS_190.md
+
+`fix` prints the join count and the space count it removed; those must agree
+with each other, and `scan` re-run must show the same findings gone and no
+others moved. Verify with those counts, not with a diff dump
+(`docs/running-a-pass.md`).
+
+## Settling a finding
+
+An UNCONFIRMED run read against the page and rejected -- a standalone sigil, a
+word the Markdown has already been edited to carry -- is settled in the file,
+inline, on a line that has text on it, keyed on the run's own tokens:
+
+    <!-- split-ok by|ā|and reason=the glyph stands alone in the sentence -->
+
+`scan` then leaves it out and says so, and `rows` counts it into
+`# excepted N <stem>` so the verdict reaches `screens.tsv`. A marker whose key
+matches no run anywhere in the file is reported `STALE`, in every mode, and
+makes the exit status non-zero. The key is the run, not a line number, so it
+survives a pass that moves lines; two identical runs in one file share one
+verdict, which is the same claim made twice.
+
+Usage:
+    detect_split_words.py scan ONS_190          # report, change nothing
+    detect_split_words.py scan ONS_190 -v       # list every class, not just the
+                                                #   ones needing a page
+    detect_split_words.py rows ONS_190          # what needs a page read
+    detect_split_words.py batch ONS_190         # what the text layer settles
+    detect_split_words.py fix  ONS_190          # write CONFIRMED and LEXICON
+    detect_split_words.py scan --all            # every file carrying the defect
+
+Requires PyMuPDF.
+"""
+import argparse
+import collections
+import os
+import pathlib
+import re
+import sys
+import unicodedata
+
+try:
+    try:
+        import pymupdf as fitz  # PyMuPDF >= 1.24.3
+    except ImportError:  # older PyMuPDF only exposes the legacy `fitz` name
+        import fitz
+except ImportError as exc:  # pragma: no cover
+    sys.exit(f"missing dependency: {exc}. Needs PyMuPDF.")
+
+# ONS_ARCHIVE_DIR overrides the default checkout-relative path -- set it when
+# the ons-website PDFs live somewhere else on this machine. Anchored to the
+# script, not to the current directory, for the reason in `shared/mdpath.py`:
+# a rehearsal of `fix` on a copy wants the real PDFs read against the copy.
+PDF_DIR = pathlib.Path(
+    os.environ.get("ONS_ARCHIVE_DIR", "~/personal/src/ons-website/static/archive")
+).expanduser()
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "shared"))
+from mdpath import md_dir, resolve           # noqa: E402 -- after the path insert
+
+# Markup a join must not cross. `*` and `_` carry emphasis, `[`/`]` a figure or
+# footnote marker, a backtick code. #429's second class.
+MARKUP = set("*_[]`<>|")
+# Punctuation to ignore at either end when matching a candidate against the
+# text layer: the PDF prints `Bākūya,` and the Markdown holds `ya,`.
+STRIP = '.,;:()[]{}"\'!?*\u2217\u201c\u201d\u2018\u2019<>/\u2013\u2014'
+# One diacritic letter is the thing that breaks the word, but the *list* of them
+# is a property of the journal, not of the defect. Deriving it from Unicode
+# keeps the screen usable on a corpus that romanises some other language:
+# anything that decomposes to an ASCII letter plus combining marks counts.
+_DIA_CACHE = {}
+# How many tokens beyond the diacritic chain a candidate word may reach. 3 is
+# what `Kharo ṣṭ h ī` needs; the witness, not this number, is what keeps a wide
+# window honest.
+WINDOW = 3
+
+
+def is_diacritic(ch):
+    """A single letter carrying a combining mark -- `ā`, `ś`, `ṇ`, `é`."""
+    hit = _DIA_CACHE.get(ch)
+    if hit is None:
+        parts = unicodedata.normalize("NFD", ch)
+        hit = (len(parts) > 1
+               and parts[0].isascii() and parts[0].isalpha()
+               and all(unicodedata.combining(c) for c in parts[1:]))
+        _DIA_CACHE[ch] = hit
+    return hit
+
+
+def is_lone_diacritic(tok):
+    """The token is one diacritic letter and nothing else."""
+    composed = unicodedata.normalize("NFC", tok)
+    return len(composed) == 1 and is_diacritic(composed)
+
+
+def norm(text):
+    """Fold the differences between the two encodings' punctuation."""
+    text = unicodedata.normalize("NFC", text)
+    for a, b in (("\u2019", "'"), ("\u2018", "'"), ("\u02bc", "'"),
+                 ("\u2010", "-"), ("\u2011", "-")):
+        text = text.replace(a, b)
+    return text
+
+
+def key_of(candidate):
+    """How a candidate is looked up, and how a `split-ok` key is written."""
+    return norm(candidate).strip(STRIP)
+
+
+# --- the witness ----------------------------------------------------------
+
+def pdf_words(stem):
+    """Every whole word in one PDF's text layer, or None if there is no PDF.
+
+    Two foldings matter. A word the publisher hyphenated across a line is one
+    word (`Nakhjaw-\\nān`), so the break is closed before tokenising -- that
+    and the apostrophes in `norm()` took ONS_190 from 267 confirmations to
+    342. And a text layer with no text at all (a scanned page, where the
+    characters live in the image) answers nothing, which is why a file with no
+    extractable text reports as having no witness rather than as clean.
+    """
+    path = PDF_DIR / f"{stem}.pdf"
+    if not path.exists():
+        return None
+    words = collections.Counter()
+    with fitz.open(path) as doc:
+        for page in doc:
+            text = re.sub(r"-\n", "", page.get_text())
+            for word in text.split():
+                word = key_of(word)
+                if word:
+                    words[word] += 1
+    return words or None
+
+
+def affected_stems(directory):
+    """Stems whose Markdown carries at least one lone-diacritic break.
+
+    The pooled witness is built from these and no others: they are the files
+    whose publishers set this vocabulary, and reading the whole archive to
+    answer a question about 27 issues is cost for nothing.
+    """
+    out = []
+    for path in sorted(pathlib.Path(directory).glob("*.md")):
+        if any(find_runs(line) for line in path.read_text().split("\n")):
+            out.append(path.stem)
+    return out
+
+
+def corpus_dir():
+    """Which `jons/` says *whose* text layers get pooled.
+
+    Not `md_dir()`. The pooled vocabulary is part of the **witness**, like
+    `PDF_DIR`, and `shared/mdpath.py` is explicit that only the Markdown side
+    moves for a rehearsal: rehearsing `fix` on a one-file copy pooled that one
+    file's text layer and turned 14 of ONS_190's LEXICON findings back into
+    UNCONFIRMED, so the rehearsal disagreed with the `scan` it was rehearsing.
+    The repo's own corpus answers it when there is one, and the working
+    directory when this script is used somewhere else entirely.
+    """
+    anchored = pathlib.Path(__file__).resolve().parents[4] / "jons"
+    return anchored if anchored.is_dir() else md_dir()
+
+
+class Pooled:
+    """The pooled text layers, built once and only if something needs them."""
+
+    def __init__(self, directory=None):
+        self.directory = directory or corpus_dir()
+        self.words = None
+
+    def count(self, candidate):
+        return self._vocab()[candidate]
+
+    def __contains__(self, candidate):
+        return bool(self.count(candidate))
+
+    def _vocab(self):
+        if self.words is None:
+            self.words = collections.Counter()
+            for stem in affected_stems(self.directory):
+                words = pdf_words(stem)
+                if words:
+                    self.words.update(words)
+        return self.words
+
+
+# --- finding the runs -----------------------------------------------------
+
+TOKEN = re.compile(r"\S+")
+FRAGMENT = re.compile(r"[^\W\d_]+[^\s\d]*", re.UNICODE)
+
+
+def _fragmentish(tok):
+    """A token that can be part of a broken word: letters, apostrophe, hyphen."""
+    return bool(re.fullmatch(r"[^\W\d_]+(?:['\u2019-][^\W\d_]+)*['\u2019-]?", tok,
+                             re.UNICODE))
+
+
+def find_runs(line):
+    """Every broken-word run in one line.
+
+    A run is an **alternating chain** -- fragment, diacritic, fragment -- with
+    at most one further token on each outer end. The first version of this
+    extended greedily over any single-space gap and swallowed a whole clause
+    (`The decisive battle between the Khazars and Sa' ī d al-Harash ī took
+    place...`), because in running prose every gap is a single space. The
+    chain is what bounds it: the run stops where the diacritics stop.
+    """
+    toks = [(m.group(), m.start(), m.end()) for m in TOKEN.finditer(line)]
+    runs, n, j = [], len(toks), 0
+    gap = lambda i: line[toks[i][2]:toks[i + 1][1]] == " "   # noqa: E731
+    while j < n:
+        if not is_lone_diacritic(toks[j][0]):
+            j += 1
+            continue
+        core_lo = core_hi = j
+        while (core_hi + 2 < n and gap(core_hi) and gap(core_hi + 1)
+               and is_lone_diacritic(toks[core_hi + 2][0])
+               and _fragmentish(toks[core_hi + 1][0])):
+            core_hi += 2
+        while (core_lo - 2 >= 0 and gap(core_lo - 1) and gap(core_lo - 2)
+               and is_lone_diacritic(toks[core_lo - 2][0])
+               and _fragmentish(toks[core_lo - 1][0])):
+            core_lo -= 2
+        # The window: up to WINDOW further tokens each side, every gap a single
+        # space. The chain alone is too narrow -- `Kharo ṣṭ h ī` carries its
+        # first two diacritics in one token, so the chain starts at `ī` and the
+        # word begins three tokens to its left. Widening is safe *because* the
+        # witness arbitrates: a candidate is only ever written when the
+        # publisher's own text layer has it as a whole word, so a window that
+        # reaches too far proposes a string no PDF contains and is discarded.
+        lo, hi = core_lo, core_hi
+        for _ in range(WINDOW):
+            if lo > 0 and gap(lo - 1) and re.search(
+                    r"[^\W\d_]['\u2019-]?$", toks[lo - 1][0], re.UNICODE):
+                lo -= 1
+        for _ in range(WINDOW):
+            # `'At ā -Malik` is one word: the token after the break opens
+            # with the hyphen that joins it. Refusing such a token left
+            # `'Atā-Malik` unmatchable, because the text layer holds the whole
+            # compound and never the half of it.
+            if hi < n - 1 and gap(hi) and re.match(
+                    r"^['\u2019-]?[^\W\d_]", toks[hi + 1][0], re.UNICODE):
+                hi += 1
+        runs.append({
+            "toks": toks, "lo": lo, "hi": hi,
+            "core_lo": core_lo, "core_hi": core_hi,
+            "cores": [i for i in range(core_lo, core_hi + 1)
+                      if is_lone_diacritic(toks[i][0])],
+            "start": toks[core_lo][1], "end": toks[core_hi][2],
+            "text": line[toks[lo][1]:toks[hi][2]],
+        })
+        j = core_hi + 1
+    return runs
+
+
+def touches_markup(run, line):
+    """#429's second class: the *break itself* sits in emphasis or brackets.
+
+    Read on the chain and its immediate neighbours, not on the whole window.
+    Keyed on the window it deferred nine runs in ONS_190 whose own break is
+    plain prose and whose only sin was standing three tokens from an italic
+    title -- those are repairable, and `candidates()` is where a join is kept
+    from crossing a marker.
+    """
+    toks = run["toks"]
+    lo, hi = run["core_lo"], run["core_hi"]
+    chain = "".join(t[0] for t in toks[lo:hi + 1])
+    if any(ch in MARKUP for ch in chain):
+        return True
+    before = toks[lo - 1][0] if lo > 0 and line[toks[lo - 1][2]:toks[lo][1]] == " " else ""
+    after = toks[hi + 1][0] if hi < len(toks) - 1 and line[toks[hi][2]:toks[hi + 1][1]] == " " else ""
+    return any(ch in MARKUP for ch in before + after)
+
+
+def candidates(run):
+    """Every extent in the window that repairs at least one break, longest first.
+
+    An extent has to contain a *lone diacritic* token, or joining it would not
+    be repairing this defect at all -- it would be merging two words the page
+    sets apart.
+    """
+    toks, cores = run["toks"], set(run["cores"])
+    out = []
+    for l in range(run["lo"], run["hi"] + 1):
+        for h in range(l + 1, run["hi"] + 1):
+            if not any(l <= c <= h for c in cores):
+                continue
+            cand = "".join(t[0] for t in toks[l:h + 1])
+            # A join never crosses markup, whatever the text layer says: the
+            # emphasis is the page's and the Markdown is the only record of it.
+            if any(ch in MARKUP for ch in cand):
+                continue
+            out.append((l, h, cand))
+    out.sort(key=lambda c: (c[1] - c[0], -c[0]), reverse=True)
+    return out
+
+
+def vocabulary_has(vocabulary, word, floor):
+    """Is `word` attested, and often enough? `floor` is 1 for the file's own
+    text layer -- one appearance there is the publisher's own word -- and 2 for
+    the pooled one, where a single appearance across 27 issues could be the
+    same extraction bug reproduced somewhere else."""
+    if floor <= 1:
+        return word in vocabulary
+    return vocabulary.count(word) >= floor
+
+
+def cover(run, vocabulary, floor=1):
+    """The non-overlapping confirmed joins that between them repair the run.
+
+    One run is not always one word. `'Al ā al-d ī n` is two -- `Alā` and
+    `al-dīn` -- and no single extent can be both, so the first version of this
+    reported the whole chain UNCONFIRMED and left eleven real repairs on the
+    floor in `ONS_190` alone. Longest extent first, each accepted only if the
+    text layer has it whole and it overlaps nothing already accepted.
+
+    Returns (joins, covered) -- and the caller writes nothing unless `covered`
+    accounts for **every** break in the run. A run half-rejoined is worse than
+    an untouched one: the survivors stop looking systematic, which is #429's
+    own closing rule applied to the word rather than to the file.
+    """
+    joins, taken = [], set()
+    for l, h, cand in candidates(run):
+        if taken & set(range(l, h + 1)):
+            continue
+        if vocabulary_has(vocabulary, key_of(cand), floor):
+            joins.append({"lo": l, "hi": h, "word": cand})
+            taken |= set(range(l, h + 1))
+    covered = all(c in taken for c in run["cores"])
+    return sorted(joins, key=lambda j: j["lo"]), covered
+
+
+# --- markers --------------------------------------------------------------
+
+MARKER = re.compile(r"<!--\s*split-ok\s+(?P<key>\S+)(?P<rest>[^>]*?)-->")
+COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
+
+
+def run_key(run):
+    """The `split-ok` key for a run: its tokens, separated by `|`."""
+    toks = run["toks"]
+    return "|".join(key_of(t[0]) or t[0]
+                    for t in toks[run["lo"]:run["hi"] + 1])
+
+
+def read_markers(text):
+    out = []
+    for line_no, line in enumerate(text.split("\n"), 1):
+        for m in MARKER.finditer(line):
+            out.append({"key": m.group("key"), "line": line_no,
+                        "text": m.group(0)[:90]})
+    return out
+
+
+# --- the screen -----------------------------------------------------------
+
+def scan(md, stem, pooled):
+    """Classify every run in the file. Returns findings, settled, stale."""
+    text = md.read_text()
+    own = pdf_words(stem)
+    findings = []
+    fenced = False
+    for line_no, line in enumerate(text.split("\n"), 1):
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+        comments = [(m.start(), m.end()) for m in COMMENT.finditer(line)]
+        for run in find_runs(line):
+            f = {"line": line_no, "key": run_key(run), "run": run,
+                 "context": line[max(0, run["start"] - 34):run["end"] + 34]}
+            if fenced or any(a < run["end"] and run["start"] < b
+                             for a, b in comments):
+                f["verdict"], f["joins"] = "REFUSED", []
+                findings.append(f)
+                continue
+            if touches_markup(run, line):
+                f["verdict"], f["joins"] = "MARKUP", []
+                findings.append(f)
+                continue
+            joins, covered = cover(run, own) if own else ([], False)
+            if covered:
+                f["verdict"], f["joins"] = "CONFIRMED", joins
+            else:
+                # The pooled witness runs the same extent search, against a
+                # vocabulary that has to attest the word more than once. Keyed
+                # on the chain alone it was worse than useless: a run whose
+                # chain is a single `ā` matched the bare `ā` that some issue's
+                # text layer holds, scored LEXICON, and then "joined" one
+                # token -- a no-op write that reported as a repair and came
+                # back on the next scan. ONS_190 had 16 of them.
+                joins, covered = cover(run, pooled, floor=2)
+                if covered:
+                    f["verdict"], f["joins"] = "LEXICON", joins
+                else:
+                    f["verdict"], f["joins"] = "UNCONFIRMED", []
+            findings.append(f)
+
+    markers = read_markers(text)
+    keyed = {f["key"] for f in findings}
+    stale = [m for m in markers if m["key"] not in keyed]
+    settled_keys = {m["key"] for m in markers} & keyed
+    settled = [f for f in findings if f["key"] in settled_keys]
+    findings = [f for f in findings if f["key"] not in settled_keys]
+    return findings, settled, stale, own is not None
+
+
+def apply(md, findings):
+    """Delete the spaces inside every written join, bottom line up.
+
+    Only spaces are ever deleted, which is what makes the pass checkable: the
+    file with all whitespace stripped has to come out identical.
+    """
+    lines = md.read_text().split("\n")
+    applied, spaces = [], 0
+    by_line = collections.defaultdict(list)
+    for f in findings:
+        by_line[f["line"]].append(f)
+    for line_no, group in by_line.items():
+        line = lines[line_no - 1]
+        edits = [(f, j) for f in group for j in f["joins"]]
+        for f, j in sorted(edits, key=lambda e: -e[1]["lo"]):
+            toks = f["run"]["toks"]
+            start, end = toks[j["lo"]][1], toks[j["hi"]][2]
+            joined = "".join(t[0] for t in toks[j["lo"]:j["hi"] + 1])
+            spaces += (end - start) - len(joined)
+            line = line[:start] + joined + line[end:]
+        applied.extend(group)
+        lines[line_no - 1] = line
+    md.write_text("\n".join(lines))
+    return applied, spaces
+
+
+def report(stem, findings, settled, stale, verbose, out=sys.stdout):
+    tally = collections.Counter(f["verdict"] for f in findings)
+    shown = [f for f in findings
+             if verbose or f["verdict"] in ("UNCONFIRMED", "REFUSED")]
+    for f in shown:
+        print(f"  {f['verdict']:<11} L{f['line']:<5} {f['key']:<28} "
+              f"...{f['context']}...", file=out)
+    for m in stale:
+        print(f"  STALE       L{m['line']:<5} marker names no run in the file:"
+              f" {m['text']}", file=out)
+    counts = "  ".join(f"{v} {tally[v]}" for v in
+                       ("CONFIRMED", "LEXICON", "UNCONFIRMED", "MARKUP",
+                        "REFUSED") if tally[v])
+    print(f"{stem}: {sum(tally.values())} split word(s)"
+          + (f" -- {counts}" if counts else "")
+          + (f"  [{len(settled)} settled by split-ok]" if settled else "")
+          + (f"  [{len(stale)} STALE marker(s)]" if stale else ""),
+          file=out)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("mode", choices=("scan", "rows", "batch", "fix"))
+    parser.add_argument("stem", nargs="*")
+    parser.add_argument("-v", "--verbose", action="store_true",
+                        help="list every class, not only the ones needing a page")
+    parser.add_argument("--all", action="store_true",
+                        help="every file in jons/ that carries the defect")
+    parser.add_argument("--pool-dir", default=None,
+                        help="corpus whose text layers form the LEXICON "
+                             "witness (default: this repo's jons/)")
+    args = parser.parse_args()
+
+    if not PDF_DIR.is_dir():
+        print(f"warning: PDF archive {PDF_DIR} does not exist -- set "
+              "ONS_ARCHIVE_DIR to the ons-website static/archive checkout",
+              file=sys.stderr)
+    stems = list(args.stem)
+    if args.all:
+        if args.mode == "fix":
+            # `fix --all` is the one command here that could rewrite the whole
+            # corpus from a single typo, and #429's own closing rule is that a
+            # file is either finished or untouched. One file at a time.
+            sys.exit("fix --all is not offered: work one file at a time")
+        stems += affected_stems(md_dir())
+    if not stems:
+        sys.exit("name a file, or pass --all")
+
+    pooled = Pooled(args.pool_dir)
+    status = 0
+    for stem_arg in stems:
+        md = resolve(stem_arg)
+        stem = md.stem
+        if not md.exists():
+            print(f"{stem}: no Markdown at {md}", file=sys.stderr)
+            status = max(status, 2)
+            continue
+        findings, settled, stale, has_pdf = scan(md, stem, pooled)
+        if not has_pdf:
+            # Exit 2, in every mode, as `boundaries` and `words` do (#300):
+            # with no text layer this screen has no witness, so the run
+            # measured nothing and a `0` here would be a lie. A scanned file
+            # whose characters live in the image reads the same way.
+            print(f"{stem}: no PDF text layer (looked in {PDF_DIR})",
+                  file=sys.stderr if args.mode == "rows" else sys.stdout)
+            status = max(status, 2)
+            continue
+
+        if args.mode == "fix":
+            writable = [f for f in findings
+                        if f["verdict"] in ("CONFIRMED", "LEXICON")]
+            applied, spaces = apply(md, writable)
+            tally = collections.Counter(f["verdict"] for f in applied)
+            print(f"{stem}: {len(applied)} word(s) rejoined "
+                  f"({tally['CONFIRMED']} CONFIRMED, {tally['LEXICON']} "
+                  f"LEXICON), {spaces} space(s) deleted"
+                  + (f"\n  {sum(1 for f in findings if f['verdict'] == 'UNCONFIRMED')}"
+                     " UNCONFIRMED left for a page read, "
+                     f"{sum(1 for f in findings if f['verdict'] == 'MARKUP')}"
+                     " MARKUP left for #429's second class"
+                     if len(applied) < len(findings) else "")
+                  + (f"\n  {len(settled)} settled by split-ok, not rejoined"
+                     if settled else ""))
+            for m in stale:
+                print(f"  STALE       L{m['line']:<5} marker names no run in "
+                      f"the file: {m['text']}")
+            status = max(status, 1 if stale else 0)
+        elif args.mode in ("rows", "batch"):
+            # The same split `sections` makes, and for the same reason: `rows`
+            # is what somebody has to read a page for -- the breaks with no
+            # witness, and #429's markup class -- while `batch` is what the
+            # text layer already settled and `fix` writes unattended. One
+            # number cannot carry both, because the second falls to zero on a
+            # pass that costs nothing and the first does not.
+            wanted = (("UNCONFIRMED", "MARKUP", "REFUSED") if args.mode == "rows"
+                      else ("CONFIRMED", "LEXICON"))
+            rows = [f for f in findings if f["verdict"] in wanted]
+            if settled and args.mode == "rows":
+                print(f"# excepted {len(settled)} {stem}")
+            for f in rows:
+                print(f"{stem}\t{f['verdict']}\t{f['line']}\t{f['key']}")
+            status = max(status, 1 if rows or stale else 0)
+        else:
+            report(stem, findings, settled, stale, args.verbose)
+            status = max(status, 1 if findings or stale else 0)
+    return status
+
+
+if __name__ == "__main__":
+    sys.exit(main())

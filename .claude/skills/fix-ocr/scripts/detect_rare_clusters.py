@@ -361,8 +361,11 @@ def scorable(word):
 # Markdown and the oracle, never on this code. So the blanking is versioned
 # into the oracle's fingerprint: bump it whenever `BLANKED` changes, and a
 # cache built under the old blanking, on this machine or any other, is re-asked
-# rather than trusted. 2: `TAG_RE` stopped crossing lines (#407).
-TOKENS_VERSION = "2"
+# rather than trusted. 2: `TAG_RE` stopped crossing lines (#407). 3: the
+# oracle is asked about the case-folded form of a token carrying an internal
+# case change, so cspell's camelCase split stops booking garble as vocabulary
+# (#439).
+TOKENS_VERSION = "3"
 
 
 def oracle_hash():
@@ -390,6 +393,27 @@ def stems():
     return sorted(p.stem for p in MD_DIR.glob("*.md"))
 
 
+# cspell reads its input as a document: it splits a token at an internal case
+# change and judges the fragments. The membership test below asks about the
+# whole token, so a token whose fragments each spell acceptably was filed as
+# vocabulary and never scored -- and, being "accepted", was counted into the
+# profile, where it vouched for its own clusters. `jSLkii` came back as
+# `Lkii`, `jxijUa` as `jxij`, `TegTn` as `Tn`. Measured over `jons/`: 2,215
+# distinct tokens, 3,721 occurrences in 134 files (#439).
+#
+# The remedy is to ask about the case-folded form as well, which leaves no case
+# change to split on. Only tokens that actually carry one are folded: cspell
+# has already judged every other token whole, so folding them adds nothing and
+# would change verdicts this screen has no complaint about.
+#
+# What it costs, named so the next reader is not surprised: a handful of names
+# whose capitalisation is the whole of their spelling -- `McNabb`, `McNicoll`,
+# `McGennis` -- are unknown once folded, about seven occurrences corpus-wide.
+# `detect_confused_glyphs.py`'s `CAPITAL_STOP` excludes that shape on purpose;
+# this screen reports them and the dictionary retires them.
+INTERNAL_CASE = re.compile(r"[a-z][A-Z]")
+
+
 def cspell_unknown(words):
     """The subset of `words` cspell does not know, lowercased.
 
@@ -397,6 +421,8 @@ def cspell_unknown(words):
     truncates the rest silently -- and a truncated answer here reads as "every
     one of those spells correctly", which would empty the screen.
     """
+    words = set(words)
+    words |= {w.lower() for w in words if INTERNAL_CASE.search(w)}
     unknown, words = set(), sorted(words)
     for i in range(0, len(words), 9000):
         try:

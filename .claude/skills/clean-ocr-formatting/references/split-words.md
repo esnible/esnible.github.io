@@ -117,6 +117,28 @@ A key that matches no run anywhere in the file reports `STALE`, in every mode
 including `fix`, and makes the exit status non-zero: the text it was judging
 has gone, so the verdict is protecting nothing.
 
+## Two runs, one line
+
+The window is three tokens wide on each side, so two runs in the same line can
+reach the same tokens — and applying both joins edits text rather than
+whitespace. On the first corpus run `Ab ū 'lQ ā sim Sharmazan` came out
+`Abū'lQāsimrmazan`, three letters gone, and `Mad ā 'in ī and Ibn` came out
+`Madā'inīd Ibn`. Two files out of nineteen; the other seventeen were correct,
+which is exactly why the check has to be mechanical.
+
+Two guards now, deliberately redundant. A join whose characters another join
+on that line has already claimed is `REFUSED` at scan time, so the count stays
+honest; and `apply()` rebuilds each line, tests the whitespace invariant on
+*that line*, and throws the line away if it fails. The second is the one that
+makes the failure impossible rather than unlikely.
+
+## Run `fix` to a fixpoint
+
+A pass can expose a join the pass before it could not see: a run that was
+refused for overlapping another, or one whose window only reaches the right
+word once a neighbour has been closed up. `ONS_Supplement_205` gave up two
+more joins on a second run. Re-run `fix` until `batch` prints nothing.
+
 ## Verifying a pass
 
 This repair only ever deletes spaces, which makes it exactly checkable rather
@@ -127,6 +149,20 @@ comment and pipe counts must not move, and `detect_severed_paragraphs.py` must
 report what it reported before. On ONS_190 all of those held and two bugs had
 already been caught by re-running `scan` on the output — the right last step,
 because a written join must not still be a finding.
+
+**Audit the words the pass created, not only the whitespace.** The invariant
+proves no character was lost; it cannot prove the spaces were deleted in the
+right places, because a wrong join preserves every character too. So diff the
+token multisets against the pre-pass file and require every token the pass
+*created* to be attested in a text layer. Over the first 19 files that was
+3,909 new tokens, 0 unattested:
+
+```python
+before = Counter(key_of(t) for t in old_text.split())
+after  = Counter(key_of(t) for t in new_text.split())
+for tok in (after - before):
+    assert tok in pdf_words(stem) or pooled.count(tok)
+```
 
 **cspell's unknown count rises, and that is the pass working.** On ONS_190 it
 went 548 → 578: `Akhl`, `Ardab`, `Bishk` and their fellows left the list, and

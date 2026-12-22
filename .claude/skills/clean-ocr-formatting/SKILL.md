@@ -370,10 +370,18 @@ a finding calls for it.
    `fix --all` is not offered. A file is either finished or untouched (#429),
    and one typo should not be able to rewrite the corpus.
 
+   **Run `fix` until `batch` prints nothing.** A pass can expose a join the
+   one before it could not see, so the file is finished at the fixpoint, not
+   after one run.
+
    **Verify by counts, not by a diff.** The pass only ever deletes spaces, so
    the file with all whitespace stripped must come out byte-identical; the
    bytes removed must equal the space count `fix` printed; and `scan` re-run
-   must report no `CONFIRMED` or `LEXICON` left. That last check is what
+   must report no `CONFIRMED` or `LEXICON` left. Then audit the *words* the
+   pass created -- the whitespace invariant cannot tell a join in the right
+   place from one in the wrong place -- by requiring every token new since the
+   pre-pass file to be attested in a text layer
+   ([`references/split-words.md`](references/split-words.md)). That last check is what
    caught the two bugs a diff read had passed over. **Expect cspell's unknown
    count to rise** — `Akhl` and `Ardab` leave the list and `Akhlāt` and
    `Ardabīl` join it, which is the repair working.

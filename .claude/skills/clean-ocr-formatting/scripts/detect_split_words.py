@@ -362,6 +362,21 @@ def vocabulary_has(vocabulary, word, floor):
     return vocabulary.count(word) >= floor
 
 
+def overlaps(run, joins, claimed):
+    """Does any of these joins touch characters another join already took?
+
+    `claimed` is every character span written on this line so far, and it is
+    appended to here rather than by the caller so that the test and the record
+    cannot drift apart.
+    """
+    toks = run["toks"]
+    spans = [(toks[j["lo"]][1], toks[j["hi"]][2]) for j in joins]
+    if any(a < b2 and a2 < b for a, b in spans for a2, b2 in claimed):
+        return True
+    claimed.extend(spans)
+    return False
+
+
 def cover(run, vocabulary, floor=1):
     """The non-overlapping confirmed joins that between them repair the run.
 
@@ -421,6 +436,7 @@ def scan(md, stem, pooled):
         if line.lstrip().startswith("```"):
             fenced = not fenced
         comments = [(m.start(), m.end()) for m in COMMENT.finditer(line)]
+        claimed = []
         for run in find_runs(line):
             f = {"line": line_no, "key": run_key(run), "run": run,
                  "context": line[max(0, run["start"] - 34):run["end"] + 34]}
@@ -434,6 +450,15 @@ def scan(md, stem, pooled):
                 findings.append(f)
                 continue
             joins, covered = cover(run, own) if own else ([], False)
+            if covered and overlaps(run, joins, claimed):
+                # Two runs on one line can reach the same tokens, because the
+                # window is three tokens wide on each side. Applying both
+                # edits text rather than whitespace -- `Ab ū 'lQ ā sim
+                # Sharmazan` came out `Abū'lQāsimrmazan`, three letters gone.
+                # The second claim loses; it is reported, not written.
+                f["verdict"], f["joins"] = "REFUSED", []
+                findings.append(f)
+                continue
             if covered:
                 f["verdict"], f["joins"] = "CONFIRMED", joins
             else:
@@ -445,6 +470,10 @@ def scan(md, stem, pooled):
                 # token -- a no-op write that reported as a repair and came
                 # back on the next scan. ONS_190 had 16 of them.
                 joins, covered = cover(run, pooled, floor=2)
+                if covered and overlaps(run, joins, claimed):
+                    f["verdict"], f["joins"] = "REFUSED", []
+                    findings.append(f)
+                    continue
                 if covered:
                     f["verdict"], f["joins"] = "LEXICON", joins
                 else:
@@ -467,23 +496,31 @@ def apply(md, findings):
     file with all whitespace stripped has to come out identical.
     """
     lines = md.read_text().split("\n")
-    applied, spaces = [], 0
+    applied, refused, spaces = [], [], 0
     by_line = collections.defaultdict(list)
     for f in findings:
         by_line[f["line"]].append(f)
     for line_no, group in by_line.items():
         line = lines[line_no - 1]
         edits = [(f, j) for f in group for j in f["joins"]]
+        removed = 0
         for f, j in sorted(edits, key=lambda e: -e[1]["lo"]):
             toks = f["run"]["toks"]
             start, end = toks[j["lo"]][1], toks[j["hi"]][2]
             joined = "".join(t[0] for t in toks[j["lo"]:j["hi"] + 1])
-            spaces += (end - start) - len(joined)
+            removed += (end - start) - len(joined)
             line = line[:start] + joined + line[end:]
+        # The invariant, enforced where it can still be acted on rather than
+        # checked afterwards: this pass deletes spaces and does nothing else.
+        # A line that fails it is left exactly as it was.
+        if re.sub(r"\s", "", line) != re.sub(r"\s", "", lines[line_no - 1]):
+            refused.append(line_no)
+            continue
         applied.extend(group)
+        spaces += removed
         lines[line_no - 1] = line
     md.write_text("\n".join(lines))
-    return applied, spaces
+    return applied, spaces, refused
 
 
 def report(stem, findings, settled, stale, verbose, out=sys.stdout):
@@ -557,7 +594,11 @@ def main():
         if args.mode == "fix":
             writable = [f for f in findings
                         if f["verdict"] in ("CONFIRMED", "LEXICON")]
-            applied, spaces = apply(md, writable)
+            applied, spaces, refused = apply(md, writable)
+            for line_no in refused:
+                print(f"  REFUSED     L{line_no:<5} the joins on this line "
+                      f"would have changed more than whitespace; line left "
+                      f"untouched")
             tally = collections.Counter(f["verdict"] for f in applied)
             print(f"{stem}: {len(applied)} word(s) rejoined "
                   f"({tally['CONFIRMED']} CONFIRMED, {tally['LEXICON']} "

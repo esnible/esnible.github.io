@@ -4883,9 +4883,9 @@ ONS_233	glyphs	28	0	0		2026-12-21
 ONS_233	greek	0	0	0		2026-12-22
 ONS_233	headings	54	0	0		2026-12-21
 ONS_233	inline	0	0	0		2026-12-22
-ONS_233	legends	5	0	9		2026-12-22
+ONS_233	legends	5	0	10		2026-12-22
 ONS_233	lists	10	0	0		2026-12-21
-ONS_233	marker-mismatch	0	0	0		2026-12-22
+ONS_233	marker-mismatch	2	0	0		2026-12-22
 ONS_233	marker-pages	0	0	0		2026-12-22
 ONS_233	markers	0	0	0		2026-12-21
 ONS_233	proposals	0	0	0	1/509	2026-12-21

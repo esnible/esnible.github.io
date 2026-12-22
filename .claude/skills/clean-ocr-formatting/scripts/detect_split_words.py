@@ -102,6 +102,7 @@ Requires PyMuPDF.
 """
 import argparse
 import collections
+import importlib.util
 import hashlib
 import os
 import pathlib
@@ -152,6 +153,50 @@ _DIA_CACHE = {}
 # what `Kharo ṣṭ h ī` needs; the witness, not this number, is what keeps a wide
 # window honest.
 WINDOW = 3
+
+# Emphasis is the one markup this screen may rewrite, because the defect and
+# the markup are the same accident: `pdfmd` closed the span at the diacritic
+# and opened a new one after it. Every other marker belongs to somebody else.
+OWNED = set("_[]`<>|")
+STARS = re.compile(r"\*+")
+
+
+def settle(line):
+    """`merge_emphasis_runs.settle`, loaded from beside this script.
+
+    The two screens repair one accident between them, so this one is held to
+    the other's output rather than to a rule of its own restating it.
+    """
+    global _SETTLE
+    if _SETTLE is None:
+        spec = importlib.util.spec_from_file_location(
+            "merge_emphasis_runs",
+            pathlib.Path(__file__).resolve().parent / "merge_emphasis_runs.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _SETTLE = mod.settle
+    return _SETTLE(line)
+
+
+_SETTLE = None
+
+
+def demark(line):
+    """The line with its emphasis delimiters gone, and a map back.
+
+    `*Kit* ā *b Mu'jam al-Buld* ā *n*` reads as a broken word only once the
+    asterisks are out of the way; with them in place `find_runs` sees
+    `Kit*`, `*b` and no chain at all. `index[i]` is where character `i` of the
+    stripped line came from, so an extent found here can be rewritten there.
+    """
+    out, index, i = [], [], 0
+    for m in STARS.finditer(line):
+        out.append(line[i:m.start()])
+        index.extend(range(i, m.start()))
+        i = m.end()
+    out.append(line[i:])
+    index.extend(range(i, len(line)))
+    return "".join(out), index
 
 
 def is_diacritic(ch):
@@ -588,6 +633,188 @@ def read_markers(text):
 
 # --- the screen -----------------------------------------------------------
 
+SPAN_RE = re.compile(r"(?<![\\*])(\*{1,3})(?!\*)([^*\n]*)\1(?!\*)")
+
+
+def span_plan(line, own, pooled, stem):
+    """#429's second class: the break itself sits inside emphasis.
+
+    `*Al-K* ā *mil f* ī *at-T* ā *r* ī *kh*` is one italic title that `pdfmd`
+    closed at each diacritic and reopened after it, and
+    `merge_emphasis_runs.py` cannot merge those spans because its rule is that
+    nothing but whitespace may stand between them -- the diacritic is exactly
+    what stands there. The two defects are one accident.
+
+    So the unit of repair is not the word, it is the **group**: every span the
+    breaks run through, plus the words that cross their edges. Joining word by
+    word and leaving the delimiters where they fell would give
+    `*Al-Kāmil fī *at-Tārīkh*,`, which renders worse than what we started
+    with. The group is rewritten whole, as one span around the mended phrase.
+
+    The witness is the same witness: the line is read again with its asterisks
+    taken out, which is the only way `find_runs` sees a chain at all (with them
+    in place the tokens are `Al-K*` and `*mil`), and what comes back is mapped
+    to where it sits in the real line.
+    """
+    dline, index = demark(line)
+    claimed, joins, verdicts = [], [], {}
+    for run in find_runs(dline):
+        verdict, js = witness_verdict(run, own, pooled, stem, claimed)
+        for c in run["cores"]:
+            verdicts[index[run["toks"][c][1]]] = verdict
+        for j in js:
+            joins.append((index[run["toks"][j["lo"]][1]],
+                          index[run["toks"][j["hi"]][2] - 1] + 1))
+    if not joins:
+        return [], verdicts
+
+    spans = [(m.start(), m.end(), len(m.group(1)))
+             for m in SPAN_RE.finditer(line)]
+    pieces = [(a, b) for a, b, _n in spans] + joins
+    comps = []
+    for lo, hi in joins:
+        grew = True
+        while grew:
+            grew = False
+            for a, b in pieces:
+                if a < hi and lo < b and (a < lo or b > hi):
+                    lo, hi, grew = min(lo, a), max(hi, b), True
+        comps.append((lo, hi))
+    merged = []
+    for lo, hi in sorted(comps):
+        if merged and lo <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], hi))
+        else:
+            merged.append((lo, hi))
+
+    out = []
+    for lo, hi in merged:
+        text = line[lo:hi]
+        inside = [(a, b, n) for a, b, n in spans if a >= lo and b <= hi]
+        if not inside:
+            _mark(verdicts, line, lo, hi, "MARKUP")
+            continue
+        if any(ch in OWNED for ch in text):
+            # A bracket, a pipe or a backtick inside the phrase is somebody
+            # else's structure -- a link, a table cell, code -- and rewriting
+            # across it would be editing that instead of this.
+            _mark(verdicts, line, lo, hi, "MARKUP")
+            continue
+        if len({n for _a, _b, n in inside}) > 1:
+            # `*` against `**`: the span this rewrite closes would not be the
+            # span it opened. Two runs over the whole corpus.
+            _mark(verdicts, line, lo, hi, "MARKUP")
+            continue
+        outside = list(range(lo, inside[0][0])) + list(range(inside[-1][1], hi))
+        if any(line[i] == " " and not any(a <= i < b for a, b in joins)
+               for i in outside):
+            # Outside the outermost span the group may reach only as far as
+            # the rest of a word the breaks run through -- `*Isl* ā *m* ī` is
+            # `Islāmī`, and the `ī` is italic because the word is. A space out
+            # there means the group is reaching past the word into prose the
+            # page sets in roman, and wrapping that would invent emphasis.
+            _mark(verdicts, line, lo, hi, "MARKUP")
+            continue
+        if any(is_lone_diacritic(t.group()) and lo <= t.start() and t.end() <= hi
+               and not any(a <= t.start() and t.end() <= b for a, b in joins)
+               for t in TOKEN.finditer(line)):
+            # A diacritic inside the group that no join covers -- #222's
+            # undecoded glyph, usually. Merging the spans around it would
+            # leave half a repair inside one span, which is worse to read than
+            # the break: the reader can no longer see where the damage is.
+            _mark(verdicts, line, lo, hi, "MARKUP")
+            continue
+        n = inside[0][2]
+        # A token carries its punctuation -- `n*,` -- so a group that reaches
+        # the end of one reaches past the word. Letters out there are the rest
+        # of the word and belong inside the mended span; the comma after a
+        # title does not, and wrapping it gave `*Kitāb Mu'jam al-Buldān,*`.
+        cut = hi
+        while cut > inside[-1][1] and not line[cut - 1].isalpha():
+            cut -= 1
+        body = "".join(ch for i, ch in enumerate(line[lo:cut], lo)
+                       if ch != "*" and not
+                       (ch == " " and any(a <= i < b for a, b in joins)))
+        out.append({"start": lo, "end": hi,
+                    "text": "*" * n + body + "*" * n + line[cut:hi]})
+        _mark(verdicts, line, lo, hi, "SPAN")
+    return out, verdicts
+
+
+def _mark(verdicts, line, lo, hi, verdict):
+    """Give every break inside this group the group's verdict.
+
+    A refused group overrides only the verdicts that would otherwise read as
+    writable: a break this screen will not repair must not go on reporting
+    CONFIRMED, which says a repair is waiting to be written. What stood in the
+    way of a break in its own right -- #222's glyph, a diacritic that is its
+    own word -- is the more useful answer and survives.
+    """
+    for t in TOKEN.finditer(line):
+        if lo <= t.start() and t.end() <= hi and is_lone_diacritic(t.group()):
+            if verdict == "SPAN" or verdicts.get(t.start()) in (
+                    "CONFIRMED", "LEXICON", None):
+                verdicts[t.start()] = verdict
+
+
+def witness_verdict(run, own, pooled, stem, claimed):
+    """What stands in the way of joining this run, and the joins if nothing does.
+
+    Shared by the plain class and the emphasis class: the second runs this
+    same chain over a line whose asterisks have been taken out, so the two
+    cannot drift apart in what counts as a witness.
+    """
+    toks = run["toks"]
+    near = [toks[i][0] for i in
+            range(max(0, run["lo"] - 1),
+                  min(len(toks), run["hi"] + 2))]
+    if any(undecoded(t) for t in near):
+        # The word is broken by a glyph nobody has decoded yet, so a
+        # join here repairs half of it and leaves the half that
+        # matters: `\x01 abar ī` is `Ṭabarī`, and joining `abarī`
+        # would say the word was `abarī`. #222 owns the glyph; this
+        # screen waits for it.
+        return "CMAP", []
+    if run["lo"] == run["core_lo"] and run["hi"] == run["core_hi"] \
+            and len(run["cores"]) == len(run["toks"][run["lo"]:run["hi"] + 1]):
+        # Nothing to join: a diacritic with no word token on either
+        # side. `# ë` alone on a line, `the retroflex ' Ļ ' for normal
+        # 'L'` where the letter is the subject of the sentence, and
+        # ONS_198's `'  ā  ī *b qir* ā *n* '` where the double spaces
+        # are glyphs `pdfmd` dropped (`eaten`, not this screen). 72 of
+        # them were reported UNCONFIRMED, which put files on a
+        # page-read worklist for a repair that does not exist.
+        return "ISOLATED", []
+    joins, covered = cover(run, own) if own else ([], False)
+    if covered and overlaps(run, joins, claimed):
+        # Two runs on one line can reach the same tokens, because the
+        # window is three tokens wide on each side. Applying both
+        # edits text rather than whitespace -- `Ab ū 'lQ ā sim
+        # Sharmazan` came out `Abū'lQāsimrmazan`, three letters gone.
+        # The second claim loses; it is reported, not written.
+        return "REFUSED", []
+    if covered:
+        return "CONFIRMED", joins
+    else:
+        # The pooled witness runs the same extent search, against a
+        # vocabulary that has to attest the word more than once. Keyed
+        # on the chain alone it was worse than useless: a run whose
+        # chain is a single `ā` matched the bare `ā` that some issue's
+        # text layer holds, scored LEXICON, and then "joined" one
+        # token -- a no-op write that reported as a repair and came
+        # back on the next scan. ONS_190 had 16 of them.
+        joins, covered = cover(run, pooled, floor=2)
+        if covered and overlaps(run, joins, claimed):
+            return "REFUSED", []
+            return "REFUSED", []
+        if covered:
+            return "LEXICON", joins
+        elif stands_alone(run, own, stem):
+            return "WORD", []
+        else:
+            return "UNCONFIRMED", []
+
+
 def scan(md, stem, pooled):
     """Classify every run in the file. Returns findings, settled, stale."""
     text = md.read_text()
@@ -599,6 +826,8 @@ def scan(md, stem, pooled):
             fenced = not fenced
         comments = [(m.start(), m.end()) for m in COMMENT.finditer(line)]
         claimed = []
+        plan = rewrites = None                 # computed if a break is in markup
+        taken = set()                          # groups already reported once
         for run in find_runs(line):
             f = {"line": line_no, "key": run_key(run), "run": run,
                  "context": line[max(0, run["start"] - 34):run["end"] + 34]}
@@ -614,65 +843,27 @@ def scan(md, stem, pooled):
                 findings.append(f)
                 continue
             if touches_markup(run, line):
-                f["verdict"], f["joins"] = "MARKUP", []
-                findings.append(f)
-                continue
-            toks = run["toks"]
-            near = [toks[i][0] for i in
-                    range(max(0, run["lo"] - 1),
-                          min(len(toks), run["hi"] + 2))]
-            if any(undecoded(t) for t in near):
-                # The word is broken by a glyph nobody has decoded yet, so a
-                # join here repairs half of it and leaves the half that
-                # matters: `\x01 abar ī` is `Ṭabarī`, and joining `abarī`
-                # would say the word was `abarī`. #222 owns the glyph; this
-                # screen waits for it.
-                f["verdict"], f["joins"] = "CMAP", []
-                findings.append(f)
-                continue
-            if run["lo"] == run["core_lo"] and run["hi"] == run["core_hi"] \
-                    and len(run["cores"]) == len(run["toks"][run["lo"]:run["hi"] + 1]):
-                # Nothing to join: a diacritic with no word token on either
-                # side. `# ë` alone on a line, `the retroflex ' Ļ ' for normal
-                # 'L'` where the letter is the subject of the sentence, and
-                # ONS_198's `'  ā  ī *b qir* ā *n* '` where the double spaces
-                # are glyphs `pdfmd` dropped (`eaten`, not this screen). 72 of
-                # them were reported UNCONFIRMED, which put files on a
-                # page-read worklist for a repair that does not exist.
-                f["verdict"], f["joins"] = "ISOLATED", []
-                findings.append(f)
-                continue
-            joins, covered = cover(run, own) if own else ([], False)
-            if covered and overlaps(run, joins, claimed):
-                # Two runs on one line can reach the same tokens, because the
-                # window is three tokens wide on each side. Applying both
-                # edits text rather than whitespace -- `Ab ū 'lQ ā sim
-                # Sharmazan` came out `Abū'lQāsimrmazan`, three letters gone.
-                # The second claim loses; it is reported, not written.
-                f["verdict"], f["joins"] = "REFUSED", []
-                findings.append(f)
-                continue
-            if covered:
-                f["verdict"], f["joins"] = "CONFIRMED", joins
-            else:
-                # The pooled witness runs the same extent search, against a
-                # vocabulary that has to attest the word more than once. Keyed
-                # on the chain alone it was worse than useless: a run whose
-                # chain is a single `ā` matched the bare `ā` that some issue's
-                # text layer holds, scored LEXICON, and then "joined" one
-                # token -- a no-op write that reported as a repair and came
-                # back on the next scan. ONS_190 had 16 of them.
-                joins, covered = cover(run, pooled, floor=2)
-                if covered and overlaps(run, joins, claimed):
-                    f["verdict"], f["joins"] = "REFUSED", []
-                    findings.append(f)
+                if plan is None:
+                    rewrites, plan = span_plan(line, own, pooled, stem)
+                anchor = run["toks"][run["core_lo"]][1]
+                verdict = plan.get(anchor, "MARKUP")
+                group = next((r for r in rewrites
+                              if r["start"] <= anchor < r["end"]), None)
+                if group is not None and id(group) in taken:
+                    # One mended phrase is one repair, however many breaks the
+                    # asterisks cut it into. `*M* ā *wl* ā *y*` is reported by
+                    # `find_runs` as two runs because the markers break the
+                    # chain; it is one word, `Māwlāy`, and counting it twice
+                    # would say the corpus holds more damage than it does.
                     continue
-                if covered:
-                    f["verdict"], f["joins"] = "LEXICON", joins
-                elif stands_alone(run, own, stem):
-                    f["verdict"], f["joins"] = "WORD", []
-                else:
-                    f["verdict"], f["joins"] = "UNCONFIRMED", []
+                f["verdict"] = verdict
+                f["joins"] = [group] if group is not None else []
+                if group is not None:
+                    taken.add(id(group))
+                findings.append(f)
+                continue
+            f["verdict"], f["joins"] = witness_verdict(
+                run, own, pooled, stem, claimed)
             findings.append(f)
 
     markers = read_markers(text)
@@ -697,18 +888,49 @@ def apply(md, findings):
         by_line[f["line"]].append(f)
     for line_no, group in by_line.items():
         line = lines[line_no - 1]
-        edits = [(f, j) for f in group for j in f["joins"]]
+        edits, spans = [], False
+        for f in group:
+            for j in f["joins"]:
+                if "start" in j:                       # an emphasis join
+                    edits.append((j["start"], j["end"], j["text"]))
+                    spans = True
+                else:
+                    toks = f["run"]["toks"]
+                    edits.append((toks[j["lo"]][1], toks[j["hi"]][2],
+                                  "".join(t[0] for t in
+                                          toks[j["lo"]:j["hi"] + 1])))
         removed = 0
-        for f, j in sorted(edits, key=lambda e: -e[1]["lo"]):
-            toks = f["run"]["toks"]
-            start, end = toks[j["lo"]][1], toks[j["hi"]][2]
-            joined = "".join(t[0] for t in toks[j["lo"]:j["hi"] + 1])
+        for start, end, joined in sorted(edits, key=lambda e: -e[0]):
             removed += (end - start) - len(joined)
             line = line[:start] + joined + line[end:]
         # The invariant, enforced where it can still be acted on rather than
         # checked afterwards: this pass deletes spaces and does nothing else.
-        # A line that fails it is left exactly as it was.
-        if re.sub(r"\s", "", line) != re.sub(r"\s", "", lines[line_no - 1]):
+        # A line that fails it is left exactly as it was. An emphasis join
+        # deletes the delimiters it closes over as well, so on those lines the
+        # invariant is read with the asterisks out of both sides -- which is
+        # the whole claim being made, that nothing but spacing and a span
+        # boundary moved.
+        if spans:
+            # Mending the word leaves the two spans it was cut into separated
+            # by nothing but a space, and merging those is
+            # `merge_emphasis_runs`' job, not this screen's. It cannot be left
+            # for a later pass: `*Islāmī* *Sikkeler Kataloğu*` is a line this
+            # screen has half-repaired, and the half is only legible as damage
+            # while the diacritic is still sitting in the gap. So the other
+            # screen is run over the line here, and its answer is the output.
+            #
+            # That is honest only where it had nothing to say before: if the
+            # line already held merges of its own, this pass would be writing
+            # somebody else's repair under #429's name. Run that screen over
+            # the file first; this one steps aside.
+            before = lines[line_no - 1]
+            if settle(before) != before:
+                refused.append(line_no)
+                continue
+            line = settle(line)
+            removed = len(before) - len(line)
+        strip = r"[\s*]" if spans else r"\s"
+        if re.sub(strip, "", line) != re.sub(strip, "", lines[line_no - 1]):
             refused.append(line_no)
             continue
         applied.extend(group)
@@ -729,8 +951,8 @@ def report(stem, findings, settled, stale, verbose, out=sys.stdout):
         print(f"  STALE       L{m['line']:<5} marker names no run in the file:"
               f" {m['text']}", file=out)
     counts = "  ".join(f"{v} {tally[v]}" for v in
-                       ("CONFIRMED", "LEXICON", "UNCONFIRMED", "MARKUP",
-                        "ISOLATED", "REFUSED") if tally[v])
+                       ("CONFIRMED", "LEXICON", "SPAN", "UNCONFIRMED",
+                        "MARKUP", "ISOLATED", "REFUSED") if tally[v])
     print(f"{stem}: {sum(tally.values())} split word(s)"
           + (f" -- {counts}" if counts else "")
           + (f"  [{len(settled)} settled by split-ok]" if settled else "")
@@ -800,7 +1022,7 @@ def _main(args, stems, pooled):
 
         if args.mode == "fix":
             writable = [f for f in findings
-                        if f["verdict"] in ("CONFIRMED", "LEXICON")]
+                        if f["verdict"] in ("CONFIRMED", "LEXICON", "SPAN")]
             applied, spaces, refused = apply(md, writable)
             for line_no in refused:
                 print(f"  REFUSED     L{line_no:<5} the joins on this line "
@@ -809,7 +1031,8 @@ def _main(args, stems, pooled):
             tally = collections.Counter(f["verdict"] for f in applied)
             print(f"{stem}: {len(applied)} word(s) rejoined "
                   f"({tally['CONFIRMED']} CONFIRMED, {tally['LEXICON']} "
-                  f"LEXICON), {spaces} space(s) deleted"
+                  f"LEXICON, {tally['SPAN']} SPAN), {spaces} character(s) "
+                  f"deleted"
                   + (f"\n  {sum(1 for f in findings if f['verdict'] == 'UNCONFIRMED')}"
                      " UNCONFIRMED left for a page read, "
                      f"{sum(1 for f in findings if f['verdict'] == 'MARKUP')}"
@@ -829,7 +1052,7 @@ def _main(args, stems, pooled):
             # number cannot carry both, because the second falls to zero on a
             # pass that costs nothing and the first does not.
             wanted = (("UNCONFIRMED", "MARKUP", "REFUSED") if args.mode == "rows"
-                      else ("CONFIRMED", "LEXICON"))
+                      else ("CONFIRMED", "LEXICON", "SPAN"))
             # ISOLATED, CMAP and WORD are in neither column. Each is a
             # verdict rather than an outstanding job: nothing to join, a glyph
             # #222 owes us, or the publisher's own spacing. `rows` is what

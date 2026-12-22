@@ -83,9 +83,10 @@ a finding calls for it.
    must stay two spans), a span with a `*` inside it, an escaped `\*`, or a
    gap with anything but whitespace in it -- `*A* and *B*` are two titles with
    a roman `and` between them, and `*Gharn* ā *ta*` is a word split by a
-   diacritic the OCR set in another face -- the markup-adjacent half of step
-   6's defect (#429), which `detect_split_words.py` counts as `MARKUP` and
-   nobody has started. It is not `fix-ocr`'s, as this line used to say.
+   diacritic (#429). That gap is not whitespace, so this screen leaves it --
+   but it is one accident with the split, and `detect_split_words.py` in step
+   6 now repairs both halves at once, calling this screen over the mended line
+   to settle the spans. It is not `fix-ocr`'s, as this line used to say.
 
    Run this **before** `restore-italics`: that skill refuses a file whose
    emphasis is mangled, because it cannot tell a missing italic from a
@@ -366,7 +367,11 @@ a finding calls for it.
    | `CONFIRMED` | the join is a whole word in this file's own PDF text layer | `fix` writes it |
    | `LEXICON` | not there, but attested twice or more in the pooled text layers of the affected files | `fix` writes it |
    | `UNCONFIRMED` | no witness — often a diacritic standing alone on purpose (`the retroflex ' Ļ '`, a French `à`) | read the page, then repair or write a `split-ok` |
-   | `MARKUP` | the break sits in emphasis or brackets (`*Kit* ā *b*`) | left alone: a blind join there corrupts the italics |
+   | `SPAN` | the break sits inside emphasis `pdfmd` cut at the diacritic (`*Al-K* ā *mil f* ī *at-T* ā *r* ī *kh*`) | `fix` mends the word and rewrites the group as one span: `*Al-Kāmil fī at-Tārīkh*` |
+   | `MARKUP` | emphasis this screen may not rewrite: it would reach into roman prose, cross a `[`, `|` or backtick, mix `*` with `**`, or close over a break it cannot repair | left alone |
+   | `CMAP` | the word is broken by a codepoint nobody has decoded (`Gharn ā \x08 a`) | left for #222: a join would repair half the word |
+   | `WORD` | the publisher set the diacritic as a word, and the text layer says so (`trouvé à Umm-Hajarah`) | settled, no marker needed |
+   | `ISOLATED` | no word token on either side (`# ë` alone on a line) | nothing to join |
    | `REFUSED` | the join would land in an HTML comment or a fenced block | left alone |
 
    `fix --all` is not offered. A file is either finished or untouched (#429),
@@ -376,9 +381,12 @@ a finding calls for it.
    one before it could not see, so the file is finished at the fixpoint, not
    after one run.
 
-   **Verify by counts, not by a diff.** The pass only ever deletes spaces, so
-   the file with all whitespace stripped must come out byte-identical; the
-   bytes removed must equal the space count `fix` printed; and `scan` re-run
+   **Verify by counts, not by a diff.** The pass deletes spaces, and on a
+   `SPAN` line the delimiters it closes over, so the file must come out
+   byte-identical with whitespace *and* asterisks stripped -- that is the
+   whole claim, that nothing but spacing and a span boundary moved. Every
+   repaired line must also be a `merge_emphasis_runs` fixpoint, and the count
+   of markers kramdown cannot close (`\*\s` or `\s\*`) must fall. `scan` re-run
    must report no `CONFIRMED` or `LEXICON` left. Then audit the *words* the
    pass created -- the whitespace invariant cannot tell a join in the right
    place from one in the wrong place -- by requiring every token new since the
@@ -389,7 +397,10 @@ a finding calls for it.
    `Ardabīl` join it, which is the repair working.
 
    Run it **after** `merge_emphasis_runs.py`, which settles where the emphasis
-   markers are, and before `restore-italics`.
+   markers are, and before `restore-italics`. The order is not a convenience:
+   a `SPAN` repair is refused on any line that screen would still rewrite on
+   its own, so a file it has not been run over keeps findings this one could
+   otherwise have closed.
 
 7. **Re-run cspell** when done. Remaining unknowns should be proper nouns or numismatic terms — hand those off to the `fix-ocr` skill for normal classification and dictionary updates.
 

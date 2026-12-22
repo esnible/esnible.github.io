@@ -99,18 +99,96 @@ the run with non-overlapping confirmed extents, longest first, and writes
 worse than an untouched one, for the reason #429 gives about files: the
 survivors stop looking systematic.
 
-## The markup class is not started here
+## The markup class: one span, cut at every diacritic
 
-`*Kit* ā *b Mu'jam al-Buld* ā *n*` is the same defect inside emphasis, and a
-blind join corrupts the italics — which `pdfmd` did not re-read from the fonts,
-so the Markdown is the only record of them. Those runs are counted `MARKUP`
-and left. `touches_markup()` reads the chain and its immediate neighbours, not
-the whole window: keyed on the window it deferred nine runs in ONS_190 whose
-own break is plain prose and whose only sin was standing three tokens from an
-italic title. A join is separately forbidden to contain a markup character, so
-nothing crosses a marker even when the window reaches one.
+`*Al-K* ā *mil f* ī *at-T* ā *r* ī *kh*` is one italic title. `pdfmd` closed
+the span at each diacritic and opened a new one after it, so the defect and
+the broken markup are the same accident -- and `merge_emphasis_runs.py`, which
+exists to put one span around a phrase it marked a word at a time, cannot
+touch these: its rule is that **nothing but whitespace** may stand between two
+spans it merges, and the diacritic is exactly what stands there. Run it over
+these files and it reports nothing at all.
 
-## What the residue turned out to be
+**The unit of repair is the group, not the word.** Joining word by word and
+leaving the delimiters where they fell gives
+`*Al-Kāmil fī *at-Tārīkh*,` -- which renders worse than the break did. So a
+group is every span the breaks run through, plus the words that cross their
+edges, and it is rewritten whole: one span around the mended phrase.
+
+The witness is the same witness. The line is read again with its asterisks
+taken out -- the only way `find_runs` sees a chain at all, since with them in
+place the tokens are `Al-K*` and `*mil` -- and what comes back is mapped to
+where it sits in the real line through an index the stripping keeps.
+
+### What the group may not do
+
+- **Reach past the word into prose.** Outside the outermost span a group may
+  take only the rest of a word a break runs through: `*Isl* ā *m* ī` is
+  `Islāmī`, and the `ī` is italic because the word is. A space out there means
+  it is reaching into roman text, and wrapping that would invent emphasis.
+- **Cross a marker this skill does not own.** A bracket, a pipe or a backtick
+  inside the phrase is somebody else's structure -- a link, a table cell,
+  code. Five groups, all of them bracketed translations in ONS_198.
+- **Mix delimiter widths.** `*` against `**` would close a span other than the
+  one it opened. Two runs in the whole corpus.
+- **Close over a break it cannot repair.** A diacritic inside the group that
+  no join covers is almost always #222's undecoded glyph -- `*al-sul* Ò *ān*`.
+  Merging the spans around it would bury half a repair inside one span, and
+  then the reader can no longer see where the damage is. The group is left
+  whole, and the file keeps the finding.
+
+### Punctuation belongs to the sentence, not the title
+
+A token carries its punctuation -- `n*,` -- so a group that reaches the end of
+one reaches past the word, and the first version wrapped the comma with it:
+`*Kitāb Mu'jam al-Buldān,*` for `*Kitāb Mu'jam al-Buldān*,`. Trimming the
+*extent* to its outermost letters looked like the fix and was not: it shrank
+the group below the spans it had to include, so the rewrite dropped an
+apostrophe out of `*'* ā *mil*` and the invariant refused the line -- taking
+two good repairs on it down as well. The extent stays whole and the trailing
+punctuation is emitted after the closing delimiter instead.
+
+### The other screen is the oracle, and then the finisher
+
+Mending the word leaves the two spans it was cut into separated by nothing but
+a space, which is precisely what `merge_emphasis_runs` merges. Leaving that
+for a later pass would be the worst of both: `*Islāmī* *Sikkeler Kataloğu*` is
+a line this screen has half-repaired, and the half is only legible as damage
+while the diacritic is still sitting in the gap. So that screen is run over
+the line here and **its** answer is what gets written.
+
+That is honest only where it had nothing to say beforehand. If the line
+already held merges of its own, this pass would be writing another screen's
+repair under #429's name, so the line is refused and `merge_emphasis_runs`
+should be run over the file first. Across these 35 files it was already a
+fixpoint on every line, which is why the class could be finished in one pass.
+
+### One group is one finding
+
+`*M* ā *wl* ā *y*` is reported by `find_runs` as two runs, because the markers
+break the chain -- it is one word, `Māwlāy`. Counting it twice would say the
+corpus holds more damage than it does, so a group already reported is not
+reported again.
+
+### Verifying it
+
+The plain class could be checked by stripping whitespace; this one also moves
+span boundaries, so the invariant is read with the asterisks out of both
+sides. That is exactly the claim being made -- nothing but spacing and a span
+boundary moved -- and it is enforced per line inside `fix`, where a line that
+fails it is left as it was. Then: every token created is checked against a
+witness, the line must be a `merge_emphasis_runs` fixpoint, and the count of
+markers kramdown cannot close must fall.
+
+Two guard bugs were caught by counts rather than by reading diffs, which is
+what `docs/running-a-pass.md` asks for. One compared token offsets inside a
+*slice* against absolute positions and so refused 1,054 groups as holding an
+uncovered break; the other read a join's own deleted space as prose and
+refused 460 more. Neither corrupted anything -- a guard that is too strict
+only costs repairs -- and both showed up as a repair count far below what the
+same logic scored on emphasis-stripped copies of the same files.
+
+## What the residue turned out to be## What the residue turned out to be
 
 The first pass left 363 UNCONFIRMED findings, and sending a reader to a page
 for each would have been the wrong answer to most of them. Measured, they were

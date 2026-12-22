@@ -201,6 +201,36 @@ list. See `ONS_046` and `IS_027`.
   ignores CJK entirely; Devanagari tokens (संवत, सरकार) do flag, and that is
   expected — don't dictionary-add them.
 
+### An underline is apparatus, not decoration
+
+Some articles underline the graphemes their authors reconstructed from an
+effaced original, and say so in a footnote -- `ONS_201`'s endnote 6 reads "The
+effaced fragments of the Arabic text reconstructed by us are indicated by
+underlining." That is the author's apparatus and it carries meaning the reader
+needs, so it is transcribed, not dropped. `<u>` is the notation; three files
+already use it.
+
+**Underline a whole word only.** Where the page underlines part of one --
+`ONS_201` page 16 rules the first four letters of `الامر` and leaves the final
+`ر` clear -- record the extent in the marker instead. An inline tag inside an
+Arabic word breaks its letter joining in the rendered HTML, and a word that
+renders disjoined is a worse loss than a missing rule.
+
+### `check-markers` cannot score an Arabic-only line
+
+The page-matcher scores a marker against the scan's **text layer**, and in
+this corpus a page carrying Arabic typically has no Arabic in that layer at
+all -- `ONS_201` pages 15 and 16 and `ONS_202` page 12 each hold a few
+thousand characters and not one Arabic codepoint. So a correct transcription
+*removes* the ASCII the matcher was scoring on, and the marker beside it goes
+`MISMATCH`.
+
+It has happened twice: writing the reverse stack over `# UOY`, and adding a
+central legend the OCR had dropped. Both times `page=` was right and the
+heuristic was wrong. Confirm the page the other two ways -- the `page-start`
+markers, and what the reader actually rendered -- and say so in the marker, so
+the next person does not re-render the page to reach the same answer.
+
 ## Pages are counted from 0
 
 **Every page number in this corpus is 0-based**: every `page=` in a marker,

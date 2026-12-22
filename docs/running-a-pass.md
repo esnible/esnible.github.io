@@ -74,6 +74,37 @@ Two readers on the same token is cheap and worth it for anything that changes
 a word corpus-wide or restores a source typo. That is what settled ONS_162's
 `Vosioka` and `[991AH]`.
 
+### A reply file is not a batch
+
+A reader's replies are evidence; turning them into edits is a second job with
+its own failure modes. Four of them showed up on the writeback of `ONS_175`'s
+and `ONS_178`'s reply files, and only one was caught by the checks `apply_edits.py` already makes.
+
+- **A bare `?` is a refusal, not a reading.** It is in the reply format above
+  for exactly that purpose, and a builder that treats the `new` side as text
+  writes a literal question mark into the prose: `*Obve) se*` became `? se*`,
+  which destroyed the emphasis around the span as well as the word. 22 of
+  1,125 replies on those two files were `?`. They belong on a held list --
+  a page still to read, not a verdict.
+- **The span may sit inside a longer word.** `Tegi` is a reading of `Tegī` and
+  also the first four letters of `Tegin`; `SPnpnwh` sits inside `nnSPnpnwh`.
+  A line-level replace rewrites the longer token too, and nobody read that
+  one. Test both edges of every occurrence against the line before batching
+  it, and hold what fails for per-site anchoring -- 18 replies on those two
+  files.
+- **The line numbers go stale.** A reply records the line the span was on when
+  it was read, and commits land on the file afterwards. Re-anchor by searching
+  the current text for the span; where the span is on several lines, the
+  recorded number is the tiebreak and not the answer.
+- **Two readers on one span may disagree**, which is the point of asking two.
+  The batch has to notice, rather than let whichever reply sorts last win.
+
+The check that catches the first of those is neither a match count nor a line
+count, because the replacement is well-formed and lands on a single line. It
+is the **emphasis balance per line** -- the number of lines carrying an odd
+count of asterisks, from *Rehearse a mutating `fix` on a copy* below. On that
+writeback it moved by exactly one line, and that was the whole of the signal.
+
 ## A proposal is cheaper than a tile
 
 Before turning a letter finding into a crop, ask whether the answer is already

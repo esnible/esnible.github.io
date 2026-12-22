@@ -138,6 +138,22 @@ purpose. `General M. ü Chemiaev` is `M. G. Cherniaev` and `Constans ö
 same mistake, so their agreement is not a witness. That is the whole reason
 `stands_alone()` asks `docs/pdf-sources.tsv` first.
 
+## A second hypothesis that failed, recorded so nobody re-runs it
+
+The residue is full of words whose *letters* the text layer agrees with and
+whose *diacritics* it spells differently -- `V ā si şţ h ī putra` against a
+page that may print `Vāsiṣṭhīputra`. Since a join is a claim about where the
+spaces go and not about which diacritic is right (#392), folding both sides to
+plain ASCII before the lookup looked like a free way to confirm them.
+
+It is not. Folding is case-insensitive and these candidates are short, so it
+matches fragments to unrelated words: `àla` to `Ala`, `mī` to `mi`, `Bā` to
+`ba`, `rū` to `ru`, `ūr.` to `ur`. Of 21 folded matches over the whole
+residue, 3 were real (`MUḤAMMADIYYA` to `Muḥammadiyya`, `Al-Hārūniyya`,
+`gajalakşmi`) and the rest were noise. A length floor would keep the three and
+drop the rest, which is three findings for a second vocabulary and a second
+way to be wrong. Not worth it; those three went to a page like the others.
+
 ## What an UNCONFIRMED finding usually is
 
 About 7% of findings, and on a repaired file they are most of what is left.
@@ -187,6 +203,42 @@ A pass can expose a join the pass before it could not see: a run that was
 refused for overlapping another, or one whose window only reaches the right
 word once a neighbour has been closed up. `ONS_Supplement_205` gave up two
 more joins on a second run. Re-run `fix` until `batch` prints nothing.
+
+## The page-read round
+
+What was left after the mechanical verdicts went to crop sheets and readers,
+the way `docs/running-a-pass.md` prescribes: `crop_sheets.py sheets <STEM>
+--rows` at about five findings a sheet, one reader per group of volumes,
+replying `JOIN <the word as printed>` / `KEEP` / `?` and deciding nothing. Four
+readers covered 47 findings over 22 files for about 170k tokens between them,
+and no page image entered the deciding context.
+
+Three things worth keeping from it:
+
+- **Ask for the word, not for a verdict.** A reader who reports
+  `JOIN Shāh-jī-kī-Dhēri` has given a transcription that can be checked
+  against the Markdown's own letters before it is written. Six rows of ONS_193
+  are three overlapping runs of that one name on two lines, and all six came
+  back identical.
+- **`?` is most of the value.** Ten rows came back `?` because the crop showed
+  a different sentence or no band at all -- `crop_sheets.py` places a row by
+  matching its words against the page's text layer, which is garbled in
+  exactly the places a screen reports. Those went to a whole-page render in a
+  second round rather than to a guess.
+- **A reader can find a defect that is not yours.** ONS_189's `al- amr ā '`
+  turned out to print `al-Ḥamrā'`: the Markdown has lost the `Ḥ` entirely, so
+  joining what is left would assert the word is `al-amrā'`. The verdict is a
+  `split-ok` marker naming the missing letter, and the repair belongs to #222.
+  The same reading settled `General M. ü Chemiaev` (the page prints
+  `M. G. Cherniaev`), `Constans ö` (the page prints `Constans II`) and a
+  Cyrillic `Д.` that OCR turned into `ü` -- all `fix-ocr`'s, all recorded in
+  the marker so the next pass does not pay for the page again.
+
+**A page read is a witness like any other, and it writes the same way.** The
+repair is still a space deletion, so it is still checkable by the invariant
+below; what changes is who vouched for it. Where the witness is a reader
+rather than the text layer, the audit of created tokens checks them against
+what the reader reported, word for word.
 
 ## Verifying a pass
 

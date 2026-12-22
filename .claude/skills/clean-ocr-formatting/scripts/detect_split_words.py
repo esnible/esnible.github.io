@@ -481,13 +481,24 @@ def candidates(run):
     return out
 
 
+# A heading the page sets in capitals is the same word as the text layer's
+# `Muḥammadiyya`, so the lookup folds case -- and nothing else. Folding the
+# *diacritics* too was tried and measured: it matches short fragments to
+# unrelated words (`mī` to `mi`, `Bā` to `ba`) and bought 3 real confirmations
+# against 18 wrong ones. See `references/split-words.md`.
+CASE_FLOOR = 4
+
+
 def vocabulary_has(vocabulary, word, floor):
     """Is `word` attested, and often enough? `floor` is 1 for the file's own
     text layer -- one appearance there is the publisher's own word -- and 2 for
     the pooled one, where a single appearance across 27 issues could be the
     same extraction bug reproduced somewhere else."""
     if floor <= 1:
-        return word in vocabulary
+        if word in vocabulary:
+            return True
+        return (len(word) >= CASE_FLOOR
+                and any(word.lower() == w.lower() for w in vocabulary))
     return vocabulary.count(word) >= floor
 
 

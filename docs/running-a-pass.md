@@ -285,6 +285,31 @@ measurement removed: a count nobody took, wearing the face of a count of zero.
 back. Neither is a reason to type `grep`: the trap costs nothing to avoid and
 leaves no trace when it springs (#430).
 
+### Running the repo's own tests
+
+    make test
+
+That is the whole suite, and since there is no CI it is also the only thing
+that runs it. It takes seconds and needs no environment: no test reaches the
+PDF archive, and the two that name `ONS_ARCHIVE_DIR` set it themselves, at a
+fixture. Each test prints its verdict on its last line and that is what the
+run shows; a failure prints everything the failing test said and stops the
+suite there.
+
+`make test-plain` and `make test-uv` run the two halves, which exist for one
+reason. Every test under `tools/` takes a plain interpreter except
+`tools/test_batch_ocr.py`, which carries a PEP 723 header naming `mlx-vlm`:
+run that one with `python3` and it raises `ModuleNotFoundError: No module
+named 'mlx'` -- which looks exactly like a real failure, and has twice been
+written into a merged pull request description as one. Under `uv run`, which
+reads the header and builds the environment, it passes. It is not a known
+failure and it is not pre-existing damage. The `Makefile` reads that header
+off the files rather than naming the one file, so a second PEP 723 test
+cannot quietly join the plain half and fail there.
+
+Running one test by hand is fine -- that is how you read a failure -- but
+keep `python3 -B`: a stale bytecode cache has masked a check before.
+
 ## Build the inventory once
 
 Put the candidate inventory in a `scratchpad/` file and address it by line

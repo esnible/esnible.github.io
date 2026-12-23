@@ -1148,8 +1148,9 @@ def cmd_run(args):
 ORDER = ["boundaries", "tables", "lists", "headings", "sections", "figures",
          "eaten", "legends", "unmasked", "inline", "greek", "script",
          "codes",
-         "marker-pages", "marker-mismatch", "quotes", "glyphs", "variants",
-         "clusters", "proposals", "markers", "words", "tiles", "punctuation"]
+         "marker-pages", "marker-mismatch", "splits", "quotes", "glyphs",
+         "variants", "clusters", "proposals", "markers", "words", "tiles",
+         "punctuation"]
 PHASE = {
     # First of all, where it can run: it says a heading, a list item or a
     # byline is sitting inside a paragraph, and the three structure screens
@@ -1195,6 +1196,16 @@ PHASE = {
     # nothing to place the marker with.
     "marker-pages":    "script -- marker page numbers; needs the scan",
     "marker-mismatch": "script -- standing backlog, not a worklist",
+    # Head of the content block rather than beside the glyph rows: it is
+    # `clean-ocr-formatting`'s, and docs/skill-list.md puts that skill's
+    # whole pass before `fix-ocr`'s letters -- "worth taking before any eye
+    # read of that file, because it removes thousands of broken tokens the
+    # letter pass would otherwise read one at a time". Within the skill it
+    # follows `merge_emphasis_runs.py`, which settles where the emphasis
+    # markers are; this screen refuses any join that would cross one.
+    "splits":      "content -- clean-ocr-formatting's joins, before the "
+                   "fix-ocr letter rows; `batch` needs the text layer, no "
+                   "render",
     "quotes":      "content",
     # `fix-ocr`'s order within the content phase is letters, then markers,
     # then punctuation, so the two glyph rows come before `markers`.
@@ -1792,7 +1803,7 @@ TIER = {
     #    here rather than with the structure rows because #392's third tier
     #    names paragraph breaks explicitly.
     "boundaries": 3, "words": 3, "glyphs": 3, "clusters": 3, "tiles": 3,
-    "proposals": 3,
+    "proposals": 3, "splits": 3,
     "punctuation": 3, "quotes": 3, "markers": 3, "marker-pages": 3,
     "marker-mismatch": 3,
     # 4. Dots and diacritics. A mismatch is a real finding and findings

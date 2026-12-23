@@ -31,7 +31,17 @@ reading in, flagged, rather than leaving it for a later pass to look again.
 Its boxes say where to cut; its reading is shown beside the Markdown's in
 the manifest. The tile decides. On some scans the layer is not registered to
 the pixels, so the boxes are calibrated to the page image once per page and
-each crop is then snapped onto the ink band it covers (#389).
+each crop is then snapped onto the ink band it covers (#389) -- a correction
+kept on a short leash, for the reason `calibrate_vertical` gives.
+
+**And the cutter proves its own tiles** (#448). A crop placed a printed line
+off its word does not look broken -- it looks like a legible tile of some
+other word -- so this fault reached four readers before anything noticed, and
+two of them answered off the sheet about words they had never seen. So each
+tile is read back by tesseract and matched against the layer's reading of the
+line it should be on, and the manifest says which tiles were moved onto their
+own line and which could not be proved either way. `--no-verify` turns it off;
+nothing else about the round changes.
 
 Pixels. A page whose scan is one axis-aligned image is cut straight out of
 that image, pixel for pixel. A deskewed page (the image is placed with a
@@ -70,7 +80,10 @@ share is left free to say which files the default round was the wrong one for.
 Run the second round by hand on those; do not measure the table with it.
 
 Exit status. 0 when the round is sound. 2 when the file is born-digital and
-was not tiled at all (`--anyway` overrides). 3 from `candidates` when the
+was not tiled at all (`--anyway` overrides). 4 from `sheets` when the
+self-check had to move more tiles onto the right line than it found already on
+it: that is a broken calibration rather than a few odd lines, and no sheet is
+written, because a reader given a sheet reads it. 3 from `candidates` when the
 words skipped as `both OCRs agree`, or those it could not place on the page,
 outweigh the tiles: the round left more words unlooked-at than it put on a
 sheet, and the warning beside the stats line says whether a second round
@@ -95,8 +108,10 @@ import difflib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import unicodedata
 from pathlib import Path
 
@@ -136,7 +151,19 @@ PAD = 0.1               # of a line height above and below; 4x that across
 CAL_GAIN = 1.15         # a calibration must beat identity by this much
 CAL_STEP = 0.04         # vertical scale searched within +/- this fraction
 CAL_OFFSET = 0.03       # and offset within +/- this fraction of the page height
+CAL_BAND = 0.2          # ink read this fraction of a pitch either side of a line
+CAL_NEAR = 0.25         # an offset past this fraction of a line pitch is suspect
+CAL_ALIAS = 1.6         # ... and must beat the best near-zero offset by this
 SNAP_PAD = 0.2          # of the calibrated crop height, above and below the ink
+OCR_ZOOM = 2            # tesseract reads a 300-dpi line better doubled
+OCR_LANG = os.environ.get("ONS_TESS_LANG", "eng")
+VERIFY_HIT = 0.5        # how much of its line a crop must read back as
+VERIFY_MOVE = 0.6       # ... and how much before a crop is moved to another
+VERIFY_EDGE = 0.2       # ... by this much more than where it was cut
+VERIFY_MIN = 8          # a line shorter than this many letters proves nothing
+VERIFY_STEPS = (1, -1, 2, -2)   # printed lines either way offered to a failed crop
+STRIP_PAD = 0.15        # of a line pitch, above and below the strip it reads
+PLACEMENT_FLOOR = 0.5   # of the proved tiles, this share must need no moving
 
 try:
     FONT = ImageFont.load_default(size=16)
@@ -247,37 +274,87 @@ def cspell_words(words):
 
 # --- the scan -------------------------------------------------------------
 
-def calibrate_vertical(lines, dark, height):
-    """Best (scale, offset) mapping text-layer line tops to image ink rows.
+def calibrate_vertical(lines, dark, height, pitch=0.0):
+    """Best (scale, offset) mapping text-layer line centres to image ink rows.
 
-    A scan's text layer is not always registered to its image. On the
-    `ONS_172`-`ONS_185` band (`docs/pdf-sources.md`) the layer was reused from
-    the PDF rather than made against the pixels, and on three files its y
-    coordinates drift from the ink by up to a line down the page. A tile cut
-    on those coordinates shows the line above and only a sliver of the one it
-    meant, which a reader reports as the row above overwriting the tile
-    (#389).
+    A scan's text layer is not always registered to its image: where it was
+    reused from the PDF rather than made against the pixels, as on the
+    `ONS_172`-`ONS_185` band (`docs/pdf-sources.md`), its y coordinates can
+    drift from the ink. A tile cut on drifted coordinates shows the line above
+    and only a sliver of the one it meant.
+
+    **Whether any file in this corpus needs it is undecided.** This was written
+    for #389, on the reading that the clipping reported on ONS_175, ONS_176 and
+    ONS_178 came from such a drift. #389 as filed is a row-packing bug -- tiles
+    overwritten by the row above because the sheet's row pitch was set from
+    something other than the tallest tile placed in it -- and measured against
+    an OCR oracle over those three files' 490 placeable tiles (#448), the fit
+    was putting 30%, 22% and 38% of them on the wrong printed line, where
+    plain identity put 2% to 6%. So the fit is kept and guarded, for a file
+    that turns out to need it; do not read its presence as evidence that one
+    does.
 
     Recovering the drift costs no eye and no OCR: the layer's line positions
     and the image's ink profile are the same lines, and the transform between
-    them is a scale and an offset. `lines` are line tops in image pixels,
-    `dark` the image's per-row dark counts, `height` its height. Returns
-    `(1.0, 0.0)` when the layer is already registered -- a fit that does not
-    beat identity by CAL_GAIN is not evidence of a drift.
+    them is a scale and an offset. `lines` are line *centres* in image pixels,
+    `dark` the image's per-row dark counts, `height` its height, `pitch` the
+    median spacing between the lines, also in pixels. Returns `(1.0, 0.0)`
+    when the layer is already registered -- a fit that does not beat identity
+    by CAL_GAIN is not evidence of a drift.
+
+    **Centres, not tops** (#448). This took its reference from the line *tops*
+    until a scan whose layer is registered came back fitted `a=1.000,
+    b=+23..+39` on sixteen pages, and 401 of ONS_163's 517 placeable tiles were
+    cut a line below their word. A text-layer word box is as tall as the font's bounding box,
+    so its top sits well above the ink -- about 0.45 of a pitch above it on
+    `ONS_163` -- while its centre sits within a few pixels of the ink band's
+    centre. Matching tops to ink therefore made a registered page look most of
+    a line out, every page by the same amount, and `tile()` applied that
+    constant as though it were a displacement. A bias in the model is not a
+    drift in the scan; measuring from the centres removes it, and on ONS_163
+    the fitted offsets fall from +36 to +6.
+
+    **Whole-line aliasing, and the guard against it.** What is left is a real
+    ambiguity: the thing being matched is a periodic comb of text lines, so a
+    shift of nearly a whole line still scores almost as well as the true shift,
+    the lines landing on their neighbours' ink. CAL_GAIN alone did not reject
+    it -- ONS_163's page 3 fitted -79 px against a 40 px pitch, two whole lines.
+    So an offset past CAL_NEAR of a pitch has to beat the best fit within that
+    band by CAL_ALIAS before it is believed, and the scale term is left free to
+    carry a real drift.
+
+    The guard is deliberately *not* "an offset within a few pixels of a
+    multiple of the pitch", which is how #448 first put it: ONS_163's +36
+    against a 45 px pitch is nine pixels short of one whole line and that form
+    would have let every one of them through. What makes an offset suspect is
+    being large compared with the pitch at all, because that is the whole range
+    over which the comb repeats.
+
+    What the guard does not touch is a drift *down the page* -- the layer
+    agreeing with the ink at the top and a line out at the bottom -- because
+    that is a scale, and the guard only doubts offsets. That is the shape of
+    drift a reused layer produces, and the one case this fit is still here for.
     """
     if len(lines) < 3 or height <= 0:
         return 1.0, 0.0
+
+    # The window is a share of the pitch rather than a fixed five rows: a line
+    # of 10 pt type at 300 dpi puts about 18 rows of ink on the page, and a
+    # five-row window centred on it reads a fifth of the evidence there is.
+    half = max(2, int(CAL_BAND * pitch)) if pitch > 0 else 2
 
     def score(a, b):
         v = 0
         for c in lines:
             q = int(round(a * c + b))
-            if 2 <= q < height - 2:
-                v += sum(dark[q - 2:q + 3])
+            if half <= q < height - half:
+                v += sum(dark[q - half:q + half + 1])
         return v
 
     ident = score(1.0, 0.0)
+    lim = CAL_NEAR * pitch if pitch > 0 else None
     best = (ident, 1.0, 0)      # int offset: the refine loop below steps in px
+    near = (ident, 1.0, 0)      # the best of those inside `lim`
     off = max(1, int(height * CAL_OFFSET))
     step = int(CAL_STEP * 1000)
     for ai in range(-step, step + 1, 2):
@@ -286,13 +363,26 @@ def calibrate_vertical(lines, dark, height):
             s = score(a, b)
             if s > best[0]:
                 best = (s, a, b)
-    _, a0, b0 = best
-    for ai in range(-4, 5):
-        a = round(a0 + ai / 1000.0, 4)
-        for b in range(b0 - 2, b0 + 3):
-            s = score(a, b)
-            if s > best[0]:
-                best = (s, a, b)
+            if lim is not None and abs(b) <= lim and s > near[0]:
+                near = (s, a, b)
+
+    def refine(seed, bounded):
+        out = seed
+        for ai in range(-4, 5):
+            a = round(seed[1] + ai / 1000.0, 4)
+            for b in range(seed[2] - 2, seed[2] + 3):
+                if bounded and abs(b) > lim:
+                    continue
+                s = score(a, b)
+                if s > out[0]:
+                    out = (s, a, b)
+        return out
+
+    best = refine(best, False)
+    if lim is not None:
+        near = refine(near, True)
+        if abs(best[2]) > lim and best[0] < near[0] * CAL_ALIAS:
+            best = near
     if best[0] < ident * CAL_GAIN:
         return 1.0, 0.0
     return best[1], best[2]
@@ -313,6 +403,8 @@ class Scan:
         self._images = {}
         self._heights = {}
         self._calib = {}
+        self._rows = {}
+        self._pitch = {}
 
     def line_height(self, page_no):
         """The page's median word height, in points."""
@@ -320,6 +412,52 @@ class Scan:
             hs = sorted(w[4] - w[2] for w in self.words if w[0] == page_no)
             self._heights[page_no] = hs[len(hs) // 2] if hs else 12.0
         return self._heights[page_no]
+
+    def rows(self, page_no):
+        """The page's text-layer line centres, in image pixels.
+
+        Centres rather than tops: a word box is as tall as the font's bounding
+        box, so its top sits well above the ink while its centre sits on it.
+        That distinction was #448 -- see `calibrate_vertical`.
+        """
+        if page_no in self._rows:
+            return self._rows[page_no]
+        got = self.native(page_no)
+        ws = [w for w in self.words if w[0] == page_no] if got else []
+        if not got or len(ws) < 6:
+            self._rows[page_no] = []
+            return self._rows[page_no]
+        _img, _sx, sy, _ox, oy, _dpi = got
+        groups = []
+        for y in sorted(((w[2] + w[4]) / 2 - oy) * sy for w in ws):
+            if groups and y - groups[-1][-1] < 4:
+                groups[-1].append(y)
+            else:
+                groups.append([y])
+        self._rows[page_no] = [sum(g) / len(g) for g in groups if len(g) >= 3]
+        return self._rows[page_no]
+
+    def pitch(self, page_no):
+        """The median spacing of a page's text lines, in image pixels.
+
+        A two-column page interleaves the two columns' lines, so the plain
+        median gap comes out well under the printed pitch -- on ONS_163's
+        page 0, 32 px against a printed 45. Counting only gaps wide enough to
+        be a line of this page's own type recovers it, and the type size is the
+        one thing the layer is reliable about even where its y coordinates are
+        not.
+        """
+        if page_no in self._pitch:
+            return self._pitch[page_no]
+        rows, got = self.rows(page_no), self.native(page_no)
+        self._pitch[page_no] = 0.0
+        if got and len(rows) >= 3:
+            floor = 0.5 * self.line_height(page_no) * got[2]
+            gaps = sorted(b - a for a, b in zip(rows, rows[1:])
+                          if floor < b - a < 200)
+            if gaps:
+                self._pitch[page_no] = gaps[len(gaps) // 2]
+        return self._pitch[page_no]
 
     def weak_pages(self, exact, where, floor=WEAK):
         """Pages too little of whose text layer matched the Markdown exactly.
@@ -356,6 +494,8 @@ class Scan:
         self.words = sorted(keep, key=lambda w: w[0])     # stable: page order only
         self._heights = {}
         self._calib = {}
+        self._rows = {}
+        self._pitch = {}
 
     def native(self, page_no):
         """(image, sx, sy, ox, oy, dpi) for the page's pixels, or None.
@@ -413,12 +553,16 @@ class Scan:
         profile. `reread` replaces the words with tesseract's on the pages
         whose layer could not be placed, and those are registered to the image
         already, so the fit returns identity there.
+
+        The rows handed to the fit are the layer lines' *centres*, not their
+        tops: see `calibrate_vertical` for why that distinction was #448.
         """
         if page_no in self._calib:
             return self._calib[page_no]
         got = self.native(page_no)
         ws = [w for w in self.words if w[0] == page_no] if got else []
-        if len(ws) < 6:
+        rows = self.rows(page_no)
+        if len(ws) < 6 or len(rows) < 3:
             self._calib[page_no] = (1.0, 0.0)
             return self._calib[page_no]
         img, sx, sy, ox, oy, _dpi = got
@@ -431,14 +575,8 @@ class Scan:
         data, bw = band.tobytes(), band.width
         dark = [sum(1 for v in data[y * bw:(y + 1) * bw][::2] if v < 128)
                 for y in range(band.height)]
-        groups = []
-        for y in sorted((w[2] - oy) * sy for w in ws):
-            if groups and y - groups[-1][-1] < 4:
-                groups[-1].append(y)
-            else:
-                groups.append([y])
-        tops = [sum(g) / len(g) for g in groups if len(g) >= 3]
-        self._calib[page_no] = calibrate_vertical(tops, dark, img.height)
+        self._calib[page_no] = calibrate_vertical(
+            rows, dark, img.height, self.pitch(page_no))
         return self._calib[page_no]
 
     def _snap(self, img, sx, sy, ox, oy, box, mark, py0, py1):
@@ -488,12 +626,31 @@ class Scan:
         pad = max(3.0, SNAP_PAD * h)
         return max(0, r[0] - pad), min(img.height, r[1] + 1 + pad)
 
+    def tile_rows(self, page_no, box, mark, nudge=0.0):
+        """The image rows `tile` would cut this box at, or None.
+
+        Split out so the self-check can read the very rows the tile is cut
+        from, widened to the whole printed line, rather than something nearby
+        (#448).
+        """
+        got = self.native(page_no)
+        if got is None:
+            return None
+        img, sx, sy, ox, oy, _dpi = got
+        a, b = self.calibration(page_no)
+        py0 = a * ((box[1] - oy) * sy) + b + nudge
+        py1 = a * ((box[3] - oy) * sy) + b + nudge
+        py0, py1 = self._snap(img, sx, sy, ox, oy, box, mark, py0, py1)
+        if py1 <= py0:
+            py1 = py0 + 1
+        return py0, py1
+
     def zoom(self, page_no):
         """The whole-number enlargement to draw a page's tiles at: 1, the
         scan's own pixels, unless `--zoom` asked for more."""
         return ZOOM
 
-    def tile(self, page_no, box, mark):
+    def tile(self, page_no, box, mark, nudge=0.0):
         """A PIL image of `box` (PDF points) at native pixels, with `mark`
         (x0, x1 in points) underlined in a strip below the crop.
 
@@ -504,18 +661,20 @@ class Scan:
         sampling: each scan pixel becomes an exact n-by-n block. It holds
         no value the scan did not, but costs n-squared the image tokens, so
         it is never the default.
+
+        `nudge` moves the crop that many pixels before it is snapped, which is
+        how `place()` offers the neighbouring printed line as a candidate when
+        the tile as placed does not hold its own word (#448).
         """
         got = self.native(page_no)
         if got is None:
             return None
         img, sx, sy, ox, oy, _dpi = got
-        x0, y0, x1, y1 = box
-        a, b = self.calibration(page_no)
-        py0 = a * ((y0 - oy) * sy) + b
-        py1 = a * ((y1 - oy) * sy) + b
-        py0, py1 = self._snap(img, sx, sy, ox, oy, box, mark, py0, py1)
-        if py1 <= py0:
-            py1 = py0 + 1
+        x0, _y0, x1, _y1 = box
+        rows = self.tile_rows(page_no, box, mark, nudge)
+        if rows is None:
+            return None
+        py0, py1 = rows
         crop = img.crop((max(0, round((x0 - ox) * sx)),
                          max(0, int(round(py0))),
                          min(img.width, round((x1 - ox) * sx)),
@@ -530,6 +689,206 @@ class Scan:
         ImageDraw.Draw(out).rectangle(
             (left, crop.height + 1, max(left + 1, right), crop.height + MARK_H), fill=0)
         return out
+
+
+# --- the generator proves its own tiles -----------------------------------
+#
+# #448: `sheets` put most of a file's crops a printed line below the word they
+# were labelled with, and nothing in its own output said so. A tile that lands
+# on *some* other word looks perfectly legible, so two of four readers answered
+# off the sheet and returned confident verdicts about words they had never
+# seen. Every reader found the fault and none of the machinery did.
+#
+# The only honest check is the tile's own pixels against the word it claims,
+# because a `get_text(clip=box)` comparison proves the box agrees with the text
+# *layer*, and a layer unregistered to its image is the condition at issue. So
+# each cut tile is OCR'd and matched against the layer's reading of the
+# context either side of the marked span -- the context, not the span, because
+# the span is the garble nobody can read yet and that is the whole point of the
+# tile. If the context is not there and the neighbouring line's is, the crop is
+# re-cut on that line; if nothing matches, the tile is still shown and said to
+# be unverified, because an unreadable tile is often the most valuable one.
+#
+# Tesseract is already this toolchain's second reader (`locate_on_page.py`,
+# `punct_candidates.py`). It costs about 20 ms a tile, so a sheet's worth is a
+# few seconds; `--no-verify` turns it off.
+
+def ocr_line(img, lang=None):
+    """Tesseract's reading of one cut tile, as a single line.
+
+    `lang` defaults at call time rather than at definition time, because
+    `--lang` rebinds the module's OCR_LANG and a default bound at import would
+    have ignored it. #395 is why the flag exists: `-l eng+tur` read `kuruş` on
+    12 of 15 occurrences where plain `eng` did not.
+    """
+    lang = lang or OCR_LANG
+    im = img.resize((img.width * OCR_ZOOM, img.height * OCR_ZOOM)) \
+        if OCR_ZOOM > 1 else img
+    with tempfile.TemporaryDirectory() as td:
+        png = Path(td) / "tile.png"
+        im.save(png)
+        out = subprocess.run(["tesseract", str(png), "stdout", "-l", lang,
+                              "--psm", "7"], capture_output=True, text=True)
+    return out.stdout.strip()
+
+
+def context_line(scan, cand, dy=0.0):
+    """`(x0, x1, text)`: the layer's whole printed line `dy` points below this
+    tile's box.
+
+    The tile itself is too small to judge: it is the marked span and one word
+    either side, which leaves one or two words to match once the span -- the
+    garble nobody can read yet -- is set aside. Measured over ONS_163's 568
+    tiles, a one-word test called 19% of correctly placed tiles unproved and
+    moved five of them onto a neighbour. The whole line gives eight to twelve
+    words for the same single tesseract call, and the strip it is read from is
+    thrown away: only the verdict is kept, so this costs no image tokens.
+
+    In layer coordinates, which is the claim the manifest makes, so the check
+    does not rest on the calibration it is checking. The line is cut at any gap
+    wider than a line's height, which keeps a two-column page's gutter from
+    joining the two columns' lines into one.
+    """
+    page, box, mark = cand["page"], cand["box"], cand["mark"]
+    top, bot = box[1] + dy, box[3] + dy
+    ws = sorted((w for w in scan.words
+                 if w[0] == page
+                 and min(w[4], bot) - max(w[2], top) > 0.5 * (w[4] - w[2])),
+                key=lambda w: w[1])
+    if not ws:
+        return None
+    here = min(range(len(ws)),
+               key=lambda i: abs((ws[i][1] + ws[i][3]) / 2 - (mark[0] + mark[1]) / 2))
+    gutter = 1.5 * scan.line_height(page)
+    lo = hi = here
+    while lo > 0 and ws[lo][1] - ws[lo - 1][3] < gutter:
+        lo -= 1
+    while hi + 1 < len(ws) and ws[hi + 1][1] - ws[hi][3] < gutter:
+        hi += 1
+    run = ws[lo:hi + 1]
+    return run[0][1], run[-1][3], " ".join(w[5] for w in run)
+
+
+def holds(text, want):
+    """How much of `want` this reading of the page holds, 0.0 to 1.0.
+
+    None when there is nothing to go on. Letters only, and a ratio rather than
+    a word count: a crop of a scan read at its own pixels comes back with
+    `obverses` as `ovverses`, so an exact-word test would fail the legible
+    strips along with the misplaced ones.
+    """
+    a, b = fold(want), fold(text)
+    if len(a) < VERIFY_MIN:
+        return None
+    if not b:
+        return 0.0
+    return difflib.SequenceMatcher(None, a, b).ratio()
+
+
+def strip_text(scan, cand, line, nudge):
+    """Tesseract's reading of the printed line the crop lands on.
+
+    The strip is the tile's own rows widened to `line`'s x range, so the
+    reading is of the pixels the tile was cut from and nothing else moves.
+
+    The rows are padded by a share of the pitch rather than of their own
+    height, because `_snap` has already pulled them tight around the ink: on a
+    150-dpi scan that leaves about ten pixels, and tesseract reads ten pixels
+    of a line as nothing at all. An empty reading then let a line three pitches
+    away win by default, which moved two correctly placed tiles on ONS_175 and
+    ONS_176. Padding to the pitch keeps the margin a reader's eye would have
+    and still stops short of the next line.
+    """
+    got = scan.native(cand["page"])
+    if got is None:
+        return None
+    img, sx, _sy, ox, _oy, _dpi = got
+    rows = scan.tile_rows(cand["page"], cand["box"], cand["mark"], nudge)
+    if rows is None:
+        return None
+    py0, py1 = rows
+    pitch = scan.pitch(cand["page"])
+    pad = max(3, int(STRIP_PAD * pitch)) if pitch else max(2, int(0.1 * (py1 - py0)))
+    crop = img.crop((max(0, int((line[0] - ox) * sx)),
+                     max(0, int(py0 - pad)),
+                     min(img.width, int(round((line[1] - ox) * sx))),
+                     min(img.height, int(py1 + pad))))
+    if crop.width < 8 or crop.height < 4:
+        return None
+    return ocr_line(crop)
+
+
+def place(scan, cand, verify=True):
+    """`(image, verdict, nudge)` for one candidate.
+
+    `ok` the crop as calibrated lands on the printed line the text layer says
+    it should, `moved` it did not and a neighbouring line matched well enough
+    to re-cut there, `unverified` no reading was good enough to say either way,
+    `unchecked` there was nothing to check against.
+
+    The test is comparative, not a floor. Two neighbouring lines of English
+    prose share most of their letters, so a strip cut a line out still scores
+    better than half against the line it claims: on ONS_163 an absolute floor
+    passed five of the seven misplaced tiles. What settles it is that the
+    strip's reading must match the line the layer names *better than it matches
+    that line's neighbours*, which a crop on the wrong line cannot do.
+
+    A move needs more evidence than a pass, because moving a correctly placed
+    crop is the worse mistake: it must clear VERIFY_MOVE outright *and* beat
+    the placement as cut by VERIFY_EDGE. Anything short of that leaves the crop
+    where the calibration put it and says so.
+    """
+    got = scan.tile(cand["page"], cand["box"], cand["mark"])
+    if got is None or not verify:
+        return got, "unchecked", 0.0
+    line = context_line(scan, cand)
+    if line is None or len(fold(line[2])) < VERIFY_MIN:
+        return got, "unchecked", 0.0
+    pitch = scan.pitch(cand["page"])
+    got_px = scan.native(cand["page"])
+    step = pitch / got_px[2] if pitch and got_px else 0.0      # points, not px
+    near = [context_line(scan, cand, k * step)
+            for k in (-1, 1)] if step else []
+    near = [n[2] for n in near if n and len(fold(n[2])) >= VERIFY_MIN]
+
+    def judge(nudge):
+        """`(own, best-neighbour, read-anything)` for the strip cut at `nudge`."""
+        text = strip_text(scan, cand, line, nudge)
+        if text is None:
+            return None
+        mine = holds(text, line[2])
+        if mine is None:
+            return None
+        other = max((holds(text, n) or 0.0 for n in near), default=0.0)
+        return mine, other, len(fold(text)) >= VERIFY_MIN
+
+    here = judge(0.0)
+    if here is None:
+        return got, "unchecked", 0.0
+    if here[0] >= VERIFY_HIT and here[0] > here[1]:
+        return got, "ok", 0.0
+    if not here[2]:
+        # Nothing was read where the crop sits. That is no evidence about the
+        # placement -- it is the absence of evidence -- and a neighbouring line
+        # must not be allowed to win a comparison against silence.
+        return got, "unverified", 0.0
+    best = (here[0], 0.0)
+    for k in VERIFY_STEPS:
+        if not pitch:
+            break
+        got_s = judge(k * pitch)
+        if got_s is None:
+            continue
+        mine, other = got_s[0], got_s[1]
+        if mine > best[0] and mine > other:
+            best = (mine, k * pitch)
+        if mine >= VERIFY_MOVE and mine > other and mine - here[0] >= VERIFY_EDGE:
+            break
+    if best[1] and best[0] >= VERIFY_MOVE and best[0] - here[0] >= VERIFY_EDGE:
+        moved = scan.tile(cand["page"], cand["box"], cand["mark"], best[1])
+        if moved is not None:
+            return moved, "moved", best[1]
+    return got, "unverified", 0.0
 
 
 # --- candidates -----------------------------------------------------------
@@ -618,6 +977,7 @@ def bracket(scan, toks, exact, where, span):
 
 EXIT_BORN_DIGITAL = 2
 EXIT_SKIPPED_MOST = 3
+EXIT_MISPLACED = 4
 
 # The buckets that hold words nobody has looked at. `foreign` is not one of
 # them: a word is only counted there when its line already carries a
@@ -888,15 +1248,16 @@ def candidates(stem, agreed=False, tesseract=True, layer_garble=False):
 
 # --- sheets ---------------------------------------------------------------
 
-def pack(scan, cands, stem, outdir):
-    """Shelf-pack the tiles onto sheets no side of which exceeds SHEET_SIDE."""
-    outdir.mkdir(parents=True, exist_ok=True)
-    for old in outdir.glob(f"{stem}-*.png"):
-        old.unlink()
-    tiles = []
-    blank = []
+def cut(scan, cands, verify=True):
+    """`(tiles, blank, checks)`: every candidate cut, proved, and counted.
+
+    Separate from `pack` so that the run can be refused before a sheet is
+    written: a reader given a sheet reads it, and #448 is what that costs when
+    the crops are wrong. `checks` tallies `place`'s verdicts.
+    """
+    tiles, blank, checks = [], [], {}
     for c in cands:
-        got = scan.tile(c["page"], c["box"], c["mark"])
+        got, verdict, nudge = place(scan, c, verify)
         if got is None:
             continue
         body = got.crop((0, 0, got.width, got.height - MARK_H - 1))
@@ -904,7 +1265,46 @@ def pack(scan, cands, stem, outdir):
         if dark < INK * body.width * body.height:
             blank.append(c)     # the box landed between printed lines
             continue
-        tiles.append((c, got))
+        checks[verdict] = checks.get(verdict, 0) + 1
+        tiles.append((dict(c, verify=verdict, nudge=round(nudge, 1)), got))
+    return tiles, blank, checks
+
+
+def placement_verdict(checks):
+    """What the self-check found, and whether a sheet may be written.
+
+    Pure, like `skip_verdict`: a tally in, report lines and an exit status out.
+    A tile that had to be moved to find its word is a tile the calibration
+    placed wrongly, so when those outnumber the ones it placed rightly the fit
+    is wrong for the file rather than for a few lines -- and a corrected sheet
+    built on a wrong fit is not something to hand a reader without saying so.
+    `unverified` does not count against the fit: on a scanned file a crop whose
+    context tesseract cannot read is ordinary, and withholding it would throw
+    away the hardest tiles, which are the ones worth an eye.
+    """
+    ok, moved = checks.get("ok", 0), checks.get("moved", 0)
+    lines = []
+    if ok or moved or checks.get("unverified"):
+        lines.append(
+            f"self-check: {ok} tile(s) hold their word where the text layer "
+            f"puts it, {moved} moved to the neighbouring printed line, "
+            f"{checks.get('unverified', 0)} unverified, "
+            f"{checks.get('unchecked', 0)} with no context word to check")
+    if moved and ok + moved and ok / (ok + moved) < PLACEMENT_FLOOR:
+        lines.append(
+            f"WARNING: {moved} of {ok + moved} proved tiles were on the wrong "
+            f"printed line, so the vertical calibration is wrong for this file "
+            f"and not merely for a few lines (#448). No sheet written. Re-run "
+            f"with --no-verify to get them anyway.")
+        return lines, EXIT_MISPLACED
+    return lines, 0
+
+
+def pack(tiles, stem, outdir):
+    """Shelf-pack the tiles onto sheets no side of which exceeds SHEET_SIDE."""
+    outdir.mkdir(parents=True, exist_ok=True)
+    for old in outdir.glob(f"{stem}-*.png"):
+        old.unlink()
     sheets, manifest = [], []
     sheet_no, x, y, shelf, placed = 0, 0, 0, 0, []
 
@@ -946,7 +1346,7 @@ def pack(scan, cands, stem, outdir):
         shelf = max(shelf, im.height)
     flush()
     (outdir / f"{stem}.json").write_text(json.dumps(manifest, indent=0))
-    return sheets, manifest, blank
+    return sheets, manifest
 
 
 def show(m):
@@ -955,7 +1355,12 @@ def show(m):
         alt = "  pdf:-"
     else:
         alt = "" if plain(m["pdf"]) == plain(m["md"]) else f"  pdf:{m['pdf']}"
-    return f"{m['id']} L{m['line']} «{m['md']}»{alt}"
+    note = ""
+    if m.get("verify") == "moved":
+        note = f"  [moved {m['nudge']:+.0f}px onto its own line]"
+    elif m.get("verify") == "unverified":
+        note = "  [unverified: tesseract did not find this tile's context]"
+    return f"{m['id']} L{m['line']} «{m['md']}»{alt}{note}"
 
 
 # --- replies --------------------------------------------------------------
@@ -1042,6 +1447,7 @@ def edits(stem, replies, outdir):
 
 
 def main(argv=None):
+    global ZOOM, OCR_LANG
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=("candidates", "sheets", "edits", "rows"))
@@ -1059,6 +1465,14 @@ def main(argv=None):
     ap.add_argument("--no-tesseract", action="store_true",
                     help="never fall back to tesseract's boxes for pages whose\n"
                          "text layer does not match the Markdown")
+    ap.add_argument("--no-verify", action="store_true",
+                    help="do not OCR each cut tile to prove it holds the word\n"
+                         "it is labelled with (#448). Faster, and blind to the\n"
+                         "one fault a reader cannot report, because a crop that\n"
+                         "lands on some other word still looks legible")
+    ap.add_argument("--lang", default=OCR_LANG,
+                    help=f"tesseract language(s) for the self-check "
+                         f"(default {OCR_LANG}; $ONS_TESS_LANG sets it)")
     ap.add_argument("--zoom", type=int, default=1,
                     help="draw each scan pixel n-by-n (nearest-neighbour);\n"
                          "costs n-squared the tokens (default 1)")
@@ -1067,8 +1481,8 @@ def main(argv=None):
     ap.add_argument("--out", type=Path, help=f"default {OUT_ROOT}/<STEM>")
     args = ap.parse_args(argv)
     stem = Path(args.stem).stem
-    global ZOOM
     ZOOM = max(1, args.zoom)
+    OCR_LANG = args.lang
     outdir = args.out or OUT_ROOT / stem
 
     if args.cmd == "edits":
@@ -1134,9 +1548,21 @@ def main(argv=None):
         return 1 if cands else 0
     if args.cmd == "candidates":
         return code
-    sheets, manifest, blank = pack(scan, cands, stem, outdir)
+    verify = not args.no_verify
+    if verify and not shutil.which("tesseract"):
+        print("tesseract not on PATH: cutting the tiles without proving them "
+              "(brew install tesseract). #448 is what that misses.",
+              file=sys.stderr)
+        verify = False
+    tiles, blank, checks = cut(scan, cands, verify)
     for c in blank:
         print(f"no ink where the text layer puts L{c['line']} «{c['md']}» (p{c['page']}); not tiled")
+    report, placed = placement_verdict(checks)
+    for line in report:
+        print(f"{stem}: {line}")
+    if placed:
+        return placed
+    sheets, manifest = pack(tiles, stem, outdir)
     res = sorted({scan.native(p)[5] for p in {c["page"] for c in cands}
                   if scan.native(p)})
     zooms = sorted({scan.zoom(c["page"]) for c in cands} - {1})

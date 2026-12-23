@@ -223,6 +223,36 @@ This is not only the cheaper proof, it is the one that works. On ONS_202 the
 line invariant, a word multiset and the screen deltas between them caught two
 real bugs that a reading of the diff had already passed over.
 
+### When what changed is a cutter, the counts come from the ink
+
+The same rule reaches past the Markdown. `garble_tiles.py` spent an unknown
+number of passes placing most of its crops a printed line below the word they
+were labelled with, and no count in any of the above would have shown it: the
+file was untouched, the screens all agreed, and the sheets looked fine, because
+a crop that lands on some other word looks like a legible tile of that word
+(#448). Four readers found it; nothing in the toolchain did.
+
+So a change to anything that cuts pixels is verified the same way a change to
+the text is -- with a program and a tally, not by looking:
+
+```sh
+ONS_ARCHIVE_DIR=... tools/measure_tile_placement.py <STEM> --verbose
+```
+
+It takes its answer from the ink rather than from the text layer, because a
+`get_text(clip=box)` check proves only that the box agrees with the layer, and
+a layer unregistered to its own page image is the condition the calibration
+exists for -- it would pass a tile whose pixels are a line away. Reading its
+output, and why the oracle is built the way it is, are in the script's own
+docstring. The oracle does not depend on the cutter, so it is cached per file:
+the first run on a file costs about a minute and every run after it seconds.
+
+The generator now makes the cheap half of this check itself, on every `sheets`
+run, and refuses to write a sheet when more tiles had to be moved onto the
+right line than were already on it. **A `sheets` run that reports tiles
+`moved`, or many `unverified`, is saying something about the file and is worth
+reading before the sheets are.**
+
 ### Count with `git grep` or `rg`, never with plain `grep`
 
 A single NUL byte anywhere in a file makes plain `grep` treat the whole of it

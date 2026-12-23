@@ -291,7 +291,7 @@ POSSESSIVE = re.compile(r"['’]s\Z")
 URL_LINE = re.compile(r"https?|www\.|@[A-Za-z]", re.I)
 URL_RUN = re.compile(r"/")
 GLYPH_OK_RE = re.compile(r"(?:glyph-ok|source-typo)\s+([^\s][^\n]*?)"
-                         r"(?=\s+reason=|\s*-->|$)")
+                         r"(?=\s+(?:page|rect|reason)=|\s*-->|$)")
 # The script family settles a legend, and only the legend tier: see the module
 # docstring. Matched loosely -- any of the family on the line is a verdict
 # about that line's legend.

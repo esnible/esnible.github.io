@@ -407,7 +407,8 @@ def _inline_anchor(tok):
 # `fix-ocr`'s own marker for "the scan shows this is really printed", named
 # token by token. Parsed exactly as `detect_word_disagreements.py` parses it,
 # so one `glyph-ok` settles a span here and a finding there.
-GLYPH_OK_RE = re.compile(r"glyph-ok\s+([^\s][^\n]*?)(?=\s+reason=|\s*-->|$)")
+GLYPH_OK_RE = re.compile(r"glyph-ok\s+([^\s][^\n]*?)"
+                         r"(?=\s+(?:page|rect|reason)=|\s*-->|$)")
 
 
 def _glyph_ok(line):

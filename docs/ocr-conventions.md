@@ -350,7 +350,8 @@ page-bearing one could not, until #343 — appending it there deleted the findin
 it names instead of settling it, and then reported itself `STALE` for good.
 
 `script-removed` is the odd one in the table, and the only marker here that
-**must** carry `page=` and `rect=`. Every other marker records a verdict about
+**must** carry `page=` and `rect=` -- every other one *may*, and the section
+below is about why it should. Every other marker records a verdict about
 text that is still in the file, so the line it sits on is the record. This one
 records a run a pass **deleted** — strokes `pdfmd` read as words where the scan
 has none, the inscription on a photographed object appended to a neighbouring
@@ -368,6 +369,67 @@ content beside it.
 A marker that matches no finding is reported `STALE`, on stderr, in every mode
 including `fix`. That is the one way this fails: the text it excused is gone, so
 the verdict guards nothing and wants re-reading.
+
+### Say where it was read: `page=` and `rect=`
+
+A verdict is a claim that somebody looked at a place on the page, and until
+#450 the markers recorded everything about that claim except the place. What
+they recorded instead was a token and the Markdown line it sat on -- and
+`pdfmd` flattens a whole printed paragraph onto one line, so on this corpus
+that line can be two columns of print. #449 measures the cost: break ONS_163's
+paragraphs into printed lines and **126 of its 154** `glyph-ok`/`source-typo`
+markers are left on a line that no longer holds their token. A coordinate
+survives that; a token-and-line anchor does not.
+
+So a verdict marker carries where it was read:
+
+    <!-- glyph-ok Harrisons page=0 rect=42.5,643.8,107.5,658.4 reason=... -->
+
+* **`page=` is 0-based**, as every page number in this corpus is -- see *Pages
+  are counted from 0* above. A number out of a screen's `pN` goes in without
+  arithmetic; a number out of a reader's prose does not, because the crop-sheet
+  briefs print `p<n+1>`.
+* **`rect=` is PDF points, `x0,y0,x1,y1`**, the frame
+  `detect_headings.SCRIPT_RECT_RE` already parses and `script-*` already uses.
+* **One box per token, not per line.** A box over every token on a Markdown
+  line is a box over the flattened paragraph, which is the anchor this is
+  replacing. Where a marker names several tokens the box is the first of them,
+  and the rest want markers of their own: the cost of the convention is the
+  marker count, and ONS_163's backfill went from 120 grouped markers to 152 for
+  exactly that reason.
+* The box is tight on the token -- the text layer's own word box -- except on
+  ONS_163, whose rects were read off the tiles the letters pass cut, and a tile
+  is the span with one word either side. Both are in the same frame and both
+  name the site; the second is simply wider.
+
+**A class subject carries no box, and must not be given one.** `glyph-ok WELD`
+and `glyph-ok quote-star` settle every occurrence of that class on their line
+(`detect_confused_glyphs._glyph_ok` consults a subject as `tok in settled or
+label in settled`), so there is no one site to point at. Giving such a marker
+the line's box would quietly reinstate the per-line anchor; narrowing it to a
+literal token would change what it settles, which is a decision for a pass that
+has run the screen. `tools/verdict_rects.py scan` counts them.
+
+#### A `rect=` is not an oracle
+
+The coordinate comes from the PDF's own text layer, so handing it back to
+PyMuPDF as a clip proves only that the layer agrees with itself. Where the
+layer is unregistered to its own page image -- #448's exact failure, and
+#417's nine drifted boxes in seventy-one -- the clip returns the token and the
+box is still a printed line off the word. **Do not use a `rect=` as ground
+truth for any screen that also reads the text layer**, which is all of them.
+
+Two programs check a box against something the layer has no say in:
+
+* `tools/render_rect_overlay.py` draws every marker's box on the page it names
+  and writes a PNG. Until it existed no rect in this corpus was checkable by
+  eye at all.
+* `tools/check_rect_band.py` crops the band at native dpi and reads it with
+  tesseract. The reading does not come from the layer, so it tests the geometry
+  and the token together, and it is CPU rather than tokens -- the crop is
+  thrown away and only the verdict kept.
+
+Run the second after any backfill, and the first on what it reports.
 
 ### When the verdict is about a class: `docs/exceptions.tsv`
 

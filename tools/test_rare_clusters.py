@@ -208,7 +208,7 @@ def main():
             "A BAZXIAEQS legend.\n")
     unknown = {"daikncss", "rcjoim", "nemawand", "nêmawand", "k6ln",
                "bazxiaeqs"}
-    found, blind, total = fake_scan(body, prof, unknown)
+    found, blind, total, _ = fake_scan(body, prof, unknown)
     ck("the two zero tiers and the legend", tiers(found),
        [("ZERO-LEGEND", "BAZXIAEQS"), ("ZERO-NAME", "Rcjoim"),
         ("ZERO-WORD", "daikncss")])
@@ -220,7 +220,7 @@ def main():
     print("\nwhat a verdict on the line does")
     marked = ("The daikncss of Rcjoim at Nêmawand. "
               "<!-- glyph-ok daikncss reason=printed thus -->\n")
-    found, _, _ = fake_scan(marked, prof, unknown)
+    found, _, _, _ = fake_scan(marked, prof, unknown)
     ck("glyph-ok settles its own token", tiers(found),
        [("ZERO-NAME", "Rcjoim")])
     # A comment is a verdict, not the page's text (#343): its `reason=` prose

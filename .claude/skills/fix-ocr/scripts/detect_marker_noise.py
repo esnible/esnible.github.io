@@ -72,6 +72,13 @@ sibling for a trace that was looked at and could not be resolved -- it is
 reported, like a WRECK, as a lead rather than a verdict, so the line stays on
 a worklist without counting against a clean screen.
 
+**A marker naming no trace of its line is reported STALE**, on stderr, in
+every mode -- a trace repaired or moved leaves the verdict guarding nothing,
+and until #446 nothing said so. stderr keeps it out of the worklist
+`survey.py` counts, and the marker is reported, never removed. This screen
+reads a `glyph-ok` whose argument no trace answers to as another screen's
+token and says nothing about it; `stale_markers` has why.
+
 **This screen settles nothing by itself.** Which digit a marker was, and
 which letter a glyph ate, are both readable only off the scan -- see
 fix-ocr's Hard constraints -- so it writes no edits and emits no
@@ -99,6 +106,7 @@ import sys
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[4]
 MD_DIR = REPO_ROOT / "jons"
 TRACES_TSV = pathlib.Path(__file__).resolve().parent.parent / "traces.tsv"
+
 
 SHAPES = ("MARKER", "GLYPH", "LOOSE")
 # A marker is glued to what it annotates; what follows is the next word, a
@@ -239,6 +247,91 @@ def settled_lines(raw, traces):
     return out
 
 
+def witnessed_lines(raw, traces):
+    """`{line: {trace literal}}` -- every trace occurrence this screen can see.
+
+    `findings` with the shape filter and the wreck test left off, and that is
+    the point: a marker vouching for an occurrence whose shape `traces.tsv`
+    does not count is a marker about something real, and must not be reported
+    stale merely because the screen was not going to report the occurrence
+    either. The two filters that *are* kept are the two that mean "this is not
+    an occurrence at all" -- a trace quoted inside a marker, and one that is
+    really inline markup.
+    """
+    text = readable(raw)
+    unquoted = quoted(raw)
+    out = {}
+    for trace in traces:
+        for m in trace.re.finditer(raw):
+            start, end = m.span()
+            if unquoted[start:end] != raw[start:end]:    # quoted in a marker
+                continue
+            if text[start:end] != raw[start:end]:        # inline markup
+                continue
+            out.setdefault(raw.count("\n", 0, start) + 1, set()).add(str(trace))
+    return out
+
+
+def stale_markers(raw, traces=None):
+    """`[(line, argument)]` for the markers naming no trace on their line.
+
+    #446: five screens in this skill read a `glyph-ok`, match it against the
+    line it sits on, and until now failed that match in silence -- so a later
+    pass that edits what the marker names kills the verdict, and the finding
+    comes back next run looking like one nobody ever read.
+
+    This screen's vocabulary is the inverse of the other four's. A trace name
+    is its *subject*, not a class to keep quiet about, so
+    `marker_vocab.class_names()` is the wrong gate here -- it would hold the
+    screen back from the only arguments it reads. The gate below is the
+    positive form of the same idea.
+
+    The arguments it speaks about are the ones `settled_lines` can resolve: a
+    name from `traces.tsv`, or a literal equal to a trace's own text. Every
+    other argument is a word screen's token -- `glyph-ok Farshi` sitting on
+    the same line -- and `SETTLE_RE` reads those too, because a key that
+    matches no trace settles nothing and does no harm there. Reported, they
+    are harm: the file's whole marker population came back STALE from this
+    screen the first time it was asked, 126 lines on ONS_163 alone.
+
+    The price is that a misspelled trace name -- `glyph-ok carat` -- stays
+    silent, being indistinguishable from a token this screen does not read.
+    Telling them apart wants an owner mark on the marker, which is #445's.
+
+    `traces` defaults to the whole table rather than the run's `--only` /
+    `--skip` selection: a marker is no less live for the run having excluded
+    the trace it names.
+    """
+    traces = load_traces() if traces is None else traces
+    by_name = {t.name: str(t) for t in traces}
+    literals = {str(t) for t in traces}
+    seen = witnessed_lines(raw, traces)
+    out = []
+    for m in SETTLE_RE.finditer(raw):
+        line = raw.count("\n", 0, m.start()) + 1
+        for word in m.group(2).split(","):
+            if word not in by_name and word not in literals:
+                continue
+            if by_name.get(word, word) not in seen.get(line, ()):
+                out.append((line, word))
+    return out
+
+
+def report_stale(path, raw):
+    """Print the STALE lines on stderr. Returns how many there were.
+
+    stderr, and in every mode: it keeps the report out of the worklist
+    `survey.py` counts, so no `screens.tsv` number moves. The marker is
+    reported and never removed -- a verdict that cost a page read, naming a
+    trace that has moved to a neighbouring line, is recoverable information.
+    """
+    stale = stale_markers(raw)
+    for line, word in stale:
+        print(f"  STALE   marker  {path.stem}:{line} names {word!r}, which is "
+              f"no trace of its line", file=sys.stderr)
+    return len(stale)
+
+
 def findings(raw, traces, every=False):
     """[(offset, end, tag, trace, text)] sorted by offset.
 
@@ -301,6 +394,7 @@ def reported(found):
 
 def cmd_scan(path, traces, every=False, quiet_clean=False):
     raw = path.read_text(encoding="utf-8")
+    report_stale(path, raw)
     found, text, hidden = findings(raw, traces, every)
     counts = {}
     for f in found:
@@ -336,6 +430,7 @@ def cmd_rows(path, traces, every=False):
     renders the whole legend rather than one glyph.
     """
     raw = path.read_text(encoding="utf-8")
+    report_stale(path, raw)
     found, text, _ = findings(raw, traces, every)
     rows = [f"{path.stem}\t{tag} {trace.name} line {line_of(text, off)}"
             f"\t{anchor_at(text, off, end)}"

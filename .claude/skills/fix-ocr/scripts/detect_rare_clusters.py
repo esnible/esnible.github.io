@@ -129,6 +129,19 @@ A verdict about a *class* goes in `docs/exceptions.tsv` under the `clusters`
 screen. Nothing is subtracted from the count -- excepted findings are reported
 beside it. See `shared/exceptions.py`.
 
+**A marker naming no token of its own line is reported STALE**, on stderr, in
+every mode -- the same thing `detect_headings.py` does for `head-ok` and
+`shared/exceptions.py` for a `.tsv` row, and until #446 the one thing no
+screen in this skill did. The failure it reports is the ordinary outcome of a
+letters pass: the token a marker names is usually the token being repaired, so
+the repair kills the verdict, the finding comes back looking like one nobody
+ever read, and it buys a second page crop. stderr is what keeps it out of the
+worklist `survey.py` counts, so no `screens.tsv` number moves. The marker is
+never removed -- a verdict that cost a page read, naming a token that has
+moved to the next line, is recoverable information. `stale_markers` has what
+the test is and the two gates that keep this screen from adjudicating the
+three other readers of `glyph-ok`.
+
 ## The profile is cached, and says when it was built
 
 Asking the spellchecker about the whole corpus costs the best part of a
@@ -224,11 +237,13 @@ MD_DIR = REPO / "jons"
 CONFIG = REPO / "cspell.config.yaml"
 DICTS = REPO / "dictionaries"
 
+sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[1] / "shared"))
 try:
     import exceptions as exceptions_tsv
 except ImportError:  # pragma: no cover -- keep the screen usable if shared/ moves
     exceptions_tsv = None
+import marker_vocab  # noqa: E402 -- after the path insert
 
 CACHE = pathlib.Path(os.environ.get(
     "ONS_CLUSTER_CACHE", pathlib.Path(tempfile.gettempdir()) / "ons-clusters"))
@@ -292,6 +307,11 @@ URL_LINE = re.compile(r"https?|www\.|@[A-Za-z]", re.I)
 URL_RUN = re.compile(r"/")
 GLYPH_OK_RE = re.compile(r"(?:glyph-ok|source-typo)\s+([^\s][^\n]*?)"
                          r"(?=\s+(?:page|rect|reason)=|\s*-->|$)")
+# The marker names this screen *reads*, and so the only ones its STALE report
+# may speak about. `glyph-deferred` is deliberately absent: this screen does
+# not honour it, so a `glyph-deferred` it could not use is not its to call
+# stale. `marker_vocab.arguments` parses them.
+MARKER_NAMES = ("glyph-ok", "source-typo")
 # The script family settles a legend, and only the legend tier: see the module
 # docstring. Matched loosely -- any of the family on the line is a verdict
 # about that line's legend.
@@ -778,12 +798,24 @@ def in_address(line, pos):
     return bool(URL_RUN.search(line[start:end if end >= 0 else len(line)]))
 
 
+def markers(line):
+    """This screen's marker arguments on one line. `marker_vocab.arguments`
+    has why the parse is stricter than the matcher, and `MARKER_NAMES` why
+    `glyph-deferred` is not in it."""
+    return marker_vocab.arguments(line, MARKER_NAMES)
+
+
 def settled(line):
     """The tokens a marker on this line has already settled.
 
     `source-typo` counts alongside `glyph-ok`: it says the page prints the word
     as we have it and the author is the one who misspelled it, which is exactly
     the verdict this screen otherwise keeps re-proposing.
+
+    Deliberately **not** `markers()`, though the two read the same comments:
+    this is the matcher, and it honours a marker more loosely than the report
+    speaks about one. Narrowing it here would retire fewer findings and move
+    the `clusters` count, which is #445's business and not #446's.
     """
     out = set()
     for m in GLYPH_OK_RE.finditer(line):
@@ -792,6 +824,62 @@ def settled(line):
                 out.add(part.strip())
                 out.add(part.strip(QUOTES))
                 out.add(bare(part.strip()))
+    return out
+
+
+def stale_markers(raw, text):
+    """`[(line, argument)]` for the markers this screen can see no subject for.
+
+    #446: five screens in this skill read `glyph-ok` / `source-typo`, match it
+    against the line it sits on, and fail that match in silence. A later pass
+    edits the token a marker names -- the normal outcome of a letters pass,
+    the token being the thing repaired -- and the verdict stops matching
+    anything, so the finding comes back next run looking like one nobody ever
+    read and buys a second page crop. `glyph-ok Farshi` against a finding of
+    `'Farshi'` was that bug found by eye; this reports the class.
+
+    The test is **this screen's own matcher, run against the line with no
+    finding required**: no token of the line answers to the argument under the
+    three forms `scan` compares a token under (raw, quote-stripped, `bare`).
+    Deliberately not "the marker suppressed no finding this run", which is
+    #446's own prescription and what `detect_headings.py` does with its `used`
+    set. That test does not survive this screen's pipeline: a token is dropped
+    before the marker is ever consulted when its cluster is witnessed, when it
+    is too short, or when the dictionaries vouch for it -- so on the corpus as
+    this was written, 787 of 809 marker arguments were "unused", and nearly
+    all of them sat beside the very token they name. A report with that in it
+    is a report nobody reads twice.
+
+    Two gates on what this screen is entitled to speak about at all, because
+    `glyph-ok` has four readers in this skill and -- unlike `head-ok`, which
+    `page=` assigns to one of two screens -- no owner mark:
+
+    * `marker_vocab.class_names()`: a finding label (`WELD`, `CAPITAL`) is
+      `detect_confused_glyphs.py`'s and a trace name (`caret`) is
+      `detect_marker_noise.py`'s. Neither is a word of the line, and neither
+      is a notion this screen has.
+    * `scorable`: a digit or an odd mark inside the argument makes it
+      `detect_confused_glyphs.py`'s subject by this screen's own rule, so
+      `glyph-ok fig5` or `131AH` was never a verdict this screen could use.
+
+    `text` is the blanked text `scan` works from, not `raw`: a marker's own
+    argument must not count as a token of the line it is a verdict about
+    (#343's convention -- blanked to spaces, so every line number and column
+    still indexes the raw line).
+    """
+    foreign = marker_vocab.class_names()
+    out = []
+    for lineno, (rawline, line) in enumerate(zip(raw, text), 1):
+        args = [a for a in markers(rawline)
+                if a not in foreign and scorable(a)]
+        if not args:
+            continue
+        forms = set()
+        for m in WORD_RE.finditer(line):
+            token = m.group(0)
+            forms |= {token, token.strip(QUOTES), bare(token)}
+        out.extend((lineno, a) for a in args
+                   if not ({a, a.strip(QUOTES), bare(a)} & forms))
     return out
 
 
@@ -846,7 +934,7 @@ def scan(stem, prof, oracle, keep_self=False, rare_max=RARE_MAX):
             if legend_ok and tier.endswith("-LEGEND"):
                 continue
             found.append((tier, lineno, token, cluster, count))
-    return found, blind, total
+    return found, blind, total, stale_markers(raw, text.split("\n"))
 
 
 def context(stem, lineno, width=90):
@@ -901,8 +989,8 @@ def main():
         return 2
 
     prof, meta, refreshed = profile(oracle, args.rebuild)
-    found, blind, total = scan(stem, prof, oracle, args.keep_self,
-                               args.rare_max)
+    found, blind, total, marker_stale = scan(stem, prof, oracle,
+                                             args.keep_self, args.rare_max)
 
     wanted = set(args.only.upper().split(",")) if args.only else None
     if wanted is None:
@@ -940,6 +1028,12 @@ def main():
         print(f"# blind {blind} of {total} {stem}")
     if stale and exceptions_tsv is not None:
         exceptions_tsv.report_stale(stale)
+    # In every mode, `rows` included, and on stderr: this is the one failure
+    # the marker mechanism can have, and stderr is what keeps it out of the
+    # worklist `survey.py` counts. #446.
+    for lineno, arg in marker_stale:
+        print(f"  STALE   marker  L{lineno:<5} names {arg!r}, which is not a "
+              f"token of its line", file=sys.stderr)
     if args.cmd == "scan":
         summary = " ".join(f"{k} {v}" for k, v in sorted(counts.items())) or "clean"
         print(f"\n{stem}: {summary}"

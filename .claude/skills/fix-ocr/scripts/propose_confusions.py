@@ -36,6 +36,12 @@ or `glyph-ok` for a word the page really prints, `script-*` for a legend.
 Those markers and `docs/exceptions.tsv` are read before a proposal is offered,
 so a verdict already reached is not asked for twice.
 
+**A marker naming no token of its line is reported STALE**, on stderr, in
+every mode, under this screen's own `TOKEN_RE` rather than a shared notion of
+a match -- #446, where the gap is set out, and `stale_markers` here. stderr
+keeps it out of the worklist `survey.py` counts; the marker is reported and
+never removed.
+
 Nothing here writes a Markdown file. `edits` reads an adjudicated TSV and
 emits an `apply_edits.py` batch; the judge still runs it.
 
@@ -67,6 +73,7 @@ sys.path.insert(0, str(HERE.parents[1] / "shared"))
 
 import confusions  # noqa: E402 -- after the path insert
 import detect_rare_clusters as RC  # noqa: E402
+import marker_vocab  # noqa: E402 -- after the path insert
 try:
     import exceptions as exceptions_tsv  # noqa: E402
 except ImportError:  # pragma: no cover -- keep the screen usable if shared/ moves
@@ -528,6 +535,36 @@ def changes_case(token, candidate):
     return bool(was and now and was != now)
 
 
+def stale_markers(raw, text):
+    """`[(line, argument)]` for the markers this screen can see no subject for.
+
+    #446, and the same report `RC.stale_markers` makes, under this screen's
+    own notion of a match rather than a shared one -- `TOKEN_RE`, which admits
+    the three marks #397 measured as standing for a letter here, so `glyph-ok
+    kuru5` is a token argument to this screen where it is `detect_confused_
+    glyphs.py`'s subject to the cluster screen. Keeping the two separate is
+    why the report lives in each screen (and why unifying the vocabulary is
+    #445's job, not this one's).
+
+    Same two gates as there, minus the `scorable` one: a digit or a `$`, `§`
+    or `?` inside the argument is this screen's own business.
+    """
+    foreign = marker_vocab.class_names()
+    out = []
+    for lineno, (rawline, line) in enumerate(zip(raw, text), 1):
+        args = [a for a in marker_vocab.arguments(rawline, RC.MARKER_NAMES)
+                if a not in foreign]
+        if not args:
+            continue
+        forms = set()
+        for m in TOKEN_RE.finditer(line):
+            token = m.group(0)
+            forms |= {token, token.strip(RC.QUOTES), RC.bare(token)}
+        out.extend((lineno, a) for a in args
+                   if not ({a, a.strip(RC.QUOTES), RC.bare(a)} & forms))
+    return out
+
+
 def file_findings(stem, cached_entry, lexicon, counts, canon, rules,
                   min_count=LEXICON_MIN, with_weak=False):
     """`(findings, blind, total)` for one file.
@@ -548,6 +585,13 @@ def file_findings(stem, cached_entry, lexicon, counts, canon, rules,
     for line in text:
         for m in TOKEN_RE.finditer(line):
             file_counts[m.group(0).lower()] += 1
+
+    # On stderr, and from here, so it fires once per file in every mode this
+    # screen has -- `scan`, `rows`, `corpus` and `edits` all come through
+    # here. stderr is what keeps it out of the worklist `survey.py` counts.
+    for lineno, arg in stale_markers(raw, text):
+        print(f"  STALE   marker  {stem}:{lineno} names {arg!r}, which is "
+              f"not a token of its line", file=sys.stderr)
 
     printed = (layer_tokens(stem) if source_class(stem) == "digital"
                else None)

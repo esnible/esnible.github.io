@@ -86,6 +86,16 @@ same marker `detect_marker_noise.py` uses -- `<!-- glyph-ok JaGaDa reason=the
 article transliterates Kannada with interior capitals on purpose -->`. The
 marker settles every occurrence of the tokens it names on its own line.
 
+**A marker naming nothing its line contains is reported STALE**, on stderr, in
+every mode. Until #446 that match failed in silence here and in the four other
+screens reading this vocabulary, so a later pass editing the token a marker
+names -- the ordinary outcome of a letters pass -- killed the verdict, and the
+finding came back looking like one nobody had read. stderr keeps it out of the
+worklist `survey.py` counts; the marker is reported and never removed. See
+`stale_markers`, which also says why a `glyph-ok WELD` is nobody's to call
+stale and why `_strip_comments` still removes where `detect_headings.py`
+blanks.
+
     detect_confused_glyphs.py scan ONS_162
     detect_confused_glyphs.py scan jons/*.md --only CAPITAL --quiet
     detect_confused_glyphs.py rows ONS_162 > rows.tsv
@@ -109,11 +119,13 @@ import unicodedata
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 
+sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "..", "shared"))
 try:
     import exceptions as exceptions_tsv
 except ImportError:  # pragma: no cover -- keep the screen usable if shared/ moves
     exceptions_tsv = None
+import marker_vocab  # noqa: E402 -- after the path insert
 
 LABELS = ("CAPITAL", "DIGIT", "NUMERIC", "RUN", "WELD", "PAREN", "PUNCT",
           "VARIANT")
@@ -220,6 +232,56 @@ def _glyph_ok(raw):
             if part:
                 settled.add(part.strip())
     return settled
+
+
+# The marker names this screen reads: `_glyph_ok` honours `glyph-ok` alone,
+# so `source-typo` and `glyph-deferred` are not this screen's to call stale.
+MARKER_NAMES = ("glyph-ok",)
+
+
+def stale_markers(text):
+    """`[(line, argument)]` for the markers this screen can see no subject for.
+
+    #446: five screens in this skill read a `glyph-ok`, match it against the
+    line it sits on, and until now failed that match in silence. A later pass
+    edits the token a marker names -- the normal outcome of a letters pass,
+    the token being the thing repaired -- so the verdict stops matching
+    anything, and the finding comes back next run looking like one nobody ever
+    read.
+
+    The test is **substring containment on the line this screen tokenises**,
+    which is the weakest condition the eight tiers here have in common: every
+    tier's token is cut out of that line, and `emit` compares it to the marker
+    with `tok in settled`, so an argument the line does not contain anywhere
+    can never equal one. The tiers do not share a tokeniser -- `CAPITAL` wants
+    a case change inside a word, `WELD` a number welded to an era -- and a
+    sixth notion invented to cover all eight would report markers stale that
+    the tiers themselves honour. Erring weak means the report is short and
+    every line in it is certain.
+
+    `marker_vocab.class_names()` holds back the arguments that name a class.
+    The labels are this screen's own (`_glyph_ok`: "Tokens **and labels**"),
+    and they are excluded here too, because "is it a substring of the line" is
+    not a question about `WELD`: a label marker is judged by whether its tier
+    fired, which is a thing to build on top of this, not inside it.
+
+    Read off `_strip_comments`, which is what the tiers read. That function
+    *removes* a comment where `detect_headings.py` blanks it to spaces; the
+    difference does not matter here, because no finding of this screen carries
+    a column -- `m.start()` is used for a context slice and never recorded --
+    so there is nothing for the blanking to keep true. #343, and #446 asked
+    for this to be checked rather than changed.
+    """
+    foreign = marker_vocab.class_names()
+    out = []
+    for lineno, raw in enumerate(text.split("\n"), 1):
+        args = [a for a in marker_vocab.arguments(raw, MARKER_NAMES)
+                if a not in foreign]
+        if not args:
+            continue
+        line = _strip_comments(raw)
+        out.extend((lineno, a) for a in args if a not in line)
+    return out
 
 
 def _plausible_split(run):
@@ -671,6 +733,13 @@ def main():
         if stale and exceptions_tsv is not None:
             exceptions_tsv.report_stale(stale)
             stale_any += len(stale)
+        # In every mode, and on stderr, so it stays out of the worklist
+        # `survey.py` counts and no `screens.tsv` number moves. Reported and
+        # never removed: a verdict that cost a page read, naming a token that
+        # has moved to a neighbouring line, is recoverable information (#446).
+        for lineno, arg in stale_markers(text):
+            print(f"  STALE   marker  {stem}:{lineno} names {arg!r}, which "
+                  f"its line does not contain", file=sys.stderr)
         if args.cmd == "scan" and (len(paths) > 1 or args.quiet):
             summary = " ".join(f"{k} {v}" for k, v in sorted(counts.items())) or "clean"
             print(f"{stem}: {summary}"

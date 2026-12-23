@@ -191,6 +191,18 @@ that, both measured:
   across two files were being closed this way, among them `eight~hundned` for
   `eight-hundred` and `tanga=44` for `tanga--44`.
 
+A marker is reported `STALE` on stderr, in every mode, when **no token of its
+line answers to it** -- the generalisation of that first limit, and #446's
+subject. `edgeless()` was written because one marker was noticed by eye to be
+failing its own finding; every other marker in the corpus failing the same way
+was invisible, because this screen read the mismatch and said nothing, and a
+later pass editing the token a marker names is the ordinary outcome of a
+letters pass. stderr keeps the report out of the worklist `survey.py` counts,
+so no `docs/screens.tsv` count moves, and the marker is reported and never
+removed: a verdict that cost a page read, naming a token that has moved to the
+next line, is recoverable information. `stale_markers` has the test and what
+holds this screen back from the three other readers of `glyph-ok`.
+
 A verdict about a *class* of findings goes in `docs/exceptions.tsv` under the
 `words` screen instead, because a marker is line-scoped and some classes run
 the length of a file: ONS_169's bibliography labels are 71 findings of one
@@ -215,11 +227,22 @@ HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[3]
 MD_DIR = REPO / "jons"
 
+sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[1] / "shared"))
 try:
     import exceptions as exceptions_tsv
 except ImportError:  # pragma: no cover -- keep the screen usable if shared/ moves
     exceptions_tsv = None
+import marker_vocab  # noqa: E402 -- after the path insert
+
+# The tiers this screen reports, and the second thing a `glyph-ok` here may
+# name instead of a token: `glyph-ok GLUE` settles the separator finding on
+# its line and says nothing about the words either side of it (`scan`). Listed
+# so that `marker_vocab` can keep the *other* four readers of `glyph-ok` from
+# calling one of them a missing token -- the collision `head-ok` avoids with
+# `page=` and this vocabulary has no owner mark for. Keep it in step with
+# `classify` and the `GLUE` tier `pairs` emits.
+TIERS = ("GLUE", "ODD", "SPELL", "SHAPE", "CAPS", "OTHER")
 SECOND_DIR = pathlib.Path(
     os.environ.get("ONS_SECOND_DIR", "~/personal/ocr-junk")).expanduser()
 
@@ -444,6 +467,56 @@ def glyph_ok(line):
             if part:
                 settled.add(part.strip())
     return settled
+
+
+# The marker names this screen reads. `glyph-deferred` is absent because
+# `glyph_ok` above does not read it, and a marker a screen cannot honour is
+# not that screen's to call stale.
+MARKER_NAMES = ("glyph-ok", "source-typo")
+
+
+def stale_markers(raw, text):
+    """`[(line, argument)]` for the markers this screen can see no subject for.
+
+    #446. Five screens in this skill read `glyph-ok` / `source-typo`, match it
+    against the line it sits on, and until now failed that match in silence. A
+    later pass edits the token a marker names -- the normal outcome of a
+    letters pass, the token being the thing repaired -- so the verdict stops
+    matching, the finding comes back looking like one nobody ever read, and it
+    buys a second page read. This screen's own `glyph-ok Farshi`, which failed
+    against a finding of `'Farshi'` and was found by eye, is the class.
+
+    The test is **this screen's own matcher**, run with no finding required:
+    no token of the line answers to the argument under the two forms `scan`
+    compares (raw, and `edgeless`). Not "the marker suppressed no finding this
+    run": `scan` consults a marker only on a line where the two encodings
+    disagree, which is a small minority of the lines markers sit on, so nearly
+    every marker in the corpus is "unused" here and almost none of them stale.
+
+    `marker_vocab.class_names()` is the gate on what this screen may speak
+    about: an argument naming a class rather than a token -- this screen's own
+    tier names among them, since `glyph-ok GLUE` settles the separator finding
+    and not a word -- is nobody's to call a missing token. `glyph-ok` has four
+    readers in this skill and, unlike `head-ok`, no `page=` to tell them
+    apart.
+
+    `text` is the blanked text, not `raw`: a marker's own argument must not
+    count as a token of the line it is a verdict about (#343).
+    """
+    foreign = marker_vocab.class_names()
+    out = []
+    for lineno, (rawline, line) in enumerate(zip(raw, text), 1):
+        args = [a for a in marker_vocab.arguments(rawline, MARKER_NAMES)
+                if a not in foreign]
+        if not args:
+            continue
+        forms = set()
+        for m in WORD_RE.finditer(line):
+            token = m.group(0)
+            forms |= {token, edgeless(token)}
+        out.extend((lineno, a) for a in args
+                   if not ({a, edgeless(a)} & forms))
+    return out
 
 
 def cspell_unknown(words):
@@ -737,9 +810,12 @@ def classify(mine, yours, their_words, unknown, our_words):
 
 
 def scan(stem, second, show_all=False):
-    """`(findings, Coverage)` -- the findings, and how much was screenable."""
+    """`(findings, Coverage, stale)` -- the findings, how much was screenable,
+    and the markers naming no token of their line (#446)."""
     ours_raw = (MD_DIR / f"{stem}.md").read_text(encoding="utf-8").split("\n")
-    rows, coverage = disagreements(load(MD_DIR / f"{stem}.md"), load(second))
+    ours = load(MD_DIR / f"{stem}.md")
+    rows, coverage = disagreements(ours, load(second))
+    marker_stale = stale_markers(ours_raw, ours.split("\n"))
 
     # One cspell call for the file's whole vocabulary of disagreement.
     vocab = {w for _, _, _, ow, tw, _ in rows for w in ow + tw}
@@ -787,7 +863,7 @@ def scan(stem, second, show_all=False):
             readings.setdefault(wordkey(mine), set()).add(wordkey(yours))
     return ([f for f in found
              if f[0] != "SHAPE" or len(readings[wordkey(f[2])]) == 1],
-            coverage)
+            coverage, marker_stale)
 
 
 def main():
@@ -823,7 +899,15 @@ def main():
               file=sys.stderr if args.cmd == "rows" else sys.stdout)
         return 2
 
-    found, coverage = scan(stem, second, args.all)
+    found, coverage, marker_stale = scan(stem, second, args.all)
+    # In both modes, and on stderr: this is the one failure the marker
+    # mechanism can have, and stderr keeps it out of the worklist `survey.py`
+    # counts, so no `screens.tsv` number moves. The marker is reported and
+    # never removed -- a verdict that cost a page read, naming a token that
+    # has moved to the next line, is recoverable information (#446).
+    for lineno, arg in marker_stale:
+        print(f"  STALE   marker  L{lineno:<5} names {arg!r}, which is not a "
+              f"token of its line", file=sys.stderr)
     # A class already settled in `docs/exceptions.tsv` is reported, not
     # re-asked: the row's whole purpose is to stop the next pass re-rendering
     # a page to re-reach the same verdict. Nothing is subtracted from the

@@ -70,8 +70,20 @@ the text layer *is* the source, so their boundaries are exact.
     page_markers.py apply ONS_158
     page_markers.py apply ONS_158 --write
 
-Importers get `page_of(stem)`, a dict from Markdown line number to page, read
-from the markers if they are there and computed if they are not.
+## Asking which page a line is on
+
+Importers get `page_at()` -- and `page_for(stem, line)`, which wires it to a
+file and its scan. It answers with the page, the witness that said so, and the
+candidates when there is no single answer.
+
+What they no longer get is `page_of(stem)`, a dict from every Markdown line to
+a page. It read the markers and then **carried the last one seen forward over
+every line below it**, so past the final boundary in a file it returned a
+confident number for pages it knew nothing about -- and the markers can stop
+well short of a file's last page, for the reasons above. That is the mistake
+#438 was filed about, made inside the function that was advertised here as the
+way to avoid it. Nothing in the repo called it, so it is gone rather than
+fixed.
 """
 import argparse
 import collections
@@ -79,6 +91,7 @@ import difflib
 import os
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 try:
@@ -324,6 +337,158 @@ def window(starts, line, col=0):
     return lo, (hi if hi is None or hi >= lo else lo)
 
 
+# The phrase search `docs/running-a-pass.md` prescribes, moved into code.
+#
+# `squash` is not `norm` above. `norm` lowercases one word for the *alignment*,
+# where the Markdown and the text layer are compared word against word.  This
+# flattens a whole phrase to bare letters so it can be found *inside* a page's
+# text, which breaks words wherever the printed line does -- at a hyphen, at a
+# column edge, or between two `get_text()` fragments of one word.
+PHRASE_CHARS = 70     # how much of a line is taken as the phrase
+PHRASE_MIN = 40       # a shorter one is not distinctive enough to be a witness
+
+
+def squash(s):
+    """A phrase flattened to bare letters, for searching a page's own text.
+
+    Case folded, diacritics stripped, and everything else dropped -- spaces,
+    hyphens and digits included.  This is deliberately the exact recipe the
+    #438 measurement used as its third witness, to settle which of the markers
+    and the cropper was wrong where they disagreed; a normaliser that kept
+    digits or spaces would be a different witness than the one that was
+    checked.
+    """
+    return re.sub(r"[^a-z]", "", unicodedata.normalize("NFD", s).lower())
+
+
+# What a lookup can say about where a Markdown line came from.
+#
+# `page`  the 0-based PDF page index, or None when it cannot be said.
+# `how`   which witness answered -- "markers", "text", "markers+text" -- or
+#         None when none of them could.
+# `pages` the candidates, in order: what to hand a reader when there is no
+#         single answer.  Empty when even the candidates are unbounded.
+# `why`   one line on how it got there, for the caller to print.
+PageAnswer = collections.namedtuple("PageAnswer", "page how pages why")
+
+
+def page_at(starts, line, col=0, phrase=None, page_text=None, npages=None):
+    """Which 0-based PDF page a Markdown line is on, or an honest refusal.
+
+    **This is the one place to ask that question.**  Three implementations of
+    it exist in this repo -- the markers here, `crop_sheets.locate()`'s fuzzy
+    anchor match, and `locate_on_page.py`'s tesseract index -- and every pass
+    that has rolled its own fourth has got it wrong in the same way: by
+    turning a range into a number.  The page-read campaign behind #438 worked
+    its reader pages out from the markers by hand, and every page it derived
+    that way was wrong.
+
+    The witnesses, in order:
+
+    1. **The markers**, via `window()`, when they pin the position to a single
+       page.  `page-start page=N` carries the 0-based PDF page index -- not the
+       folio the issue prints -- so no offset is applied to it, and a pass that
+       reaches for one is the bug.
+    2. **The line's own words**, when the markers only give a range: `squash`
+       the line and ask which page's text layer contains it.  A single hit
+       inside the range settles it; a single hit *outside* the range is taken
+       too, and says so, because where the two have been seen to disagree it
+       was the markers' range that was wrong.
+    3. **Nothing.**  Past the last marker, in a gap between markers the phrase
+       cannot resolve, or where the line's words are on no page at all (an
+       undecoded font cmap, #222), the answer is `page=None` with the
+       candidates.  It is never the last page seen: that was `page_of()`, and
+       that is what it was retired for.
+
+    `starts` is `boundaries(text)`.  `phrase` is the Markdown line's own text,
+    comments included or not -- they are dropped here.  `page_text` is the text
+    layer page by page (see `page_texts()`); without it only witness 1 can
+    speak.  `npages` closes the open end past the last marker.
+
+    Pure, so it tests without a PDF: both witnesses arrive as arguments.
+    """
+    win = window(starts, line, col)
+    lo, hi = win if win else (None, None)
+    if win and hi is None and npages:
+        hi = npages - 1
+    span = ("page %d" % lo if lo == hi else
+            "pages %d-%d" % (lo, hi) if hi is not None else
+            "pages %d and up" % lo) if win else "nothing"
+    inside = lambda p: (lo is None or lo <= p) and (hi is None or p <= hi)
+
+    flat = squash(COMMENT_RE.sub(" ", phrase or ""))[:PHRASE_CHARS]
+    hits = ()
+    if page_text is not None and len(flat) >= PHRASE_MIN:
+        hits = tuple(i for i, t in enumerate(page_text) if flat in squash(t))
+
+    if len(hits) == 1 and (not win or inside(hits[0])):
+        return PageAnswer(hits[0], "markers+text" if win else "text", hits,
+                          "the line's own words are on this page alone"
+                          + (f", within the markers' {span}" if win else
+                             ", and the markers say nothing here"))
+    if len(hits) == 1:
+        return PageAnswer(hits[0], "text", hits,
+                          f"the line's own words are on this page alone, "
+                          f"outside the markers' {span} -- where those two "
+                          f"have disagreed it was the markers (#438)")
+    if hits:
+        narrow = tuple(p for p in hits if inside(p))
+        if len(narrow) == 1:
+            return PageAnswer(narrow[0], "markers+text", narrow,
+                              f"the line's words are on {len(hits)} pages and "
+                              f"only this one is in the markers' {span}")
+        named = ", ".join("p%d" % p for p in hits[:6])
+        return PageAnswer(None, None, narrow or hits,
+                          f"the line's words are on {len(hits)} pages "
+                          f"({named}{', ...' if len(hits) > 6 else ''}): too "
+                          f"common a phrase, or a running head")
+
+    searched = (" and its words are on no page's text layer -- the line is "
+                "garbled, or the scan's font cmap is undecoded (#222)"
+                if page_text is not None and len(flat) >= PHRASE_MIN else
+                " and the line is too short to search for" if page_text is
+                not None else " and no page text was given to search")
+    if win and lo == hi:
+        return PageAnswer(lo, "markers", (lo,),
+                          f"the markers pin this line to {span}{searched}")
+    if not win:
+        return PageAnswer(None, None, (),
+                          f"this file carries no page-start markers{searched}")
+    if hi is None:
+        return PageAnswer(None, None, (),
+                          f"the markers stop at page {lo} and this line is "
+                          f"below the last of them{searched}; pass `npages` "
+                          f"for the candidates, and do not carry {lo} forward")
+    return PageAnswer(None, None, tuple(range(lo, hi + 1)),
+                      f"the markers give this line {span}{searched}")
+
+
+def page_texts(stem, pdf=None):
+    """Every page's text layer, in page order: `page_at`'s second witness."""
+    pdf = pdf or PDF_DIR / f"{stem}.pdf"
+    with pymupdf.open(pdf) as doc:
+        return [page.get_text() for page in doc]
+
+
+def page_for(stem, line, col=0, md=None):
+    """`page_at` wired to a file and its scan: the importer's entry point.
+
+    Reads the markers and the line out of the Markdown and the text layer out
+    of the PDF, so a caller with a stem and a line number needs nothing else.
+    Opening the scan costs a second or so; a caller asking about many lines of
+    one file should hold `boundaries()` and `page_texts()` itself and call
+    `page_at` directly, which is the whole reason that one is pure.
+    """
+    md = md or md_dir() / f"{stem}.md"
+    text = md.read_text(encoding="utf-8")
+    lines = text.split("\n")
+    pdf = PDF_DIR / f"{stem}.pdf"
+    pages = page_texts(stem, pdf) if pdf.exists() else None
+    return page_at(boundaries(text), line, col,
+                   phrase=lines[line - 1] if 1 <= line <= len(lines) else "",
+                   page_text=pages, npages=len(pages) if pages else None)
+
+
 def cross_check(text, findings):
     """Compare the computed boundaries against the existing anchors.
 
@@ -384,27 +549,6 @@ def place(text, findings, slack_lines=True):
 def strip(text):
     """`text` with every page-start marker removed."""
     return MARKER_RE.sub("", text)
-
-
-def page_of(stem, slack=40, md=None):
-    """Markdown line number -> page, from the markers if present."""
-    md = md or md_dir() / f"{stem}.md"
-    text = md.read_text(encoding="utf-8")
-    at = {}
-    for n, line in enumerate(text.split("\n"), 1):
-        m = MARKER_RE.search(line)
-        if m:
-            at[n] = int(m.group(1))
-    if not at:
-        findings, verdict, _ = align(stem, slack, md)
-        if verdict not in ("SCAN", "OUT-OF-ORDER"):
-            raise ValueError(f"{stem}: {verdict}")
-        at = {b.line: b.page for b in findings if b.line}
-    out, page = {}, 0
-    for n in range(1, len(text.split("\n")) + 1):
-        page = at.get(n, page)
-        out[n] = page
-    return out
 
 
 def report(stem, findings, verdict, npages, verbose, md=None):

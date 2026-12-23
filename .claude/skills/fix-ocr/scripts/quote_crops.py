@@ -119,8 +119,13 @@ def place(path, rows, text, scan):
     raw = path.read_text(encoding="utf-8")
     out = []
     for off, verdict, note, run in rows:
-        page, found = scan.locate(anchor_words(raw[:off + len(run)]))
-        out.append((dqp.line_of(text, off), verdict, note, off, run, page, found))
+        # The placement's `share` is dropped here on purpose: this sheet
+        # shows a person every row it placed, so a number saying how much of
+        # the anchor matched would be beside a band they can see for
+        # themselves (#438).
+        got = scan.locate(anchor_words(raw[:off + len(run)]))
+        out.append((dqp.line_of(text, off), verdict, note, off, run,
+                    got.page, got.found))
     return raw, out
 
 

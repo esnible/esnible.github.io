@@ -562,30 +562,49 @@ the dozen for exactly that reason. Brief one reader for several pages, or for
 several questions about one page, and hand it the same images: same isolation,
 a fraction of the briefings.
 
-## Find a reader's page by searching the text, not by counting markers
+## Ask which page a line is on; never count it out by hand
 
 A reader given the wrong page cannot say so cheaply: it reads a whole page
 image, finds nothing, and the only honest answer left is `?`. On the #429
-residue every one of eleven pages was wrong, because they had been worked out
-from the Markdown's own `<!-- page-start page=N -->` markers. Those name the
-page *the issue prints*, and the offset from that to the PDF's page index is
-whatever the front matter happens to be -- one page in `ONS_Supplement_205`,
-two in `ONS_206`, and four at the end of `ONS_161`, where the markers stop
-early and the arithmetic drifts on past them.
+residue every page that had been worked out by hand from the Markdown's own
+`<!-- page-start page=N -->` markers was wrong.
 
-Search the PDF instead. Normalise a distinctive phrase from the line -- case
-folded, diacritics stripped, spaces and hyphens removed, because the text
-layer breaks words where the page does -- and ask which page contains it:
+**Not because the markers count in some other unit.** `page-start page=N` is
+already the 0-based PDF page index -- the number every other in-file marker in
+this corpus carries, and the one `align` computes by matching the Markdown's
+words against the PDF's. There is no front-matter offset to apply, and a pass
+that works one out has invented the bug it was trying to avoid. (If you go to
+re-measure that, read the text *after* the marker's own column: a marker is
+appended where the break falls, so what precedes it on its line belongs to the
+page before. Take the whole line and you will manufacture an off-by-one that
+looks exactly like a units error.)
+
+What goes wrong is **coverage**. The markers do not reach every page: `align`
+reports rather than guesses where the words do not line up, `place` skips a
+boundary it cannot put on a safe line, and a file can stop being marked well
+before its last page. Counting on from the last marker is what drifts.
+
+So do not derive a page by hand in either direction -- ask:
 
 ```python
-def norm(s):
-    return re.sub(r"[^a-z]", "", unicodedata.normalize("NFD", s).lower())
-
-hits = [i for i, pg in enumerate(doc, 1) if norm(phrase) in norm(pg.get_text())]
+import page_markers
+answer = page_markers.page_for(stem, line)   # opens the scan
+# or page_at(boundaries(text), line, phrase=..., page_text=..., npages=...),
+# which is pure, and the one to hold open across many lines of one file
 ```
 
-When that comes back empty, it has told you something too. `ONS_209`'s
-`al-Mā'mūn` is on the page in plain sight and nowhere in its text layer,
+It takes the markers where they pin the line to a single page, falls back to
+the line's own words where they only give a range -- normalised to bare
+letters, because the text layer breaks words where the printed line does --
+and **says it cannot tell you** rather than carrying the last page forward.
+`answer.page` is the 0-based index or `None`; `answer.pages` holds the
+candidates to hand a reader when it is `None`; `answer.how` names the witness
+that answered, so a placement resting on the markers alone can be seen to be
+resting on the markers alone.
+
+When the words are on no page at all, that has told you something too.
+`ONS_209`'s `al-Mā'mūn` is on the page in plain sight and nowhere in its
+text layer,
 because the file's font cmap is undecoded (#222) -- the same reason the
 finding had no witness and needed a reader at all. Fall back to a neighbouring
 ASCII-only phrase from the same paragraph (`"came the"`, `"rebellion"`) to pin
@@ -593,12 +612,21 @@ the page, and hand the reader the two or three candidates with the sentence to
 look for. One reader checking three images still costs less than one wrong
 image.
 
-The same arithmetic breaks `crop_sheets.py`, which places a band by matching a
-row's words against the page's text layer: ten of the 47 crop rows came back
-"no page matches the words before the mark" or "matches 2 pages equally well",
-and they were disproportionately the rows whose own line was garbled. A sheet
-that locates 6 of 10 rows is not a failed sheet -- send the remainder to a
-whole page.
+None of this reaches `crop_sheets.py`, which never looks at the markers: it
+places a band by matching a row's words against the page's text layer. Where
+its page and the markers' range disagreed over three files' worklists, the
+line's own words backed the cropper every time, so a disagreement is the range
+to doubt and not the band. What the cropper does do is **decline** -- "no page
+matches the words before the mark", "matches 2 pages equally well" -- and
+disproportionately on the rows whose own line is garbled, which is the
+population every screen reports. A sheet that locates six rows of ten is not a
+failed sheet: send the remainder to a whole page.
+
+Each placement also carries `share`, how much of its anchor actually matched.
+Print it beside a row by all means, but **do not filter on it**: measured for
+#438, the wrong-page rate is flat across that number and highest where the
+match is perfect. What it weakly tracks is whether the anchor itself was
+garbled, which is a different question from whether the page is right.
 
 ## A handback is a claim, not a result
 

@@ -24,10 +24,13 @@ trusting either.
 
 Importers get the same thing as `locate(...)` and `stack(...)`; see
 `fix-ocr/scripts/quote_crops.py`, which builds both these sheets and an HTML
-one for a person, from the same placements.
+one for a person, from the same placements. A placement also carries how much
+of its anchor matched -- see `Placement`, which says why that is a number to
+report and not a threshold to filter on.
 """
 import argparse
 import base64
+import collections
 import os
 import re
 import sys
@@ -99,6 +102,25 @@ def alike(a, b):
     return a == b or difflib.SequenceMatcher(None, a, b).ratio() >= 0.75
 
 
+# One placement, as `locate()` and `locate_on()` return it.
+#
+# `page`   the 0-based PDF page index, or None when the row was not placed.
+# `found`  the word boxes to crop -- or, when `page` is None, the reason.
+# `share`  how much of the anchor actually matched, tokens matched over tokens
+#          tried, or None where nothing was scored.
+#
+# **`share` is data, not a verdict.** Measured against the `page-start`
+# markers for #438, it does not predict a wrong page at all: the wrong-page
+# rate is flat across the bands and *highest* at a perfect match, those being
+# the rows where the anchor was found verbatim and the markers were the thing
+# that was wrong. What it weakly tracks is something else -- whether the
+# anchor itself was garbled -- and its distribution moves with the screen that
+# wrote the row, so a fixed cut-off would mean one thing on one screen's rows
+# and another on the next one's. Hence no threshold anywhere in this file, and
+# none in a caller either without measuring it again first.
+Placement = collections.namedtuple("Placement", "page found share")
+
+
 class Scan:
     """The source PDF's pages, with their word boxes, loaded once.
 
@@ -123,7 +145,7 @@ class Scan:
         self._crops = {}
 
     def locate(self, before):
-        """(page, [boxes]) for the words leading up to a mark, or (None, reason)."""
+        """A `Placement` for the words leading up to a mark; see its comment."""
         key = tuple(before)
         if key not in self._seen:
             self._seen[key] = self._locate(before)
@@ -139,11 +161,11 @@ class Scan:
         words -- and widening it cannot help.
         """
         narrow = self._score(before[-WORDS_BEFORE:])
-        if narrow[0] is not None or "equally well" not in str(narrow[1]):
+        if narrow.page is not None or "equally well" not in str(narrow.found):
             return narrow
         if len(before) > WORDS_BEFORE:
             wide = self._score(before)
-            if wide[0] is not None:
+            if wide.page is not None:
                 return wide
         return narrow
 
@@ -151,13 +173,15 @@ class Scan:
         want = [fold(w) for w in before]
         n = len(want)
         if n < 3:
-            return None, "too few words before the mark to anchor a crop"
+            return Placement(
+                None, "too few words before the mark to anchor a crop", None)
         # The longest words carry the most information and are the least
         # likely to be the ones the OCR mangled.
         anchors = sorted(range(n), key=lambda i: -len(want[i]))[:4]
         anchors = [i for i in anchors if len(want[i]) >= 4]
         if not anchors:
-            return None, "no distinctive word before the mark to anchor on"
+            return Placement(
+                None, "no distinctive word before the mark to anchor on", None)
 
         best = []
         for p, where in enumerate(self.index):
@@ -173,15 +197,21 @@ class Scan:
                 if hit >= 0.55 * n:
                     best.append((hit, p, k))
         if not best:
-            return None, "no page matches the words before the mark"
+            return Placement(
+                None, "no page matches the words before the mark", None)
         best.sort(reverse=True)
         top = best[0]
+        # Reported for a tie as well as for a placement: the share says how
+        # well the winning window read, which is a fact either way.
+        share = top[0] / n
         rivals = {p for hit, p, _ in best if hit == top[0]}
         if len(rivals) > 1:
-            return None, (f"matches {len(rivals)} pages equally well "
-                          f"({', '.join('p' + str(p) for p in sorted(rivals))})")
+            return Placement(
+                None, (f"matches {len(rivals)} pages equally well "
+                       f"({', '.join('p' + str(p) for p in sorted(rivals))})"),
+                share)
         _hit, page, k = top
-        return page, self.words[page][k:k + n + 4]
+        return Placement(page, self.words[page][k:k + n + 4], share)
 
     def clip(self, page_no, boxes):
         """The band to show: the located words, plus a line above and below."""
@@ -202,7 +232,7 @@ class Scan:
                             min(page.rect.height, y1 + pad))
 
     def locate_on(self, page_no, text):
-        """Boxes for `text` on a page already known, however short the text.
+        """A `Placement` for `text` on a page already known, however short.
 
         A screen that reports against a page line knows which page it is, so
         the fuzzy search over the whole file has nothing to add -- and a head
@@ -211,8 +241,9 @@ class Scan:
         directly, then by its first words, then by its longest word.
         """
         if not 0 <= page_no < self.doc.page_count:
-            return None, (f"p{page_no} is not in a {self.doc.page_count}-page "
-                          f"scan -- pages are counted from 0 here")
+            return Placement(
+                None, (f"p{page_no} is not in a {self.doc.page_count}-page "
+                       f"scan -- pages are counted from 0 here"), None)
         page = self.doc[page_no]
         probe = " ".join(text.split())[:60]
         words = probe.split()
@@ -225,8 +256,12 @@ class Scan:
             hits = page.search_for(attempt)
             if hits:
                 r = hits[0]
-                return page_no, [(r.x0, r.y0, r.x1, r.y1, attempt)]
-        return None, f"p{page_no} does not have that text in its layer"
+                # `share` stays None: the caller named the page, the search was
+                # exact rather than fuzzy, and there is no anchor to score.
+                return Placement(
+                    page_no, [(r.x0, r.y0, r.x1, r.y1, attempt)], None)
+        return Placement(
+            None, f"p{page_no} does not have that text in its layer", None)
 
     def crop(self, page_no, boxes, dpi, quality):
         """A grey JPEG of the band, as a data URI.
@@ -264,10 +299,17 @@ def anchor_words(text, limit=WORDS_WIDE):
 
 
 def locate(scan, rows):
-    """[(label, page, found)] for rows of (label, anchor); page None if unplaced.
+    """[(label, page, found, share)] for rows of (label, anchor).
 
-    The anchor is text near the finding; its last words do the matching, as
-    those are the ones that sit against the band being cropped.
+    `page` is None if the row was not placed and `found` is then the reason;
+    `share` is how much of the anchor matched, which is data and not a
+    confidence (see `Placement`). The anchor is text near the finding; its last
+    words do the matching, as those are the ones that sit against the band
+    being cropped.
+
+    A row is four fields rather than three as of #438. `bands_of` and `stack`
+    take it either way -- they read the first three and ignore the rest -- so a
+    caller that builds its own rows, as `quote_crops.py` does, is unaffected.
     """
     return [(label, *scan.locate(anchor_words(anchor))) for label, anchor in rows]
 
@@ -293,10 +335,13 @@ class Library:
         return self.scans[stem]
 
     def place(self, rows):
-        """[(stem, label, page, found)] for (stem, label, page_hint, anchor).
+        """[(stem, label, page, found, share)] for (stem, label, hint, anchor).
 
         A page hint is used as given: the screen that wrote the row read it
-        off that page.
+        off that page. `share` is None for every row that was not placed by the
+        fuzzy anchor match -- a hinted row, a `@rect` row, a row that failed
+        before any window was scored -- because there was no anchor to score,
+        which is a different thing from an anchor that scored badly.
         """
         out = []
         for stem, label, hint, anchor in rows:
@@ -306,24 +351,25 @@ class Library:
                 # themselves; there is no text to search for, and the rect is
                 # better evidence than any anchor would be.
                 if hint is None:
-                    out.append((stem, label, None, "a `@rect` row needs a page"))
+                    out.append((stem, label, None,
+                                "a `@rect` row needs a page", None))
                     continue
                 try:
                     rect = [float(v) for v in anchor[1:].split(",")]
                 except ValueError:
-                    out.append((stem, label, None, f"unreadable rect {anchor!r}"))
+                    out.append((stem, label, None,
+                                f"unreadable rect {anchor!r}", None))
                     continue
                 if not 0 <= hint < scan.doc.page_count:
                     out.append((stem, label, None,
-                                f"p{hint} is not in a {scan.doc.page_count}-page scan"))
+                                f"p{hint} is not in a {scan.doc.page_count}-page scan",
+                                None))
                     continue
-                out.append((stem, label, hint, RECT(rect)))
+                out.append((stem, label, hint, RECT(rect), None))
                 continue
-            if hint is None:
-                page, found = scan.locate(anchor_words(anchor))
-            else:
-                page, found = scan.locate_on(hint, anchor)
-            out.append((stem, label, page, found))
+            got = (scan.locate(anchor_words(anchor)) if hint is None
+                   else scan.locate_on(hint, anchor))
+            out.append((stem, label, got.page, got.found, got.share))
         return out
 
 
@@ -334,7 +380,9 @@ def bands_of(scan, placed):
     pixel sent twice is paid for twice.
     """
     bands = []
-    for label, page, found in placed:
+    # `*_` so that a row may carry more than it needs -- `locate()` returns the
+    # matched share as a fourth field and a hand-built row has three (#438).
+    for label, page, found, *_ in placed:
         if page is None:
             continue
         clip = (scan.clip_rect(page, found) if isinstance(found, RECT)
@@ -353,8 +401,9 @@ def stack(scan, placed, out_stem, dpi=300, quality=80, per_sheet=6,
           max_band=None, max_sheet=None):
     """Write the bands as tall labelled JPEGs; returns the paths written.
 
-    `scan` may be a `Library`, and `placed` rows `(stem, label, page, found)`,
-    to put bands from several files on one sheet.
+    `scan` may be a `Library`, and `placed` rows
+    `(stem, label, page, found[, share])`, to put bands from several files on
+    one sheet. Any field past `found` is ignored here.
     """
     if isinstance(scan, Library):
         return stack_many(scan, placed, out_stem, dpi, quality, per_sheet,
@@ -371,7 +420,7 @@ def stack_many(library, placed, out_stem, dpi, quality, per_sheet,
                max_band=None, max_sheet=None):
     """One sheet of bands drawn from several files, each captioned with its own."""
     sizes = []
-    for stem, label, page, found in placed:
+    for stem, label, page, found, *_ in placed:
         if page is None:
             continue
         scan = library.scan(stem)
@@ -521,14 +570,18 @@ def main(argv=None):
     except FileNotFoundError as exc:
         print(f"{exc}\nset ONS_ARCHIVE_DIR to the archive directory")
         return 2
-    for stem, label, page, found in placed:
+    for stem, label, page, found, share in placed:
+        # The share is printed as what it is -- how much of the anchor matched
+        # -- and not as a confidence; see `Placement`. A reader dispatching
+        # these rows gets a number to sort by, not a rule to filter by.
         print(f"{stem} {label}: "
-              + (f"p{page}" if page is not None else f"no crop -- {found}"))
+              + (f"p{page}" if page is not None else f"no crop -- {found}")
+              + ("" if share is None else f"  anchor {share:.2f}"))
     sheets = stack(library, placed,
                    args.out or f"{default or 'corpus'}-sheet",
                    args.dpi, args.quality, args.per_sheet,
                    args.max_band, args.max_sheet)
-    kept = sum(1 for _s, _l, p, _f in placed if p is not None)
+    kept = sum(1 for row in placed if row[2] is not None)
     print(f"{len(rows)} row(s), {kept} located -> "
           + ", ".join(f"{s} ({s.stat().st_size // 1024} KB)" for s in sheets))
     # What each sheet is actually worth to look at -- see report()'s docstring.

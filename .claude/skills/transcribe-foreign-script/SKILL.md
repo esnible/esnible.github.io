@@ -122,6 +122,48 @@ over the same pass, and that is by design: quoting the replaced garble in a mark
 `reason` is the documented convention here, and that counter is what stops a
 trace from leaving the screen by being quoted rather than fixed.
 
+### The file's own survivors, for a transliteration read as Latin
+
+`GREEK` is about a legend set in Greek capitals. The same blindness has a
+second shape: an article that **transliterates** a language prints Greek
+letters and carons in running prose — γ, β, δ, š, č — and `pdfmd` writes the
+Latin letters they look like, `y`/`Y`, `p`/`P`/`B`, `S`/`5`/`s`, `c`. What is
+left is a plausible-looking transliteration, so nothing reports it: a
+dictionary, a cluster screen and a word-disagreement screen all accept it, and
+a file can be repaired from end to end with the class untouched.
+
+`tools/latin_twins.py <STEM>` finds it without opening a page, because the
+damage is rarely total. The same word usually survives correctly elsewhere in
+the file, and those survivors are a dictionary of exactly what the damaged ones
+should have been. It expands every Greek-bearing token back through the
+lookalike mapping and reports an expansion the file also holds:
+
+    tools/latin_twins.py <STEM>
+    tools/latin_twins.py <STEM> --seed <OTHER> --verbose
+
+Three things to know before trusting it.
+
+**It is a claim about spelling, not a reading.** `S` stands for δ as often as
+for š, and nothing in the token decides which. Where a damaged token expands to
+two survivors both are printed, and the page settles it — the reading goes back
+under `script-ok` with `page=` and `rect=`, like any other.
+
+**Silence is ambiguous, so ask for `--verbose`.** The screen needs a survivor
+to match against. Where an article's transliterations were damaged *uniformly*
+there is none, and it reports nothing — which is not the same as clean, and
+`--verbose` says which of the two a file is. `--seed` lends another file's
+survivors to such a file; the vocabulary is small and shared between articles
+on one subject, so a file already read is worth seeding from. A seeded hit is
+the weaker claim of the two and is printed apart.
+
+**It also reports a half-repaired token**, as `(part-repaired)`: one whose
+caron survived a pass and whose beta did not. That is its own defect — a
+half-done class is the thing `docs/running-a-pass.md` says leaves a file the
+next pass cannot read — and it needs a much smaller reading than the rest.
+
+An Aramaic ideogram is never a hit: it is set in Latin capitals on purpose,
+and an all-capital token is excluded by construction.
+
 ### Tier 1 — locate and render
 
 For each candidate, find which PDF page it came from, then look at it:

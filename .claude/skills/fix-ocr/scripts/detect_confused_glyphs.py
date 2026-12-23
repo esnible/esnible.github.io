@@ -214,7 +214,8 @@ def _strip_comments(line):
 def _glyph_ok(raw):
     """Tokens and labels this line's own inline marker has already settled."""
     settled = set()
-    for m in re.finditer(r"glyph-ok\s+([^\s][^\n]*?)(?=\s+reason=|\s*-->|$)", raw):
+    for m in re.finditer(r"glyph-ok\s+([^\s][^\n]*?)"
+                         r"(?=\s+(?:page|rect|reason)=|\s*-->|$)", raw):
         for part in re.split(r"[,\s]+", m.group(1)):
             if part:
                 settled.add(part.strip())

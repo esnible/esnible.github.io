@@ -366,7 +366,15 @@ def lint(path):
     # kept one through two passes). Compare each paragraph with the next few.
     # Exactly one of the pair carries pipes -- that is the mangled copy;
     # without the pipe test, formulaic catalogue entries match each other.
-    paras = [(i, shingles(t), "|" in t) for i, t in paragraphs(lines, fence_state)]
+    #
+    # Read from `shown`, not from `lines`: a marker is a verdict *about* a
+    # paragraph and must not change what a rule sees of it. Comparing the raw
+    # lines made this rule depend on marker text, and ONS_175's duplicate --
+    # the invented table at md 1192 beside its prose at md 1197 -- stopped
+    # being reported the moment the two copies were given `script-ok` markers
+    # whose reasons differed. Same principle as `visible()`'s own docstring,
+    # and as the `glyph-ok` subjects the fix-ocr screens read (#450).
+    paras = [(i, shingles(t), "|" in t) for i, t in paragraphs(shown, fence_state)]
     for k, (i, a, pa) in enumerate(paras):
         if len(a) < 30:
             continue

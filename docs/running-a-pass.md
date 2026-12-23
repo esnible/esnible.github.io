@@ -330,6 +330,44 @@ has the table of which marker answers which screen. Two habits that go with it:
 The counts stay honest either way: `screens.tsv` carries an `excepted` column
 beside `rows`, so a row that fell by 71 can be told from 71 repairs.
 
+### And write down *where* you read it
+
+A marker without a coordinate records the verdict and loses the place. That
+sounds like bookkeeping and is not: the anchor it falls back on is the Markdown
+line, `pdfmd` flattens a printed paragraph onto one of those, and #449 measures
+what happens when the paragraphs are broken back into printed lines --
+**126 of ONS_163's 154** `glyph-ok`/`source-typo` markers end up on a line that
+no longer holds their token. The whole apparatus is then verdicts nobody can
+find again.
+
+So a verdict marker carries `page=` and `rect=` the way `script-*` does;
+`docs/ocr-conventions.md`, *Say where it was read*, has the frame and the
+per-token convention. Three commands, and the order matters:
+
+```sh
+tools/verdict_rects.py scan <STEM> --verbose   # which markers have no box, and why not
+tools/verdict_rects.py fix  <STEM> --write     # write the ones the alignment settles
+tools/check_rect_band.py    <STEM> --verbose   # read the ink inside each box back
+```
+
+**The third is not optional, and it is not the same check as the second.**
+`verdict_rects` takes its boxes from the PDF's text layer, so every check that
+also reads the layer -- a `get_text(clip=...)`, a page search, the alignment
+itself -- proves only that the layer agrees with itself. `check_rect_band`
+renders the page at native dpi and hands the band to tesseract, which is the
+same *the counts come from the ink* rule the section above states for a cutter,
+applied to a coordinate. It is CPU rather than tokens: about four seconds a
+file, and no image reaches anybody's context.
+
+It earns its keep immediately. Run over ONS_163's 152 existing rects -- every
+one of which passed #450's clip check, 147 of 152 returning the token it named
+-- it reports five confident disagreements, and
+`tools/render_rect_overlay.py ONS_163 --page 22` shows why: on that page the
+text layer sits a printed line above its own ink, so two boxes that the layer
+vouches for are drawn round *seen on the rupees of* rather than round
+`Shadhurah` and `Seorha`. That is #417's drift, found by reading pixels and
+invisible to everything else in the toolchain.
+
 ### A `0` is a measurement; a missing row is not
 
 Three states, and only two of them are in the table:

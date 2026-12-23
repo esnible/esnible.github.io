@@ -439,7 +439,7 @@ def glyph_ok(line):
     """
     settled = set()
     for m in re.finditer(r"(?:glyph-ok|source-typo)\s+([^\s][^\n]*?)"
-                         r"(?=\s+reason=|\s*-->|$)", line):
+                         r"(?=\s+(?:page|rect|reason)=|\s*-->|$)", line):
         for part in re.split(r"[,\s]+", m.group(1)):
             if part:
                 settled.add(part.strip())

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 r"""Find the glyph confusions that land on a word, and so hide from cspell.
 
-Ten shapes, one cause: `pdfmd` read a diacritic, a digit, a bracket or a
+Eleven shapes, one cause: `pdfmd` read a diacritic, a digit, a bracket or a
 dash as something else, and landed on a token the spellchecker has no
 objection to -- or on a non-word whose *shape* says more than its letters do.
 
@@ -113,6 +113,48 @@ objection to -- or on a non-word whose *shape* says more than its letters do.
            `CENTRAL BOARD`, broken across a lost space as well. So the detail
            names both candidates and the page settles it, as it does for
            every label here.
+- OPAQUE   VOWEL's exact shape where the corpus attests **no** reading, so
+           the attestation that makes VOWEL precise is unavailable by
+           definition. The two labels partition one shape between them and
+           nothing falls between: a hit has a candidate or it has not.
+
+           **This label proposes nothing.** Its whole claim is that a capital
+           stands here that cannot be read from the Markdown, and that the
+           page has to be opened. That claim was measured rather than
+           assumed, on a sample read off the scans: of 28 hits placed on crop
+           sheets and read, **28 were damage** -- the Markdown was wrong at
+           every one -- but only about three fifths were a marked vowel. The
+           rest were seven other defects wearing the same shape, and a label
+           claiming `diacritic?` would have been confidently wrong about all
+           of them:
+
+           - `LJmar` is `'Umar`. The scan prints a capital `U` and the OCR
+             split it into `LJ`; there is no diacritic in it at all.
+           - `OOh` is `11:00h`, a die-axis reading whose zeros are digits and
+             whose colon was dropped.
+           - `SJbham` is `@bham`: `SJ` is an at-sign in an e-mail address.
+           - `AUah` is `Allah` with the double `l` read as `U`, and `KJiazar`
+             is `Khazar` with the `h` read as `Ji`.
+           - `KJiaau` is Cyrillic and `AJil` an Arabic coin legend, both read
+             into Latin lookalikes letter by letter.
+           - `AJimad` is `Ahmad`, which *is* a mark read as a capital -- but a
+             dot below an `h`, not a vowel's macron.
+
+           **Why no guard can sort those out, and why the row needs a page.**
+           A foreign-script test on our own text was tried and does not work:
+           the Markdown of these lines holds no non-Latin character anywhere.
+           The Cyrillic citation reads as plain Latin bibliography on our side
+           (`Pakhomov Ye The Com Hoards of Azerbaijan...`) and is Cyrillic
+           only on the paper. So the garble is indistinguishable from the
+           damage *in the text*, which is the case for routing every hit to a
+           render and for keeping the label out of the default gate.
+
+           It is therefore a standing worklist rather than a defect list, and
+           it is behind `--only`, like VARIANT and for the same reason: a
+           population that can only be retired one page at a time would mean
+           no file ever screened clean. Its `rows` output is already in
+           `crop_sheets.py`'s input shape, so a file's worth of these settles
+           on two or three sheets rather than a render apiece.
 - DIGIT    the mirror of NUMERIC: a digit standing in for a *letter*, inside
            a word. `R6misch` is `Römisch`, `t5wn` is `town`, `Fran9ois` is
            `François`, `su7erain` is `suzerain`. cspell never reports these as
@@ -227,11 +269,11 @@ except ImportError:  # pragma: no cover -- keep the screen usable if shared/ mov
     exceptions_tsv = None
 import marker_vocab  # noqa: E402 -- after the path insert
 
-LABELS = ("CAPITAL", "VOWEL", "ELISION", "ALLCAPS", "DIGIT", "NUMERIC",
-          "RUN", "WELD", "PAREN", "PUNCT", "VARIANT")
+LABELS = ("CAPITAL", "VOWEL", "OPAQUE", "ELISION", "ALLCAPS", "DIGIT",
+          "NUMERIC", "RUN", "WELD", "PAREN", "PUNCT", "VARIANT")
 
 # Which `docs/exceptions.tsv` screen a label's findings are excepted under.
-# This script feeds four rows of `screens.tsv` and they mean different
+# This script feeds five rows of `screens.tsv` and they mean different
 # things, so they must not share an exceptions namespace: a verdict about a
 # name spelled two ways says nothing about a glyph the OCR confused.
 # `VOWEL` is here for the same reason one step down: a verdict that `DTn` is
@@ -244,8 +286,13 @@ LABELS = ("CAPITAL", "VOWEL", "ELISION", "ALLCAPS", "DIGIT", "NUMERIC",
 # its commonest verdict will be that a legend or a catalogue code really is
 # set the way the page sets it -- which says nothing whatever about a
 # diacritic, and must not be allowed to settle one.
+# `OPAQUE` is the fifth. It shares VOWEL's shape exactly and must still not
+# share its namespace: a verdict there says the corpus attests a reading and
+# the page refused it, and a verdict here says only that somebody has now
+# looked. The second cannot stand in for the first.
 EXCEPT_SCREEN = {"VARIANT": "variants", "VOWEL": "vowels",
-                 "ELISION": "elisions", "ALLCAPS": "allcaps"}
+                 "ELISION": "elisions", "ALLCAPS": "allcaps",
+                 "OPAQUE": "opaque"}
 EXCEPT_DEFAULT = "glyphs"
 
 # `VARIANT` is off by default, and the reason is the exit status. The other
@@ -704,10 +751,41 @@ def scan_text(text, lexicon=None):
                 continue
             cands = vowel_candidates(
                 tok, corpus_lexicon() if lexicon is None else lexicon)
-            if not cands:
+            # The two labels partition this shape and nothing falls between:
+            # a hit the corpus attests a reading for is VOWEL's, a hit it does
+            # not is OPAQUE's. Written as one branch rather than two rules so
+            # that the partition is structural -- two rules asking the same
+            # question separately would drift, and a token answering neither
+            # would be reported by nothing, which is the state #413 found the
+            # corpus in. OPAQUE is outside `DEFAULT_LABELS`, so an ordinary
+            # run filters it out again; it costs no extra lexicon work,
+            # because VOWEL has already paid for the answer.
+            if cands:
+                best = sorted(cands.items(), key=lambda kv: (-kv[1], kv[0]))
+                got = emit("VOWEL", m,
+                           " ".join(f"{c}:{n}" for c, n in best[:3]))
+            elif all(c in LOOKALIKE for c in tok):
+                # NUMERIC's token, and NUMERIC has the better answer. `OOg`
+                # in `AE Pals 4 OOg` is `4.00g` with the decimal point lost,
+                # and a label whose whole claim is "nobody can read this
+                # without the page" is simply false about a token another
+                # rule has already read. The overlap is cut here, on the new
+                # side, as #413 asks.
+                #
+                # This is a shape cut that coincides with NUMERIC's domain,
+                # not a general de-duplication: it is every token built only
+                # from digit-lookalike letters, which is NUMERIC's shape by
+                # construction. Measured over `jons/`, it removes exactly one
+                # finding -- `OOg` -- and leaves `OOh`, `IIci` and `NIll`,
+                # none of which is all-lookalike.
                 continue
-            best = sorted(cands.items(), key=lambda kv: (-kv[1], kv[0]))
-            got = emit("VOWEL", m, " ".join(f"{c}:{n}" for c, n in best[:3]))
+            else:
+                # No reading is offered, and that is the finding. The sample
+                # read says this shape is damage essentially always and a
+                # marked vowel only about three fifths of the time, so a
+                # proposed substitution would be wrong often enough to be
+                # worse than silence. See the label's entry above.
+                got = emit("OPAQUE", m, "needs-page")
             if got:
                 yield got
 

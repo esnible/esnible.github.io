@@ -334,6 +334,17 @@ SCREENS = {
         "rows": ["fix-ocr/scripts/detect_confused_glyphs.py", "rows", "@stem",
                  "--only", "ALLCAPS"],
     },
+    # The fifth, and the only one of them that is a worklist rather than a
+    # defect list. It is `vowels`' own shape where the corpus attests no
+    # reading, so there is nothing to propose and **every hit needs a page**.
+    # Off by default for `variants`' reason: a population retired one render
+    # at a time would mean no file ever screened clean. Its `rows` output is
+    # already `crop_sheets.py`'s input shape, so a file's worth settles on
+    # two or three sheets rather than a render apiece (#413).
+    "opaque": {
+        "rows": ["fix-ocr/scripts/detect_confused_glyphs.py", "rows", "@stem",
+                 "--only", "OPAQUE"],
+    },
     # Its own row rather than part of `glyphs`, because the two mean different
     # things: `glyphs` reaches zero on a finished file, and this is a standing
     # backlog of one name spelled two ways across 138 files.
@@ -579,6 +590,11 @@ READS = {
     # The same, and for the same reason: a Roman numeral is well formed or it
     # is not, and no corpus has to be consulted to say which.
     "allcaps":  ("docs/exceptions.tsv",),
+    # The corpus is this row's other input, as it is `vowels`', and is left
+    # undeclared for the same reason -- declaring it would mark every row
+    # stale on any edit anywhere, and the lexicon cache carries the corpus
+    # hash instead.
+    "opaque":   ("docs/exceptions.tsv",),
     "variants": ("docs/exceptions.tsv",),
     "headings": ("docs/exceptions.tsv",),
     "sections": ("docs/exceptions.tsv",),
@@ -1195,7 +1211,7 @@ ORDER = ["boundaries", "tables", "lists", "headings", "sections", "figures",
          "eaten", "legends", "unmasked", "inline", "greek", "script",
          "codes",
          "marker-pages", "marker-mismatch", "splits", "quotes", "glyphs",
-         "vowels", "elisions", "allcaps", "variants", "clusters",
+         "vowels", "elisions", "allcaps", "opaque", "variants", "clusters",
          "proposals", "markers", "words",
          "tiles",
          "punctuation"]
@@ -1265,6 +1281,9 @@ PHASE = {
     # the repair is a letter like theirs.
     "elisions":    "content -- letters, before markers",
     "allcaps":     "content -- letters, before markers",
+    # Beside them in the phase, but not in kind: this one cannot be worked
+    # from the Markdown at all, so it is scheduled with the renders.
+    "opaque":      "content -- letters, a page per finding",
     # Like `marker-mismatch`, a standing backlog rather than a worklist: one
     # name spelled two ways across the corpus, which never reaches zero.
     "variants":    "content -- standing backlog, not a worklist",
@@ -1858,7 +1877,7 @@ TIER = {
     #    here rather than with the structure rows because #392's third tier
     #    names paragraph breaks explicitly.
     "boundaries": 3, "words": 3, "glyphs": 3, "vowels": 3, "elisions": 3,
-    "allcaps": 3, "clusters": 3,
+    "allcaps": 3, "opaque": 3, "clusters": 3,
     "tiles": 3,
     "proposals": 3, "splits": 3,
     "punctuation": 3, "quotes": 3, "markers": 3, "marker-pages": 3,

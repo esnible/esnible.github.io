@@ -12,7 +12,7 @@ python3 .claude/skills/fix-ocr/scripts/detect_confused_glyphs.py rows <STEM> > r
 python3 .claude/skills/shared/survey.py show --screen glyphs      # the worklist
 ```
 
-Ten shapes with one cause: the OCR read a diacritic, a digit, a bracket, a
+Eleven shapes with one cause: the OCR read a diacritic, a digit, a bracket, a
 dash or a letter as something else, and landed somewhere no spellcheck can
 follow. This is the `glyphs` row of `docs/screens.tsv` — except `VOWEL`, which
 keeps its own `vowels` row, and `VARIANT`, which keeps `variants`; it needs no
@@ -74,11 +74,12 @@ walked past.
   says which. Some hits are welds rather than marks, so nothing here is
   batchable.
 
-  One shape is deliberately **not** this label's and is still open: the same
-  shape where the corpus attests *no* reading (`KOshk`, `ITmürids`), every one
-  of which needs a page read.
+  The same shape where the corpus attests *no* reading (`KOshk`,
+  `ITmürids`) is **`OPAQUE`**, below: the two labels partition this shape
+  between them, a hit has a candidate or it has not, and nothing falls
+  between.
 
-  A second used to be, and is now `ALLCAPS`' — an all-capital token whose last
+  Another shape used to be this label's and is now `ALLCAPS`' — an all-capital token whose last
   letter is a lowercase lookalike for `I` (`CCXXVIl`, `BENGAl`). It overlaps
   this one on three-letter tokens, and an earlier draft of this page said **no
   shape tells them apart**. One does: Roman-numeral completion, described
@@ -205,6 +206,55 @@ walked past.
   transcribes on purpose (`DeuS NISi CuI`, which is a `glyph-ok`). Each is
   another screen's finding or one marker from settled, so a file can still
   reach zero, which is why the label is in the default gate.
+
+- **`OPAQUE`** — `VOWEL`'s shape where the corpus attests **no** reading, so
+  the attestation that makes that label precise is unavailable by definition.
+  `KOshk` is `Kūshk` and the corpus never prints `Kushk`; nothing but the page
+  says so. The two labels partition one shape and nothing falls between.
+
+  **This label proposes nothing**, and that restraint was measured rather than
+  chosen. 28 hits were placed on crop sheets and read off the scans: **28 of
+  28 were damage** — the Markdown was wrong at every one — but only about
+  three fifths were a marked vowel. A `diacritic?` detail would have been
+  confidently wrong about the rest:
+
+  | our text | the scan | what it really is |
+  |---|---|---|
+  | `LJmar` | `ʿUmar` | the scan prints a capital `U`; the OCR split it |
+  | `OOh` | `11:00h` | digit zeros in a die axis, colon dropped |
+  | `SJbham` | `@bham` | an at-sign in an e-mail address |
+  | `AUah` | `Allāh` | a double `l` read as `U` |
+  | `KJiazar` | `Khazar` | an `h` read as `Ji` |
+  | `KJiaau` | `клады` | Cyrillic, read into Latin lookalikes |
+  | `AJil` | — | an Arabic coin legend; no Latin reading exists |
+  | `AJimad` | `Aḥmad` | a mark read as a capital — but a dot *below* an `h` |
+
+  So the finding is that a capital stands here which the Markdown cannot
+  settle, and the page has to be opened. On that claim the sample is 28 of 28.
+
+  **A foreign-script guard was tried and cannot work.** The Markdown of those
+  lines holds no non-Latin character anywhere: the Cyrillic citation reads as
+  plain Latin bibliography on our side (`Pakhomov Ye The Com Hoards of
+  Azerbaijan...`) and is Cyrillic only on the paper. The garble is
+  indistinguishable from the damage *in the text*, which is the whole case for
+  routing every hit to a render.
+
+  It is therefore **off by default**, like `VARIANT` and for the same reason: a
+  population retired one page at a time is a standing worklist, not a defect
+  list, and folding it into the gate would mean no file ever screened clean.
+  Ask for it with `--only OPAQUE`; its `rows` output is already
+  `crop_sheets.py`'s input shape, so a file's worth settles on two or three
+  sheets instead of a render apiece.
+
+  One overlap is cut on this side: a token built only from digit-lookalike
+  letters is `NUMERIC`'s, which reads it outright. `OOg` in `AE Pals 4 OOg` is
+  `4.00g`, and "nobody can read this without the page" is simply false about
+  it. `OOh` is one letter away and is kept, `h` being no digit's lookalike —
+  the cut is a shape, not a list of tokens.
+
+  A verdict goes under `opaque` in `docs/exceptions.tsv`, never `vowels`: a
+  row there says the corpus attested a reading and the page refused it, and a
+  row here says only that somebody has now looked.
 
 - **`DIGIT`** — the mirror of `NUMERIC`: a digit standing in for a **letter**,
   inside a word. `R6misch` is `Römisch`, `K6ln` is `Köln`, `t5wn` is `town`,

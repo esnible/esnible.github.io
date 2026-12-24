@@ -205,14 +205,26 @@ def main():
     cmd = survey.SCREENS["glyphs"]["rows"]
     skipped = {cmd[i + 1] for i, a in enumerate(cmd)
                if a == "--skip" and i + 1 < len(cmd)}
-    own_row = {lab for lab in CG.DEFAULT_LABELS if lab in CG.EXCEPT_SCREEN}
+    gated_own_row = {lab for lab in CG.DEFAULT_LABELS
+                     if lab in CG.EXCEPT_SCREEN}
     ck("every default label with a row of its own is skipped on `glyphs`",
-       sorted(own_row - skipped), [])
+       sorted(gated_own_row - skipped), [])
 
-    # ... and the row has to exist, in all five places. A label skipped on
-    # `glyphs` and registered nowhere else is counted by nothing at all,
-    # which is worse than the bug above.
-    for lab in sorted(own_row):
+    # The converse, which matters once a label has a row but is *not* in the
+    # gate: it must NOT be skipped on `glyphs`, because `glyphs` never asked
+    # for it and a `--skip` there would be a claim that it did. `VARIANT` and
+    # `OPAQUE` are both of that kind.
+    ungated = {lab for lab in CG.EXCEPT_SCREEN
+               if lab not in CG.DEFAULT_LABELS}
+    ck("a label outside the gate is not skipped on `glyphs` either",
+       sorted(ungated & skipped), [])
+
+    # ... and the row has to exist, in all five places, whether or not the
+    # label is in the gate. A label skipped on `glyphs` and registered
+    # nowhere else is counted by nothing at all, which is worse than the bug
+    # above; a label *outside* the gate with no row is counted by nothing
+    # either, and nothing would notice.
+    for lab in sorted(CG.EXCEPT_SCREEN):
         row = CG.EXCEPT_SCREEN[lab]
         ck(f"`{row}` is registered everywhere a row has to be",
            (row in survey.SCREENS, row in survey.READS, row in survey.ORDER,

@@ -406,12 +406,12 @@ python3 .claude/skills/fix-ocr/scripts/detect_confused_glyphs.py scan <STEM>
 python3 .claude/skills/shared/survey.py show --screen glyphs      # the worklist
 ```
 
-Seven shapes with one cause: the OCR read a diacritic, a digit, a bracket, a
+Eight shapes with one cause: the OCR read a diacritic, a digit, a bracket, a
 dash or a letter as something else, and landed somewhere no spellcheck can
-follow — `al-JalTl` for `al-Jalīl`, `K6ln` for `Köln`, `1010-1 Oil` for
-`1010-1011`, `AD 17191748` for `AD 1719-1748`, `t)pe` for `type`, `sei/ed` for
-`seized`. This is the `glyphs` row
-of `docs/screens.tsv`; it needs no render, and it exits non-zero while
+follow — `al-JalTl` for `al-Jalīl`, `DTn` for `Dīn`, `K6ln` for `Köln`,
+`1010-1 Oil` for `1010-1011`, `AD 17191748` for `AD 1719-1748`, `t)pe` for
+`type`, `sei/ed` for `seized`. This is the `glyphs` row
+of `docs/screens.tsv` — except `VOWEL`, which keeps its own `vowels` row; it needs no render, and it exits non-zero while
 anything is outstanding, which is why Verification leans on it as the gate.
 It is one of the largest screens in the repo by finding count -- read the row
 rather than a figure here -- and the shape of it is what matters: on ONS_162,
@@ -419,7 +419,7 @@ a file that had already
 been through a full fix-ocr pass, 61 of its 67 `CAPITAL` hits were real
 defects every other screen had walked past.
 
-What each of the seven labels means, which digit decodes to which letter, how
+What each of the eight labels means, which digit decodes to which letter, how
 to tell a systematic diacritic confusion from a few spots, and how to retire a
 finding the scan shows is really printed:
 [`references/confused-glyphs.md`](references/confused-glyphs.md).

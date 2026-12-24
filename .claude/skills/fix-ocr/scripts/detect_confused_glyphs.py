@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 r"""Find the glyph confusions that land on a word, and so hide from cspell.
 
-Six shapes, one cause: `pdfmd` read a diacritic, a digit, a bracket or a
+Eight shapes, one cause: `pdfmd` read a diacritic, a digit, a bracket or a
 dash as something else, and landed on a token the spellchecker has no
 objection to -- or on a non-word whose *shape* says more than its letters do.
 
@@ -13,6 +13,30 @@ objection to -- or on a non-word whose *shape* says more than its letters do.
            `al-Jalīl` and `MansQr` for `Mansūr`), or a hyphen read away
            (`hyphen?` -- `IndoAfghan` for `Indo-Afghan`). cspell flags some of
            the first kind and none of the second.
+- VOWEL    CAPITAL's defect with the case the other way round, and the blind
+           spot that hid it: a long vowel's macron turns the letter itself
+           into a capital, so `Dīn` is read `DTn`, `Yūsuf` `YQsuf`, `Mūsā`
+           `MQsa`, `Tübingen` `TUbingen`, `Göbl` `GObl`. CAPITAL needs a
+           lowercase letter *before* the capital and these have none -- the
+           damaged letter is second, with only capitals to its left -- so the
+           shape falls between the two rules (#413).
+
+           cspell does not cover the gap: it splits a token at the internal
+           case change and books the halves as vocabulary, so `DTn` is
+           *known* wherever it is printed (#439). The clusters screen scores
+           cspell's unknown list and so never sees it either, and the
+           proposals matrix has no `O` -> `ū` row to offer.
+
+           The second letter is one of `OQTIJU` -- the six capitals a marked
+           vowel is read as -- and the finding is made by putting a plain
+           vowel back in that slot and asking whether the corpus prints the
+           result, marks folded: `DTn` -> `Dīn`. That attestation is the
+           whole gate, and `vowel_candidates` is where it lives.
+
+           **It is a lead, not a verdict.** The candidate can be wrong where
+           the finding is right (`IIn` is `In`, not the attested `Ian`), and
+           a token with several attested readings names them all, so this
+           label goes to a read like every other one here.
 - DIGIT    the mirror of NUMERIC: a digit standing in for a *letter*, inside
            a word. `R6misch` is `Römisch`, `t5wn` is `town`, `Fran9ois` is
            `François`, `su7erain` is `suzerain`. cspell never reports these as
@@ -127,14 +151,18 @@ except ImportError:  # pragma: no cover -- keep the screen usable if shared/ mov
     exceptions_tsv = None
 import marker_vocab  # noqa: E402 -- after the path insert
 
-LABELS = ("CAPITAL", "DIGIT", "NUMERIC", "RUN", "WELD", "PAREN", "PUNCT",
-          "VARIANT")
+LABELS = ("CAPITAL", "VOWEL", "DIGIT", "NUMERIC", "RUN", "WELD", "PAREN",
+          "PUNCT", "VARIANT")
 
 # Which `docs/exceptions.tsv` screen a label's findings are excepted under.
 # This script feeds two rows of `screens.tsv` and the two mean different
 # things, so they must not share an exceptions namespace: a verdict about a
 # name spelled two ways says nothing about a glyph the OCR confused.
-EXCEPT_SCREEN = {"VARIANT": "variants"}
+# `VOWEL` is here for the same reason one step down: a verdict that `DTn` is
+# really printed on the page says nothing about `JaGaDa`'s interior capitals,
+# and the two rules are measured against each other only while their rows and
+# their exceptions stay apart.
+EXCEPT_SCREEN = {"VARIANT": "variants", "VOWEL": "vowels"}
 EXCEPT_DEFAULT = "glyphs"
 
 # `VARIANT` is off by default, and the reason is the exit status. The other
@@ -144,8 +172,17 @@ EXCEPT_DEFAULT = "glyphs"
 # backlog, not a defect list, and folding it into the same gate would mean no
 # file ever screens clean again. Ask for it with `--only VARIANT`; it has its
 # own `variants` row in `docs/screens.tsv`.
-DEFAULT_LABELS = ("CAPITAL", "DIGIT", "NUMERIC", "RUN", "WELD", "PAREN",
-                  "PUNCT")
+# `VOWEL` is in the gate, and the measurement is what put it there: the four
+# legitimate classes of its population are excluded by shape rather than by a
+# stop-list of names -- an acronym plural (`RYs`) and a heterogram (`MLK'n`)
+# have no `OQTIJU` in the second slot, a French elision (`D'Ottone`) has an
+# apostrophe there, Greek and Cyrillic (`СПб`) are not `[A-Z]`, and a Roman
+# numeral with a suffix (`VIb`, `XIth`) is stopped by `VOWEL_STOP`. A sample
+# of what survived was read and was damage throughout, so a file can reach
+# zero here, which is the criterion above. Re-run that sample before trusting
+# it on another corpus.
+DEFAULT_LABELS = ("CAPITAL", "VOWEL", "DIGIT", "NUMERIC", "RUN", "WELD",
+                  "PAREN", "PUNCT")
 
 # Letters this corpus's OCR swaps with digits. Kept deliberately tight: `T`,
 # `D` and `A` are each a plausible digit shape in the abstract, but including
@@ -206,6 +243,51 @@ CAPITAL_STOP = re.compile(
     r"^(?:Mc|Mac|O')[A-Z]|^[ei][A-Z][a-z]|GmbH|PhD|MPhil|LLD|"
     r"^[A-Za-z]*(?:Bay|Mail|Bid|Shop|Card|Pay|Net|Web|Tube)$"
 )
+
+# VOWEL's shape. The second letter is the damaged one, so it is the only slot
+# constrained: `OQTIJU` are the six capitals this corpus's scans read a macron
+# or diaeresis as. Two details are paid for by the measurement:
+#
+# - the lowercase tail is `+`, not `{2,}`. #413's own sketch asked for two or
+#   more and would have missed `DTn`, the token it is named for and the
+#   commonest in the class by a factor of three -- `D`, `T`, `n` is one
+#   lowercase letter. `TTr`, `DIn`, `STn`, `NQr` and `TIr` go the same way,
+#   and between them they are about half of everything this tier reports.
+# - a tail of exactly `l` or `i` is refused, on precision rather than on
+#   principle. That population is tiny and mostly not ours: a single
+#   lowercase `l` or `i` after two capitals is the shape a line of
+#   Arabic-script garble throws off by the dozen (`JJl`, `JJi`, `PTi`), and
+#   the corpus attests a reading for the noise as readily as for the damage
+#   -- `JJl` offers `Jul`, `PTi` offers `Pai`. Of the tokens admitting the
+#   tail would add, about a third are damage (`KUl` for `Kül`, `LTi` for the
+#   `Lu'lu'` of Badr al-Dīn), a third is garble, and the rest are a
+#   transliteration the article is itself discussing. Each is a single
+#   occurrence, so the tail costs a handful of findings and would drag this
+#   tier's precision from near-total to about half.
+#
+#   One of them, `VIl` in `Hill 1922 pl VIl/16`, is #413's fourth class
+#   rather than ours -- `pl. VII` with the last `I` read as `l`, so the
+#   damaged character is the last and not the second. The substitution this
+#   rule makes would propose `Vol`, which the corpus prints in quantity as
+#   `Vol.`: a confident wrong reading, which is worse than none. A
+#   Roman-numeral prefix test would separate that one case, and it is *not*
+#   the reason for the cut -- it would leave every garble token above
+#   untouched, none of them being a numeral.
+VOWEL_RE = re.compile(r"\b[A-Z][OQTIJU](?![li]\b)[a-z]+[A-Za-z']*\b")
+
+# A Roman numeral with an ordinal or series suffix: `VIb` is a coin type and
+# `XIth` a century. Both halves have to match for the stop to fire -- the
+# capitals a strict numeral, the tail a suffix that is really used -- because
+# a numeral prefix alone would swallow `DIn` (`DI` is 501) and `MItchiner's`.
+VOWEL_STOP = re.compile(
+    r"^(?=[IVXLCDM])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})"
+    r"(?:IX|IV|V?I{0,3})(?:th|st|nd|rd|er|me|[a-e])$")
+
+# How often the corpus must print a reading before it counts as attesting it.
+# `propose_confusions.LEXICON_MIN`, and the same argument: a form the corpus
+# prints twice may be damage twice over. The population is insensitive to the
+# exact value -- dropping it to 3 adds only single-occurrence tokens.
+VOWEL_MIN = 20
 
 # Era and reference abbreviations that weld onto a number. Units and the
 # page-count `p` are deliberately absent: this corpus writes `33mm`, `182p.`
@@ -300,6 +382,95 @@ def _plausible_split(run):
     return out
 
 
+def _vowel_fold(word):
+    """NFD with the combining marks dropped, so `Dīn` and `Din` are one key.
+
+    The damage is a *marked* vowel, so the reading being looked up is nearly
+    always written with the mark the OCR destroyed. Folding is what lets the
+    plain substitution `Din` find the `Dīn` the corpus actually prints.
+    `detect_rare_clusters.fold` is the same function for the same reason.
+    """
+    return "".join(c for c in unicodedata.normalize("NFD", word)
+                   if not unicodedata.combining(c))
+
+
+def vowel_candidates(tok, lexicon, min_count=VOWEL_MIN):
+    """`{candidate: occurrences}` -- the readings the corpus attests.
+
+    Put each plain vowel in the damaged slot and keep the ones the corpus
+    prints at least `min_count` times. Pure, and the lexicon is a plain
+    mapping, so the test can hand it three words instead of a corpus.
+    """
+    out = {}
+    for v in "aeiou":
+        cand = tok[0] + v + tok[2:]
+        n = lexicon.get(_vowel_fold(cand).lower(), 0)
+        if n >= min_count:
+            out[cand] = n
+    return out
+
+
+_VOWEL_LEXICON = None
+_VOWEL_CACHE_FORMAT = "1"
+
+
+def corpus_lexicon():
+    """Folded, lowercased occurrence counts for every token in `jons/`.
+
+    Cached twice over, and both are needed. In-process, because `scan_text`
+    asks once per file; and on disk under the corpus hash, because
+    `survey.py` runs this screen in a *separate process* per file and a
+    rebuild apiece turns a row that should refresh in seconds into one that
+    takes minutes -- this being the one screen in the skill that opens no
+    PDF. The build is lazy too, so a file with no candidate shape in it never
+    pays for the lexicon at all. `propose_confusions._read_counts` is the
+    pattern, down to rebuilding rather than misreading an older format.
+
+    The corpus is deliberately not declared in `survey.READS`: it is the
+    reason `clusters` gives, that an edit anywhere would mark every row
+    stale. The hash in the cache header is what keeps the file honest
+    instead.
+    """
+    global _VOWEL_LEXICON
+    if _VOWEL_LEXICON is not None:
+        return _VOWEL_LEXICON
+    # Imported here rather than at the top: the screen runs once per file and
+    # most files never reach this line, so the import is part of what the
+    # laziness saves. `HERE` is on `sys.path` already, from module load.
+    import detect_rare_clusters as RC
+    want = RC.stems()
+    cache = RC.CACHE / "vowel-counts.tsv"
+    digest = RC.corpus_hash(want)
+    try:
+        cached = collections.Counter()
+        lines = cache.read_text(encoding="utf-8").splitlines()
+        meta = dict(l[1:].split() for l in lines if l.startswith("#")
+                    and len(l[1:].split()) == 2)
+        if (meta.get("format") == _VOWEL_CACHE_FORMAT
+                and meta.get("corpus") == digest):
+            for line in lines:
+                if not line.startswith("#"):
+                    surface, n = line.split("\t")
+                    cached[surface] = int(n)
+            _VOWEL_LEXICON = cached
+            return cached
+    except (OSError, ValueError):
+        pass            # absent, truncated or an older format: rebuild it
+    counts = collections.Counter()
+    for stem in want:
+        for m in RC.WORD_RE.finditer(RC.load(RC.MD_DIR / f"{stem}.md")):
+            counts[_vowel_fold(m.group(0)).lower()] += 1
+    try:
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        rows = [f"# format {_VOWEL_CACHE_FORMAT}", f"# corpus {digest}"]
+        rows += [f"{w}\t{n}" for w, n in sorted(counts.items())]
+        cache.write_text("\n".join(rows) + "\n", encoding="utf-8")
+    except OSError:
+        pass            # a read-only cache dir costs speed, not findings
+    _VOWEL_LEXICON = counts
+    return counts
+
+
 def _capital_kind(tok):
     """Which confusion a mid-word capital is likelier to be."""
     inner = re.findall(r"(?<=[A-Za-z'])[A-Z]", tok)
@@ -315,8 +486,13 @@ def _capital_kind(tok):
     return "hyphen?" if len(tail) >= 4 else "diacritic?"
 
 
-def scan_text(text):
-    """Yield (label, lineno, token, detail, context) for one file's text."""
+def scan_text(text, lexicon=None):
+    """Yield (label, lineno, token, detail, context) for one file's text.
+
+    `lexicon` is VOWEL's attestation oracle, `corpus_lexicon()` by default.
+    Pass a mapping to ask the question against something else -- `{}` is a
+    corpus that attests nothing, under which VOWEL reports nothing at all.
+    """
     for lineno, raw in enumerate(text.split("\n"), 1):
         line = _strip_comments(raw)
         if not line.strip():
@@ -337,6 +513,30 @@ def scan_text(text):
             if CAPITAL_STOP.search(tok) or tok in settled:
                 continue
             got = emit("CAPITAL", m, _capital_kind(tok))
+            if got:
+                yield got
+
+        # --- VOWEL: a marked vowel read as a capital ---------------------
+        # Four gates, and the last is the one that makes the label mean
+        # something. Shape, then the Roman-numeral stop, then CAPITAL's own
+        # shape excluded -- `XIanFeng` is a lowercase letter followed by a
+        # capital and so already that rule's finding, and #413 asks for the
+        # overlap to be cut here rather than there, where the cut would move
+        # the `glyphs` row for most of the corpus. Then the corpus has to
+        # print a reading, which is what separates this tier from the one
+        # that needs a page read for every hit.
+        for m in re.finditer(VOWEL_RE, line):
+            tok = m.group(0)
+            if tok in settled or VOWEL_STOP.match(tok):
+                continue
+            if re.search(r"[a-z][A-Z]", tok):
+                continue
+            cands = vowel_candidates(
+                tok, corpus_lexicon() if lexicon is None else lexicon)
+            if not cands:
+                continue
+            best = sorted(cands.items(), key=lambda kv: (-kv[1], kv[0]))
+            got = emit("VOWEL", m, " ".join(f"{c}:{n}" for c, n in best[:3]))
             if got:
                 yield got
 

@@ -12,9 +12,11 @@ python3 .claude/skills/fix-ocr/scripts/detect_confused_glyphs.py rows <STEM> > r
 python3 .claude/skills/shared/survey.py show --screen glyphs      # the worklist
 ```
 
-Seven shapes with one cause: the OCR read a diacritic, a digit, a bracket, a
+Eight shapes with one cause: the OCR read a diacritic, a digit, a bracket, a
 dash or a letter as something else, and landed somewhere no spellcheck can
-follow. This is the `glyphs` row of `docs/screens.tsv`; it needs no render,
+follow. This is the `glyphs` row of `docs/screens.tsv` — except `VOWEL`, which
+keeps its own `vowels` row, and `VARIANT`, which keeps `variants`; it needs no
+render,
 and only `PUNCT` leaves the Markdown at all, to ask cspell about a reading.
 **8,927 findings across 192 files** as re-measured on 2026-11-25, 294 of them `PUNCT` (the figure was 10,321/193 before the ONS_16x-17x passes closed some out),
 and on ONS_162 — a file that had already been through a full fix-ocr pass —
@@ -45,6 +47,47 @@ walked past.
   twenty. Fixing only the flagged four would have left the file with two
   spellings of one name — so when a render shows the mark, apply it to every
   occurrence in that article, not just the ones the screen flagged.
+
+- **`VOWEL`** — `CAPITAL`'s defect with the case the other way round, and the
+  blind spot that hid it. A long vowel's macron turns the letter *itself* into
+  a capital, so the damaged letter is second and has only capitals to its
+  left: `DTn` for `Dīn`, `YQsuf` for `Yūsuf`, `MQsa` for `Mūsā`, `TOnket` for
+  `Tūnket`, `TUbingen` for `Tübingen`, `GObl` for `Göbl`. `CAPITAL` needs a
+  lowercase letter *before* the capital, so the shape falls between the two
+  rules (#413).
+
+  **Four screens should have it and none does**, which is the case for the
+  label. cspell splits the token at the internal case change and books the
+  halves as vocabulary, so `DTn` is *known* wherever it is printed (#439);
+  `clusters` ranks cspell's unknowns and so never sees it; and the
+  `proposals` matrix has no `O` → `ū` row to offer.
+
+  The second letter is one of **`OQTIJU`**, the six capitals a marked vowel is
+  read as. The finding is made by putting a plain vowel back in that slot and
+  asking whether **the corpus prints the result**, marks folded — `DTn` →
+  `Dīn`. That attestation is the gate, and it is why this label needs no page
+  read to *fire*, only to settle.
+
+  **The candidate is a lead, not a verdict.** It can be wrong where the
+  finding is right: `IIn` is `In`, not the attested `Ian`. A token with
+  several attested readings names them all, commonest first, and only the page
+  says which. Some hits are welds rather than marks, so nothing here is
+  batchable.
+
+  Two shapes are deliberately **not** this label's, and both are still open:
+  the same shape where the corpus attests *no* reading (`KOshk`, `ITmürids`),
+  every one of which needs a page read; and an all-capital token whose last
+  letter is a lowercase lookalike for `I` (`CCXXVIl`, `BENGAl`). The second
+  overlaps this one on three-letter tokens and **no shape tells them apart** —
+  `KUl` is `Kül` and ours, `VIl` is `pl. VII` and theirs — so a bare `l` or
+  `i` tail is refused here rather than guessed at.
+
+  Mixed case is a deliberate convention in parts of this corpus — Pahlavi and
+  Sogdian mark Aramaic heterograms with capitals (`MLK'n`, `MR'Yn`, `BYSh`),
+  and Greek legends are set with the coin's own letterforms. None of them puts
+  a marked vowel's capital in the second slot, which is what lets this label
+  stay narrow enough to leave them alone. Where an article states a capitals
+  convention, `glyph-ok` or a `vowels` row in `docs/exceptions.tsv` settles it.
 
 - **`DIGIT`** — the mirror of `NUMERIC`: a digit standing in for a **letter**,
   inside a word. `R6misch` is `Römisch`, `K6ln` is `Köln`, `t5wn` is `town`,

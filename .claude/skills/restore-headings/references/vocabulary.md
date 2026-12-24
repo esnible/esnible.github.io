@@ -33,6 +33,18 @@ paragraph" returns thousands of hits corpus-wide and is useless: this corpus
 italicises a mint formula at the end of a sentence over and over (`sikka zad
 bar haft kishwar`, `ẓarb murshīdābād sanah 19`), dozens of times each.
 
+The corrigendum family — `Corrigendum`, `Corrigenda`, `Erratum`, `Errata` —
+was admitted to that same list later, and the gap is worth knowing about
+because it had no stated reason: `Addendum` and `Postscript` do the same job
+in the same place and were in from the start. The standard it cleared is the
+one above. Each is already a `#` heading in the corpus, so the wording is not
+invented; each hit found is a real head appended to the article before it or
+opening the line ahead of its own content; and not one is a mention, because
+a corrigendum notice is set as a head or not written at all. The widening
+also showed the screen's own blind spot clearly: a file can pass this screen
+clean, be read by a person, and still be carrying a glued head whose word is
+simply not in the tuple.
+
 Adding it multiplied the screen's corpus-wide findings by more than twenty.
 One file went from `none` to a dozen findings, every one of them real — it
 had passed this screen clean with four `*References*` heads, two `*Notes*`

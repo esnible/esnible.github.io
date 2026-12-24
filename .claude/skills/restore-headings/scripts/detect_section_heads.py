@@ -117,11 +117,19 @@ HEAD_RE = re.compile(
 # tested against first, `any emphasis run ending a paragraph`, returns 3019
 # hits and is useless: the corpus italicises a mint formula at the end of a
 # sentence over and over (`sikka zad bar haft kishwar`, 40 times).
+#
+# The corrigendum family joined last (#464), on the same standard: these are
+# `#` headings 17 times across `jons/` already -- `## Corrigenda` in ONS_219,
+# `# SLG Corrigenda` in ONS_170, `## Corrigendum` in ONS_213 -- and the lone
+# emphasis run they were missing from is glued to a paragraph in 9 files. The
+# word was absent for no stated reason while `Addendum` and `Postscript`, which
+# do the same job in the same place, were in from the start.
 ARTICLE_HEADS = (
     "References", "Notes", "Bibliography", "Acknowledgements",
     "Acknowledgement", "Introduction", "Conclusions", "Conclusion",
     "Catalogue", "Articles", "Reviews", "Comments", "Discussion",
     "Appendix", "Summary", "Abstract", "Postscript", "Addendum",
+    "Corrigendum", "Corrigenda", "Erratum", "Errata",
 )
 ARTICLE_HEAD_RE = re.compile(
     r"(?<![A-Za-z0-9])(?:"

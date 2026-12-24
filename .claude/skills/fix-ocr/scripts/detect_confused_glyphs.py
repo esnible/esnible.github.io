@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 r"""Find the glyph confusions that land on a word, and so hide from cspell.
 
-Eight shapes, one cause: `pdfmd` read a diacritic, a digit, a bracket or a
+Nine shapes, one cause: `pdfmd` read a diacritic, a digit, a bracket or a
 dash as something else, and landed on a token the spellchecker has no
 objection to -- or on a non-word whose *shape* says more than its letters do.
 
@@ -37,6 +37,37 @@ objection to -- or on a non-word whose *shape* says more than its letters do.
            the finding is right (`IIn` is `In`, not the attested `Ian`), and
            a token with several attested readings names them all, so this
            label goes to a read like every other one here.
+- ELISION  the `l'` of an elided French article, read as a capital `I`:
+           `I'Oxus` for `l'Oxus`, `I'Indus` for `l'Indus`, `I'Academie` for
+           `l'Academie`. This corpus's bibliographies are thick with French
+           titles, and English begins no word `I'` followed by a capital, so
+           here the shape really is the whole finding -- no attestation test
+           and no page needed to say that something is wrong (#413).
+
+           Two cuts, each bought with a read. **One letter after the
+           apostrophe is a digit, not an article.** `I'A` is `1 1/4`, printed
+           beside `11 'A Massa`; `I'E` is the longitude `75d 1'E`; `I'S` is a
+           footnote number. The tail is therefore `[A-Za-z]+` -- at least two
+           characters after the `I'` -- and that cut takes the whole
+           single-letter band with it. **A machine address is not prose.**
+           `scordry I'Sisan.rr.com` is the e-mail `scordry@san.rr.com` with
+           the `@` read as `I'`, so a token a domain runs straight on from is
+           refused.
+
+           The reading is `l'` and the detail carries it, but it is a lead
+           like every other label here. `Dhu I'Majdayn` is `Dhu'l-Majdayn`,
+           where the letter is right and the hyphen has to move as well, and
+           `I'Hzb zydf` is an Aksumite Ge'ez legend in which `l'` is a real
+           prefix and nothing French is happening. Both are findings; neither
+           is the substitution by itself.
+
+           A lowercase tail is deliberately out of the shape. That population
+           mixes this same defect with an apostrophe that is a genuine `ayn`
+           and a token that is correctly printed (`I'timad`, `I'jaz`), with a
+           Cyrillic transliteration whose `V` went missing, and with ordinary
+           garble. The capital is what makes the class unambiguous, and
+           admitting the rest would need a stop-list of names rather than a
+           shape.
 - DIGIT    the mirror of NUMERIC: a digit standing in for a *letter*, inside
            a word. `R6misch` is `Römisch`, `t5wn` is `town`, `Fran9ois` is
            `François`, `su7erain` is `suzerain`. cspell never reports these as
@@ -151,8 +182,8 @@ except ImportError:  # pragma: no cover -- keep the screen usable if shared/ mov
     exceptions_tsv = None
 import marker_vocab  # noqa: E402 -- after the path insert
 
-LABELS = ("CAPITAL", "VOWEL", "DIGIT", "NUMERIC", "RUN", "WELD", "PAREN",
-          "PUNCT", "VARIANT")
+LABELS = ("CAPITAL", "VOWEL", "ELISION", "DIGIT", "NUMERIC", "RUN",
+          "WELD", "PAREN", "PUNCT", "VARIANT")
 
 # Which `docs/exceptions.tsv` screen a label's findings are excepted under.
 # This script feeds two rows of `screens.tsv` and the two mean different
@@ -161,8 +192,11 @@ LABELS = ("CAPITAL", "VOWEL", "DIGIT", "NUMERIC", "RUN", "WELD", "PAREN",
 # `VOWEL` is here for the same reason one step down: a verdict that `DTn` is
 # really printed on the page says nothing about `JaGaDa`'s interior capitals,
 # and the two rules are measured against each other only while their rows and
-# their exceptions stay apart.
-EXCEPT_SCREEN = {"VARIANT": "variants", "VOWEL": "vowels"}
+# their exceptions stay apart. `ELISION` is the third, and the argument does
+# not weaken with repetition: an article the OCR mis-cased is not a confused
+# glyph, and a verdict about one must not be able to settle the other.
+EXCEPT_SCREEN = {"VARIANT": "variants", "VOWEL": "vowels",
+                 "ELISION": "elisions"}
 EXCEPT_DEFAULT = "glyphs"
 
 # `VARIANT` is off by default, and the reason is the exit status. The other
@@ -181,8 +215,12 @@ EXCEPT_DEFAULT = "glyphs"
 # of what survived was read and was damage throughout, so a file can reach
 # zero here, which is the criterion above. Re-run that sample before trusting
 # it on another corpus.
-DEFAULT_LABELS = ("CAPITAL", "VOWEL", "DIGIT", "NUMERIC", "RUN", "WELD",
-                  "PAREN", "PUNCT")
+# `ELISION` is in the gate on the same criterion, and more easily: its
+# population is finite, every member is a one-character repair, and the two
+# things that are not the defect -- a digit, a machine address -- are refused
+# by the shape rather than by name. A file can reach zero here.
+DEFAULT_LABELS = ("CAPITAL", "VOWEL", "ELISION", "DIGIT", "NUMERIC", "RUN",
+                  "WELD", "PAREN", "PUNCT")
 
 # Letters this corpus's OCR swaps with digits. Kept deliberately tight: `T`,
 # `D` and `A` are each a plausible digit shape in the abstract, but including
@@ -288,6 +326,37 @@ VOWEL_STOP = re.compile(
 # prints twice may be damage twice over. The population is insensitive to the
 # exact value -- dropping it to 3 adds only single-occurrence tokens.
 VOWEL_MIN = 20
+
+# ELISION's shape, and both of its gates are in it.
+#
+# - two letters at least after the apostrophe, so a single letter cannot
+#   match. The single-letter band is not this defect at all: `I'A`, `I'E`
+#   and `I'S` are a fraction, a longitude and a footnote number, in each of
+#   which the `I` is the digit `1` and the apostrophe is a prime or a mark of
+#   its own. Nothing is lost by the cut -- a French article elides before a
+#   word, and a one-letter word it could elide before is not something this
+#   corpus prints.
+# - the token may not run straight on into a domain. `I'Sisan.rr.com` is an
+#   e-mail address whose `@` was read as `I'`, which is a real confusion but
+#   a different one, and a repair here would write `l'Sisan.rr.com`. The
+#   lookahead is for a dot and a lowercase letter with no space between: a
+#   sentence-ending period is followed by a space, so an elision at the end
+#   of a sentence is untouched.
+#
+# The tail is `[^\W\d_]`, a Unicode letter, and **not** `[A-Za-z]`. An
+# ASCII tail reads `I'Academie` and stops dead on `I'Académie`, because the
+# `\b` it needs after `Acad` is not there -- `é` is a word character, so
+# there is no boundary to find, and the whole match fails. The class is
+# French bibliography; accents are the normal case in it, not the exception.
+# ONS_165's `I'Académie` is the token that made the point.
+#
+# For the same reason the leading capital is tested in the rule rather than
+# written here: Python's `re` has no way to spell "any uppercase letter" in a
+# character class, and `[A-Z]` would refuse `l'État` and `l'École`.
+#
+# No stop-list. Everything the shape must refuse, it refuses by shape, which
+# is the condition for the label being in the default gate at all.
+ELISION_RE = re.compile(r"\bI'([^\W\d_]{2,})\b(?!\.[a-z])")
 
 # Era and reference abbreviations that weld onto a number. Units and the
 # page-count `p` are deliberately absent: this corpus writes `33mm`, `182p.`
@@ -537,6 +606,21 @@ def scan_text(text, lexicon=None):
                 continue
             best = sorted(cands.items(), key=lambda kv: (-kv[1], kv[0]))
             got = emit("VOWEL", m, " ".join(f"{c}:{n}" for c, n in best[:3]))
+            if got:
+                yield got
+
+        # --- ELISION: a French `l'` read as a capital `I` ----------------
+        # Two gates in `ELISION_RE` and the third here, for the reason given
+        # above it: the elided word has to start with a capital, and that is
+        # what keeps `I've` and `I'timad` out, but no character class in
+        # Python's `re` says "uppercase" without naming an alphabet. The
+        # detail is the reading, which for this label is the substitution
+        # itself -- the only one of the labels here that can be written down
+        # without asking anything outside the token.
+        for m in re.finditer(ELISION_RE, line):
+            if not m.group(1)[0].isupper():
+                continue
+            got = emit("ELISION", m, "l'" + m.group(1))
             if got:
                 yield got
 

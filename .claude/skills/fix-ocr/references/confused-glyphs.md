@@ -12,7 +12,7 @@ python3 .claude/skills/fix-ocr/scripts/detect_confused_glyphs.py rows <STEM> > r
 python3 .claude/skills/shared/survey.py show --screen glyphs      # the worklist
 ```
 
-Eight shapes with one cause: the OCR read a diacritic, a digit, a bracket, a
+Nine shapes with one cause: the OCR read a diacritic, a digit, a bracket, a
 dash or a letter as something else, and landed somewhere no spellcheck can
 follow. This is the `glyphs` row of `docs/screens.tsv` — except `VOWEL`, which
 keeps its own `vowels` row, and `VARIANT`, which keeps `variants`; it needs no
@@ -88,6 +88,52 @@ walked past.
   a marked vowel's capital in the second slot, which is what lets this label
   stay narrow enough to leave them alone. Where an article states a capitals
   convention, `glyph-ok` or a `vowels` row in `docs/exceptions.tsv` settles it.
+
+- **`ELISION`** — the `l'` of an elided French article, read as a capital `I`:
+  `I'Islam` for `l'Islam`, `I'Oxus` for `l'Oxus`, `I'Académie` for
+  `l'Académie`. This corpus's bibliographies are thick with French titles, and
+  English begins no word `I'` followed by a capital, so here **the shape is
+  the whole finding** — no attestation test, and no page needed to say that
+  something is wrong (#413). It is the one label on this page whose detail
+  carries the reading outright, because the substitution asks nothing outside
+  the token.
+
+  `CAPITAL` cannot see it: the apostrophe breaks the `[a-z][A-Z]` adjacency
+  that rule needs. Neither can cspell, which splits at the apostrophe and
+  books `Islam` as the word it plainly is.
+
+  **Two things wear the shape and are not the defect, and both fall out by
+  shape rather than by name** — which is the condition for the label being in
+  the default gate at all:
+
+  - **a digit.** One letter after the apostrophe is never an article. `I'A` is
+    a fraction printed beside `11 'A Massa`, `I'E` is the longitude `75° 1'E`,
+    `I'S` is a footnote number; in each the `I` is a `1`. The tail is two
+    letters at least.
+  - **a machine address.** `scordry I'Sisan.rr.com` is the e-mail
+    `scordry@san.rr.com` with the `@` read as `I'` — a real confusion and a
+    different one. A token a domain runs straight on from is refused, and
+    because the test is a dot with no space after it, an elision at the end of
+    a sentence is untouched.
+
+  **A lowercase tail is deliberately out of the class.** That population mixes
+  the same French defect with an apostrophe that is a genuine ʿayn and a token
+  that is correctly printed (`I'timad`, `I'jaz`), with a Cyrillic
+  transliteration whose `V` went missing, and with ordinary garble. The
+  capital is what makes the class unambiguous; admitting the rest would need a
+  stop-list of names.
+
+  **The reading is still a lead.** Two findings are not French at all and are
+  findings all the same: `Dhu I'Majdayn` is `Dhu'l-Majdayn`, where the letter
+  is right and the hyphen has to move as well, and `I'Hzb zydf` is an Aksumite
+  Ge'ez legend in which `l'` is a real prefix. In both the `I` is wrong and in
+  neither is the substitution the whole repair. A finding the scan shows is
+  really printed is retired by `glyph-ok` or by an `elisions` row in
+  `docs/exceptions.tsv` — not a `glyphs` one, which cannot reach it.
+
+  Accents are the normal case here, not the exception: an ASCII-only tail
+  reads `I'Academie` and stops dead on `I'Académie`, because there is no word
+  boundary after `Acad` for it to find.
 
 - **`DIGIT`** — the mirror of `NUMERIC`: a digit standing in for a **letter**,
   inside a word. `R6misch` is `Römisch`, `K6ln` is `Köln`, `t5wn` is `town`,

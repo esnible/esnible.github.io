@@ -2,6 +2,7 @@ file	screen	rows	batch	excepted	blind	measured
 IS_001	boundaries	7	0	0		2026-12-18
 IS_001	clusters	0	0	0	1/1	2026-12-22
 IS_001	eaten	3	0	0		2026-12-13
+IS_001	elisions	0	0	0		2026-12-24
 IS_001	figures	0	0	0		2026-12-06
 IS_001	glyphs	0	0	0		2026-12-24
 IS_001	greek	0	0	0		2026-12-18
@@ -27,6 +28,7 @@ IS_001	words	16	0	0	180/2789	2026-12-18
 IS_002	boundaries	1	0	0		2026-12-18
 IS_002	clusters	2	0	0	1/4	2026-12-22
 IS_002	eaten	1	0	0		2026-12-13
+IS_002	elisions	0	0	0		2026-12-24
 IS_002	figures	0	0	0		2026-12-06
 IS_002	glyphs	0	0	0		2026-12-24
 IS_002	greek	0	0	0		2026-12-18
@@ -52,6 +54,7 @@ IS_002	words	0	0	0	42/1686	2026-12-18
 IS_003	boundaries	1	0	0		2026-12-18
 IS_003	clusters	0	0	0	1/2	2026-12-22
 IS_003	eaten	7	0	0		2026-12-13
+IS_003	elisions	0	0	0		2026-12-24
 IS_003	figures	0	0	0		2026-12-06
 IS_003	glyphs	1	0	0		2026-12-24
 IS_003	greek	0	0	0		2026-12-18
@@ -77,6 +80,7 @@ IS_003	words	10	0	0	584/5485	2026-12-18
 IS_004	boundaries	41	0	0		2026-12-18
 IS_004	clusters	0	0	0	1/1	2026-12-22
 IS_004	eaten	11	0	0		2026-12-13
+IS_004	elisions	0	0	0		2026-12-24
 IS_004	figures	0	0	0		2026-12-06
 IS_004	glyphs	0	0	0		2026-12-24
 IS_004	greek	0	0	0		2026-12-18
@@ -102,6 +106,7 @@ IS_004	words	2	0	0	204/2202	2026-12-18
 IS_005	boundaries	3	0	0		2026-12-18
 IS_005	clusters	0	0	0	1/3	2026-12-22
 IS_005	eaten	8	0	0		2026-12-13
+IS_005	elisions	0	0	0		2026-12-24
 IS_005	figures	0	0	0		2026-12-09
 IS_005	glyphs	4	0	0		2026-12-24
 IS_005	greek	0	0	0		2026-12-18
@@ -127,6 +132,7 @@ IS_005	words	47	0	0	512/5337	2026-12-18
 IS_006	boundaries	1	0	0		2026-12-18
 IS_006	clusters	0	0	0	1/2	2026-12-22
 IS_006	eaten	0	0	0		2026-12-13
+IS_006	elisions	0	0	0		2026-12-24
 IS_006	figures	0	0	0		2026-12-06
 IS_006	glyphs	1	0	0		2026-12-24
 IS_006	greek	0	0	0		2026-12-18
@@ -152,6 +158,7 @@ IS_006	words	3	0	0	40/1470	2026-12-18
 IS_007	boundaries	102	0	0		2026-12-18
 IS_007	clusters	0	0	0	1/10	2026-12-22
 IS_007	eaten	11	0	0		2026-12-13
+IS_007	elisions	0	0	0		2026-12-24
 IS_007	figures	1	0	0		2026-12-09
 IS_007	glyphs	1	0	0		2026-12-24
 IS_007	greek	0	0	0		2026-12-18
@@ -177,6 +184,7 @@ IS_007	words	108	0	0	437/5476	2026-12-18
 IS_008	boundaries	1	0	0		2026-12-18
 IS_008	clusters	0	0	0	1/5	2026-12-22
 IS_008	eaten	3	0	0		2026-12-13
+IS_008	elisions	0	0	0		2026-12-24
 IS_008	figures	0	0	0		2026-12-06
 IS_008	glyphs	0	0	0		2026-12-24
 IS_008	greek	0	0	0		2026-12-18
@@ -202,6 +210,7 @@ IS_008	words	0	0	0	22/1025	2026-12-18
 IS_009	boundaries	9	0	0		2026-12-18
 IS_009	clusters	0	0	0	1/26	2026-12-22
 IS_009	eaten	29	0	1		2026-12-13
+IS_009	elisions	0	0	0		2026-12-24
 IS_009	figures	1	0	0		2026-12-09
 IS_009	glyphs	0	0	0		2026-12-24
 IS_009	greek	0	0	0		2026-12-18
@@ -227,6 +236,7 @@ IS_009	words	16	0	0	118/2669	2026-12-18
 IS_010	boundaries	4	0	0		2026-12-18
 IS_010	clusters	0	0	0	2/13	2026-12-22
 IS_010	eaten	0	0	0		2026-12-13
+IS_010	elisions	0	0	0		2026-12-24
 IS_010	figures	0	0	0		2026-12-06
 IS_010	glyphs	0	0	0		2026-12-24
 IS_010	greek	0	0	0		2026-12-18
@@ -252,6 +262,7 @@ IS_010	words	5	0	0	77/4340	2026-12-18
 IS_011	boundaries	2	0	0		2026-12-18
 IS_011	clusters	0	0	0	1/11	2026-12-22
 IS_011	eaten	2	0	0		2026-12-13
+IS_011	elisions	0	0	0		2026-12-24
 IS_011	figures	0	0	0		2026-12-06
 IS_011	glyphs	0	0	0		2026-12-24
 IS_011	greek	0	0	0		2026-12-18
@@ -277,6 +288,7 @@ IS_011	words	4	0	0	21/3741	2026-12-18
 IS_012	boundaries	17	0	0		2026-12-18
 IS_012	clusters	2	0	0	1/10	2026-12-22
 IS_012	eaten	7	0	0		2026-12-13
+IS_012	elisions	0	0	0		2026-12-24
 IS_012	figures	3	0	0		2026-12-06
 IS_012	glyphs	2	0	0		2026-12-24
 IS_012	greek	0	0	0		2026-12-18
@@ -302,6 +314,7 @@ IS_012	words	34	0	0	98/4577	2026-12-18
 IS_013	boundaries	2	0	0		2026-12-18
 IS_013	clusters	0	0	0	2/9	2026-12-22
 IS_013	eaten	11	0	0		2026-12-13
+IS_013	elisions	0	0	0		2026-12-24
 IS_013	figures	1	0	0		2026-12-06
 IS_013	glyphs	8	0	0		2026-12-24
 IS_013	greek	0	0	0		2026-12-18
@@ -327,6 +340,7 @@ IS_013	words	9	0	0	194/4375	2026-12-18
 IS_014	boundaries	1	0	0		2026-12-18
 IS_014	clusters	1	0	0	1/5	2026-12-22
 IS_014	eaten	3	0	0		2026-12-13
+IS_014	elisions	0	0	0		2026-12-24
 IS_014	figures	0	0	0		2026-12-06
 IS_014	glyphs	0	0	0		2026-12-24
 IS_014	greek	0	0	0		2026-12-18
@@ -352,6 +366,7 @@ IS_014	words	4	0	0	15/1588	2026-12-18
 IS_015	boundaries	5	0	0		2026-12-18
 IS_015	clusters	0	0	0	1/2	2026-12-22
 IS_015	eaten	20	0	0		2026-12-13
+IS_015	elisions	0	0	0		2026-12-24
 IS_015	figures	3	0	0		2026-12-06
 IS_015	glyphs	2	0	0		2026-12-24
 IS_015	greek	0	0	0		2026-12-18
@@ -377,6 +392,7 @@ IS_015	words	13	0	0	343/3231	2026-12-18
 IS_016	boundaries	7	0	0		2026-12-18
 IS_016	clusters	0	0	0	1/4	2026-12-22
 IS_016	eaten	3	0	0		2026-12-13
+IS_016	elisions	0	0	0		2026-12-24
 IS_016	figures	2	0	0		2026-12-06
 IS_016	glyphs	1	0	0		2026-12-24
 IS_016	greek	0	0	0		2026-12-18
@@ -402,6 +418,7 @@ IS_016	words	5	0	0	52/5118	2026-12-18
 IS_017	boundaries	52	0	0		2026-12-18
 IS_017	clusters	0	0	0	1/4	2026-12-22
 IS_017	eaten	16	0	0		2026-12-13
+IS_017	elisions	0	0	0		2026-12-24
 IS_017	figures	0	0	0		2026-12-06
 IS_017	glyphs	1	0	0		2026-12-24
 IS_017	greek	0	0	0		2026-12-18
@@ -427,6 +444,7 @@ IS_017	words	32	0	0	238/6103	2026-12-18
 IS_018	boundaries	3	0	0		2026-12-18
 IS_018	clusters	1	0	0	1/6	2026-12-22
 IS_018	eaten	14	0	0		2026-12-13
+IS_018	elisions	0	0	0		2026-12-24
 IS_018	figures	0	0	0		2026-12-06
 IS_018	glyphs	4	0	0		2026-12-24
 IS_018	greek	0	0	0		2026-12-18
@@ -452,6 +470,7 @@ IS_018	words	4	0	0	56/6940	2026-12-18
 IS_019	boundaries	30	0	0		2026-12-18
 IS_019	clusters	0	0	0	1/2	2026-12-22
 IS_019	eaten	9	0	0		2026-12-13
+IS_019	elisions	0	0	0		2026-12-24
 IS_019	figures	1	0	0		2026-12-09
 IS_019	glyphs	0	0	0		2026-12-24
 IS_019	greek	0	0	0		2026-12-18
@@ -477,6 +496,7 @@ IS_019	words	9	0	0	17/4729	2026-12-18
 IS_020	boundaries	0	0	0		2026-12-18
 IS_020	clusters	0	0	0	7/8	2026-12-22
 IS_020	eaten	5	0	0		2026-12-13
+IS_020	elisions	0	0	0		2026-12-24
 IS_020	figures	0	0	0		2026-12-06
 IS_020	glyphs	0	0	0		2026-12-24
 IS_020	greek	0	0	0		2026-12-18
@@ -502,6 +522,7 @@ IS_020	words	6	0	0	27/1969	2026-12-18
 IS_021	boundaries	53	0	0		2026-12-18
 IS_021	clusters	1	0	0	1/7	2026-12-22
 IS_021	eaten	8	0	0		2026-12-13
+IS_021	elisions	0	0	0		2026-12-24
 IS_021	figures	0	0	0		2026-12-06
 IS_021	glyphs	30	0	0		2026-12-24
 IS_021	greek	0	0	0		2026-12-18
@@ -527,6 +548,7 @@ IS_021	words	22	0	0	22/5758	2026-12-18
 IS_022	boundaries	0	0	0		2026-12-18
 IS_022	clusters	1	0	0	1/4	2026-12-22
 IS_022	eaten	3	0	0		2026-12-13
+IS_022	elisions	0	0	0		2026-12-24
 IS_022	figures	3	0	0		2026-12-06
 IS_022	glyphs	11	0	0		2026-12-24
 IS_022	greek	0	0	0		2026-12-18
@@ -552,6 +574,7 @@ IS_022	words	5	0	0	101/3206	2026-12-18
 IS_023	boundaries	6	0	0		2026-12-18
 IS_023	clusters	0	0	0	1/3	2026-12-22
 IS_023	eaten	0	0	0		2026-12-13
+IS_023	elisions	0	0	0		2026-12-24
 IS_023	figures	0	0	0		2026-12-06
 IS_023	glyphs	0	0	0		2026-12-24
 IS_023	greek	0	0	0		2026-12-18
@@ -577,6 +600,7 @@ IS_023	words	5	0	0	26/6582	2026-12-18
 IS_024	boundaries	40	0	0		2026-12-18
 IS_024	clusters	0	0	0	2/12	2026-12-22
 IS_024	eaten	8	0	0		2026-12-13
+IS_024	elisions	0	0	0		2026-12-24
 IS_024	figures	0	0	0		2026-12-06
 IS_024	glyphs	0	0	0		2026-12-24
 IS_024	greek	0	0	0		2026-12-18
@@ -602,6 +626,7 @@ IS_024	words	2	0	0	35/5061	2026-12-18
 IS_025	boundaries	191	0	0		2026-12-18
 IS_025	clusters	0	0	0	1/1	2026-12-22
 IS_025	eaten	7	0	1		2026-12-13
+IS_025	elisions	0	0	0		2026-12-24
 IS_025	figures	0	0	0		2026-12-06
 IS_025	glyphs	0	0	0		2026-12-24
 IS_025	greek	0	0	0		2026-12-18
@@ -627,6 +652,7 @@ IS_025	words	9	0	0	437/5840	2026-12-18
 IS_026	boundaries	32	0	0		2026-12-18
 IS_026	clusters	0	0	0	1/5	2026-12-22
 IS_026	eaten	4	0	0		2026-12-13
+IS_026	elisions	0	0	0		2026-12-24
 IS_026	figures	0	0	0		2026-12-06
 IS_026	glyphs	13	0	0		2026-12-24
 IS_026	greek	0	0	0		2026-12-18
@@ -652,6 +678,7 @@ IS_026	words	11	0	0	97/5332	2026-12-18
 IS_027	boundaries	4	0	0		2026-12-18
 IS_027	clusters	0	0	0	1/1	2026-12-22
 IS_027	eaten	3	0	0		2026-12-13
+IS_027	elisions	0	0	0		2026-12-24
 IS_027	figures	0	0	0		2026-12-06
 IS_027	glyphs	0	0	0		2026-12-24
 IS_027	greek	0	0	0		2026-12-18
@@ -677,6 +704,7 @@ IS_027	words	43	0	0	10/2390	2026-12-18
 IS_028	boundaries	0	0	0		2026-12-18
 IS_028	clusters	0	0	0	1/4	2026-12-22
 IS_028	eaten	2	0	0		2026-12-13
+IS_028	elisions	0	0	0		2026-12-24
 IS_028	figures	0	0	0		2026-12-06
 IS_028	glyphs	4	0	0		2026-12-24
 IS_028	greek	0	0	0		2026-12-18
@@ -702,6 +730,7 @@ IS_028	words	9	0	0	115/3789	2026-12-18
 IS_029	boundaries	11	0	0		2026-12-18
 IS_029	clusters	0	0	0	1/6	2026-12-22
 IS_029	eaten	0	0	0		2026-12-13
+IS_029	elisions	0	0	0		2026-12-24
 IS_029	figures	0	0	0		2026-12-06
 IS_029	glyphs	0	0	0		2026-12-24
 IS_029	greek	0	0	0		2026-12-18
@@ -727,6 +756,7 @@ IS_029	words	7	0	0	10/8069	2026-12-18
 ONS_042	boundaries	14	0	0		2026-12-18
 ONS_042	clusters	0	0	0	1/4	2026-12-22
 ONS_042	eaten	0	0	0		2026-12-13
+ONS_042	elisions	0	0	0		2026-12-24
 ONS_042	figures	1	0	0		2026-12-06
 ONS_042	glyphs	8	0	0		2026-12-24
 ONS_042	greek	0	0	0		2026-12-18
@@ -752,6 +782,7 @@ ONS_042	words	5	0	0	26/2574	2026-12-18
 ONS_043	boundaries	0	0	0		2026-12-18
 ONS_043	clusters	0	0	0	1/2	2026-12-22
 ONS_043	eaten	3	0	0		2026-12-13
+ONS_043	elisions	0	0	0		2026-12-24
 ONS_043	figures	1	0	0		2026-12-06
 ONS_043	glyphs	1	0	0		2026-12-24
 ONS_043	greek	0	0	0		2026-12-18
@@ -777,6 +808,7 @@ ONS_043	words	2	0	0	80/1522	2026-12-18
 ONS_044	boundaries	0	0	0		2026-12-18
 ONS_044	clusters	0	0	0	1/4	2026-12-22
 ONS_044	eaten	0	0	0		2026-12-13
+ONS_044	elisions	0	0	0		2026-12-24
 ONS_044	figures	0	0	0		2026-12-06
 ONS_044	glyphs	0	0	0		2026-12-24
 ONS_044	greek	0	0	0		2026-12-18
@@ -802,6 +834,7 @@ ONS_044	words	2	0	0	32/2148	2026-12-18
 ONS_045	boundaries	9	0	0		2026-12-18
 ONS_045	clusters	0	0	0	1/2	2026-12-22
 ONS_045	eaten	2	0	0		2026-12-13
+ONS_045	elisions	0	0	0		2026-12-24
 ONS_045	figures	0	0	0		2026-12-06
 ONS_045	glyphs	0	0	0		2026-12-24
 ONS_045	greek	0	0	0		2026-12-18
@@ -827,6 +860,7 @@ ONS_045	words	6	0	0	39/2389	2026-12-18
 ONS_046	boundaries	29	0	0		2026-12-18
 ONS_046	clusters	0	0	0	1/1	2026-12-22
 ONS_046	eaten	1	0	0		2026-12-13
+ONS_046	elisions	0	0	0		2026-12-24
 ONS_046	figures	2	0	0		2026-12-06
 ONS_046	glyphs	1	0	0		2026-12-24
 ONS_046	greek	0	0	0		2026-12-18
@@ -852,6 +886,7 @@ ONS_046	words	3	0	0	124/1836	2026-12-18
 ONS_047	boundaries	4	0	0		2026-12-18
 ONS_047	clusters	0	0	0	1/1	2026-12-22
 ONS_047	eaten	0	0	0		2026-12-13
+ONS_047	elisions	0	0	0		2026-12-24
 ONS_047	figures	1	0	0		2026-12-06
 ONS_047	glyphs	0	0	0		2026-12-24
 ONS_047	greek	0	0	0		2026-12-18
@@ -877,6 +912,7 @@ ONS_047	words	4	0	0	42/2705	2026-12-18
 ONS_048	boundaries	2	0	0		2026-12-18
 ONS_048	clusters	0	0	0	1/11	2026-12-22
 ONS_048	eaten	0	0	0		2026-12-13
+ONS_048	elisions	0	0	0		2026-12-24
 ONS_048	figures	0	0	0		2026-12-06
 ONS_048	glyphs	1	0	0		2026-12-24
 ONS_048	greek	0	0	0		2026-12-18
@@ -902,6 +938,7 @@ ONS_048	words	8	0	0	82/2566	2026-12-18
 ONS_049	boundaries	4	0	0		2026-12-18
 ONS_049	clusters	1	0	0	1/11	2026-12-22
 ONS_049	eaten	1	0	0		2026-12-13
+ONS_049	elisions	0	0	0		2026-12-24
 ONS_049	figures	0	0	0		2026-12-09
 ONS_049	glyphs	0	0	0		2026-12-24
 ONS_049	greek	0	0	0		2026-12-18
@@ -927,6 +964,7 @@ ONS_049	words	1	0	0	50/2503	2026-12-18
 ONS_050	boundaries	20	0	0		2026-12-18
 ONS_050	clusters	0	0	0	1/3	2026-12-22
 ONS_050	eaten	2	0	0		2026-12-13
+ONS_050	elisions	0	0	0		2026-12-24
 ONS_050	figures	0	0	0		2026-12-09
 ONS_050	glyphs	1	0	0		2026-12-24
 ONS_050	greek	0	0	0		2026-12-18
@@ -952,6 +990,7 @@ ONS_050	words	7	0	0	64/2435	2026-12-18
 ONS_051	boundaries	2	0	0		2026-12-18
 ONS_051	clusters	0	0	0	1/5	2026-12-22
 ONS_051	eaten	0	0	0		2026-12-13
+ONS_051	elisions	0	0	0		2026-12-24
 ONS_051	figures	0	0	0		2026-12-06
 ONS_051	glyphs	2	0	0		2026-12-24
 ONS_051	greek	0	0	0		2026-12-18
@@ -977,6 +1016,7 @@ ONS_051	words	5	0	0	30/2700	2026-12-18
 ONS_052	boundaries	7	0	0		2026-12-18
 ONS_052	clusters	0	0	0	1/1	2026-12-22
 ONS_052	eaten	0	0	0		2026-12-13
+ONS_052	elisions	0	0	0		2026-12-24
 ONS_052	figures	1	0	0		2026-12-06
 ONS_052	glyphs	0	0	0		2026-12-24
 ONS_052	greek	0	0	0		2026-12-18
@@ -1002,6 +1042,7 @@ ONS_052	words	4	0	0	14/2055	2026-12-18
 ONS_053	boundaries	7	0	0		2026-12-18
 ONS_053	clusters	1	0	0	1/3	2026-12-22
 ONS_053	eaten	0	0	0		2026-12-13
+ONS_053	elisions	0	0	0		2026-12-24
 ONS_053	figures	3	0	0		2026-12-06
 ONS_053	glyphs	0	0	0		2026-12-24
 ONS_053	greek	0	0	0		2026-12-18
@@ -1027,6 +1068,7 @@ ONS_053	words	5	0	0	31/2352	2026-12-18
 ONS_054	boundaries	2	0	0		2026-12-18
 ONS_054	clusters	0	0	0	2/2	2026-12-22
 ONS_054	eaten	1	0	0		2026-12-13
+ONS_054	elisions	0	0	0		2026-12-24
 ONS_054	figures	0	0	0		2026-12-06
 ONS_054	glyphs	0	0	0		2026-12-24
 ONS_054	greek	0	0	0		2026-12-18
@@ -1052,6 +1094,7 @@ ONS_054	words	3	0	0	50/1732	2026-12-18
 ONS_055	boundaries	13	0	0		2026-12-18
 ONS_055	clusters	1	0	0	3/27	2026-12-22
 ONS_055	eaten	3	0	0		2026-12-13
+ONS_055	elisions	0	0	0		2026-12-24
 ONS_055	figures	0	0	0		2026-12-09
 ONS_055	glyphs	0	0	0		2026-12-24
 ONS_055	greek	0	0	0		2026-12-18
@@ -1077,6 +1120,7 @@ ONS_055	words	5	0	0	39/2420	2026-12-18
 ONS_056	boundaries	0	0	0		2026-12-18
 ONS_056	clusters	0	0	0	1/1	2026-12-22
 ONS_056	eaten	1	0	0		2026-12-13
+ONS_056	elisions	0	0	0		2026-12-24
 ONS_056	figures	1	0	0		2026-12-06
 ONS_056	glyphs	0	0	0		2026-12-24
 ONS_056	greek	0	0	0		2026-12-18
@@ -1102,6 +1146,7 @@ ONS_056	words	2	0	0	50/2204	2026-12-18
 ONS_057	boundaries	6	0	0		2026-12-18
 ONS_057	clusters	0	0	0	1/1	2026-12-22
 ONS_057	eaten	7	0	0		2026-12-13
+ONS_057	elisions	0	0	0		2026-12-24
 ONS_057	figures	0	0	0		2026-12-06
 ONS_057	glyphs	0	0	0		2026-12-24
 ONS_057	greek	0	0	0		2026-12-18
@@ -1127,6 +1172,7 @@ ONS_057	words	1	0	0	22/1835	2026-12-18
 ONS_058	boundaries	3	0	0		2026-12-18
 ONS_058	clusters	0	0	0	1/6	2026-12-22
 ONS_058	eaten	1	0	1		2026-12-13
+ONS_058	elisions	0	0	0		2026-12-24
 ONS_058	figures	0	0	0		2026-12-09
 ONS_058	glyphs	2	0	0		2026-12-24
 ONS_058	greek	0	0	0		2026-12-18
@@ -1152,6 +1198,7 @@ ONS_058	words	9	0	0	33/2163	2026-12-18
 ONS_059	boundaries	3	0	0		2026-12-18
 ONS_059	clusters	1	0	0	1/6	2026-12-22
 ONS_059	eaten	0	0	0		2026-12-13
+ONS_059	elisions	0	0	0		2026-12-24
 ONS_059	figures	0	0	0		2026-12-09
 ONS_059	glyphs	1	0	0		2026-12-24
 ONS_059	greek	0	0	0		2026-12-18
@@ -1177,6 +1224,7 @@ ONS_059	words	3	0	0	39/2588	2026-12-18
 ONS_060	boundaries	1	0	0		2026-12-18
 ONS_060	clusters	0	0	0	1/3	2026-12-22
 ONS_060	eaten	2	0	0		2026-12-13
+ONS_060	elisions	0	0	0		2026-12-24
 ONS_060	figures	2	0	0		2026-12-06
 ONS_060	glyphs	0	0	0		2026-12-24
 ONS_060	greek	0	0	0		2026-12-18
@@ -1202,6 +1250,7 @@ ONS_060	words	2	0	0	23/2413	2026-12-18
 ONS_061	boundaries	3	0	0		2026-12-18
 ONS_061	clusters	0	0	0	1/2	2026-12-22
 ONS_061	eaten	1	0	0		2026-12-13
+ONS_061	elisions	0	0	0		2026-12-24
 ONS_061	figures	1	0	0		2026-12-06
 ONS_061	glyphs	1	0	0		2026-12-24
 ONS_061	greek	0	0	0		2026-12-18
@@ -1227,6 +1276,7 @@ ONS_061	words	5	0	0	21/2169	2026-12-18
 ONS_062-063	boundaries	20	0	0		2026-12-18
 ONS_062-063	clusters	0	0	0	1/2	2026-12-22
 ONS_062-063	eaten	0	0	0		2026-12-13
+ONS_062-063	elisions	0	0	0		2026-12-24
 ONS_062-063	figures	3	0	0		2026-12-06
 ONS_062-063	glyphs	1	0	0		2026-12-24
 ONS_062-063	greek	0	0	0		2026-12-18
@@ -1252,6 +1302,7 @@ ONS_062-063	words	6	0	0	25/4050	2026-12-18
 ONS_064	boundaries	2	0	0		2026-12-18
 ONS_064	clusters	0	0	0	1/3	2026-12-22
 ONS_064	eaten	0	0	0		2026-12-13
+ONS_064	elisions	0	0	0		2026-12-24
 ONS_064	figures	0	0	0		2026-12-06
 ONS_064	glyphs	0	0	0		2026-12-24
 ONS_064	greek	0	0	0		2026-12-18
@@ -1277,6 +1328,7 @@ ONS_064	words	2	0	0	33/2201	2026-12-18
 ONS_065	boundaries	3	0	0		2026-12-18
 ONS_065	clusters	0	0	0	1/2	2026-12-22
 ONS_065	eaten	0	0	0		2026-12-13
+ONS_065	elisions	0	0	0		2026-12-24
 ONS_065	figures	3	0	0		2026-12-08
 ONS_065	glyphs	0	0	0		2026-12-24
 ONS_065	greek	0	0	0		2026-12-18
@@ -1302,6 +1354,7 @@ ONS_065	words	1	0	0	24/2385	2026-12-18
 ONS_066	boundaries	5	0	0		2026-12-18
 ONS_066	clusters	1	0	0	1/4	2026-12-22
 ONS_066	eaten	2	0	0		2026-12-13
+ONS_066	elisions	0	0	0		2026-12-24
 ONS_066	figures	1	0	0		2026-12-08
 ONS_066	glyphs	1	0	0		2026-12-24
 ONS_066	greek	0	0	0		2026-12-18
@@ -1327,6 +1380,7 @@ ONS_066	words	2	0	0	30/1729	2026-12-18
 ONS_067	boundaries	0	0	0		2026-12-18
 ONS_067	clusters	0	0	0	1/5	2026-12-22
 ONS_067	eaten	0	0	0		2026-12-13
+ONS_067	elisions	0	0	0		2026-12-24
 ONS_067	figures	0	0	0		2026-12-06
 ONS_067	glyphs	1	0	0		2026-12-24
 ONS_067	greek	0	0	0		2026-12-18
@@ -1352,6 +1406,7 @@ ONS_067	words	2	0	0	267/2026	2026-12-18
 ONS_068	boundaries	5	0	0		2026-12-18
 ONS_068	clusters	0	0	0	1/45	2026-12-22
 ONS_068	eaten	2	0	0		2026-12-13
+ONS_068	elisions	0	0	0		2026-12-24
 ONS_068	figures	3	0	0		2026-12-09
 ONS_068	glyphs	3	0	0		2026-12-24
 ONS_068	greek	0	0	0		2026-12-18
@@ -1377,6 +1432,7 @@ ONS_068	words	5	0	0	390/3053	2026-12-18
 ONS_069	boundaries	2	0	0		2026-12-18
 ONS_069	clusters	0	0	0	1/8	2026-12-22
 ONS_069	eaten	0	0	0		2026-12-13
+ONS_069	elisions	0	0	0		2026-12-24
 ONS_069	figures	1	0	0		2026-12-06
 ONS_069	glyphs	1	0	0		2026-12-24
 ONS_069	greek	0	0	0		2026-12-18
@@ -1402,6 +1458,7 @@ ONS_069	words	2	0	0	31/2135	2026-12-18
 ONS_070	boundaries	11	0	0		2026-12-18
 ONS_070	clusters	0	0	0	1/4	2026-12-22
 ONS_070	eaten	0	0	0		2026-12-13
+ONS_070	elisions	0	0	0		2026-12-24
 ONS_070	figures	1	0	0		2026-12-08
 ONS_070	glyphs	0	0	0		2026-12-24
 ONS_070	greek	0	0	0		2026-12-18
@@ -1427,6 +1484,7 @@ ONS_070	words	2	0	0	20/1744	2026-12-18
 ONS_071	boundaries	2	0	0		2026-12-18
 ONS_071	clusters	0	0	0	1/8	2026-12-22
 ONS_071	eaten	0	0	0		2026-12-13
+ONS_071	elisions	0	0	0		2026-12-24
 ONS_071	figures	0	0	0		2026-12-08
 ONS_071	glyphs	0	0	0		2026-12-24
 ONS_071	greek	0	0	0		2026-12-18
@@ -1452,6 +1510,7 @@ ONS_071	words	0	0	0	54/2431	2026-12-18
 ONS_072	boundaries	3	0	0		2026-12-18
 ONS_072	clusters	0	0	0	1/1	2026-12-22
 ONS_072	eaten	0	0	0		2026-12-13
+ONS_072	elisions	0	0	0		2026-12-24
 ONS_072	figures	2	0	0		2026-12-06
 ONS_072	glyphs	0	0	0		2026-12-24
 ONS_072	greek	0	0	0		2026-12-18
@@ -1477,6 +1536,7 @@ ONS_072	words	2	0	0	64/2381	2026-12-18
 ONS_073	boundaries	0	0	0		2026-12-18
 ONS_073	clusters	0	0	0	1/11	2026-12-22
 ONS_073	eaten	0	0	0		2026-12-13
+ONS_073	elisions	0	0	0		2026-12-24
 ONS_073	figures	0	0	0		2026-12-08
 ONS_073	glyphs	0	0	0		2026-12-24
 ONS_073	greek	0	0	0		2026-12-18
@@ -1502,6 +1562,7 @@ ONS_073	words	3	0	0	34/2421	2026-12-18
 ONS_074	boundaries	11	0	0		2026-12-18
 ONS_074	clusters	1	0	0	1/15	2026-12-22
 ONS_074	eaten	0	0	0		2026-12-13
+ONS_074	elisions	0	0	0		2026-12-24
 ONS_074	figures	4	0	0		2026-12-06
 ONS_074	glyphs	0	0	0		2026-12-24
 ONS_074	greek	0	0	0		2026-12-18
@@ -1527,6 +1588,7 @@ ONS_074	words	0	0	0	16/2147	2026-12-18
 ONS_075	boundaries	17	0	0		2026-12-18
 ONS_075	clusters	2	0	0	1/9	2026-12-22
 ONS_075	eaten	0	0	0		2026-12-13
+ONS_075	elisions	0	0	0		2026-12-24
 ONS_075	figures	2	0	0		2026-12-06
 ONS_075	glyphs	0	0	0		2026-12-24
 ONS_075	greek	0	0	0		2026-12-18
@@ -1552,6 +1614,7 @@ ONS_075	words	0	0	0	24/1863	2026-12-18
 ONS_076	boundaries	25	0	0		2026-12-18
 ONS_076	clusters	2	0	0	1/6	2026-12-22
 ONS_076	eaten	2	0	0		2026-12-13
+ONS_076	elisions	0	0	0		2026-12-24
 ONS_076	figures	0	0	0		2026-12-06
 ONS_076	glyphs	0	0	0		2026-12-24
 ONS_076	greek	0	0	0		2026-12-18
@@ -1577,6 +1640,7 @@ ONS_076	words	1	0	0	29/2072	2026-12-18
 ONS_077	boundaries	2	0	0		2026-12-18
 ONS_077	clusters	0	0	0	1/12	2026-12-22
 ONS_077	eaten	5	0	0		2026-12-13
+ONS_077	elisions	0	0	0		2026-12-24
 ONS_077	figures	0	0	0		2026-12-06
 ONS_077	glyphs	0	0	0		2026-12-24
 ONS_077	greek	0	0	0		2026-12-18
@@ -1602,6 +1666,7 @@ ONS_077	words	2	0	0	36/2342	2026-12-18
 ONS_078	boundaries	9	0	0		2026-12-18
 ONS_078	clusters	0	0	0	2/8	2026-12-22
 ONS_078	eaten	0	0	0		2026-12-13
+ONS_078	elisions	0	0	0		2026-12-24
 ONS_078	figures	2	0	0		2026-12-06
 ONS_078	glyphs	2	0	0		2026-12-24
 ONS_078	greek	0	0	0		2026-12-18
@@ -1627,6 +1692,7 @@ ONS_078	words	6	0	0	17/2194	2026-12-18
 ONS_079	boundaries	1	0	0		2026-12-18
 ONS_079	clusters	0	0	0	1/3	2026-12-22
 ONS_079	eaten	1	0	1		2026-12-13
+ONS_079	elisions	0	0	0		2026-12-24
 ONS_079	figures	2	0	0		2026-12-09
 ONS_079	glyphs	0	0	0		2026-12-24
 ONS_079	greek	0	0	0		2026-12-18
@@ -1652,6 +1718,7 @@ ONS_079	words	6	0	0	87/1828	2026-12-18
 ONS_080	boundaries	2	0	0		2026-12-18
 ONS_080	clusters	0	0	0	1/2	2026-12-22
 ONS_080	eaten	1	0	0		2026-12-13
+ONS_080	elisions	0	0	0		2026-12-24
 ONS_080	figures	1	0	0		2026-12-09
 ONS_080	glyphs	0	0	0		2026-12-24
 ONS_080	greek	0	0	0		2026-12-18
@@ -1677,6 +1744,7 @@ ONS_080	words	2	0	0	102/1986	2026-12-18
 ONS_081	boundaries	0	0	0		2026-12-18
 ONS_081	clusters	0	0	0	1/2	2026-12-22
 ONS_081	eaten	5	0	0		2026-12-13
+ONS_081	elisions	0	0	0		2026-12-24
 ONS_081	figures	0	0	0		2026-12-08
 ONS_081	glyphs	0	0	0		2026-12-24
 ONS_081	greek	0	0	0		2026-12-18
@@ -1702,6 +1770,7 @@ ONS_081	words	1	0	0	55/1681	2026-12-18
 ONS_082-083	boundaries	4	0	0		2026-12-18
 ONS_082-083	clusters	2	0	0	4/88	2026-12-22
 ONS_082-083	eaten	0	0	0		2026-12-13
+ONS_082-083	elisions	0	0	0		2026-12-24
 ONS_082-083	figures	0	0	0		2026-12-06
 ONS_082-083	glyphs	6	0	0		2026-12-24
 ONS_082-083	greek	0	0	0		2026-12-18
@@ -1727,6 +1796,7 @@ ONS_082-083	words	14	0	0	43/5659	2026-12-18
 ONS_084	boundaries	6	0	0		2026-12-18
 ONS_084	clusters	0	0	0	1/17	2026-12-22
 ONS_084	eaten	3	0	0		2026-12-13
+ONS_084	elisions	0	0	0		2026-12-24
 ONS_084	figures	1	0	0		2026-12-09
 ONS_084	glyphs	1	0	0		2026-12-24
 ONS_084	greek	0	0	0		2026-12-18
@@ -1752,6 +1822,7 @@ ONS_084	words	2	0	0	48/2552	2026-12-18
 ONS_085-086	boundaries	8	0	0		2026-12-18
 ONS_085-086	clusters	0	0	0	1/7	2026-12-22
 ONS_085-086	eaten	1	0	0		2026-12-13
+ONS_085-086	elisions	0	0	0		2026-12-24
 ONS_085-086	figures	0	0	0		2026-12-06
 ONS_085-086	glyphs	0	0	0		2026-12-24
 ONS_085-086	greek	0	0	0		2026-12-18
@@ -1777,6 +1848,7 @@ ONS_085-086	words	6	0	0	217/3886	2026-12-18
 ONS_087	boundaries	3	0	0		2026-12-18
 ONS_087	clusters	0	0	0	1/4	2026-12-22
 ONS_087	eaten	9	0	0		2026-12-13
+ONS_087	elisions	0	0	0		2026-12-24
 ONS_087	figures	1	0	0		2026-12-06
 ONS_087	glyphs	0	0	0		2026-12-24
 ONS_087	greek	0	0	0		2026-12-18
@@ -1802,6 +1874,7 @@ ONS_087	words	2	0	0	170/1785	2026-12-18
 ONS_088	boundaries	3	0	0		2026-12-18
 ONS_088	clusters	0	0	0	1/13	2026-12-22
 ONS_088	eaten	6	0	0		2026-12-13
+ONS_088	elisions	0	0	0		2026-12-24
 ONS_088	figures	0	0	0		2026-12-06
 ONS_088	glyphs	0	0	0		2026-12-24
 ONS_088	greek	0	0	0		2026-12-18
@@ -1827,6 +1900,7 @@ ONS_088	words	1	0	0	62/1644	2026-12-18
 ONS_089	boundaries	1	0	0		2026-12-18
 ONS_089	clusters	1	0	0	1/10	2026-12-22
 ONS_089	eaten	1	0	0		2026-12-13
+ONS_089	elisions	0	0	0		2026-12-24
 ONS_089	figures	0	0	0		2026-12-06
 ONS_089	glyphs	1	0	0		2026-12-24
 ONS_089	greek	0	0	0		2026-12-18
@@ -1852,6 +1926,7 @@ ONS_089	words	0	0	0	59/1846	2026-12-18
 ONS_090-091	boundaries	14	0	0		2026-12-18
 ONS_090-091	clusters	0	0	0	1/1	2026-12-22
 ONS_090-091	eaten	1	0	0		2026-12-13
+ONS_090-091	elisions	0	0	0		2026-12-24
 ONS_090-091	figures	2	0	0		2026-12-09
 ONS_090-091	glyphs	0	0	0		2026-12-24
 ONS_090-091	greek	0	0	0		2026-12-18
@@ -1877,6 +1952,7 @@ ONS_090-091	words	7	0	0	84/4379	2026-12-18
 ONS_092-093	boundaries	6	0	0		2026-12-18
 ONS_092-093	clusters	0	0	0	1/12	2026-12-22
 ONS_092-093	eaten	3	0	0		2026-12-13
+ONS_092-093	elisions	0	0	0		2026-12-24
 ONS_092-093	figures	0	0	0		2026-12-06
 ONS_092-093	glyphs	0	0	0		2026-12-24
 ONS_092-093	greek	0	0	0		2026-12-18
@@ -1902,6 +1978,7 @@ ONS_092-093	words	7	0	0	49/4121	2026-12-18
 ONS_094-095	boundaries	3	0	0		2026-12-18
 ONS_094-095	clusters	0	0	0	1/5	2026-12-22
 ONS_094-095	eaten	1	0	0		2026-12-13
+ONS_094-095	elisions	0	0	0		2026-12-24
 ONS_094-095	figures	1	0	0		2026-12-06
 ONS_094-095	glyphs	0	0	0		2026-12-24
 ONS_094-095	greek	0	0	0		2026-12-18
@@ -1927,6 +2004,7 @@ ONS_094-095	words	9	0	0	55/4631	2026-12-18
 ONS_096	boundaries	7	0	0		2026-12-18
 ONS_096	clusters	1	0	0	1/4	2026-12-22
 ONS_096	eaten	1	0	0		2026-12-13
+ONS_096	elisions	0	0	0		2026-12-24
 ONS_096	figures	1	0	0		2026-12-08
 ONS_096	glyphs	1	0	0		2026-12-24
 ONS_096	greek	0	0	0		2026-12-18
@@ -1952,6 +2030,7 @@ ONS_096	words	4	0	0	42/2295	2026-12-18
 ONS_097	boundaries	2	0	0		2026-12-18
 ONS_097	clusters	0	0	0	1/1	2026-12-22
 ONS_097	eaten	1	0	0		2026-12-13
+ONS_097	elisions	0	0	0		2026-12-24
 ONS_097	figures	2	0	0		2026-12-06
 ONS_097	glyphs	0	0	0		2026-12-24
 ONS_097	greek	0	0	0		2026-12-18
@@ -1977,6 +2056,7 @@ ONS_097	words	4	0	0	56/2730	2026-12-18
 ONS_098	boundaries	0	0	0		2026-12-18
 ONS_098	clusters	0	0	0	1/9	2026-12-22
 ONS_098	eaten	2	0	0		2026-12-13
+ONS_098	elisions	0	0	0		2026-12-24
 ONS_098	figures	1	0	0		2026-12-06
 ONS_098	glyphs	1	0	0		2026-12-24
 ONS_098	greek	0	0	0		2026-12-18
@@ -2002,6 +2082,7 @@ ONS_098	words	2	0	0	169/2865	2026-12-18
 ONS_099	boundaries	7	0	0		2026-12-18
 ONS_099	clusters	0	0	0	1/1	2026-12-22
 ONS_099	eaten	0	0	0		2026-12-13
+ONS_099	elisions	0	0	0		2026-12-24
 ONS_099	figures	0	0	0		2026-12-09
 ONS_099	glyphs	0	0	0		2026-12-24
 ONS_099	greek	0	0	0		2026-12-18
@@ -2027,6 +2108,7 @@ ONS_099	words	0	0	0	93/2273	2026-12-18
 ONS_100	boundaries	6	0	0		2026-12-18
 ONS_100	clusters	0	0	0	1/4	2026-12-22
 ONS_100	eaten	6	0	1		2026-12-13
+ONS_100	elisions	0	0	0		2026-12-24
 ONS_100	figures	0	0	0		2026-12-09
 ONS_100	glyphs	0	0	0		2026-12-24
 ONS_100	greek	0	0	0		2026-12-18
@@ -2052,6 +2134,7 @@ ONS_100	words	6	0	0	46/4704	2026-12-18
 ONS_101	boundaries	14	0	0		2026-12-18
 ONS_101	clusters	0	0	0	1/3	2026-12-22
 ONS_101	eaten	2	0	0		2026-12-13
+ONS_101	elisions	0	0	0		2026-12-24
 ONS_101	figures	7	0	0		2026-12-06
 ONS_101	glyphs	2	0	0		2026-12-24
 ONS_101	greek	0	0	0		2026-12-18
@@ -2077,6 +2160,7 @@ ONS_101	words	1	0	0	13/5045	2026-12-18
 ONS_102	boundaries	4	0	0		2026-12-18
 ONS_102	clusters	1	0	0	1/3	2026-12-22
 ONS_102	eaten	2	0	0		2026-12-13
+ONS_102	elisions	0	0	0		2026-12-24
 ONS_102	figures	0	0	0		2026-12-06
 ONS_102	glyphs	2	0	0		2026-12-24
 ONS_102	greek	0	0	0		2026-12-18
@@ -2102,6 +2186,7 @@ ONS_102	words	3	0	0	25/2577	2026-12-18
 ONS_103	boundaries	10	0	0		2026-12-18
 ONS_103	clusters	0	0	0	1/1	2026-12-22
 ONS_103	eaten	0	0	0		2026-12-13
+ONS_103	elisions	0	0	0		2026-12-24
 ONS_103	figures	0	0	0		2026-12-09
 ONS_103	glyphs	1	0	0		2026-12-24
 ONS_103	greek	0	0	0		2026-12-18
@@ -2127,6 +2212,7 @@ ONS_103	words	3	0	0	26/6183	2026-12-18
 ONS_104	boundaries	9	0	0		2026-12-18
 ONS_104	clusters	0	0	0	1/3	2026-12-22
 ONS_104	eaten	1	0	0		2026-12-13
+ONS_104	elisions	0	0	0		2026-12-24
 ONS_104	figures	2	0	0		2026-12-09
 ONS_104	glyphs	2	0	0		2026-12-24
 ONS_104	greek	0	0	0		2026-12-18
@@ -2152,6 +2238,7 @@ ONS_104	words	7	0	0	34/5276	2026-12-18
 ONS_105	boundaries	30	0	0		2026-12-18
 ONS_105	clusters	1	0	0	1/7	2026-12-22
 ONS_105	eaten	3	0	0		2026-12-13
+ONS_105	elisions	0	0	0		2026-12-24
 ONS_105	figures	0	0	0		2026-12-06
 ONS_105	glyphs	10	0	0		2026-12-24
 ONS_105	greek	0	0	0		2026-12-18
@@ -2177,6 +2264,7 @@ ONS_105	words	6	0	0	77/5818	2026-12-18
 ONS_106	boundaries	12	0	0		2026-12-18
 ONS_106	clusters	0	0	0	1/5	2026-12-22
 ONS_106	eaten	11	0	0		2026-12-13
+ONS_106	elisions	0	0	0		2026-12-24
 ONS_106	figures	0	0	0		2026-12-06
 ONS_106	glyphs	0	0	0		2026-12-24
 ONS_106	greek	0	0	0		2026-12-18
@@ -2202,6 +2290,7 @@ ONS_106	words	5	0	0	31/4513	2026-12-18
 ONS_107	boundaries	56	0	0		2026-12-18
 ONS_107	clusters	0	0	0	1/10	2026-12-22
 ONS_107	eaten	10	0	0		2026-12-13
+ONS_107	elisions	0	0	0		2026-12-24
 ONS_107	figures	0	0	0		2026-12-06
 ONS_107	glyphs	18	0	0		2026-12-24
 ONS_107	greek	0	0	0		2026-12-18
@@ -2227,6 +2316,7 @@ ONS_107	words	14	0	0	269/5883	2026-12-18
 ONS_108	boundaries	16	0	0		2026-12-18
 ONS_108	clusters	0	0	0	1/9	2026-12-22
 ONS_108	eaten	1	0	0		2026-12-13
+ONS_108	elisions	0	0	0		2026-12-24
 ONS_108	figures	3	0	0		2026-12-06
 ONS_108	glyphs	0	0	0		2026-12-24
 ONS_108	greek	0	0	0		2026-12-18
@@ -2252,6 +2342,7 @@ ONS_108	words	5	0	0	87/6745	2026-12-18
 ONS_109	boundaries	53	0	0		2026-12-18
 ONS_109	clusters	0	0	0	1/37	2026-12-22
 ONS_109	eaten	2	0	0		2026-12-13
+ONS_109	elisions	0	0	0		2026-12-24
 ONS_109	figures	0	0	0		2026-12-06
 ONS_109	glyphs	4	0	0		2026-12-24
 ONS_109	greek	0	0	0		2026-12-18
@@ -2277,6 +2368,7 @@ ONS_109	words	3	0	0	25/6153	2026-12-18
 ONS_110	boundaries	16	0	0		2026-12-18
 ONS_110	clusters	0	0	0	1/10	2026-12-22
 ONS_110	eaten	1	0	0		2026-12-13
+ONS_110	elisions	0	0	0		2026-12-24
 ONS_110	figures	6	0	0		2026-12-09
 ONS_110	glyphs	2	0	0		2026-12-24
 ONS_110	greek	0	0	0		2026-12-18
@@ -2302,6 +2394,7 @@ ONS_110	words	8	0	0	37/5675	2026-12-18
 ONS_111	boundaries	26	0	0		2026-12-18
 ONS_111	clusters	0	0	0	1/3	2026-12-22
 ONS_111	eaten	1	0	0		2026-12-13
+ONS_111	elisions	0	0	0		2026-12-24
 ONS_111	figures	1	0	0		2026-12-09
 ONS_111	glyphs	0	0	0		2026-12-24
 ONS_111	greek	0	0	0		2026-12-18
@@ -2327,6 +2420,7 @@ ONS_111	words	6	0	0	98/4441	2026-12-18
 ONS_112	boundaries	32	0	0		2026-12-18
 ONS_112	clusters	0	0	0	1/5	2026-12-22
 ONS_112	eaten	1	0	0		2026-12-13
+ONS_112	elisions	0	0	0		2026-12-24
 ONS_112	figures	1	0	0		2026-12-09
 ONS_112	glyphs	1	0	0		2026-12-24
 ONS_112	greek	0	0	0		2026-12-18
@@ -2352,6 +2446,7 @@ ONS_112	words	11	0	0	113/5466	2026-12-18
 ONS_113	boundaries	34	0	0		2026-12-18
 ONS_113	clusters	0	0	0	1/4	2026-12-22
 ONS_113	eaten	1	0	0		2026-12-13
+ONS_113	elisions	0	0	0		2026-12-24
 ONS_113	figures	7	0	0		2026-12-06
 ONS_113	glyphs	6	0	0		2026-12-24
 ONS_113	greek	0	0	0		2026-12-18
@@ -2377,6 +2472,7 @@ ONS_113	words	12	0	0	63/7210	2026-12-18
 ONS_114	boundaries	28	0	0		2026-12-18
 ONS_114	clusters	3	0	0	1/8	2026-12-22
 ONS_114	eaten	4	0	0		2026-12-13
+ONS_114	elisions	0	0	0		2026-12-24
 ONS_114	figures	5	0	0		2026-12-06
 ONS_114	glyphs	0	0	0		2026-12-24
 ONS_114	greek	0	0	0		2026-12-18
@@ -2402,6 +2498,7 @@ ONS_114	words	4	0	0	75/7399	2026-12-18
 ONS_115	boundaries	22	0	0		2026-12-18
 ONS_115	clusters	0	0	0	1/6	2026-12-22
 ONS_115	eaten	7	0	0		2026-12-13
+ONS_115	elisions	0	0	0		2026-12-24
 ONS_115	figures	2	0	0		2026-12-09
 ONS_115	glyphs	4	0	0		2026-12-24
 ONS_115	greek	2	0	0		2026-12-18
@@ -2427,6 +2524,7 @@ ONS_115	words	13	0	0	47/6016	2026-12-18
 ONS_116	boundaries	32	0	0		2026-12-18
 ONS_116	clusters	0	0	0	1/9	2026-12-22
 ONS_116	eaten	0	0	0		2026-12-18
+ONS_116	elisions	0	0	0		2026-12-24
 ONS_116	figures	2	0	0		2026-12-18
 ONS_116	glyphs	2	0	0		2026-12-24
 ONS_116	greek	0	0	0		2026-12-18
@@ -2452,6 +2550,7 @@ ONS_116	words	6	0	0	94/5644	2026-12-18
 ONS_117	boundaries	22	0	0		2026-12-18
 ONS_117	clusters	0	0	0	1/7	2026-12-22
 ONS_117	eaten	4	0	0		2026-12-13
+ONS_117	elisions	0	0	0		2026-12-24
 ONS_117	figures	5	0	0		2026-12-06
 ONS_117	glyphs	4	0	0		2026-12-24
 ONS_117	greek	0	0	0		2026-12-18
@@ -2477,6 +2576,7 @@ ONS_117	words	9	0	0	50/5651	2026-12-18
 ONS_118	boundaries	14	0	0		2026-12-18
 ONS_118	clusters	3	0	0	2/24	2026-12-22
 ONS_118	eaten	0	0	0		2026-12-13
+ONS_118	elisions	0	0	0		2026-12-24
 ONS_118	figures	5	0	0		2026-12-06
 ONS_118	glyphs	7	0	0		2026-12-24
 ONS_118	greek	0	0	0		2026-12-18
@@ -2502,6 +2602,7 @@ ONS_118	words	7	0	0	44/6362	2026-12-18
 ONS_119	boundaries	76	0	0		2026-12-18
 ONS_119	clusters	0	0	0	1/2	2026-12-22
 ONS_119	eaten	0	0	0		2026-12-13
+ONS_119	elisions	0	0	0		2026-12-24
 ONS_119	figures	4	0	0		2026-12-06
 ONS_119	glyphs	4	0	0		2026-12-24
 ONS_119	greek	0	0	0		2026-12-18
@@ -2527,6 +2628,7 @@ ONS_119	words	10	0	0	42/5978	2026-12-18
 ONS_120	boundaries	11	0	0		2026-12-18
 ONS_120	clusters	14	0	0	1/258	2026-12-22
 ONS_120	eaten	0	0	0		2026-12-13
+ONS_120	elisions	0	0	0		2026-12-24
 ONS_120	figures	3	0	0		2026-12-06
 ONS_120	glyphs	0	0	0		2026-12-24
 ONS_120	greek	0	0	0		2026-12-18
@@ -2552,6 +2654,7 @@ ONS_120	words	7	0	0	885/5138	2026-12-18
 ONS_121	boundaries	49	0	0		2026-12-18
 ONS_121	clusters	13	0	0	1/313	2026-12-22
 ONS_121	eaten	1	0	0		2026-12-13
+ONS_121	elisions	0	0	0		2026-12-24
 ONS_121	figures	1	0	0		2026-12-09
 ONS_121	glyphs	6	0	0		2026-12-24
 ONS_121	greek	0	0	0		2026-12-18
@@ -2577,6 +2680,7 @@ ONS_121	words	18	0	0	59/6242	2026-12-18
 ONS_122	boundaries	30	0	0		2026-12-18
 ONS_122	clusters	1	0	0	1/5	2026-12-22
 ONS_122	eaten	0	0	0		2026-12-18
+ONS_122	elisions	1	0	0		2026-12-24
 ONS_122	figures	1	0	0		2026-12-18
 ONS_122	glyphs	6	0	0		2026-12-24
 ONS_122	greek	0	0	0		2026-12-18
@@ -2602,6 +2706,7 @@ ONS_122	words	6	0	0	129/6050	2026-12-18
 ONS_123	boundaries	56	0	0		2026-12-18
 ONS_123	clusters	1	0	0	1/6	2026-12-22
 ONS_123	eaten	5	0	0		2026-12-13
+ONS_123	elisions	0	0	0		2026-12-24
 ONS_123	figures	5	0	0		2026-12-09
 ONS_123	glyphs	4	0	0		2026-12-24
 ONS_123	greek	0	0	0		2026-12-18
@@ -2627,6 +2732,7 @@ ONS_123	words	20	0	0	72/7169	2026-12-18
 ONS_124	boundaries	26	0	0		2026-12-18
 ONS_124	clusters	0	0	0	1/1	2026-12-22
 ONS_124	eaten	0	0	0		2026-12-13
+ONS_124	elisions	0	0	0		2026-12-24
 ONS_124	figures	6	0	0		2026-12-06
 ONS_124	glyphs	5	0	0		2026-12-24
 ONS_124	greek	0	0	0		2026-12-18
@@ -2652,6 +2758,7 @@ ONS_124	words	1	0	0	61/5632	2026-12-18
 ONS_125	boundaries	39	0	0		2026-12-18
 ONS_125	clusters	0	0	0	1/18	2026-12-22
 ONS_125	eaten	0	0	0		2026-12-18
+ONS_125	elisions	0	0	0		2026-12-24
 ONS_125	figures	4	0	0		2026-12-18
 ONS_125	glyphs	3	0	0		2026-12-24
 ONS_125	greek	0	0	0		2026-12-18
@@ -2677,6 +2784,7 @@ ONS_125	words	16	0	0	65/6723	2026-12-18
 ONS_126	boundaries	38	0	0		2026-12-18
 ONS_126	clusters	0	0	0	2/3	2026-12-22
 ONS_126	eaten	3	0	0		2026-12-13
+ONS_126	elisions	0	0	0		2026-12-24
 ONS_126	figures	3	0	0		2026-12-06
 ONS_126	glyphs	15	0	0		2026-12-24
 ONS_126	greek	0	0	0		2026-12-18
@@ -2702,6 +2810,7 @@ ONS_126	words	5	0	0	24/6282	2026-12-18
 ONS_127	boundaries	43	0	0		2026-12-18
 ONS_127	clusters	0	0	0	1/1	2026-12-22
 ONS_127	eaten	3	0	0		2026-12-13
+ONS_127	elisions	0	0	0		2026-12-24
 ONS_127	figures	5	0	0		2026-12-06
 ONS_127	glyphs	1	0	0		2026-12-24
 ONS_127	greek	0	0	0		2026-12-18
@@ -2727,6 +2836,7 @@ ONS_127	words	8	0	0	23/7629	2026-12-18
 ONS_128	boundaries	49	0	0		2026-12-18
 ONS_128	clusters	1	0	0	1/9	2026-12-22
 ONS_128	eaten	1	0	0		2026-12-13
+ONS_128	elisions	0	0	0		2026-12-24
 ONS_128	figures	5	0	0		2026-12-06
 ONS_128	glyphs	12	0	0		2026-12-24
 ONS_128	greek	0	0	0		2026-12-18
@@ -2752,6 +2862,7 @@ ONS_128	words	30	0	0	48/8374	2026-12-18
 ONS_129	boundaries	22	0	0		2026-12-18
 ONS_129	clusters	0	0	0	1/12	2026-12-22
 ONS_129	eaten	1	0	0		2026-12-13
+ONS_129	elisions	0	0	0		2026-12-24
 ONS_129	figures	9	0	0		2026-12-09
 ONS_129	glyphs	1	0	0		2026-12-24
 ONS_129	greek	0	0	0		2026-12-18
@@ -2777,6 +2888,7 @@ ONS_129	words	8	0	0	20/6990	2026-12-18
 ONS_130	boundaries	40	0	0		2026-12-18
 ONS_130	clusters	0	0	0	1/6	2026-12-22
 ONS_130	eaten	2	0	0		2026-12-13
+ONS_130	elisions	0	0	0		2026-12-24
 ONS_130	figures	0	0	0		2026-12-06
 ONS_130	glyphs	11	0	0		2026-12-24
 ONS_130	greek	0	0	0		2026-12-18
@@ -2802,6 +2914,7 @@ ONS_130	words	8	0	0	22/7114	2026-12-18
 ONS_131	boundaries	39	0	0		2026-12-18
 ONS_131	clusters	0	0	0	1/10	2026-12-22
 ONS_131	eaten	6	0	3		2026-12-13
+ONS_131	elisions	1	0	0		2026-12-24
 ONS_131	figures	0	0	0		2026-12-06
 ONS_131	glyphs	10	0	0		2026-12-24
 ONS_131	greek	0	0	0		2026-12-18
@@ -2827,6 +2940,7 @@ ONS_131	words	31	0	0	230/8059	2026-12-18
 ONS_132	boundaries	21	0	0		2026-12-18
 ONS_132	clusters	1	0	0	1/8	2026-12-22
 ONS_132	eaten	0	0	0		2026-12-13
+ONS_132	elisions	0	0	0		2026-12-24
 ONS_132	figures	1	0	0		2026-12-09
 ONS_132	glyphs	1	0	0		2026-12-24
 ONS_132	greek	0	0	0		2026-12-18
@@ -2852,6 +2966,7 @@ ONS_132	words	12	0	0	45/7635	2026-12-18
 ONS_133	boundaries	104	0	0		2026-12-18
 ONS_133	clusters	0	0	0	1/7	2026-12-22
 ONS_133	eaten	1	0	0		2026-12-13
+ONS_133	elisions	0	0	0		2026-12-24
 ONS_133	figures	4	0	0		2026-12-09
 ONS_133	glyphs	18	0	0		2026-12-24
 ONS_133	greek	1	0	0		2026-12-18
@@ -2877,6 +2992,7 @@ ONS_133	words	26	0	0	54/9061	2026-12-18
 ONS_134	boundaries	26	0	0		2026-12-18
 ONS_134	clusters	0	0	0	2/16	2026-12-22
 ONS_134	eaten	1	0	0		2026-12-13
+ONS_134	elisions	0	0	0		2026-12-24
 ONS_134	figures	3	0	0		2026-12-09
 ONS_134	glyphs	8	0	0		2026-12-24
 ONS_134	greek	0	0	0		2026-12-18
@@ -2902,6 +3018,7 @@ ONS_134	words	18	0	0	25/10502	2026-12-18
 ONS_135	boundaries	40	0	0		2026-12-18
 ONS_135	clusters	0	0	0	1/3	2026-12-22
 ONS_135	eaten	1	0	0		2026-12-13
+ONS_135	elisions	0	0	0		2026-12-24
 ONS_135	figures	5	0	0		2026-12-09
 ONS_135	glyphs	1	0	0		2026-12-24
 ONS_135	greek	0	0	0		2026-12-18
@@ -2927,6 +3044,7 @@ ONS_135	words	23	0	0	48/6909	2026-12-18
 ONS_136	boundaries	13	0	0		2026-12-18
 ONS_136	clusters	0	0	0	1/5	2026-12-22
 ONS_136	eaten	2	0	0		2026-12-13
+ONS_136	elisions	0	0	0		2026-12-24
 ONS_136	figures	0	0	0		2026-12-09
 ONS_136	glyphs	1	0	0		2026-12-24
 ONS_136	greek	0	0	0		2026-12-18
@@ -2952,6 +3070,7 @@ ONS_136	words	4	0	0	25/8298	2026-12-18
 ONS_137	boundaries	0	0	1		2026-12-18
 ONS_137	clusters	1	0	0	1/16	2026-12-22
 ONS_137	eaten	2	0	0		2026-12-13
+ONS_137	elisions	0	0	0		2026-12-24
 ONS_137	figures	0	0	0		2026-12-08
 ONS_137	glyphs	0	0	0		2026-12-24
 ONS_137	greek	0	0	0		2026-12-18
@@ -2977,6 +3096,7 @@ ONS_137	words	18	0	0	80/16043	2026-12-18
 ONS_138	boundaries	17	0	0		2026-12-18
 ONS_138	clusters	0	0	0	1/2	2026-12-22
 ONS_138	eaten	3	0	1		2026-12-13
+ONS_138	elisions	0	0	0		2026-12-24
 ONS_138	figures	0	0	0		2026-12-09
 ONS_138	glyphs	1	0	0		2026-12-24
 ONS_138	greek	0	0	0		2026-12-18
@@ -3002,6 +3122,7 @@ ONS_138	words	6	0	0	31/8708	2026-12-18
 ONS_139	boundaries	55	0	0		2026-12-18
 ONS_139	clusters	0	0	0	2/21	2026-12-22
 ONS_139	eaten	1	0	0		2026-12-13
+ONS_139	elisions	0	0	0		2026-12-24
 ONS_139	figures	0	0	0		2026-12-06
 ONS_139	glyphs	1	0	0		2026-12-24
 ONS_139	greek	0	0	0		2026-12-18
@@ -3027,6 +3148,7 @@ ONS_139	words	8	0	0	72/15717	2026-12-18
 ONS_140	boundaries	15	0	0		2026-12-18
 ONS_140	clusters	1	0	0	1/30	2026-12-22
 ONS_140	eaten	2	0	0		2026-12-13
+ONS_140	elisions	0	0	0		2026-12-24
 ONS_140	figures	0	0	0		2026-12-09
 ONS_140	glyphs	1	0	0		2026-12-24
 ONS_140	greek	0	0	0		2026-12-18
@@ -3052,6 +3174,7 @@ ONS_140	words	5	0	0	71/13647	2026-12-18
 ONS_141	boundaries	57	0	0		2026-12-18
 ONS_141	clusters	0	0	0	1/9	2026-12-22
 ONS_141	eaten	0	0	0		2026-12-18
+ONS_141	elisions	0	0	0		2026-12-24
 ONS_141	figures	7	0	0		2026-12-18
 ONS_141	glyphs	13	0	0		2026-12-24
 ONS_141	greek	0	0	0		2026-12-18
@@ -3077,6 +3200,7 @@ ONS_141	words	64	0	0	71/13971	2026-12-18
 ONS_142	boundaries	44	0	0		2026-12-18
 ONS_142	clusters	4	0	0	5/26	2026-12-22
 ONS_142	eaten	1	0	0		2026-12-18
+ONS_142	elisions	0	0	0		2026-12-24
 ONS_142	figures	6	0	0		2026-12-18
 ONS_142	glyphs	22	0	0		2026-12-24
 ONS_142	greek	0	0	0		2026-12-18
@@ -3102,6 +3226,7 @@ ONS_142	words	49	0	0	53/13533	2026-12-18
 ONS_143	boundaries	28	0	0		2026-12-18
 ONS_143	clusters	2	0	0	1/34	2026-12-22
 ONS_143	eaten	4	0	0		2026-12-13
+ONS_143	elisions	0	0	0		2026-12-24
 ONS_143	figures	0	0	0		2026-12-09
 ONS_143	glyphs	6	0	0		2026-12-24
 ONS_143	greek	0	0	0		2026-12-18
@@ -3127,6 +3252,7 @@ ONS_143	words	10	0	0	29/14908	2026-12-18
 ONS_144	boundaries	28	0	0		2026-12-18
 ONS_144	clusters	2	0	0	1/20	2026-12-22
 ONS_144	eaten	3	0	0		2026-12-18
+ONS_144	elisions	0	0	0		2026-12-24
 ONS_144	figures	6	0	0		2026-12-18
 ONS_144	glyphs	20	0	0		2026-12-24
 ONS_144	greek	0	0	0		2026-12-18
@@ -3152,6 +3278,7 @@ ONS_144	words	72	0	0	226/12831	2026-12-18
 ONS_145	boundaries	28	0	0		2026-12-18
 ONS_145	clusters	1	0	0	1/22	2026-12-22
 ONS_145	eaten	9	0	0		2026-12-13
+ONS_145	elisions	0	0	0		2026-12-24
 ONS_145	figures	0	0	0		2026-12-09
 ONS_145	glyphs	4	0	0		2026-12-24
 ONS_145	greek	0	0	0		2026-12-18
@@ -3177,6 +3304,7 @@ ONS_145	words	17	0	0	190/12153	2026-12-18
 ONS_146	boundaries	12	0	0		2026-12-18
 ONS_146	clusters	0	0	0	2/21	2026-12-22
 ONS_146	eaten	14	0	2		2026-12-13
+ONS_146	elisions	0	0	0		2026-12-24
 ONS_146	figures	0	0	0		2026-12-09
 ONS_146	glyphs	15	0	0		2026-12-24
 ONS_146	greek	0	0	0		2026-12-18
@@ -3202,6 +3330,7 @@ ONS_146	words	18	0	0	104/26848	2026-12-18
 ONS_147	boundaries	18	0	0		2026-12-18
 ONS_147	clusters	11	0	0	18/203	2026-12-22
 ONS_147	eaten	5	0	0		2026-12-13
+ONS_147	elisions	0	0	0		2026-12-24
 ONS_147	figures	0	0	0		2026-12-06
 ONS_147	glyphs	11	0	0		2026-12-24
 ONS_147	greek	0	0	0		2026-12-18
@@ -3227,6 +3356,7 @@ ONS_147	words	25	0	0	580/21488	2026-12-18
 ONS_148	boundaries	83	0	0		2026-12-18
 ONS_148	clusters	13	0	0	6/297	2026-12-22
 ONS_148	eaten	6	0	0		2026-12-13
+ONS_148	elisions	0	0	0		2026-12-24
 ONS_148	figures	1	0	0		2026-12-09
 ONS_148	glyphs	40	0	0		2026-12-24
 ONS_148	greek	0	0	0		2026-12-18
@@ -3252,6 +3382,7 @@ ONS_148	words	24	0	0	356/26731	2026-12-18
 ONS_149	boundaries	47	0	0		2026-12-18
 ONS_149	clusters	4	0	0	2/50	2026-12-22
 ONS_149	eaten	4	0	0		2026-12-13
+ONS_149	elisions	0	0	0		2026-12-24
 ONS_149	figures	0	0	0		2026-12-06
 ONS_149	glyphs	7	0	0		2026-12-24
 ONS_149	greek	0	0	0		2026-12-18
@@ -3277,6 +3408,7 @@ ONS_149	words	22	0	0	104/21317	2026-12-18
 ONS_150	boundaries	110	0	0		2026-12-18
 ONS_150	clusters	6	0	0	3/53	2026-12-22
 ONS_150	eaten	10	0	0		2026-12-18
+ONS_150	elisions	0	0	0		2026-12-24
 ONS_150	figures	8	0	0		2026-12-18
 ONS_150	glyphs	33	0	0		2026-12-24
 ONS_150	greek	2	0	0		2026-12-18
@@ -3302,6 +3434,7 @@ ONS_150	words	110	0	0	529/24424	2026-12-18
 ONS_151	boundaries	70	0	0		2026-12-18
 ONS_151	clusters	1	0	0	6/38	2026-12-22
 ONS_151	eaten	6	0	0		2026-12-13
+ONS_151	elisions	0	0	0		2026-12-24
 ONS_151	figures	2	0	0		2026-12-09
 ONS_151	glyphs	21	0	0		2026-12-24
 ONS_151	greek	0	0	0		2026-12-18
@@ -3327,6 +3460,7 @@ ONS_151	words	85	0	0	1595/15914	2026-12-18
 ONS_152	boundaries	77	0	0		2026-12-18
 ONS_152	clusters	0	0	0	1/6	2026-12-22
 ONS_152	eaten	1	0	0		2026-12-13
+ONS_152	elisions	0	0	0		2026-12-24
 ONS_152	figures	3	0	0		2026-12-06
 ONS_152	glyphs	16	0	0		2026-12-24
 ONS_152	greek	0	0	0		2026-12-18
@@ -3352,6 +3486,7 @@ ONS_152	words	30	0	0	310/9134	2026-12-18
 ONS_153	boundaries	128	0	0		2026-12-18
 ONS_153	clusters	0	0	0	1/14	2026-12-22
 ONS_153	eaten	5	0	0		2026-12-18
+ONS_153	elisions	0	0	0		2026-12-24
 ONS_153	figures	7	0	0		2026-12-18
 ONS_153	glyphs	18	0	0		2026-12-24
 ONS_153	greek	0	0	0		2026-12-18
@@ -3377,6 +3512,7 @@ ONS_153	words	73	0	0	519/19746	2026-12-18
 ONS_154	boundaries	84	0	0		2026-12-18
 ONS_154	clusters	19	0	0	8/249	2026-12-22
 ONS_154	eaten	4	0	1		2026-12-13
+ONS_154	elisions	0	0	0		2026-12-24
 ONS_154	figures	0	0	0		2026-12-06
 ONS_154	glyphs	27	0	0		2026-12-24
 ONS_154	greek	0	0	0		2026-12-18
@@ -3402,6 +3538,7 @@ ONS_154	words	55	0	0	269/23970	2026-12-18
 ONS_155	boundaries	122	0	0		2026-12-18
 ONS_155	clusters	39	0	0	12/720	2026-12-22
 ONS_155	eaten	11	0	2		2026-12-18
+ONS_155	elisions	0	0	0		2026-12-24
 ONS_155	figures	12	0	0		2026-12-18
 ONS_155	glyphs	44	0	0		2026-12-24
 ONS_155	greek	2	0	0		2026-12-18
@@ -3427,6 +3564,7 @@ ONS_155	words	198	0	0	2443/32089	2026-12-18
 ONS_156	boundaries	194	0	0		2026-12-18
 ONS_156	clusters	3	0	0	1/27	2026-12-22
 ONS_156	eaten	5	0	0		2026-12-13
+ONS_156	elisions	0	0	0		2026-12-24
 ONS_156	figures	7	0	0		2026-12-06
 ONS_156	glyphs	46	0	0		2026-12-24
 ONS_156	greek	1	0	0		2026-12-18
@@ -3452,6 +3590,7 @@ ONS_156	words	129	0	0	250/23687	2026-12-18
 ONS_157	boundaries	51	0	0		2026-12-18
 ONS_157	clusters	5	0	0	2/36	2026-12-22
 ONS_157	eaten	8	0	0		2026-12-18
+ONS_157	elisions	0	0	0		2026-12-24
 ONS_157	figures	16	0	0		2026-12-18
 ONS_157	glyphs	35	0	0		2026-12-24
 ONS_157	greek	0	0	0		2026-12-18
@@ -3477,6 +3616,7 @@ ONS_157	words	68	0	0	809/21926	2026-12-18
 ONS_158	boundaries	313	0	0		2026-12-18
 ONS_158	clusters	43	0	0	11/606	2026-12-22
 ONS_158	eaten	11	0	0		2026-12-18
+ONS_158	elisions	0	0	0		2026-12-24
 ONS_158	figures	0	0	0		2026-12-18
 ONS_158	glyphs	0	0	0		2026-12-24
 ONS_158	greek	0	0	0		2026-12-18
@@ -3502,6 +3642,7 @@ ONS_158	words	126	0	0	758/42383	2026-12-18
 ONS_159	boundaries	199	0	0		2026-12-18
 ONS_159	clusters	56	0	0	46/1392	2026-12-22
 ONS_159	eaten	20	0	0		2026-12-13
+ONS_159	elisions	0	0	0		2026-12-24
 ONS_159	figures	5	0	0		2026-12-09
 ONS_159	glyphs	0	0	0		2026-12-24
 ONS_159	greek	0	0	0		2026-12-18
@@ -3527,6 +3668,7 @@ ONS_159	words	168	0	0	8166/59702	2026-12-18
 ONS_160	boundaries	61	0	0		2026-12-20
 ONS_160	clusters	47	0	0	8/564	2026-12-22
 ONS_160	eaten	16	0	0		2026-12-20
+ONS_160	elisions	0	0	0		2026-12-24
 ONS_160	figures	13	0	0		2026-12-20
 ONS_160	glyphs	92	0	0		2026-12-24
 ONS_160	greek	0	0	0		2026-12-20
@@ -3552,6 +3694,7 @@ ONS_160	words	372	0	0	1260/39373	2026-12-20
 ONS_161	boundaries	71	0	0		2026-12-18
 ONS_161	clusters	55	0	0	22/718	2026-12-22
 ONS_161	eaten	11	0	0		2026-12-18
+ONS_161	elisions	0	0	0		2026-12-24
 ONS_161	figures	28	0	0		2026-12-18
 ONS_161	glyphs	141	0	0		2026-12-24
 ONS_161	greek	0	0	0		2026-12-18
@@ -3577,6 +3720,7 @@ ONS_161	words	344	0	0	1083/41694	2026-12-18
 ONS_162	boundaries	233	0	0		2026-12-18
 ONS_162	clusters	5	0	0	5/63	2026-12-22
 ONS_162	eaten	18	0	0		2026-12-18
+ONS_162	elisions	0	0	0		2026-12-24
 ONS_162	figures	11	0	0		2026-12-18
 ONS_162	glyphs	1	0	0		2026-12-24
 ONS_162	greek	0	0	0		2026-12-18
@@ -3602,6 +3746,7 @@ ONS_162	words	117	0	0	2152/45284	2026-12-18
 ONS_163	boundaries	0	0	0		2026-12-22
 ONS_163	clusters	31	0	0	2/373	2026-12-23
 ONS_163	eaten	0	0	8		2026-12-22
+ONS_163	elisions	0	0	0		2026-12-24
 ONS_163	figures	0	0	0		2026-12-22
 ONS_163	glyphs	138	0	0		2026-12-24
 ONS_163	greek	0	0	0		2026-12-22
@@ -3627,6 +3772,7 @@ ONS_163	words	555	0	0	1090/25212	2026-12-23
 ONS_164	boundaries	81	0	0		2026-12-18
 ONS_164	clusters	33	0	0	3/71	2026-12-22
 ONS_164	eaten	9	0	0		2026-12-18
+ONS_164	elisions	0	0	0		2026-12-24
 ONS_164	figures	14	0	0		2026-12-18
 ONS_164	glyphs	98	0	0		2026-12-24
 ONS_164	greek	0	0	0		2026-12-18
@@ -3652,6 +3798,7 @@ ONS_164	words	176	0	0	778/29579	2026-12-18
 ONS_165	boundaries	86	0	0		2026-12-18
 ONS_165	clusters	111	0	0	33/1621	2026-12-22
 ONS_165	eaten	5	0	0		2026-12-18
+ONS_165	elisions	1	0	0		2026-12-24
 ONS_165	figures	2	0	0		2026-12-18
 ONS_165	glyphs	39	0	0		2026-12-24
 ONS_165	greek	1	0	0		2026-12-18
@@ -3677,6 +3824,7 @@ ONS_165	words	639	0	0	622/79049	2026-12-18
 ONS_166	boundaries	62	0	0		2026-12-18
 ONS_166	clusters	85	0	0	17/464	2026-12-22
 ONS_166	eaten	7	0	0		2026-12-18
+ONS_166	elisions	0	0	0		2026-12-24
 ONS_166	figures	30	0	0		2026-12-18
 ONS_166	glyphs	140	0	0		2026-12-24
 ONS_166	greek	4	0	0		2026-12-18
@@ -3702,6 +3850,7 @@ ONS_166	words	342	0	0	3060/44949	2026-12-18
 ONS_167	boundaries	42	0	0		2026-12-18
 ONS_167	clusters	178	0	0	36/1178	2026-12-22
 ONS_167	eaten	8	0	0		2026-12-18
+ONS_167	elisions	0	0	0		2026-12-24
 ONS_167	figures	11	0	0		2026-12-18
 ONS_167	glyphs	430	0	0		2026-12-24
 ONS_167	greek	0	0	0		2026-12-18
@@ -3727,6 +3876,7 @@ ONS_167	words	489	0	0	1060/30703	2026-12-18
 ONS_168	boundaries	220	0	0		2026-12-18
 ONS_168	clusters	233	0	0	67/2127	2026-12-22
 ONS_168	eaten	6	0	0		2026-12-18
+ONS_168	elisions	1	0	0		2026-12-24
 ONS_168	figures	3	0	0		2026-12-18
 ONS_168	glyphs	218	0	0		2026-12-24
 ONS_168	greek	0	0	0		2026-12-18
@@ -3752,6 +3902,7 @@ ONS_168	words	956	0	0	1866/74883	2026-12-18
 ONS_169	boundaries	2	0	1		2026-12-18
 ONS_169	clusters	0	0	0	2/95	2026-12-22
 ONS_169	eaten	2	0	0		2026-12-13
+ONS_169	elisions	0	0	0		2026-12-24
 ONS_169	figures	9	0	0		2026-12-06
 ONS_169	glyphs	0	0	0		2026-12-24
 ONS_169	greek	0	0	0		2026-12-18
@@ -3777,6 +3928,7 @@ ONS_169	words	71	0	71	204/47148	2026-12-18
 ONS_170	boundaries	56	0	0		2026-12-18
 ONS_170	clusters	87	0	0	12/765	2026-12-22
 ONS_170	eaten	2	0	0		2026-12-18
+ONS_170	elisions	0	0	0		2026-12-24
 ONS_170	figures	28	0	0		2026-12-18
 ONS_170	glyphs	131	0	0		2026-12-24
 ONS_170	greek	1	0	0		2026-12-18
@@ -3802,6 +3954,7 @@ ONS_170	words	557	0	0	1191/39392	2026-12-18
 ONS_171	boundaries	24	0	0		2026-12-18
 ONS_171	clusters	43	0	0	5/588	2026-12-22
 ONS_171	eaten	3	0	0		2026-12-18
+ONS_171	elisions	0	0	0		2026-12-24
 ONS_171	figures	20	0	0		2026-12-18
 ONS_171	glyphs	3	0	0		2026-12-24
 ONS_171	greek	0	0	0		2026-12-18
@@ -3827,6 +3980,7 @@ ONS_171	words	88	0	0	889/82380	2026-12-18
 ONS_172	boundaries	64	0	0		2026-12-18
 ONS_172	clusters	96	0	0	25/861	2026-12-22
 ONS_172	eaten	7	0	0		2026-12-18
+ONS_172	elisions	2	0	0		2026-12-24
 ONS_172	figures	28	0	0		2026-12-18
 ONS_172	glyphs	331	0	0		2026-12-24
 ONS_172	greek	8	0	0		2026-12-18
@@ -3852,6 +4006,7 @@ ONS_172	words	644	0	0	1557/40824	2026-12-18
 ONS_173	boundaries	37	0	0		2026-12-18
 ONS_173	clusters	96	0	0	15/1307	2026-12-22
 ONS_173	eaten	1	0	0		2026-12-18
+ONS_173	elisions	2	0	0		2026-12-24
 ONS_173	figures	19	0	0		2026-12-18
 ONS_173	glyphs	114	0	0		2026-12-24
 ONS_173	greek	0	0	0		2026-12-18
@@ -3877,6 +4032,7 @@ ONS_173	words	545	0	0	341/45918	2026-12-18
 ONS_174	boundaries	17	0	0		2026-12-18
 ONS_174	clusters	152	0	0	7/863	2026-12-22
 ONS_174	eaten	9	0	0		2026-12-18
+ONS_174	elisions	0	0	0		2026-12-24
 ONS_174	figures	15	0	0		2026-12-18
 ONS_174	glyphs	174	0	0		2026-12-24
 ONS_174	greek	4	0	0		2026-12-18
@@ -3902,6 +4058,7 @@ ONS_174	words	495	0	0	2139/42475	2026-12-18
 ONS_175	boundaries	113	0	0		2026-12-18
 ONS_175	clusters	87	0	0	18/1445	2026-12-22
 ONS_175	eaten	1	0	0		2026-12-18
+ONS_175	elisions	0	0	0		2026-12-24
 ONS_175	figures	40	0	0		2026-12-18
 ONS_175	glyphs	108	0	0		2026-12-24
 ONS_175	greek	1	0	0		2026-12-18
@@ -3927,6 +4084,7 @@ ONS_175	words	566	0	0	1184/62303	2026-12-18
 ONS_176	boundaries	40	0	0		2026-12-18
 ONS_176	clusters	101	0	0	4/1044	2026-12-22
 ONS_176	eaten	1	0	0		2026-12-18
+ONS_176	elisions	0	0	0		2026-12-24
 ONS_176	figures	15	0	0		2026-12-18
 ONS_176	glyphs	149	0	0		2026-12-24
 ONS_176	greek	0	0	0		2026-12-18
@@ -3951,6 +4109,7 @@ ONS_176	vowels	4	0	0		2026-12-24
 ONS_176	words	374	0	0	494/32569	2026-12-18
 ONS_177	boundaries	23	0	0		2026-12-18
 ONS_177	clusters	70	0	0	29/1234	2026-12-22
+ONS_177	elisions	1	0	0		2026-12-24
 ONS_177	figures	20	0	0		2026-12-18
 ONS_177	glyphs	41	0	0		2026-12-24
 ONS_177	greek	1	0	0		2026-12-18
@@ -3975,6 +4134,7 @@ ONS_177	words	286	0	0	803/34945	2026-12-18
 ONS_178	boundaries	44	0	0		2026-12-18
 ONS_178	clusters	76	0	0	4/1741	2026-12-22
 ONS_178	eaten	7	0	0		2026-12-18
+ONS_178	elisions	12	0	0		2026-12-24
 ONS_178	figures	28	0	0		2026-12-18
 ONS_178	glyphs	93	0	0		2026-12-24
 ONS_178	greek	4	0	0		2026-12-18
@@ -4000,6 +4160,7 @@ ONS_178	words	614	0	0	1303/53981	2026-12-18
 ONS_179	boundaries	47	0	0		2026-12-18
 ONS_179	clusters	180	0	0	20/1339	2026-12-22
 ONS_179	eaten	4	0	0		2026-12-18
+ONS_179	elisions	1	0	0		2026-12-24
 ONS_179	figures	21	0	0		2026-12-18
 ONS_179	glyphs	209	0	0		2026-12-24
 ONS_179	greek	8	0	0		2026-12-18
@@ -4025,6 +4186,7 @@ ONS_179	words	671	0	0	2473/59187	2026-12-18
 ONS_180	boundaries	24	0	0		2026-12-18
 ONS_180	clusters	62	0	0	44/616	2026-12-22
 ONS_180	eaten	2	0	0		2026-12-18
+ONS_180	elisions	0	0	0		2026-12-24
 ONS_180	figures	5	0	0		2026-12-18
 ONS_180	glyphs	113	0	0		2026-12-24
 ONS_180	greek	1	0	0		2026-12-18
@@ -4050,6 +4212,7 @@ ONS_180	words	308	0	0	1464/31738	2026-12-18
 ONS_181	boundaries	54	0	0		2026-12-18
 ONS_181	clusters	69	0	0	34/517	2026-12-22
 ONS_181	eaten	9	0	0		2026-12-18
+ONS_181	elisions	0	0	0		2026-12-24
 ONS_181	figures	15	0	0		2026-12-18
 ONS_181	glyphs	117	0	0		2026-12-24
 ONS_181	greek	2	0	0		2026-12-18
@@ -4075,6 +4238,7 @@ ONS_181	words	371	0	0	2201/32566	2026-12-18
 ONS_182	boundaries	36	0	0		2026-12-18
 ONS_182	clusters	87	0	0	8/707	2026-12-22
 ONS_182	eaten	7	0	0		2026-12-18
+ONS_182	elisions	0	0	0		2026-12-24
 ONS_182	figures	15	0	0		2026-12-18
 ONS_182	glyphs	185	0	0		2026-12-24
 ONS_182	greek	1	0	0		2026-12-18
@@ -4100,6 +4264,7 @@ ONS_182	words	635	0	0	1853/36625	2026-12-18
 ONS_183	boundaries	82	0	0		2026-12-18
 ONS_183	clusters	94	0	0	4/864	2026-12-22
 ONS_183	eaten	3	0	0		2026-12-18
+ONS_183	elisions	0	0	0		2026-12-24
 ONS_183	figures	17	0	0		2026-12-18
 ONS_183	glyphs	173	0	0		2026-12-24
 ONS_183	greek	0	0	0		2026-12-18
@@ -4125,6 +4290,7 @@ ONS_183	words	864	0	0	1566/46460	2026-12-18
 ONS_184	boundaries	20	0	0		2026-12-18
 ONS_184	clusters	35	0	0	2/351	2026-12-22
 ONS_184	eaten	0	0	0		2026-12-18
+ONS_184	elisions	1	0	0		2026-12-24
 ONS_184	figures	17	0	0		2026-12-18
 ONS_184	glyphs	32	0	0		2026-12-24
 ONS_184	greek	0	0	0		2026-12-18
@@ -4150,6 +4316,7 @@ ONS_184	words	233	0	0	192/24548	2026-12-18
 ONS_185	boundaries	183	0	0		2026-12-18
 ONS_185	clusters	82	0	0	4/789	2026-12-22
 ONS_185	eaten	22	0	1		2026-12-18
+ONS_185	elisions	0	0	0		2026-12-24
 ONS_185	figures	63	0	0		2026-12-18
 ONS_185	glyphs	94	0	0		2026-12-24
 ONS_185	greek	1	0	0		2026-12-18
@@ -4175,6 +4342,7 @@ ONS_185	words	418	0	0	2251/36154	2026-12-18
 ONS_186	boundaries	428	0	0		2026-12-18
 ONS_186	clusters	26	0	0	16/991	2026-12-22
 ONS_186	eaten	1	0	0		2026-12-13
+ONS_186	elisions	0	0	0		2026-12-24
 ONS_186	figures	35	0	0		2026-12-08
 ONS_186	glyphs	38	0	0		2026-12-24
 ONS_186	greek	5	0	0		2026-12-18
@@ -4199,6 +4367,7 @@ ONS_186	words	79	0	0	358/50230	2026-12-18
 ONS_187	boundaries	342	0	0		2026-12-18
 ONS_187	clusters	27	0	0	27/551	2026-12-22
 ONS_187	eaten	1	0	0		2026-12-13
+ONS_187	elisions	0	0	0		2026-12-24
 ONS_187	figures	38	0	0		2026-12-06
 ONS_187	glyphs	26	0	0		2026-12-24
 ONS_187	greek	0	0	0		2026-12-18
@@ -4223,6 +4392,7 @@ ONS_187	words	92	0	0	717/34464	2026-12-18
 ONS_188	boundaries	183	0	0		2026-12-18
 ONS_188	clusters	40	0	0	38/698	2026-12-22
 ONS_188	eaten	3	0	0		2026-12-13
+ONS_188	elisions	0	0	0		2026-12-24
 ONS_188	figures	33	0	0		2026-12-08
 ONS_188	glyphs	42	0	0		2026-12-24
 ONS_188	greek	0	0	0		2026-12-18
@@ -4247,6 +4417,7 @@ ONS_188	words	138	0	0	1013/36865	2026-12-18
 ONS_189	boundaries	273	0	0		2026-12-18
 ONS_189	clusters	12	0	0	7/574	2026-12-22
 ONS_189	eaten	0	0	0		2026-12-13
+ONS_189	elisions	0	0	0		2026-12-24
 ONS_189	figures	22	0	0		2026-12-06
 ONS_189	glyphs	17	0	0		2026-12-24
 ONS_189	greek	0	0	0		2026-12-18
@@ -4271,6 +4442,7 @@ ONS_189	words	58	0	0	491/27615	2026-12-18
 ONS_190	boundaries	634	0	0		2026-12-21
 ONS_190	clusters	44	0	0	10/1075	2026-12-22
 ONS_190	eaten	20	0	1		2026-12-21
+ONS_190	elisions	0	0	0		2026-12-24
 ONS_190	figures	25	0	0		2026-12-21
 ONS_190	glyphs	23	0	0		2026-12-24
 ONS_190	greek	0	0	0		2026-12-22
@@ -4295,6 +4467,7 @@ ONS_190	words	101	0	0	1665/47859	2026-12-21
 ONS_191	boundaries	424	0	0		2026-12-21
 ONS_191	clusters	13	0	0	23/852	2026-12-22
 ONS_191	eaten	91	0	0		2026-12-21
+ONS_191	elisions	0	0	0		2026-12-24
 ONS_191	figures	18	0	0		2026-12-21
 ONS_191	glyphs	55	0	0		2026-12-24
 ONS_191	greek	0	0	0		2026-12-22
@@ -4319,6 +4492,7 @@ ONS_191	words	224	0	0	2696/36917	2026-12-21
 ONS_192	boundaries	374	0	0		2026-12-18
 ONS_192	clusters	50	0	0	12/708	2026-12-22
 ONS_192	eaten	1	0	0		2026-12-13
+ONS_192	elisions	0	0	0		2026-12-24
 ONS_192	figures	28	0	0		2026-12-06
 ONS_192	glyphs	52	0	0		2026-12-24
 ONS_192	greek	1	0	0		2026-12-18
@@ -4343,6 +4517,7 @@ ONS_192	words	37	0	0	1666/34736	2026-12-18
 ONS_193	boundaries	190	0	0		2026-12-18
 ONS_193	clusters	4	0	0	9/377	2026-12-22
 ONS_193	eaten	0	0	0		2026-12-13
+ONS_193	elisions	0	0	0		2026-12-24
 ONS_193	figures	28	0	0		2026-12-08
 ONS_193	glyphs	12	0	0		2026-12-24
 ONS_193	greek	0	0	0		2026-12-18
@@ -4367,6 +4542,7 @@ ONS_193	words	35	0	0	1069/24947	2026-12-18
 ONS_194	boundaries	419	0	0		2026-12-18
 ONS_194	clusters	32	0	0	6/635	2026-12-22
 ONS_194	eaten	0	0	0		2026-12-13
+ONS_194	elisions	0	0	0		2026-12-24
 ONS_194	figures	39	0	0		2026-12-08
 ONS_194	glyphs	158	0	0		2026-12-24
 ONS_194	greek	0	0	0		2026-12-18
@@ -4391,6 +4567,7 @@ ONS_194	words	60	0	0	1824/46120	2026-12-18
 ONS_195	boundaries	353	0	0		2026-12-18
 ONS_195	clusters	4	0	0	7/103	2026-12-22
 ONS_195	eaten	0	0	0		2026-12-18
+ONS_195	elisions	0	0	0		2026-12-24
 ONS_195	figures	36	0	0		2026-12-18
 ONS_195	glyphs	21	0	0		2026-12-24
 ONS_195	greek	0	0	0		2026-12-18
@@ -4415,6 +4592,7 @@ ONS_195	words	40	0	0	1801/38828	2026-12-18
 ONS_196	boundaries	157	0	0		2026-12-18
 ONS_196	clusters	35	0	0	34/1403	2026-12-22
 ONS_196	eaten	0	0	0		2026-12-13
+ONS_196	elisions	0	0	0		2026-12-24
 ONS_196	figures	35	0	0		2026-12-08
 ONS_196	glyphs	74	0	0		2026-12-24
 ONS_196	greek	0	0	0		2026-12-18
@@ -4438,6 +4616,7 @@ ONS_196	vowels	0	0	0		2026-12-24
 ONS_196	words	54	0	0	1649/40954	2026-12-18
 ONS_197	boundaries	236	0	0		2026-12-18
 ONS_197	clusters	97	0	0	38/993	2026-12-22
+ONS_197	elisions	0	0	0		2026-12-24
 ONS_197	figures	15	0	0		2026-12-18
 ONS_197	glyphs	124	0	0		2026-12-24
 ONS_197	greek	1	0	0		2026-12-18
@@ -4462,6 +4641,7 @@ ONS_197	words	249	0	0	8261/49264	2026-12-18
 ONS_198	boundaries	405	0	0		2026-12-18
 ONS_198	clusters	19	0	0	23/641	2026-12-22
 ONS_198	eaten	2	0	0		2026-12-13
+ONS_198	elisions	0	0	0		2026-12-24
 ONS_198	figures	35	0	0		2026-12-08
 ONS_198	glyphs	71	0	0		2026-12-24
 ONS_198	greek	0	0	0		2026-12-18
@@ -4486,6 +4666,7 @@ ONS_198	words	62	0	0	2094/45590	2026-12-18
 ONS_199	boundaries	417	0	0		2026-12-18
 ONS_199	clusters	81	0	0	29/942	2026-12-22
 ONS_199	eaten	0	0	0		2026-12-13
+ONS_199	elisions	0	0	0		2026-12-24
 ONS_199	figures	28	0	0		2026-12-08
 ONS_199	glyphs	37	0	0		2026-12-24
 ONS_199	greek	0	0	0		2026-12-18
@@ -4511,6 +4692,7 @@ ONS_200	boundaries	366	0	0		2026-12-20
 ONS_200	clusters	67	0	0	6/2876	2026-12-22
 ONS_200	codes	0	0	0		2026-12-22
 ONS_200	eaten	0	0	0		2026-12-20
+ONS_200	elisions	0	0	0		2026-12-24
 ONS_200	figures	51	0	0		2026-12-20
 ONS_200	glyphs	36	0	0		2026-12-24
 ONS_200	greek	0	0	0		2026-12-22
@@ -4535,6 +4717,7 @@ ONS_200	words	180	0	0	3091/59777	2026-12-20
 ONS_201	boundaries	70	0	0		2026-12-18
 ONS_201	clusters	192	0	0	12/1052	2026-12-22
 ONS_201	eaten	6	0	0		2026-12-18
+ONS_201	elisions	3	0	0		2026-12-24
 ONS_201	figures	37	0	0		2026-12-18
 ONS_201	glyphs	370	0	0		2026-12-24
 ONS_201	greek	1	0	0		2026-12-18
@@ -4560,6 +4743,7 @@ ONS_201	words	556	0	0	3154/38355	2026-12-18
 ONS_202	boundaries	27	0	0		2026-12-18
 ONS_202	clusters	22	0	0	11/837	2026-12-22
 ONS_202	eaten	10	0	0		2026-12-18
+ONS_202	elisions	0	0	0		2026-12-24
 ONS_202	figures	1	0	0		2026-12-18
 ONS_202	glyphs	9	0	0		2026-12-24
 ONS_202	greek	0	0	0		2026-12-18
@@ -4585,6 +4769,7 @@ ONS_202	words	180	0	0	4436/47341	2026-12-18
 ONS_203	boundaries	128	0	0		2026-12-18
 ONS_203	clusters	11	0	0	2/178	2026-12-22
 ONS_203	eaten	18	0	3		2026-12-18
+ONS_203	elisions	0	0	0		2026-12-24
 ONS_203	figures	41	0	0		2026-12-18
 ONS_203	glyphs	75	0	0		2026-12-24
 ONS_203	greek	0	0	0		2026-12-18
@@ -4609,6 +4794,7 @@ ONS_203	words	109	0	0	1267/44752	2026-12-18
 ONS_204	boundaries	81	0	0		2026-12-18
 ONS_204	clusters	8	0	0	9/135	2026-12-22
 ONS_204	eaten	0	0	0		2026-12-13
+ONS_204	elisions	0	0	0		2026-12-24
 ONS_204	figures	27	0	0		2026-12-06
 ONS_204	glyphs	8	0	0		2026-12-24
 ONS_204	greek	0	0	0		2026-12-18
@@ -4633,6 +4819,7 @@ ONS_204	words	11	0	0	1688/11338	2026-12-18
 ONS_205	boundaries	151	0	0		2026-12-18
 ONS_205	clusters	11	0	0	9/341	2026-12-22
 ONS_205	eaten	2	0	0		2026-12-13
+ONS_205	elisions	0	0	0		2026-12-24
 ONS_205	figures	30	0	0		2026-12-08
 ONS_205	glyphs	29	0	0		2026-12-24
 ONS_205	greek	0	0	0		2026-12-18
@@ -4657,6 +4844,7 @@ ONS_205	words	34	0	0	1609/32330	2026-12-18
 ONS_206	boundaries	196	0	0		2026-12-20
 ONS_206	clusters	8	0	0	3/453	2026-12-22
 ONS_206	eaten	3	0	0		2026-12-20
+ONS_206	elisions	0	0	0		2026-12-24
 ONS_206	figures	26	0	0		2026-12-20
 ONS_206	glyphs	5	0	0		2026-12-24
 ONS_206	greek	0	0	0		2026-12-20
@@ -4681,6 +4869,7 @@ ONS_206	words	53	0	0	933/25242	2026-12-20
 ONS_207	boundaries	253	0	0		2026-12-18
 ONS_207	clusters	8	0	0	3/373	2026-12-22
 ONS_207	eaten	4	0	0		2026-12-13
+ONS_207	elisions	0	0	0		2026-12-24
 ONS_207	figures	42	0	0		2026-12-08
 ONS_207	glyphs	13	0	0		2026-12-24
 ONS_207	greek	0	0	0		2026-12-18
@@ -4705,6 +4894,7 @@ ONS_207	words	44	0	0	1010/24790	2026-12-18
 ONS_208	boundaries	300	0	0		2026-12-18
 ONS_208	clusters	25	0	0	9/671	2026-12-22
 ONS_208	eaten	2	0	0		2026-12-13
+ONS_208	elisions	0	0	0		2026-12-24
 ONS_208	figures	36	0	0		2026-12-06
 ONS_208	glyphs	4	0	0		2026-12-24
 ONS_208	greek	0	0	0		2026-12-18
@@ -4729,6 +4919,7 @@ ONS_208	words	46	0	0	2538/46905	2026-12-18
 ONS_209	boundaries	129	0	0		2026-12-18
 ONS_209	clusters	5	0	0	9/332	2026-12-22
 ONS_209	eaten	0	0	0		2026-12-13
+ONS_209	elisions	0	0	0		2026-12-24
 ONS_209	figures	28	0	0		2026-12-08
 ONS_209	glyphs	33	0	0		2026-12-24
 ONS_209	greek	0	0	0		2026-12-18
@@ -4753,6 +4944,7 @@ ONS_209	words	64	0	0	2035/37605	2026-12-18
 ONS_210	boundaries	179	0	0		2026-12-18
 ONS_210	clusters	38	0	0	7/973	2026-12-22
 ONS_210	eaten	39	0	23		2026-12-18
+ONS_210	elisions	0	0	0		2026-12-24
 ONS_210	figures	33	0	0		2026-12-18
 ONS_210	glyphs	59	0	0		2026-12-24
 ONS_210	greek	0	0	0		2026-12-18
@@ -4778,6 +4970,7 @@ ONS_211	boundaries	549	0	0		2026-12-21
 ONS_211	clusters	54	0	0	2/268	2026-12-22
 ONS_211	codes	0	0	0		2026-12-22
 ONS_211	eaten	19	0	0		2026-12-21
+ONS_211	elisions	0	0	0		2026-12-24
 ONS_211	figures	27	0	0		2026-12-21
 ONS_211	glyphs	43	0	0		2026-12-24
 ONS_211	greek	0	0	0		2026-12-22
@@ -4802,6 +4995,7 @@ ONS_211	words	57	0	0	800/42907	2026-12-21
 ONS_212	boundaries	20	0	0		2026-12-21
 ONS_212	clusters	69	0	0	8/1232	2026-12-22
 ONS_212	eaten	50	0	27		2026-12-21
+ONS_212	elisions	0	0	0		2026-12-24
 ONS_212	figures	21	0	0		2026-12-21
 ONS_212	glyphs	40	0	0		2026-12-24
 ONS_212	greek	1	0	0		2026-12-22
@@ -4826,6 +5020,7 @@ ONS_212	words	110	0	0	1324/37540	2026-12-21
 ONS_213	boundaries	27	0	0		2026-12-18
 ONS_213	clusters	5	0	0	6/99	2026-12-22
 ONS_213	eaten	4	0	0		2026-12-13
+ONS_213	elisions	0	0	0		2026-12-24
 ONS_213	figures	31	0	0		2026-12-08
 ONS_213	glyphs	15	0	0		2026-12-24
 ONS_213	greek	0	0	0		2026-12-18
@@ -4851,6 +5046,7 @@ ONS_214	boundaries	76	0	0		2026-12-18
 ONS_214	clusters	16	0	0	10/452	2026-12-22
 ONS_214	codes	0	0	0		2026-12-22
 ONS_214	eaten	5	0	0		2026-12-13
+ONS_214	elisions	0	0	0		2026-12-24
 ONS_214	figures	23	0	0		2026-12-08
 ONS_214	glyphs	19	0	0		2026-12-24
 ONS_214	greek	0	0	0		2026-12-18
@@ -4875,6 +5071,7 @@ ONS_214	words	24	0	0	3399/31570	2026-12-18
 ONS_215	boundaries	63	0	0		2026-12-18
 ONS_215	clusters	15	0	0	17/534	2026-12-22
 ONS_215	eaten	5	0	0		2026-12-13
+ONS_215	elisions	0	0	0		2026-12-24
 ONS_215	figures	42	0	0		2026-12-08
 ONS_215	glyphs	11	0	0		2026-12-24
 ONS_215	greek	0	0	0		2026-12-18
@@ -4899,6 +5096,7 @@ ONS_215	words	92	0	0	6731/38995	2026-12-18
 ONS_216	boundaries	26	0	0		2026-12-18
 ONS_216	clusters	32	0	0	15/426	2026-12-22
 ONS_216	eaten	13	0	0		2026-12-13
+ONS_216	elisions	0	0	0		2026-12-24
 ONS_216	figures	33	0	0		2026-12-08
 ONS_216	glyphs	25	0	0		2026-12-24
 ONS_216	greek	0	0	0		2026-12-18
@@ -4924,6 +5122,7 @@ ONS_217	boundaries	210	0	0		2026-12-20
 ONS_217	clusters	10	0	0	13/752	2026-12-22
 ONS_217	codes	0	0	0		2026-12-22
 ONS_217	eaten	22	0	0		2026-12-20
+ONS_217	elisions	0	0	0		2026-12-24
 ONS_217	figures	33	0	0		2026-12-20
 ONS_217	glyphs	46	0	0		2026-12-24
 ONS_217	greek	0	0	0		2026-12-21
@@ -4949,6 +5148,7 @@ ONS_218	boundaries	106	0	0		2026-12-18
 ONS_218	clusters	25	0	0	9/692	2026-12-22
 ONS_218	codes	5	0	0		2026-12-22
 ONS_218	eaten	0	0	0		2026-12-13
+ONS_218	elisions	0	0	0		2026-12-24
 ONS_218	figures	39	0	0		2026-12-08
 ONS_218	glyphs	20	0	0		2026-12-24
 ONS_218	greek	0	0	0		2026-12-18
@@ -4973,6 +5173,7 @@ ONS_218	words	22	0	0	1621/28135	2026-12-18
 ONS_219	boundaries	144	0	0		2026-12-18
 ONS_219	clusters	44	0	0	13/1207	2026-12-22
 ONS_219	eaten	0	0	0		2026-12-13
+ONS_219	elisions	0	0	0		2026-12-24
 ONS_219	figures	40	0	0		2026-12-08
 ONS_219	glyphs	32	0	0		2026-12-24
 ONS_219	greek	0	0	0		2026-12-18
@@ -4998,6 +5199,7 @@ ONS_220	boundaries	21	0	0		2026-12-18
 ONS_220	clusters	12	0	0	10/671	2026-12-22
 ONS_220	codes	0	0	0		2026-12-22
 ONS_220	eaten	22	0	0		2026-12-13
+ONS_220	elisions	0	0	0		2026-12-24
 ONS_220	figures	42	0	0		2026-12-06
 ONS_220	glyphs	25	0	0		2026-12-24
 ONS_220	greek	0	0	0		2026-12-18
@@ -5023,6 +5225,7 @@ ONS_221	boundaries	82	0	0		2026-12-18
 ONS_221	clusters	76	0	0	36/1035	2026-12-22
 ONS_221	codes	0	0	0		2026-12-22
 ONS_221	eaten	9	0	0		2026-12-13
+ONS_221	elisions	0	0	0		2026-12-24
 ONS_221	figures	33	0	0		2026-12-08
 ONS_221	glyphs	85	0	0		2026-12-24
 ONS_221	greek	0	0	0		2026-12-18
@@ -5048,6 +5251,7 @@ ONS_222	boundaries	58	0	0		2026-12-18
 ONS_222	clusters	23	0	0	48/528	2026-12-22
 ONS_222	codes	0	0	0		2026-12-22
 ONS_222	eaten	18	0	0		2026-12-13
+ONS_222	elisions	0	0	0		2026-12-24
 ONS_222	figures	42	0	0		2026-12-08
 ONS_222	glyphs	26	0	0		2026-12-24
 ONS_222	greek	0	0	0		2026-12-18
@@ -5073,6 +5277,7 @@ ONS_223	boundaries	231	0	0		2026-12-18
 ONS_223	clusters	30	0	0	35/1018	2026-12-22
 ONS_223	codes	0	0	0		2026-12-22
 ONS_223	eaten	4	0	0		2026-12-13
+ONS_223	elisions	0	0	0		2026-12-24
 ONS_223	figures	35	0	0		2026-12-08
 ONS_223	glyphs	41	0	0		2026-12-24
 ONS_223	greek	0	0	0		2026-12-18
@@ -5097,6 +5302,7 @@ ONS_223	words	102	0	0	2859/43835	2026-12-18
 ONS_224	boundaries	138	0	0		2026-12-18
 ONS_224	clusters	34	0	0	17/950	2026-12-22
 ONS_224	eaten	1	0	0		2026-12-13
+ONS_224	elisions	0	0	0		2026-12-24
 ONS_224	figures	34	0	0		2026-12-08
 ONS_224	glyphs	33	0	0		2026-12-24
 ONS_224	greek	0	0	0		2026-12-18
@@ -5122,6 +5328,7 @@ ONS_225	boundaries	144	0	0		2026-12-18
 ONS_225	clusters	32	0	0	11/841	2026-12-22
 ONS_225	codes	5	0	0		2026-12-22
 ONS_225	eaten	3	0	0		2026-12-13
+ONS_225	elisions	0	0	0		2026-12-24
 ONS_225	figures	44	0	0		2026-12-08
 ONS_225	glyphs	40	0	0		2026-12-24
 ONS_225	greek	0	0	0		2026-12-18
@@ -5146,6 +5353,7 @@ ONS_225	words	47	0	0	2362/36961	2026-12-18
 ONS_226	boundaries	114	0	0		2026-12-18
 ONS_226	clusters	16	0	0	13/358	2026-12-22
 ONS_226	eaten	1	0	0		2026-12-13
+ONS_226	elisions	0	0	0		2026-12-24
 ONS_226	figures	23	0	0		2026-12-08
 ONS_226	glyphs	57	0	0		2026-12-24
 ONS_226	greek	1	0	0		2026-12-18
@@ -5170,6 +5378,7 @@ ONS_226	words	41	0	0	254/17731	2026-12-18
 ONS_227	boundaries	171	0	0		2026-12-18
 ONS_227	clusters	6	0	0	17/478	2026-12-22
 ONS_227	eaten	0	0	0		2026-12-13
+ONS_227	elisions	0	0	0		2026-12-24
 ONS_227	figures	29	0	0		2026-12-08
 ONS_227	glyphs	14	0	0		2026-12-24
 ONS_227	greek	0	0	0		2026-12-18
@@ -5195,6 +5404,7 @@ ONS_228	boundaries	188	0	0		2026-12-18
 ONS_228	clusters	14	0	0	7/418	2026-12-22
 ONS_228	codes	22	0	0		2026-12-22
 ONS_228	eaten	0	0	0		2026-12-13
+ONS_228	elisions	0	0	0		2026-12-24
 ONS_228	figures	29	0	0		2026-12-08
 ONS_228	glyphs	23	0	0		2026-12-24
 ONS_228	greek	0	0	0		2026-12-18
@@ -5219,6 +5429,7 @@ ONS_228	words	35	0	0	751/25878	2026-12-18
 ONS_229	boundaries	66	0	0		2026-12-18
 ONS_229	clusters	8	0	0	8/270	2026-12-22
 ONS_229	eaten	0	0	0		2026-12-13
+ONS_229	elisions	0	0	0		2026-12-24
 ONS_229	figures	28	0	0		2026-12-08
 ONS_229	glyphs	8	0	0		2026-12-24
 ONS_229	greek	3	0	0		2026-12-18
@@ -5243,6 +5454,7 @@ ONS_229	words	22	0	0	263/27036	2026-12-18
 ONS_230	boundaries	181	0	0		2026-12-18
 ONS_230	clusters	31	0	0	4/777	2026-12-22
 ONS_230	eaten	5	0	0		2026-12-13
+ONS_230	elisions	0	0	0		2026-12-24
 ONS_230	figures	33	0	0		2026-12-06
 ONS_230	glyphs	89	0	0		2026-12-24
 ONS_230	greek	0	0	0		2026-12-18
@@ -5267,6 +5479,7 @@ ONS_230	words	38	0	0	676/29646	2026-12-18
 ONS_231	boundaries	93	0	0		2026-12-18
 ONS_231	clusters	29	0	0	13/553	2026-12-22
 ONS_231	eaten	0	0	0		2026-12-13
+ONS_231	elisions	0	0	0		2026-12-24
 ONS_231	figures	27	0	0		2026-12-08
 ONS_231	glyphs	20	0	0		2026-12-24
 ONS_231	greek	1	0	0		2026-12-18
@@ -5291,6 +5504,7 @@ ONS_231	words	17	0	0	417/21034	2026-12-18
 ONS_232	boundaries	77	0	0		2026-12-18
 ONS_232	clusters	20	0	0	18/223	2026-12-22
 ONS_232	eaten	0	0	0		2026-12-13
+ONS_232	elisions	0	0	0		2026-12-24
 ONS_232	figures	32	0	0		2026-12-08
 ONS_232	glyphs	43	0	0		2026-12-24
 ONS_232	greek	0	0	0		2026-12-18
@@ -5316,6 +5530,7 @@ ONS_233	boundaries	57	0	0		2026-12-21
 ONS_233	clusters	29	0	0	10/529	2026-12-22
 ONS_233	codes	0	0	0		2026-12-22
 ONS_233	eaten	4	0	0		2026-12-21
+ONS_233	elisions	0	0	0		2026-12-24
 ONS_233	figures	17	0	0		2026-12-21
 ONS_233	glyphs	27	0	0		2026-12-24
 ONS_233	greek	0	0	0		2026-12-22
@@ -5341,6 +5556,7 @@ ONS_234	boundaries	121	0	0		2026-12-18
 ONS_234	clusters	49	0	0	2/579	2026-12-22
 ONS_234	codes	0	0	0		2026-12-22
 ONS_234	eaten	1	0	0		2026-12-13
+ONS_234	elisions	0	0	0		2026-12-24
 ONS_234	figures	32	0	0		2026-12-06
 ONS_234	glyphs	44	0	0		2026-12-24
 ONS_234	greek	0	0	0		2026-12-21
@@ -5366,6 +5582,7 @@ ONS_235	boundaries	174	0	0		2026-12-21
 ONS_235	clusters	15	0	0	3/190	2026-12-22
 ONS_235	codes	0	0	0		2026-12-22
 ONS_235	eaten	2	0	0		2026-12-21
+ONS_235	elisions	0	0	0		2026-12-24
 ONS_235	figures	28	0	0		2026-12-21
 ONS_235	glyphs	56	0	0		2026-12-24
 ONS_235	greek	1	0	0		2026-12-21
@@ -5390,6 +5607,7 @@ ONS_235	words	30	0	0	1009/21238	2026-12-21
 ONS_236	boundaries	154	0	0		2026-12-18
 ONS_236	clusters	1	0	0	1/51	2026-12-22
 ONS_236	eaten	2	0	0		2026-12-13
+ONS_236	elisions	0	0	0		2026-12-24
 ONS_236	figures	22	0	0		2026-12-06
 ONS_236	glyphs	35	0	0		2026-12-24
 ONS_236	greek	0	0	0		2026-12-18
@@ -5415,6 +5633,7 @@ ONS_237	boundaries	95	0	0		2026-12-18
 ONS_237	clusters	13	0	0	1/149	2026-12-22
 ONS_237	codes	0	0	0		2026-12-22
 ONS_237	eaten	1	0	0		2026-12-13
+ONS_237	elisions	0	0	0		2026-12-24
 ONS_237	figures	27	0	0		2026-12-06
 ONS_237	glyphs	38	0	0		2026-12-24
 ONS_237	greek	1	0	0		2026-12-21
@@ -5439,6 +5658,7 @@ ONS_237	words	11	0	0	967/20298	2026-12-18
 ONS_238	boundaries	409	0	0		2026-12-18
 ONS_238	clusters	115	0	0	4/301	2026-12-22
 ONS_238	eaten	2	0	0		2026-12-13
+ONS_238	elisions	0	0	0		2026-12-24
 ONS_238	figures	47	0	0		2026-12-06
 ONS_238	glyphs	309	0	0		2026-12-24
 ONS_238	greek	0	0	0		2026-12-18
@@ -5464,6 +5684,7 @@ ONS_239	boundaries	53	0	0		2026-12-18
 ONS_239	clusters	3	0	0	4/80	2026-12-22
 ONS_239	codes	5	0	0		2026-12-22
 ONS_239	eaten	0	0	0		2026-12-13
+ONS_239	elisions	0	0	0		2026-12-24
 ONS_239	figures	22	0	0		2026-12-06
 ONS_239	glyphs	17	0	0		2026-12-24
 ONS_239	greek	0	0	0		2026-12-18
@@ -5488,6 +5709,7 @@ ONS_239	words	16	0	0	156/19151	2026-12-18
 ONS_240	boundaries	65	0	0		2026-12-18
 ONS_240	clusters	2	0	0	3/114	2026-12-22
 ONS_240	eaten	0	0	0		2026-12-13
+ONS_240	elisions	0	0	0		2026-12-24
 ONS_240	figures	20	0	0		2026-12-06
 ONS_240	glyphs	13	0	0		2026-12-24
 ONS_240	greek	0	0	0		2026-12-18
@@ -5512,6 +5734,7 @@ ONS_240	words	39	0	0	75/17091	2026-12-18
 ONS_241	boundaries	100	0	0		2026-12-18
 ONS_241	clusters	1	0	0	1/15	2026-12-22
 ONS_241	eaten	1	0	0		2026-12-13
+ONS_241	elisions	0	0	0		2026-12-24
 ONS_241	figures	18	0	0		2026-12-06
 ONS_241	glyphs	20	0	0		2026-12-24
 ONS_241	greek	0	0	0		2026-12-18
@@ -5536,6 +5759,7 @@ ONS_241	words	22	0	0	495/15762	2026-12-18
 ONS_242	boundaries	31	0	0		2026-12-18
 ONS_242	clusters	1	0	0	1/82	2026-12-22
 ONS_242	eaten	0	0	0		2026-12-13
+ONS_242	elisions	0	0	0		2026-12-24
 ONS_242	figures	28	0	0		2026-12-06
 ONS_242	glyphs	27	0	0		2026-12-24
 ONS_242	greek	5	0	0		2026-12-18
@@ -5560,6 +5784,7 @@ ONS_242	words	27	0	0	250/21684	2026-12-18
 ONS_243	boundaries	37	0	0		2026-12-18
 ONS_243	clusters	5	0	0	3/39	2026-12-22
 ONS_243	eaten	0	0	0		2026-12-13
+ONS_243	elisions	0	0	0		2026-12-24
 ONS_243	figures	23	0	0		2026-12-06
 ONS_243	glyphs	12	0	0		2026-12-24
 ONS_243	greek	0	0	0		2026-12-18
@@ -5584,6 +5809,7 @@ ONS_243	words	9	0	0	146/17490	2026-12-18
 ONS_244	boundaries	24	0	0		2026-12-18
 ONS_244	clusters	2	0	0	1/107	2026-12-22
 ONS_244	eaten	0	0	0		2026-12-13
+ONS_244	elisions	0	0	0		2026-12-24
 ONS_244	figures	18	0	0		2026-12-06
 ONS_244	glyphs	24	0	0		2026-12-24
 ONS_244	greek	0	0	0		2026-12-18
@@ -5608,6 +5834,7 @@ ONS_244	words	7	0	0	165/14390	2026-12-18
 ONS_245	boundaries	69	0	0		2026-12-18
 ONS_245	clusters	1	0	0	1/37	2026-12-22
 ONS_245	eaten	0	0	0		2026-12-13
+ONS_245	elisions	0	0	0		2026-12-24
 ONS_245	figures	25	0	0		2026-12-06
 ONS_245	glyphs	15	0	0		2026-12-24
 ONS_245	greek	0	0	0		2026-12-18
@@ -5632,6 +5859,7 @@ ONS_245	words	1	0	0	585/18574	2026-12-18
 ONS_246	boundaries	69	0	0		2026-12-18
 ONS_246	clusters	1	0	0	1/83	2026-12-22
 ONS_246	eaten	0	0	0		2026-12-13
+ONS_246	elisions	0	0	0		2026-12-24
 ONS_246	figures	26	0	0		2026-12-06
 ONS_246	glyphs	7	0	0		2026-12-24
 ONS_246	greek	0	0	0		2026-12-18
@@ -5656,6 +5884,7 @@ ONS_246	words	3	0	0	474/14757	2026-12-18
 ONS_247	boundaries	133	0	0		2026-12-18
 ONS_247	clusters	1	0	0	1/130	2026-12-22
 ONS_247	eaten	0	0	0		2026-12-13
+ONS_247	elisions	0	0	0		2026-12-24
 ONS_247	figures	42	0	0		2026-12-06
 ONS_247	glyphs	39	0	0		2026-12-24
 ONS_247	greek	0	0	0		2026-12-18
@@ -5680,6 +5909,7 @@ ONS_247	words	10	0	0	1057/24477	2026-12-18
 ONS_248	boundaries	39	0	0		2026-12-18
 ONS_248	clusters	16	0	0	8/666	2026-12-22
 ONS_248	eaten	1	0	0		2026-12-13
+ONS_248	elisions	0	0	0		2026-12-24
 ONS_248	figures	22	0	0		2026-12-06
 ONS_248	glyphs	10	0	0		2026-12-24
 ONS_248	greek	0	0	0		2026-12-18
@@ -5704,6 +5934,7 @@ ONS_248	words	34	0	0	845/23675	2026-12-18
 ONS_249	boundaries	27	0	0		2026-12-18
 ONS_249	clusters	29	0	0	12/624	2026-12-22
 ONS_249	eaten	0	0	0		2026-12-13
+ONS_249	elisions	0	0	0		2026-12-24
 ONS_249	figures	22	0	0		2026-12-08
 ONS_249	glyphs	45	0	0		2026-12-24
 ONS_249	greek	0	0	0		2026-12-18
@@ -5728,6 +5959,7 @@ ONS_249	words	20	0	0	2777/27926	2026-12-18
 ONS_Supplement_193	boundaries	303	0	0		2026-12-18
 ONS_Supplement_193	clusters	21	0	0	21/859	2026-12-22
 ONS_Supplement_193	eaten	9	0	0		2026-12-13
+ONS_Supplement_193	elisions	0	0	0		2026-12-24
 ONS_Supplement_193	figures	24	0	0		2026-12-06
 ONS_Supplement_193	glyphs	21	0	0		2026-12-24
 ONS_Supplement_193	greek	0	0	0		2026-12-18
@@ -5752,6 +5984,7 @@ ONS_Supplement_193	words	64	0	0	2640/37267	2026-12-18
 ONS_Supplement_197	boundaries	34	0	0		2026-12-18
 ONS_Supplement_197	clusters	431	0	0	18/910	2026-12-22
 ONS_Supplement_197	eaten	12	0	0		2026-12-18
+ONS_Supplement_197	elisions	1	0	0		2026-12-24
 ONS_Supplement_197	figures	35	0	0		2026-12-18
 ONS_Supplement_197	glyphs	547	0	0		2026-12-24
 ONS_Supplement_197	greek	0	0	0		2026-12-18
@@ -5777,6 +6010,7 @@ ONS_Supplement_197	words	619	0	0	6387/47500	2026-12-18
 ONS_Supplement_205	boundaries	378	0	0		2026-12-18
 ONS_Supplement_205	clusters	22	0	0	1/1201	2026-12-22
 ONS_Supplement_205	eaten	0	0	0		2026-12-13
+ONS_Supplement_205	elisions	0	0	0		2026-12-24
 ONS_Supplement_205	figures	38	0	0		2026-12-06
 ONS_Supplement_205	glyphs	12	0	0		2026-12-24
 ONS_Supplement_205	greek	0	0	0		2026-12-18
@@ -5801,6 +6035,7 @@ ONS_Supplement_205	words	87	0	0	1740/42783	2026-12-18
 OP_001	boundaries	4	0	0		2026-12-18
 OP_001	clusters	0	0	0	1/6	2026-12-22
 OP_001	eaten	9	0	1		2026-12-13
+OP_001	elisions	0	0	0		2026-12-24
 OP_001	figures	1	0	0		2026-12-06
 OP_001	glyphs	1	0	0		2026-12-24
 OP_001	greek	0	0	0		2026-12-18
@@ -5826,6 +6061,7 @@ OP_001	words	5	0	0	13/3810	2026-12-18
 OP_002	boundaries	3	0	0		2026-12-18
 OP_002	clusters	0	0	0	1/12	2026-12-22
 OP_002	eaten	0	0	0		2026-12-13
+OP_002	elisions	0	0	0		2026-12-24
 OP_002	figures	0	0	0		2026-12-06
 OP_002	glyphs	3	0	0		2026-12-24
 OP_002	greek	0	0	0		2026-12-18
@@ -5851,6 +6087,7 @@ OP_002	words	8	0	0	15/1094	2026-12-18
 OP_003	boundaries	0	0	0		2026-12-18
 OP_003	clusters	0	0	0	1/1	2026-12-22
 OP_003	eaten	2	0	0		2026-12-13
+OP_003	elisions	0	0	0		2026-12-24
 OP_003	figures	0	0	0		2026-12-06
 OP_003	glyphs	0	0	0		2026-12-24
 OP_003	greek	0	0	0		2026-12-18
@@ -5876,6 +6113,7 @@ OP_003	words	0	0	0	107/1055	2026-12-18
 OP_004	boundaries	0	0	0		2026-12-18
 OP_004	clusters	0	0	0	1/1	2026-12-22
 OP_004	eaten	0	0	0		2026-12-13
+OP_004	elisions	0	0	0		2026-12-24
 OP_004	figures	0	0	0		2026-12-06
 OP_004	glyphs	0	0	0		2026-12-24
 OP_004	greek	0	0	0		2026-12-18
@@ -5901,6 +6139,7 @@ OP_004	words	10	0	0	17/621	2026-12-18
 OP_005	boundaries	0	0	0		2026-12-18
 OP_005	clusters	0	0	0	1/3	2026-12-22
 OP_005	eaten	0	0	0		2026-12-13
+OP_005	elisions	0	0	0		2026-12-24
 OP_005	figures	0	0	0		2026-12-06
 OP_005	glyphs	0	0	0		2026-12-24
 OP_005	greek	0	0	0		2026-12-18
@@ -5926,6 +6165,7 @@ OP_005	words	4	0	0	208/2355	2026-12-18
 OP_006	boundaries	2	0	0		2026-12-18
 OP_006	clusters	0	0	0	1/1	2026-12-22
 OP_006	eaten	1	0	0		2026-12-13
+OP_006	elisions	0	0	0		2026-12-24
 OP_006	figures	1	0	0		2026-12-06
 OP_006	glyphs	1	0	0		2026-12-24
 OP_006	greek	0	0	0		2026-12-18
@@ -5951,6 +6191,7 @@ OP_006	words	1	0	0	1/3200	2026-12-18
 OP_007	boundaries	12	0	0		2026-12-18
 OP_007	clusters	0	0	0	1/1	2026-12-22
 OP_007	eaten	0	0	0		2026-12-13
+OP_007	elisions	0	0	0		2026-12-24
 OP_007	figures	0	0	0		2026-12-06
 OP_007	glyphs	0	0	0		2026-12-24
 OP_007	greek	0	0	0		2026-12-18
@@ -5976,6 +6217,7 @@ OP_007	words	0	0	0	8/3357	2026-12-18
 OP_008	boundaries	1	0	0		2026-12-18
 OP_008	clusters	0	0	0	1/5	2026-12-22
 OP_008	eaten	0	0	0		2026-12-13
+OP_008	elisions	0	0	0		2026-12-24
 OP_008	figures	0	0	0		2026-12-06
 OP_008	glyphs	0	0	0		2026-12-24
 OP_008	greek	0	0	0		2026-12-18
@@ -6001,6 +6243,7 @@ OP_008	words	6	0	0	10/3925	2026-12-18
 OP_009	boundaries	1	0	0		2026-12-18
 OP_009	clusters	0	0	0	1/1	2026-12-22
 OP_009	eaten	6	0	0		2026-12-13
+OP_009	elisions	0	0	0		2026-12-24
 OP_009	figures	0	0	0		2026-12-06
 OP_009	glyphs	0	0	0		2026-12-24
 OP_009	greek	0	0	0		2026-12-18
@@ -6026,6 +6269,7 @@ OP_009	words	1	0	0	285/2615	2026-12-18
 OP_010	boundaries	0	0	0		2026-12-18
 OP_010	clusters	1	0	0	1/6	2026-12-22
 OP_010	eaten	0	0	0		2026-12-13
+OP_010	elisions	0	0	0		2026-12-24
 OP_010	figures	0	0	0		2026-12-06
 OP_010	glyphs	0	0	0		2026-12-24
 OP_010	greek	0	0	0		2026-12-18
@@ -6051,6 +6295,7 @@ OP_010	words	3	0	0	14/2167	2026-12-18
 OP_011	boundaries	0	0	0		2026-12-18
 OP_011	clusters	2	0	0	1/5	2026-12-22
 OP_011	eaten	0	0	0		2026-12-13
+OP_011	elisions	0	0	0		2026-12-24
 OP_011	figures	0	0	0		2026-12-06
 OP_011	glyphs	0	0	0		2026-12-24
 OP_011	greek	0	0	0		2026-12-18
@@ -6076,6 +6321,7 @@ OP_011	words	8	0	0	14/1502	2026-12-18
 OP_012	boundaries	11	0	0		2026-12-18
 OP_012	clusters	0	0	0	1/2	2026-12-22
 OP_012	eaten	8	0	1		2026-12-13
+OP_012	elisions	0	0	0		2026-12-24
 OP_012	figures	0	0	0		2026-12-06
 OP_012	glyphs	0	0	0		2026-12-24
 OP_012	greek	0	0	0		2026-12-18
@@ -6101,6 +6347,7 @@ OP_012	words	2	0	0	105/1461	2026-12-18
 OP_013	boundaries	0	0	0		2026-12-18
 OP_013	clusters	0	0	0	1/3	2026-12-22
 OP_013	eaten	1	0	0		2026-12-13
+OP_013	elisions	0	0	0		2026-12-24
 OP_013	figures	0	0	0		2026-12-06
 OP_013	glyphs	1	0	0		2026-12-24
 OP_013	greek	0	0	0		2026-12-18
@@ -6126,6 +6373,7 @@ OP_013	words	0	0	0	11/1549	2026-12-18
 OP_014	boundaries	4	0	0		2026-12-18
 OP_014	clusters	0	0	0	1/21	2026-12-22
 OP_014	eaten	1	0	0		2026-12-13
+OP_014	elisions	0	0	0		2026-12-24
 OP_014	figures	13	0	0		2026-12-06
 OP_014	glyphs	0	0	0		2026-12-24
 OP_014	greek	0	0	0		2026-12-18
@@ -6151,6 +6399,7 @@ OP_014	words	8	0	0	17/2957	2026-12-18
 OP_015	boundaries	6	0	0		2026-12-18
 OP_015	clusters	0	0	0	1/6	2026-12-22
 OP_015	eaten	3	0	0		2026-12-13
+OP_015	elisions	0	0	0		2026-12-24
 OP_015	figures	1	0	0		2026-12-09
 OP_015	glyphs	3	0	0		2026-12-24
 OP_015	greek	0	0	0		2026-12-18
@@ -6176,6 +6425,7 @@ OP_015	words	3	0	0	16/4551	2026-12-18
 OP_016	boundaries	23	0	0		2026-12-18
 OP_016	clusters	1	0	0	1/27	2026-12-22
 OP_016	eaten	2	0	0		2026-12-13
+OP_016	elisions	0	0	0		2026-12-24
 OP_016	figures	0	0	0		2026-12-06
 OP_016	glyphs	0	0	0		2026-12-24
 OP_016	greek	0	0	0		2026-12-18
@@ -6201,6 +6451,7 @@ OP_016	words	8	0	0	42/5678	2026-12-18
 OP_017	boundaries	26	0	0		2026-12-18
 OP_017	clusters	0	0	0	1/25	2026-12-22
 OP_017	eaten	9	0	0		2026-12-13
+OP_017	elisions	0	0	0		2026-12-24
 OP_017	figures	1	0	0		2026-12-09
 OP_017	glyphs	8	0	0		2026-12-24
 OP_017	greek	0	0	0		2026-12-18
@@ -6226,6 +6477,7 @@ OP_017	words	25	0	0	229/6731	2026-12-18
 OP_018	boundaries	2	0	0		2026-12-18
 OP_018	clusters	1	0	0	1/4	2026-12-22
 OP_018	eaten	3	0	0		2026-12-13
+OP_018	elisions	0	0	0		2026-12-24
 OP_018	figures	1	0	0		2026-12-09
 OP_018	glyphs	0	0	0		2026-12-24
 OP_018	greek	0	0	0		2026-12-18
@@ -6251,6 +6503,7 @@ OP_018	words	3	0	0	12/7254	2026-12-18
 OP_019	boundaries	0	0	0		2026-12-18
 OP_019	clusters	15	0	0	1/112	2026-12-22
 OP_019	eaten	0	0	0		2026-12-13
+OP_019	elisions	0	0	0		2026-12-24
 OP_019	figures	0	0	0		2026-12-06
 OP_019	glyphs	1	0	0		2026-12-24
 OP_019	greek	0	0	0		2026-12-18
@@ -6276,6 +6529,7 @@ OP_019	words	4	0	0	10/668	2026-12-18
 OP_020	boundaries	0	0	0		2026-12-18
 OP_020	clusters	0	0	0	1/30	2026-12-22
 OP_020	eaten	0	0	0		2026-12-13
+OP_020	elisions	0	0	0		2026-12-24
 OP_020	figures	0	0	0		2026-12-06
 OP_020	glyphs	4	0	0		2026-12-24
 OP_020	greek	0	0	0		2026-12-18
@@ -6301,6 +6555,7 @@ OP_020	words	4	0	0	22/2097	2026-12-18
 OP_021	boundaries	7	0	0		2026-12-18
 OP_021	clusters	6	0	0	4/66	2026-12-22
 OP_021	eaten	0	0	0		2026-12-13
+OP_021	elisions	0	0	0		2026-12-24
 OP_021	figures	0	0	0		2026-12-06
 OP_021	glyphs	3	0	0		2026-12-24
 OP_021	greek	0	0	0		2026-12-18
@@ -6326,6 +6581,7 @@ OP_021	words	11	0	0	24/2973	2026-12-18
 OP_022	boundaries	18	0	0		2026-12-18
 OP_022	clusters	0	0	0	1/23	2026-12-22
 OP_022	eaten	1	0	0		2026-12-13
+OP_022	elisions	0	0	0		2026-12-24
 OP_022	figures	0	0	0		2026-12-06
 OP_022	glyphs	19	0	0		2026-12-24
 OP_022	greek	0	0	0		2026-12-18
@@ -6351,6 +6607,7 @@ OP_022	words	14	0	0	15/3484	2026-12-18
 OP_023	boundaries	0	0	0		2026-12-18
 OP_023	clusters	0	0	0	1/4	2026-12-22
 OP_023	eaten	1	0	0		2026-12-13
+OP_023	elisions	0	0	0		2026-12-24
 OP_023	figures	2	0	0		2026-12-09
 OP_023	glyphs	0	0	0		2026-12-24
 OP_023	greek	0	0	0		2026-12-18
@@ -6376,6 +6633,7 @@ OP_023	words	3	0	0	17/5561	2026-12-18
 OP_024	boundaries	0	0	0		2026-12-18
 OP_024	clusters	0	0	0	1/2	2026-12-22
 OP_024	eaten	3	0	0		2026-12-13
+OP_024	elisions	0	0	0		2026-12-24
 OP_024	figures	0	0	0		2026-12-06
 OP_024	glyphs	1	0	0		2026-12-24
 OP_024	greek	0	0	0		2026-12-18
@@ -6401,6 +6659,7 @@ OP_024	words	0	0	0	294/2331	2026-12-18
 OP_025	boundaries	3	0	0		2026-12-18
 OP_025	clusters	7	0	0	1/12	2026-12-22
 OP_025	eaten	1	0	0		2026-12-13
+OP_025	elisions	0	0	0		2026-12-24
 OP_025	figures	0	0	0		2026-12-06
 OP_025	glyphs	5	0	0		2026-12-24
 OP_025	greek	3	0	0		2026-12-18
@@ -6426,6 +6685,7 @@ OP_025	words	30	0	0	154/8196	2026-12-18
 OP_026	boundaries	0	0	0		2026-12-18
 OP_026	clusters	0	0	0	1/1	2026-12-22
 OP_026	eaten	0	0	0		2026-12-13
+OP_026	elisions	0	0	0		2026-12-24
 OP_026	figures	0	0	0		2026-12-06
 OP_026	glyphs	0	0	0		2026-12-24
 OP_026	greek	0	0	0		2026-12-18
@@ -6451,6 +6711,7 @@ OP_026	words	1	0	0	22/1538	2026-12-18
 OP_027	boundaries	1	0	0		2026-12-18
 OP_027	clusters	0	0	0	1/1	2026-12-22
 OP_027	eaten	2	0	0		2026-12-13
+OP_027	elisions	0	0	0		2026-12-24
 OP_027	figures	1	0	0		2026-12-09
 OP_027	glyphs	0	0	0		2026-12-24
 OP_027	greek	0	0	0		2026-12-18
@@ -6476,6 +6737,7 @@ OP_027	words	1	0	0	1001/4379	2026-12-18
 OP_028	boundaries	12	0	0		2026-12-18
 OP_028	clusters	0	0	0	2/5	2026-12-22
 OP_028	eaten	1	0	0		2026-12-13
+OP_028	elisions	0	0	0		2026-12-24
 OP_028	figures	0	0	0		2026-12-06
 OP_028	glyphs	0	0	0		2026-12-24
 OP_028	greek	0	0	0		2026-12-18
@@ -6501,6 +6763,7 @@ OP_028	words	13	0	0	179/3988	2026-12-18
 OP_029	boundaries	1	0	0		2026-12-18
 OP_029	clusters	0	0	0	1/2	2026-12-22
 OP_029	eaten	15	0	0		2026-12-13
+OP_029	elisions	0	0	0		2026-12-24
 OP_029	figures	0	0	0		2026-12-06
 OP_029	glyphs	0	0	0		2026-12-24
 OP_029	greek	0	0	0		2026-12-18
@@ -6526,6 +6789,7 @@ OP_029	words	12	0	0	247/2714	2026-12-18
 OP_030	boundaries	6	0	0		2026-12-18
 OP_030	clusters	0	0	0	1/1	2026-12-22
 OP_030	eaten	0	0	0		2026-12-13
+OP_030	elisions	0	0	0		2026-12-24
 OP_030	figures	1	0	0		2026-12-09
 OP_030	glyphs	0	0	0		2026-12-24
 OP_030	greek	0	0	0		2026-12-18

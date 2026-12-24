@@ -12,7 +12,7 @@ python3 .claude/skills/fix-ocr/scripts/detect_confused_glyphs.py rows <STEM> > r
 python3 .claude/skills/shared/survey.py show --screen glyphs      # the worklist
 ```
 
-Nine shapes with one cause: the OCR read a diacritic, a digit, a bracket, a
+Ten shapes with one cause: the OCR read a diacritic, a digit, a bracket, a
 dash or a letter as something else, and landed somewhere no spellcheck can
 follow. This is the `glyphs` row of `docs/screens.tsv` — except `VOWEL`, which
 keeps its own `vowels` row, and `VARIANT`, which keeps `variants`; it needs no
@@ -74,13 +74,24 @@ walked past.
   says which. Some hits are welds rather than marks, so nothing here is
   batchable.
 
-  Two shapes are deliberately **not** this label's, and both are still open:
-  the same shape where the corpus attests *no* reading (`KOshk`, `ITmürids`),
-  every one of which needs a page read; and an all-capital token whose last
-  letter is a lowercase lookalike for `I` (`CCXXVIl`, `BENGAl`). The second
-  overlaps this one on three-letter tokens and **no shape tells them apart** —
-  `KUl` is `Kül` and ours, `VIl` is `pl. VII` and theirs — so a bare `l` or
-  `i` tail is refused here rather than guessed at.
+  One shape is deliberately **not** this label's and is still open: the same
+  shape where the corpus attests *no* reading (`KOshk`, `ITmürids`), every one
+  of which needs a page read.
+
+  A second used to be, and is now `ALLCAPS`' — an all-capital token whose last
+  letter is a lowercase lookalike for `I` (`CCXXVIl`, `BENGAl`). It overlaps
+  this one on three-letter tokens, and an earlier draft of this page said **no
+  shape tells them apart**. One does: Roman-numeral completion, described
+  under `ALLCAPS` below, which puts `VIl` → `VII` there and leaves `KUl` →
+  `KUI` here. A bare `l`/`i` tail is still refused by this rule, now on
+  precision alone (#470) and no longer for want of a discriminator.
+
+  Three tokens fall between the two as a result — `KUl` (`Kül`), `LTi` (the
+  `Lu'lu'` of Badr al-Dīn) and `MTi`. They are this label's defect, in a tail
+  this label refuses, and `ALLCAPS` leaves them alone because they complete to
+  no numeral. **Nothing reports them**, and that is a known gap rather than a
+  decision: closing it means admitting the bare tail here and paying #470's
+  measured precision cost for it.
 
   Mixed case is a deliberate convention in parts of this corpus — Pahlavi and
   Sogdian mark Aramaic heterograms with capitals (`MLK'n`, `MR'Yn`, `BYSh`),
@@ -134,6 +145,66 @@ walked past.
   Accents are the normal case here, not the exception: an ASCII-only tail
   reads `I'Academie` and stops dead on `I'Académie`, because there is no word
   boundary after `Acad` for it to find.
+
+- **`ALLCAPS`** — a capital at the **end** of an all-capital token, read as
+  the lowercase letter it resembles: `pi. XVIl` for `pl. XVII`, `Vol CVll` for
+  `Vol. CVII`, `pis XL-XLll` for `XL-XLII`, `JNSl` for `JNSI`, `BENGAl` for
+  `BENGAL`, `FUNAKOSHl` for `FUNAKOSHI`. `CAPITAL` cannot see it, because the
+  capital it keys on has to follow a lowercase letter and here the lowercase
+  letter is last; `VOWEL` cannot, because the damaged letter is the last and
+  not the second (#413).
+
+  **The tail is a run, `[li]+`.** A numeral whose every `I` was read as `l`
+  arrives as `XVIll`, `XXll`, `CXlll`, `XXXVIIIii`, and a shape admitting one
+  trailing letter reports the numerals damaged once while walking past the
+  ones damaged three times. Taking the run roughly doubles the label.
+
+  **Who owns `[A-Z][A-Z][li]`, and why it had to be settled.** That
+  three-character shape holds this defect and `VOWEL`'s at once, and until
+  this label *neither screen reported it* — `VOWEL` refuses a bare `l`/`i`
+  tail on precision grounds, and both staying silent was the outcome #413
+  set out to end. The test that separates them is Roman-numeral
+  **completion**: put a capital `I` back in every tail slot and ask whether
+  the result is well formed.
+
+  - `VIl` → `VII` completes. This label's: `pl. VII`.
+  - `KUl` → `KUI` does not. `VOWEL`'s defect (`Kül`), the damage being in the
+    second slot.
+
+  Completion is **strictly better than the prefix test** the issue sketched,
+  which admits anything beginning `IV`: `IVl` describes *the shape of a
+  Sogdian letter* and `IVi` is the fraction `1½` (`IVi skar`, printed beside
+  `2Vi`). `IVI` is no numeral, so completion refuses both.
+
+  The same test is applied inside the `VOWEL` rule, so the two labels can
+  never both claim a token. On today's corpus that cut removes nothing —
+  no `VOWEL` finding has this shape — but it is made in the rule rather than
+  left to the attestation gate, which is the lexicon's accident and not the
+  rule's intent.
+
+  **Below three capitals, nothing but a numeral is taken.** That band is
+  mostly a digit, not a letter: `WCl` is the London postcode `WC1`, `YOl` is
+  `YO1`, `SWll` is `SW11`, `AHl` is an AH date (`AHl 17I/Ry. 4` is AH 1171),
+  `UMll` and `PPl` are catalogue numbers, and `HFl` is **correctly printed** —
+  Dutch guilders, `HFl 25.00` beside `FF 75.00`. `DIGIT`, `NUMERIC` and `RUN`
+  own those, and `RUN_CONTEXT` already names the postcode and the price.
+
+  **What the shape cannot say is which capital the tail was.** In a numeral it
+  is `I`; in a word it is as often `L` (`BENGAL`, `GENERAL`), and at least
+  once a `T` — ONS_163's `CENl RAL BOARD` is `CENTRAL BOARD`, broken across a
+  lost space as well. The detail names both candidates and the page settles
+  it.
+
+  This is the one label here whose precision is **not** near-total, and that
+  is the reason it may not share `glyphs`' number: a tier that reports a Greek
+  legend among its plate numbers has to be visible enough to argue with. What
+  it reports wrongly is not correct prose either — a Greek legend read into
+  Latin capitals (`BAIIAEii` for ΒΑΣΙΛΕΩΣ, `transcribe-foreign-script`'s), a
+  catalogue code beside a digit (`CHENl-14`, `IWOl`, `PPOl`, `DVl`), a
+  destroyed table header, and one mixed-case Latin legend an article
+  transcribes on purpose (`DeuS NISi CuI`, which is a `glyph-ok`). Each is
+  another screen's finding or one marker from settled, so a file can still
+  reach zero, which is why the label is in the default gate.
 
 - **`DIGIT`** — the mirror of `NUMERIC`: a digit standing in for a **letter**,
   inside a word. `R6misch` is `Römisch`, `K6ln` is `Köln`, `t5wn` is `town`,

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 r"""Find the glyph confusions that land on a word, and so hide from cspell.
 
-Nine shapes, one cause: `pdfmd` read a diacritic, a digit, a bracket or a
+Ten shapes, one cause: `pdfmd` read a diacritic, a digit, a bracket or a
 dash as something else, and landed on a token the spellchecker has no
 objection to -- or on a non-word whose *shape* says more than its letters do.
 
@@ -68,6 +68,51 @@ objection to -- or on a non-word whose *shape* says more than its letters do.
            garble. The capital is what makes the class unambiguous, and
            admitting the rest would need a stop-list of names rather than a
            shape.
+- ALLCAPS  a capital at the *end* of an all-capital token, read as the
+           lowercase letter it looks like: `JNSl` for `JNSI` (the Journal of
+           the Numismatic Society of India), `BENGAl` for `BENGAL`,
+           `FUNAKOSHl` for `FUNAKOSHI`, `GENERAl` for `GENERAL`, and above
+           all a Roman numeral -- `pi. XVIl` for `pl. XVII`, `Vol CVll` for
+           `Vol. CVII`, `pis XL-XLll` for `XL-XLII`. CAPITAL cannot see it,
+           because the capital it keys on has to come *after* a lowercase
+           letter and here the lowercase letter is last; VOWEL cannot,
+           because the damaged letter is the last and not the second (#413).
+
+           **The tail is a run, `[li]+`, and not a single letter.** That
+           decision roughly doubles the class: a numeral whose every `I` was
+           read as `l` arrives as `XVIll`, `XXll`, `CXlll`, `XXXVIIIii`, and
+           a shape admitting one trailing letter reports the numerals damaged
+           once and walks past the ones damaged three times.
+
+           **Who owns `[A-Z][A-Z][li]`.** The three-character shape holds two
+           different defects, and until this label no screen reported either.
+           What separates them is whether the token *completes* as a Roman
+           numeral: put a capital `I` back in each tail slot and ask whether
+           the result is well formed. `VIl` -> `VII` completes and is this
+           label's; `KUl` -> `KUI` does not, and is VOWEL's defect (`Kül`)
+           with the damage in the second slot.
+
+           Completion is strictly better than the prefix test #413 sketched.
+           A prefix test admits `IVl` and `IVi`, `IV` being a numeral -- but
+           `IVl` describes *the shape of a Sogdian letter* and `IVi` is the
+           fraction `1 1/2` (`IVi skar`, printed beside `2Vi`). Completion
+           refuses both, `IVI` being no numeral at all.
+
+           **Below three capitals nothing but a numeral is taken**, and the
+           measurement is why: that band is mostly a digit rather than a
+           letter. `WCl` is the London postcode `WC1`, `YOl` is `YO1`, `SWll`
+           is `SW11`, `AHl` is an AH date (`AHl 17I/Ry. 4` is AH 1171),
+           `UMll` and `PPl` are catalogue numbers, and `HFl` is *correctly
+           printed* -- Dutch guilders, `HFl 25.00` beside `FF 75.00`. Those
+           belong to DIGIT, NUMERIC and RUN, which own them already, and
+           RUN_CONTEXT below already names the postcode and the price.
+
+           What the label cannot do is say *which* capital the tail was. In a
+           numeral it is `I`, but in a word it is as often `L` (`BENGAL`,
+           `GENERAL`) and at least once a `T`: ONS_163's `CENl RAL BOARD` is
+           `CENTRAL BOARD`, broken across a lost space as well. So the detail
+           names both candidates and the page settles it, as it does for
+           every label here.
 - DIGIT    the mirror of NUMERIC: a digit standing in for a *letter*, inside
            a word. `R6misch` is `Römisch`, `t5wn` is `town`, `Fran9ois` is
            `François`, `su7erain` is `suzerain`. cspell never reports these as
@@ -182,11 +227,11 @@ except ImportError:  # pragma: no cover -- keep the screen usable if shared/ mov
     exceptions_tsv = None
 import marker_vocab  # noqa: E402 -- after the path insert
 
-LABELS = ("CAPITAL", "VOWEL", "ELISION", "DIGIT", "NUMERIC", "RUN",
-          "WELD", "PAREN", "PUNCT", "VARIANT")
+LABELS = ("CAPITAL", "VOWEL", "ELISION", "ALLCAPS", "DIGIT", "NUMERIC",
+          "RUN", "WELD", "PAREN", "PUNCT", "VARIANT")
 
 # Which `docs/exceptions.tsv` screen a label's findings are excepted under.
-# This script feeds two rows of `screens.tsv` and the two mean different
+# This script feeds four rows of `screens.tsv` and they mean different
 # things, so they must not share an exceptions namespace: a verdict about a
 # name spelled two ways says nothing about a glyph the OCR confused.
 # `VOWEL` is here for the same reason one step down: a verdict that `DTn` is
@@ -195,8 +240,12 @@ LABELS = ("CAPITAL", "VOWEL", "ELISION", "DIGIT", "NUMERIC", "RUN",
 # their exceptions stay apart. `ELISION` is the third, and the argument does
 # not weaken with repetition: an article the OCR mis-cased is not a confused
 # glyph, and a verdict about one must not be able to settle the other.
+# `ALLCAPS` is the fourth and needs its own namespace most of all, because
+# its commonest verdict will be that a legend or a catalogue code really is
+# set the way the page sets it -- which says nothing whatever about a
+# diacritic, and must not be allowed to settle one.
 EXCEPT_SCREEN = {"VARIANT": "variants", "VOWEL": "vowels",
-                 "ELISION": "elisions"}
+                 "ELISION": "elisions", "ALLCAPS": "allcaps"}
 EXCEPT_DEFAULT = "glyphs"
 
 # `VARIANT` is off by default, and the reason is the exit status. The other
@@ -219,8 +268,17 @@ EXCEPT_DEFAULT = "glyphs"
 # population is finite, every member is a one-character repair, and the two
 # things that are not the defect -- a digit, a machine address -- are refused
 # by the shape rather than by name. A file can reach zero here.
-DEFAULT_LABELS = ("CAPITAL", "VOWEL", "ELISION", "DIGIT", "NUMERIC", "RUN",
-                  "WELD", "PAREN", "PUNCT")
+# `ALLCAPS` is in the gate too, and it is the first of these labels admitted
+# on *reachability* rather than on precision. Its population was read through
+# token by token and about a sixth of it is not this defect -- but none of
+# that sixth is text the screen should be silent about either: a Greek legend
+# read into Latin capitals, a catalogue code sitting beside a digit, a
+# destroyed table header, and one mixed-case Latin legend an article
+# transcribes on purpose (`DeuS NISi CuI`). Each is some other screen's
+# finding or one `glyph-ok` from settled, which is the criterion here: a file
+# can reach zero. The precision figure is in the commit, not in the skill.
+DEFAULT_LABELS = ("CAPITAL", "VOWEL", "ELISION", "ALLCAPS", "DIGIT",
+                  "NUMERIC", "RUN", "WELD", "PAREN", "PUNCT")
 
 # Letters this corpus's OCR swaps with digits. Kept deliberately tight: `T`,
 # `D` and `A` are each a plausible digit shape in the abstract, but including
@@ -357,6 +415,23 @@ VOWEL_MIN = 20
 # No stop-list. Everything the shape must refuse, it refuses by shape, which
 # is the condition for the label being in the default gate at all.
 ELISION_RE = re.compile(r"\bI'([^\W\d_]{2,})\b(?!\.[a-z])")
+
+# ALLCAPS' shape, and the test that decides who owns the short end of it.
+#
+# `ROMAN_FULL` is the bare numeral, with no suffix -- `VOWEL_STOP` above is a
+# numeral *plus* an ordinal or series ending, which is a different question
+# and cannot be reused. It is applied to the token with a capital `I` put
+# back in every tail slot, so it asks "would this be a numeral if the tail
+# were read as capitals?" rather than "does it start like one?". That
+# distinction is the whole of the ownership split with VOWEL: `VIl` -> `VII`
+# completes, `KUl` -> `KUI` does not, and a prefix test would have admitted
+# `IVl` and `IVi` on the strength of `IV`.
+#
+# It matches the empty string, which costs nothing here: the shape guarantees
+# at least three characters before it is asked.
+ALLCAPS_RE = re.compile(r"\b([A-Z]{2,})([li]+)\b")
+ROMAN_FULL = re.compile(
+    r"^M{0,4}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})$")
 
 # Era and reference abbreviations that weld onto a number. Units and the
 # page-count `p` are deliberately absent: this corpus writes `33mm`, `182p.`
@@ -540,6 +615,19 @@ def corpus_lexicon():
     return counts
 
 
+def _completes_as_numeral(tok):
+    """Would `tok` be a Roman numeral if its `l`/`i` tail were capital `I`s?
+
+    The ownership test between ALLCAPS and VOWEL, and the reason it is a
+    function rather than an inline regex: both rules ask it, and they have to
+    get the same answer or a token falls through both.
+    """
+    m = ALLCAPS_RE.fullmatch(tok)
+    if not m:
+        return False
+    return bool(ROMAN_FULL.match(m.group(1) + "I" * len(m.group(2))))
+
+
 def _capital_kind(tok):
     """Which confusion a mid-word capital is likelier to be."""
     inner = re.findall(r"(?<=[A-Za-z'])[A-Z]", tok)
@@ -598,6 +686,20 @@ def scan_text(text, lexicon=None):
             tok = m.group(0)
             if tok in settled or VOWEL_STOP.match(tok):
                 continue
+            # ALLCAPS' token, not this one. `VIll` is `VIII` -- a numeral
+            # whose every `I` was read as `l` -- and it reaches here because
+            # the bare-tail refusal in VOWEL_RE only looks at a tail one
+            # character long. Substituting in the second slot would propose
+            # `Vall` or `Voll` for a plate number.
+            #
+            # Today this cuts nothing: no VOWEL finding in the corpus has
+            # this shape, because the attestation gate happens to reject
+            # every one of them. That is the lexicon's doing and not the
+            # rule's, so the cut is made here where it is deterministic --
+            # the alternative is two rows counting one token the first time
+            # somebody prints `Vill` twenty times (#413).
+            if _completes_as_numeral(tok):
+                continue
             if re.search(r"[a-z][A-Z]", tok):
                 continue
             cands = vowel_candidates(
@@ -606,6 +708,26 @@ def scan_text(text, lexicon=None):
                 continue
             best = sorted(cands.items(), key=lambda kv: (-kv[1], kv[0]))
             got = emit("VOWEL", m, " ".join(f"{c}:{n}" for c, n in best[:3]))
+            if got:
+                yield got
+
+        # --- ALLCAPS: a capital at the end of an all-capital token ------
+        # Two gates and they are the same gate asked twice: three or more
+        # capitals, or else the token completes as a Roman numeral. Below
+        # three capitals and not a numeral is the band that is mostly a
+        # digit -- a postcode, an AH date, a catalogue number -- and those
+        # are DIGIT's, NUMERIC's and RUN's findings, not this label's.
+        for m in re.finditer(ALLCAPS_RE, line):
+            caps, tail = m.group(1), m.group(2)
+            numeral = caps + "I" * len(tail)
+            roman = bool(ROMAN_FULL.match(numeral))
+            if len(caps) < 3 and not roman:
+                continue
+            # Which capital the tail was is the one thing the shape cannot
+            # say. In a numeral it is `I`; in a word it is as often `L`.
+            detail = (f"numeral? {numeral}" if roman
+                      else f"final? {numeral}|{caps + 'L' * len(tail)}")
+            got = emit("ALLCAPS", m, detail)
             if got:
                 yield got
 

@@ -297,15 +297,16 @@ SCREENS = {
     "markers": {
         "rows": ["fix-ocr/scripts/detect_marker_noise.py", "rows", "@md"],
     },
-    # `--skip VOWEL --skip ELISION` keeps this row measuring what it has
-    # always measured. Both labels are in the screen's default gate, and this
-    # row runs with no `--only`, so without the skips it silently absorbs each
-    # new tier -- the exact failure the separate rows exist to prevent, and it
-    # did happen once, to VOWEL, before the first skip was added. **A label
-    # added to that gate needs its skip here in the same commit.**
+    # The skips keep this row measuring what it has always measured. All
+    # three skipped labels are in the screen's default gate, and this row runs
+    # with no `--only`, so without the skips it silently absorbs each new tier
+    # -- the exact failure the separate rows exist to prevent, and it did
+    # happen once, to VOWEL, before the first skip was added. **A label added
+    # to that gate needs its skip here in the same commit**, and
+    # `tools/test_elision_capitals.py` now fails if one does not.
     "glyphs": {
         "rows": ["fix-ocr/scripts/detect_confused_glyphs.py", "rows", "@stem",
-                 "--skip", "VOWEL", "--skip", "ELISION"],
+                 "--skip", "VOWEL", "--skip", "ELISION", "--skip", "ALLCAPS"],
     },
     # Its own row rather than part of `glyphs`, and not for `variants`'
     # reason -- this one does reach zero. It is separate so the two rules can
@@ -324,6 +325,14 @@ SCREENS = {
     "elisions": {
         "rows": ["fix-ocr/scripts/detect_confused_glyphs.py", "rows", "@stem",
                  "--only", "ELISION"],
+    },
+    # The fourth row off the same screen. It is the one of them whose
+    # precision is not near-total, which is exactly why it may not share
+    # `glyphs`' number: a tier that reports a Greek legend among its plate
+    # numbers has to be visible enough to be argued with (#413).
+    "allcaps": {
+        "rows": ["fix-ocr/scripts/detect_confused_glyphs.py", "rows", "@stem",
+                 "--only", "ALLCAPS"],
     },
     # Its own row rather than part of `glyphs`, because the two mean different
     # things: `glyphs` reaches zero on a finished file, and this is a standing
@@ -567,6 +576,9 @@ READS = {
     # No cspell and no corpus either: `--only ELISION` asks nothing outside
     # the file it is reading. The shape is the whole oracle.
     "elisions": ("docs/exceptions.tsv",),
+    # The same, and for the same reason: a Roman numeral is well formed or it
+    # is not, and no corpus has to be consulted to say which.
+    "allcaps":  ("docs/exceptions.tsv",),
     "variants": ("docs/exceptions.tsv",),
     "headings": ("docs/exceptions.tsv",),
     "sections": ("docs/exceptions.tsv",),
@@ -1183,8 +1195,8 @@ ORDER = ["boundaries", "tables", "lists", "headings", "sections", "figures",
          "eaten", "legends", "unmasked", "inline", "greek", "script",
          "codes",
          "marker-pages", "marker-mismatch", "splits", "quotes", "glyphs",
-         "vowels", "elisions", "variants", "clusters", "proposals",
-         "markers", "words",
+         "vowels", "elisions", "allcaps", "variants", "clusters",
+         "proposals", "markers", "words",
          "tiles",
          "punctuation"]
 PHASE = {
@@ -1252,6 +1264,7 @@ PHASE = {
     # Beside the other two glyph rows: the same screen, the same phase, and
     # the repair is a letter like theirs.
     "elisions":    "content -- letters, before markers",
+    "allcaps":     "content -- letters, before markers",
     # Like `marker-mismatch`, a standing backlog rather than a worklist: one
     # name spelled two ways across the corpus, which never reaches zero.
     "variants":    "content -- standing backlog, not a worklist",
@@ -1845,7 +1858,7 @@ TIER = {
     #    here rather than with the structure rows because #392's third tier
     #    names paragraph breaks explicitly.
     "boundaries": 3, "words": 3, "glyphs": 3, "vowels": 3, "elisions": 3,
-    "clusters": 3,
+    "allcaps": 3, "clusters": 3,
     "tiles": 3,
     "proposals": 3, "splits": 3,
     "punctuation": 3, "quotes": 3, "markers": 3, "marker-pages": 3,

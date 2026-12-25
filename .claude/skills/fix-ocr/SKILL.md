@@ -230,6 +230,7 @@ page you never pay for.
 | `detect_quote_pairs.py scan "<path>"` | one printed `"` read as two or three; a `''` that closes nothing and is a `?`; a quote run after a digit that is an ordinal or a footnote marker | [`references/quote-pairs.md`](references/quote-pairs.md) |
 | `detect_marker_noise.py scan <STEM>` | the characters pdfmd leaves standing where the scan printed something else — `^` for a superscript, `«`, `¬`, a `\>` for a letter | [`references/garble-traces.md`](references/garble-traces.md) |
 | `detect_dropped_punct.py scan <STEM>` | the files whose text layer dropped nearly every sentence-ending period, and the ones carrying an isolated handful | [`references/dropped-punctuation.md`](references/dropped-punctuation.md) |
+| `detect_eaten_decimals.py scan <STEM>` | the decimal point an extraction ate out of a measurement — `weighed 2 52 grams`, `weigh 9 2, 9 3 and 10 2 g`. The one punctuation screen whose oracle cannot be the text layer, because on these pages the layer lost the same marks and reads `2 52` itself | — (the screen's own docstring: the anchor, the three verdicts, and why there is no batch) |
 | `detect_confused_glyphs.py scan <STEM>` | the confusions that land *on a word* and so hide from cspell: a diacritic read as a capital (`MansQr`), a digit read as a letter (`K6ln`), a welded range (`AD 17191748`), a bracket for a letter (`t)pe`), punctuation standing in for a letter with the word it should be (`sei/ed` → `seized`) | [`references/confused-glyphs.md`](references/confused-glyphs.md) |
 | `detect_rare_clusters.py scan <STEM>` | the cspell unknowns whose rarest letter cluster the corpus's own accepted vocabulary never produces — `Rcjoim`, `daikncss`, `inscnption` — ranked out of an unknown list that is mostly undictionaried vocabulary. No render, no second encoding | [`references/rare-clusters.md`](references/rare-clusters.md) |
 | `propose_confusions.py scan <STEM>` | a reading the confusion matrix can pre-fill, scored against the corpus lexicon: `Smimova` → `Smirnova`, `kuru5` → `kuruş`. Two populations, one for cspell unknowns and one for digit/mark damage cspell splits before lookup | [`references/confusion-matrix.md`](references/confusion-matrix.md) |
@@ -262,6 +263,18 @@ The whole procedure — the second OCR and the alignment, what `--apply` may
 place by itself, why it must be run only once, and the three sweeps that have
 to come back empty before the pass is done — is in
 [`references/dropped-punctuation.md`](references/dropped-punctuation.md).
+
+**The decimal points are a separate pass, and `punct_candidates.py` cannot
+make it.** That tool aligns our Markdown against the PDF's text layer, and the
+layer lost the decimal points along with the sentence periods — it reads
+`17 30` too, so the alignment has nothing to restore from.
+`detect_eaten_decimals.py` (the `decimals` row) is the screen for that half:
+it anchors on the unit that follows (`g`, `gm`, `gms`, `grams`, `mm`, `%`),
+which is what tells a lost decimal point from a telephone number, a postcode,
+an ISBN or a list of regnal years. It proposes nothing — the mark is written
+from the page, under the third Hard constraint, and a site read and rejected
+is retired with `<!-- glyph-ok 452 453 page=N rect=... -->` naming the two
+groups.
 
 ## Beyond spellcheck
 

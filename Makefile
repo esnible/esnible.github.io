@@ -31,7 +31,20 @@ UV_TESTS := $(shell grep -la '^\# /// script' $(TESTS) 2>/dev/null)
 PLAIN_TESTS := $(filter-out $(UV_TESTS),$(TESTS))
 
 .DEFAULT_GOAL := test
-.PHONY: test test-plain test-uv
+.PHONY: test test-plain test-uv lint
+
+# The gate a pass clears before it calls a file done.
+#
+#     make lint FILE=ONS_167
+#
+# It is seconds, not minutes: `survey.py` owns the screen counts and
+# docs/screens.tsv keeps them, so this reads the table rather than
+# re-measuring. Run it after each commit of a pass, not once at the end --
+# every class it names was visible when it was skipped, and skipping was
+# always a matter of not having one command to ask with.
+lint:
+	@if [ -z "$(FILE)" ]; then echo "usage: make lint FILE=ONS_167" >&2; exit 2; fi
+	@$(PYTHON) -B tools/lint_file.py $(FILE)
 
 # Each test prints its own verdict on its last line, so that is what a pass
 # shows. A failure prints everything the test said and stops the suite.

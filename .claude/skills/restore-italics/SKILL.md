@@ -118,12 +118,16 @@ Only `MISSING` is ever written, because a wrong call here is silent: a `*` in
 the wrong place reads as ordinary prose, and nothing downstream flags it. The
 other verdicts are for a human with the page open.
 
-That sentence is also the split `docs/screens.tsv` carries. Since #476 this
-screen writes the `italics` row: `batch` is `MISSING` alone, the verdict `fix`
-writes with nobody watching, and `rows` is `PARTIAL`, `AMBIGUOUS`, `UNSAFE`,
-`OVERLONG` and `LOST`. `PRESENT` and `NOISE` are in neither column, there
-being nothing to do about either. `survey.py` is the only caller of the `rows`
-and `batch` modes; `scan` is what to run by hand and is unchanged.
+That sentence is also the split `docs/screens.tsv` carries, and since #479 it
+is two rows rather than one. `italics` is the worklist: `batch` is `MISSING`
+alone, the verdict `fix` writes with nobody watching, and `rows` is `PARTIAL`,
+`UNSAFE`, `OVERLONG` and `LOST` -- readings a page settles, so the row reaches
+zero on a finished file. `italics-ambiguous` is the standing backlog:
+`AMBIGUOUS` alone, with no `batch`, because the finding is the matcher
+declining to choose and there is nothing for `fix` to write. `PRESENT` and
+`NOISE` are in no column at all, there being nothing to do about either.
+`survey.py` asks for the two populations one at a time with `rows --only`;
+`scan` is what to run by hand and reports every verdict as it always did.
 
 **The `batch` column is a claim about the font layer, and #477 is measuring
 what that claim is worth.** It rests on the premise this skill opens with --
@@ -137,16 +141,21 @@ settles which runs the layer speaks for, that column is what it narrows. Until
 then, a `batch` figure in this row means "`fix` would write these", not "these
 are right".
 
-**Most of that `rows` column is `AMBIGUOUS`, and a high count there is not
-work waiting.** Over a sample of the files with the largest counts it ran about
-three quarters, and on some files nearly all of it. The verdict is this
-matcher declining to choose between two lines that look alike, which it has to
-do because it matches a span's *text* and never its position -- `pdfmd` knows
-where every line came from and does not write it down (#449). The consequence
-for the table is that this row does not reach zero on a finished file: ONS_167
-came out of a full pass still reading 37, 32 of them `AMBIGUOUS`. #479 holds
-the measurement, the `--pair-repeats` lever nobody has sized yet, and the
-decision about splitting the worklist from the backlog.
+**`italics-ambiguous` is a backlog and should be read as one.** The verdict is
+this matcher declining to choose between two lines that look alike, which it
+has to do because it matches a span's *text* and never its position -- `pdfmd`
+knows where every line came from and does not write it down (#449). Opening
+the page does not retire the finding, so the row does not reach zero on a
+finished file, and a file that has been worked end to end still carries one.
+That is why it is not in the `italics` row: pooled, the backlog held the
+worklist off zero and `triage`'s value-per-page ranking read a shrug as work.
+
+The one lever that exists is `--pair-repeats`, and #479 sized it: it resolves
+a modest share of the population, most of that into `PRESENT` -- emphasis the
+Markdown already carried, where retiring the finding writes nothing -- and it
+reaches only one of the three reasons the verdict is assigned. It is off by
+default and the row is measured with it off. The per-line geometry of
+#449/#450 is what would remove the class.
 
 One thing the row does not say, and should: a page dropped above
 `--italic-noise` -- tagged italic end to end, the layer's own mistake -- is a
@@ -154,8 +163,8 @@ page this screen cannot speak for, and the row reports nothing about it rather
 than reporting that it is clean. `scan` prints the dropped count in its header;
 nothing carries it into `screens.tsv`'s `blind` column, which is where that
 distinction lives for the screens that do report it (#362). So read a low
-`italics` count on a file whose `scan` header mentions dropped pages as "clean
-across the pages the layer could be asked about".
+count in either row on a file whose `scan` header mentions dropped pages as
+"clean across the pages the layer could be asked about".
 
 `PRESENT` asks `shared/emphasis.py`'s `open_at`, not whether the markers are
 flush with the span. That is #226: ABBYY's run boundary and the Markdown's

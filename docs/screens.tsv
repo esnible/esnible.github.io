@@ -11,6 +11,7 @@ IS_001	greek	0	0	0		2026-12-24
 IS_001	headings	6	0	0		2026-12-24
 IS_001	inline	0	0	0		2026-12-24
 IS_001	italics	0	0	0		2026-12-25
+IS_001	italics-ambiguous	0	0	0		2026-12-25
 IS_001	legends	0	0	0		2026-12-24
 IS_001	lists	0	0	0		2026-12-13
 IS_001	marker-mismatch	1	0	0		2026-12-24
@@ -44,6 +45,7 @@ IS_002	greek	0	0	0		2026-12-24
 IS_002	headings	0	0	0		2026-12-24
 IS_002	inline	0	0	0		2026-12-24
 IS_002	italics	0	0	0		2026-12-25
+IS_002	italics-ambiguous	0	0	0		2026-12-25
 IS_002	legends	0	0	17		2026-12-24
 IS_002	lists	0	0	0		2026-12-24
 IS_002	marker-mismatch	0	0	0		2026-12-24
@@ -77,6 +79,7 @@ IS_003	greek	0	0	0		2026-12-24
 IS_003	headings	10	0	0		2026-12-24
 IS_003	inline	0	0	0		2026-12-24
 IS_003	italics	0	0	0		2026-12-25
+IS_003	italics-ambiguous	0	0	0		2026-12-25
 IS_003	legends	0	0	0		2026-12-24
 IS_003	lists	0	0	0		2026-12-24
 IS_003	marker-mismatch	8	0	0		2026-12-24
@@ -110,6 +113,7 @@ IS_004	greek	0	0	0		2026-12-24
 IS_004	headings	1	0	0		2026-12-24
 IS_004	inline	0	0	0		2026-12-24
 IS_004	italics	0	0	0		2026-12-25
+IS_004	italics-ambiguous	0	0	0		2026-12-25
 IS_004	legends	0	0	28		2026-12-24
 IS_004	lists	0	0	0		2026-12-24
 IS_004	marker-mismatch	23	0	0		2026-12-24
@@ -143,6 +147,7 @@ IS_005	greek	0	0	0		2026-12-24
 IS_005	headings	3	0	0		2026-12-24
 IS_005	inline	0	0	0		2026-12-24
 IS_005	italics	0	0	0		2026-12-25
+IS_005	italics-ambiguous	0	0	0		2026-12-25
 IS_005	legends	0	0	13		2026-12-24
 IS_005	lists	0	0	0		2026-12-09
 IS_005	marker-mismatch	9	0	0		2026-12-24
@@ -176,6 +181,7 @@ IS_006	greek	0	0	0		2026-12-24
 IS_006	headings	8	0	0		2026-12-24
 IS_006	inline	0	0	0		2026-12-24
 IS_006	italics	0	0	0		2026-12-25
+IS_006	italics-ambiguous	0	0	0		2026-12-25
 IS_006	legends	0	0	48		2026-12-24
 IS_006	lists	0	0	0		2026-12-24
 IS_006	marker-mismatch	12	0	0		2026-12-24
@@ -209,6 +215,7 @@ IS_007	greek	0	0	0		2026-12-24
 IS_007	headings	9	0	0		2026-12-24
 IS_007	inline	0	0	0		2026-12-24
 IS_007	italics	0	0	0		2026-12-25
+IS_007	italics-ambiguous	0	0	0		2026-12-25
 IS_007	legends	34	0	0		2026-12-24
 IS_007	lists	1	0	0		2026-12-09
 IS_007	marker-mismatch	48	0	0		2026-12-24
@@ -242,6 +249,7 @@ IS_008	greek	0	0	0		2026-12-24
 IS_008	headings	3	0	0		2026-12-24
 IS_008	inline	0	0	0		2026-12-24
 IS_008	italics	0	0	0		2026-12-25
+IS_008	italics-ambiguous	0	0	0		2026-12-25
 IS_008	legends	8	0	5		2026-12-24
 IS_008	lists	0	0	0		2026-12-24
 IS_008	marker-mismatch	0	0	0		2026-12-24
@@ -275,6 +283,7 @@ IS_009	greek	0	0	0		2026-12-24
 IS_009	headings	4	0	0		2026-12-24
 IS_009	inline	0	0	0		2026-12-24
 IS_009	italics	0	0	0		2026-12-25
+IS_009	italics-ambiguous	0	0	0		2026-12-25
 IS_009	legends	0	0	0		2026-12-24
 IS_009	lists	1	0	0		2026-12-09
 IS_009	marker-mismatch	0	0	0		2026-12-24
@@ -308,6 +317,7 @@ IS_010	greek	0	0	0		2026-12-24
 IS_010	headings	6	0	0		2026-12-24
 IS_010	inline	0	0	0		2026-12-24
 IS_010	italics	0	0	0		2026-12-25
+IS_010	italics-ambiguous	0	0	0		2026-12-25
 IS_010	legends	0	0	0		2026-12-24
 IS_010	lists	0	0	0		2026-12-24
 IS_010	marker-mismatch	1	0	0		2026-12-24
@@ -341,6 +351,7 @@ IS_011	greek	0	0	0		2026-12-24
 IS_011	headings	9	0	0		2026-12-24
 IS_011	inline	0	0	0		2026-12-24
 IS_011	italics	0	0	0		2026-12-25
+IS_011	italics-ambiguous	0	0	0		2026-12-25
 IS_011	legends	0	0	0		2026-12-24
 IS_011	lists	0	0	0		2026-12-24
 IS_011	marker-mismatch	1	0	0		2026-12-24
@@ -374,6 +385,7 @@ IS_012	greek	0	0	0		2026-12-24
 IS_012	headings	8	0	0		2026-12-24
 IS_012	inline	0	0	0		2026-12-24
 IS_012	italics	0	0	0		2026-12-25
+IS_012	italics-ambiguous	0	0	0		2026-12-25
 IS_012	legends	1	0	0		2026-12-24
 IS_012	lists	0	0	0		2026-12-24
 IS_012	marker-mismatch	12	0	0		2026-12-24
@@ -407,6 +419,7 @@ IS_013	greek	0	0	0		2026-12-24
 IS_013	headings	5	0	0		2026-12-24
 IS_013	inline	0	0	0		2026-12-24
 IS_013	italics	0	0	0		2026-12-25
+IS_013	italics-ambiguous	0	0	0		2026-12-25
 IS_013	legends	9	0	0		2026-12-24
 IS_013	lists	0	0	0		2026-12-24
 IS_013	marker-mismatch	1	0	0		2026-12-24
@@ -440,6 +453,7 @@ IS_014	greek	0	0	0		2026-12-24
 IS_014	headings	2	0	0		2026-12-24
 IS_014	inline	0	0	0		2026-12-24
 IS_014	italics	0	0	0		2026-12-25
+IS_014	italics-ambiguous	0	0	0		2026-12-25
 IS_014	legends	0	0	21		2026-12-24
 IS_014	lists	0	0	0		2026-12-24
 IS_014	marker-mismatch	4	0	0		2026-12-24
@@ -473,6 +487,7 @@ IS_015	greek	0	0	0		2026-12-24
 IS_015	headings	0	0	0		2026-12-24
 IS_015	inline	0	0	0		2026-12-24
 IS_015	italics	0	0	0		2026-12-25
+IS_015	italics-ambiguous	0	0	0		2026-12-25
 IS_015	legends	20	0	0		2026-12-24
 IS_015	lists	0	0	0		2026-12-24
 IS_015	marker-mismatch	2	0	0		2026-12-24
@@ -506,6 +521,7 @@ IS_016	greek	0	0	0		2026-12-24
 IS_016	headings	10	0	0		2026-12-24
 IS_016	inline	0	0	0		2026-12-24
 IS_016	italics	0	0	0		2026-12-25
+IS_016	italics-ambiguous	0	0	0		2026-12-25
 IS_016	legends	0	0	0		2026-12-24
 IS_016	lists	0	0	0		2026-12-24
 IS_016	marker-mismatch	1	0	0		2026-12-24
@@ -539,6 +555,7 @@ IS_017	greek	0	0	0		2026-12-24
 IS_017	headings	4	0	0		2026-12-24
 IS_017	inline	0	0	0		2026-12-24
 IS_017	italics	0	0	0		2026-12-25
+IS_017	italics-ambiguous	0	0	0		2026-12-25
 IS_017	legends	0	0	0		2026-12-24
 IS_017	lists	0	0	0		2026-12-24
 IS_017	marker-mismatch	1	0	0		2026-12-24
@@ -572,6 +589,7 @@ IS_018	greek	0	0	0		2026-12-24
 IS_018	headings	15	0	0		2026-12-24
 IS_018	inline	0	0	0		2026-12-24
 IS_018	italics	0	0	0		2026-12-25
+IS_018	italics-ambiguous	0	0	0		2026-12-25
 IS_018	legends	0	0	116		2026-12-24
 IS_018	lists	0	0	0		2026-12-24
 IS_018	marker-mismatch	0	0	0		2026-12-24
@@ -605,6 +623,7 @@ IS_019	greek	0	0	0		2026-12-24
 IS_019	headings	7	0	0		2026-12-24
 IS_019	inline	0	0	0		2026-12-24
 IS_019	italics	0	0	0		2026-12-25
+IS_019	italics-ambiguous	0	0	0		2026-12-25
 IS_019	legends	0	0	0		2026-12-24
 IS_019	lists	0	0	0		2026-12-09
 IS_019	marker-mismatch	0	0	0		2026-12-24
@@ -638,6 +657,7 @@ IS_020	greek	0	0	0		2026-12-24
 IS_020	headings	2	0	0		2026-12-24
 IS_020	inline	0	0	0		2026-12-24
 IS_020	italics	0	0	0		2026-12-25
+IS_020	italics-ambiguous	0	0	0		2026-12-25
 IS_020	legends	0	0	0		2026-12-24
 IS_020	lists	0	0	0		2026-12-24
 IS_020	marker-mismatch	0	0	0		2026-12-24
@@ -671,6 +691,7 @@ IS_021	greek	0	0	0		2026-12-24
 IS_021	headings	4	0	0		2026-12-24
 IS_021	inline	0	0	0		2026-12-24
 IS_021	italics	2	0	0		2026-12-25
+IS_021	italics-ambiguous	0	0	0		2026-12-25
 IS_021	legends	0	0	22		2026-12-24
 IS_021	lists	0	0	0		2026-12-24
 IS_021	marker-mismatch	2	0	0		2026-12-24
@@ -704,6 +725,7 @@ IS_022	greek	0	0	0		2026-12-24
 IS_022	headings	3	0	0		2026-12-24
 IS_022	inline	0	0	0		2026-12-24
 IS_022	italics	0	0	0		2026-12-25
+IS_022	italics-ambiguous	0	0	0		2026-12-25
 IS_022	legends	7	0	0		2026-12-24
 IS_022	lists	0	0	0		2026-12-24
 IS_022	marker-mismatch	0	0	0		2026-12-24
@@ -737,6 +759,7 @@ IS_023	greek	0	0	0		2026-12-24
 IS_023	headings	11	0	0		2026-12-24
 IS_023	inline	0	0	0		2026-12-24
 IS_023	italics	0	0	0		2026-12-25
+IS_023	italics-ambiguous	0	0	0		2026-12-25
 IS_023	legends	0	0	1		2026-12-24
 IS_023	lists	0	0	0		2026-12-24
 IS_023	marker-mismatch	5	0	0		2026-12-24
@@ -770,6 +793,7 @@ IS_024	greek	0	0	0		2026-12-24
 IS_024	headings	12	0	0		2026-12-24
 IS_024	inline	0	0	0		2026-12-24
 IS_024	italics	0	0	0		2026-12-25
+IS_024	italics-ambiguous	0	0	0		2026-12-25
 IS_024	legends	7	0	0		2026-12-24
 IS_024	lists	0	0	0		2026-12-24
 IS_024	marker-mismatch	5	0	0		2026-12-24
@@ -803,6 +827,7 @@ IS_025	greek	0	0	0		2026-12-24
 IS_025	headings	14	0	0		2026-12-24
 IS_025	inline	0	0	0		2026-12-24
 IS_025	italics	0	0	0		2026-12-25
+IS_025	italics-ambiguous	0	0	0		2026-12-25
 IS_025	legends	8	0	0		2026-12-24
 IS_025	lists	3	0	0		2026-12-24
 IS_025	marker-mismatch	3	0	0		2026-12-24
@@ -836,6 +861,7 @@ IS_026	greek	0	0	0		2026-12-24
 IS_026	headings	4	0	0		2026-12-24
 IS_026	inline	0	0	0		2026-12-24
 IS_026	italics	0	0	0		2026-12-25
+IS_026	italics-ambiguous	0	0	0		2026-12-25
 IS_026	legends	0	0	33		2026-12-24
 IS_026	lists	0	0	0		2026-12-24
 IS_026	marker-mismatch	9	0	0		2026-12-24
@@ -868,7 +894,8 @@ IS_027	glyphs	0	0	0		2026-12-24
 IS_027	greek	0	0	0		2026-12-24
 IS_027	headings	0	0	0		2026-12-24
 IS_027	inline	0	0	0		2026-12-24
-IS_027	italics	4	5	0		2026-12-25
+IS_027	italics	1	5	0		2026-12-25
+IS_027	italics-ambiguous	3	0	0		2026-12-25
 IS_027	legends	1	0	0		2026-12-24
 IS_027	lists	0	0	0		2026-12-24
 IS_027	marker-mismatch	0	0	0		2026-12-24
@@ -901,7 +928,8 @@ IS_028	glyphs	4	0	0		2026-12-24
 IS_028	greek	0	0	0		2026-12-24
 IS_028	headings	8	0	0		2026-12-24
 IS_028	inline	0	0	0		2026-12-24
-IS_028	italics	19	0	0		2026-12-25
+IS_028	italics	6	0	0		2026-12-25
+IS_028	italics-ambiguous	13	0	0		2026-12-25
 IS_028	legends	0	0	2		2026-12-24
 IS_028	lists	0	0	0		2026-12-24
 IS_028	marker-mismatch	8	0	0		2026-12-24
@@ -934,7 +962,8 @@ IS_029	glyphs	0	0	0		2026-12-24
 IS_029	greek	0	0	0		2026-12-24
 IS_029	headings	1	0	0		2026-12-24
 IS_029	inline	0	0	0		2026-12-24
-IS_029	italics	27	48	0		2026-12-25
+IS_029	italics	3	48	0		2026-12-25
+IS_029	italics-ambiguous	24	0	0		2026-12-25
 IS_029	legends	2	0	0		2026-12-24
 IS_029	lists	0	0	0		2026-12-24
 IS_029	marker-mismatch	0	0	0		2026-12-24
@@ -968,6 +997,7 @@ ONS_042	greek	0	0	0		2026-12-24
 ONS_042	headings	9	0	0		2026-12-24
 ONS_042	inline	0	0	0		2026-12-24
 ONS_042	italics	1	41	0		2026-12-25
+ONS_042	italics-ambiguous	0	0	0		2026-12-25
 ONS_042	legends	1	0	0		2026-12-24
 ONS_042	lists	0	0	0		2026-12-24
 ONS_042	marker-mismatch	0	0	0		2026-12-24
@@ -1001,6 +1031,7 @@ ONS_043	greek	0	0	0		2026-12-24
 ONS_043	headings	2	0	0		2026-12-24
 ONS_043	inline	0	0	0		2026-12-24
 ONS_043	italics	3	1	0		2026-12-25
+ONS_043	italics-ambiguous	0	0	0		2026-12-25
 ONS_043	legends	0	0	11		2026-12-24
 ONS_043	lists	0	0	0		2026-12-24
 ONS_043	marker-mismatch	0	0	0		2026-12-24
@@ -1034,6 +1065,7 @@ ONS_044	greek	0	0	0		2026-12-24
 ONS_044	headings	2	0	0		2026-12-24
 ONS_044	inline	0	0	0		2026-12-24
 ONS_044	italics	3	2	0		2026-12-25
+ONS_044	italics-ambiguous	0	0	0		2026-12-25
 ONS_044	legends	0	0	1		2026-12-24
 ONS_044	lists	0	0	0		2026-12-24
 ONS_044	marker-mismatch	0	0	0		2026-12-24
@@ -1066,7 +1098,8 @@ ONS_045	glyphs	0	0	0		2026-12-24
 ONS_045	greek	0	0	0		2026-12-24
 ONS_045	headings	2	0	0		2026-12-24
 ONS_045	inline	0	0	0		2026-12-24
-ONS_045	italics	5	2	0		2026-12-25
+ONS_045	italics	3	2	0		2026-12-25
+ONS_045	italics-ambiguous	2	0	0		2026-12-25
 ONS_045	legends	0	0	5		2026-12-24
 ONS_045	lists	0	0	0		2026-12-24
 ONS_045	marker-mismatch	0	0	0		2026-12-24
@@ -1099,7 +1132,8 @@ ONS_046	glyphs	1	0	0		2026-12-24
 ONS_046	greek	0	0	0		2026-12-24
 ONS_046	headings	1	0	0		2026-12-24
 ONS_046	inline	0	0	0		2026-12-24
-ONS_046	italics	1	8	0		2026-12-25
+ONS_046	italics	0	8	0		2026-12-25
+ONS_046	italics-ambiguous	1	0	0		2026-12-25
 ONS_046	legends	1	0	1		2026-12-24
 ONS_046	lists	0	0	0		2026-12-24
 ONS_046	marker-mismatch	0	0	0		2026-12-24
@@ -1133,6 +1167,7 @@ ONS_047	greek	0	0	0		2026-12-24
 ONS_047	headings	4	0	0		2026-12-24
 ONS_047	inline	0	0	0		2026-12-24
 ONS_047	italics	0	8	0		2026-12-25
+ONS_047	italics-ambiguous	0	0	0		2026-12-25
 ONS_047	legends	20	0	0		2026-12-24
 ONS_047	lists	0	0	0		2026-12-24
 ONS_047	marker-mismatch	0	0	0		2026-12-24
@@ -1165,7 +1200,8 @@ ONS_048	glyphs	1	0	0		2026-12-24
 ONS_048	greek	0	0	0		2026-12-24
 ONS_048	headings	2	0	0		2026-12-24
 ONS_048	inline	0	0	0		2026-12-24
-ONS_048	italics	5	1	0		2026-12-25
+ONS_048	italics	3	1	0		2026-12-25
+ONS_048	italics-ambiguous	2	0	0		2026-12-25
 ONS_048	legends	0	0	0		2026-12-24
 ONS_048	lists	0	0	0		2026-12-24
 ONS_048	marker-mismatch	0	0	0		2026-12-24
@@ -1198,7 +1234,8 @@ ONS_049	glyphs	0	0	0		2026-12-24
 ONS_049	greek	0	0	0		2026-12-24
 ONS_049	headings	1	0	0		2026-12-24
 ONS_049	inline	0	0	0		2026-12-24
-ONS_049	italics	1	7	0		2026-12-25
+ONS_049	italics	0	7	0		2026-12-25
+ONS_049	italics-ambiguous	1	0	0		2026-12-25
 ONS_049	legends	1	0	0		2026-12-24
 ONS_049	lists	0	0	0		2026-12-09
 ONS_049	marker-mismatch	0	0	0		2026-12-24
@@ -1232,6 +1269,7 @@ ONS_050	greek	0	0	0		2026-12-24
 ONS_050	headings	2	0	0		2026-12-24
 ONS_050	inline	0	0	0		2026-12-24
 ONS_050	italics	0	5	0		2026-12-25
+ONS_050	italics-ambiguous	0	0	0		2026-12-25
 ONS_050	legends	5	0	0		2026-12-24
 ONS_050	lists	0	0	0		2026-12-09
 ONS_050	marker-mismatch	1	0	0		2026-12-24
@@ -1264,7 +1302,8 @@ ONS_051	glyphs	2	0	0		2026-12-24
 ONS_051	greek	0	0	0		2026-12-24
 ONS_051	headings	0	0	0		2026-12-24
 ONS_051	inline	0	0	0		2026-12-24
-ONS_051	italics	7	1	0		2026-12-25
+ONS_051	italics	4	1	0		2026-12-25
+ONS_051	italics-ambiguous	3	0	0		2026-12-25
 ONS_051	legends	1	0	0		2026-12-24
 ONS_051	lists	0	0	0		2026-12-24
 ONS_051	marker-mismatch	0	0	0		2026-12-24
@@ -1297,7 +1336,8 @@ ONS_052	glyphs	0	0	0		2026-12-24
 ONS_052	greek	0	0	0		2026-12-24
 ONS_052	headings	2	0	0		2026-12-24
 ONS_052	inline	0	0	0		2026-12-24
-ONS_052	italics	5	9	0		2026-12-25
+ONS_052	italics	0	9	0		2026-12-25
+ONS_052	italics-ambiguous	5	0	0		2026-12-25
 ONS_052	legends	0	0	0		2026-12-24
 ONS_052	lists	0	0	0		2026-12-24
 ONS_052	marker-mismatch	0	0	0		2026-12-24
@@ -1331,6 +1371,7 @@ ONS_053	greek	0	0	0		2026-12-24
 ONS_053	headings	2	0	0		2026-12-24
 ONS_053	inline	0	0	0		2026-12-24
 ONS_053	italics	0	9	0		2026-12-25
+ONS_053	italics-ambiguous	0	0	0		2026-12-25
 ONS_053	legends	3	0	0		2026-12-24
 ONS_053	lists	0	0	0		2026-12-24
 ONS_053	marker-mismatch	0	0	0		2026-12-24
@@ -1364,6 +1405,7 @@ ONS_054	greek	0	0	0		2026-12-24
 ONS_054	headings	0	0	0		2026-12-24
 ONS_054	inline	0	0	0		2026-12-24
 ONS_054	italics	3	1	0		2026-12-25
+ONS_054	italics-ambiguous	0	0	0		2026-12-25
 ONS_054	legends	0	0	1		2026-12-24
 ONS_054	lists	0	0	0		2026-12-24
 ONS_054	marker-mismatch	0	0	0		2026-12-24
@@ -1396,7 +1438,8 @@ ONS_055	glyphs	0	0	0		2026-12-24
 ONS_055	greek	0	0	0		2026-12-24
 ONS_055	headings	1	0	0		2026-12-24
 ONS_055	inline	0	0	0		2026-12-24
-ONS_055	italics	1	6	0		2026-12-25
+ONS_055	italics	0	6	0		2026-12-25
+ONS_055	italics-ambiguous	1	0	0		2026-12-25
 ONS_055	legends	11	0	0		2026-12-24
 ONS_055	lists	0	0	0		2026-12-09
 ONS_055	marker-mismatch	0	0	0		2026-12-24
@@ -1429,7 +1472,8 @@ ONS_056	glyphs	0	0	0		2026-12-24
 ONS_056	greek	0	0	0		2026-12-24
 ONS_056	headings	1	0	0		2026-12-24
 ONS_056	inline	0	0	0		2026-12-24
-ONS_056	italics	2	0	0		2026-12-25
+ONS_056	italics	1	0	0		2026-12-25
+ONS_056	italics-ambiguous	1	0	0		2026-12-25
 ONS_056	legends	2	0	0		2026-12-24
 ONS_056	lists	0	0	0		2026-12-24
 ONS_056	marker-mismatch	0	0	0		2026-12-24
@@ -1463,6 +1507,7 @@ ONS_057	greek	0	0	0		2026-12-24
 ONS_057	headings	2	0	0		2026-12-24
 ONS_057	inline	0	0	0		2026-12-24
 ONS_057	italics	1	2	0		2026-12-25
+ONS_057	italics-ambiguous	0	0	0		2026-12-25
 ONS_057	legends	0	0	0		2026-12-24
 ONS_057	lists	0	0	0		2026-12-24
 ONS_057	marker-mismatch	0	0	0		2026-12-24
@@ -1496,6 +1541,7 @@ ONS_058	greek	0	0	0		2026-12-24
 ONS_058	headings	2	0	0		2026-12-24
 ONS_058	inline	0	0	0		2026-12-24
 ONS_058	italics	1	2	0		2026-12-25
+ONS_058	italics-ambiguous	0	0	0		2026-12-25
 ONS_058	legends	1	0	0		2026-12-24
 ONS_058	lists	0	0	0		2026-12-09
 ONS_058	marker-mismatch	0	0	0		2026-12-24
@@ -1528,7 +1574,8 @@ ONS_059	glyphs	1	0	0		2026-12-24
 ONS_059	greek	0	0	0		2026-12-24
 ONS_059	headings	0	0	0		2026-12-24
 ONS_059	inline	0	0	0		2026-12-24
-ONS_059	italics	2	3	0		2026-12-25
+ONS_059	italics	1	3	0		2026-12-25
+ONS_059	italics-ambiguous	1	0	0		2026-12-25
 ONS_059	legends	0	0	0		2026-12-24
 ONS_059	lists	0	0	0		2026-12-09
 ONS_059	marker-mismatch	0	0	0		2026-12-24
@@ -1561,7 +1608,8 @@ ONS_060	glyphs	0	0	0		2026-12-24
 ONS_060	greek	0	0	0		2026-12-24
 ONS_060	headings	1	0	0		2026-12-24
 ONS_060	inline	0	0	0		2026-12-24
-ONS_060	italics	1	3	0		2026-12-25
+ONS_060	italics	0	3	0		2026-12-25
+ONS_060	italics-ambiguous	1	0	0		2026-12-25
 ONS_060	legends	0	0	4		2026-12-24
 ONS_060	lists	0	0	0		2026-12-24
 ONS_060	marker-mismatch	0	0	0		2026-12-24
@@ -1594,7 +1642,8 @@ ONS_061	glyphs	1	0	0		2026-12-24
 ONS_061	greek	0	0	0		2026-12-24
 ONS_061	headings	1	0	0		2026-12-24
 ONS_061	inline	0	0	0		2026-12-24
-ONS_061	italics	3	3	0		2026-12-25
+ONS_061	italics	2	3	0		2026-12-25
+ONS_061	italics-ambiguous	1	0	0		2026-12-25
 ONS_061	legends	0	0	0		2026-12-24
 ONS_061	lists	0	0	0		2026-12-24
 ONS_061	marker-mismatch	0	0	0		2026-12-24
@@ -1628,6 +1677,7 @@ ONS_062-063	greek	0	0	0		2026-12-24
 ONS_062-063	headings	5	0	0		2026-12-24
 ONS_062-063	inline	0	0	0		2026-12-24
 ONS_062-063	italics	0	13	0		2026-12-25
+ONS_062-063	italics-ambiguous	0	0	0		2026-12-25
 ONS_062-063	legends	0	0	0		2026-12-24
 ONS_062-063	lists	2	0	0		2026-12-24
 ONS_062-063	marker-mismatch	0	0	0		2026-12-24
@@ -1661,6 +1711,7 @@ ONS_064	greek	0	0	0		2026-12-24
 ONS_064	headings	0	0	0		2026-12-24
 ONS_064	inline	0	0	0		2026-12-24
 ONS_064	italics	5	1	0		2026-12-25
+ONS_064	italics-ambiguous	0	0	0		2026-12-25
 ONS_064	legends	0	0	0		2026-12-24
 ONS_064	lists	0	0	0		2026-12-24
 ONS_064	marker-mismatch	0	0	0		2026-12-24
@@ -1694,6 +1745,7 @@ ONS_065	greek	0	0	0		2026-12-24
 ONS_065	headings	1	0	0		2026-12-24
 ONS_065	inline	0	0	0		2026-12-24
 ONS_065	italics	0	5	0		2026-12-25
+ONS_065	italics-ambiguous	0	0	0		2026-12-25
 ONS_065	legends	0	0	0		2026-12-24
 ONS_065	lists	0	0	0		2026-12-08
 ONS_065	marker-mismatch	0	0	0		2026-12-24
@@ -1727,6 +1779,7 @@ ONS_066	greek	0	0	0		2026-12-24
 ONS_066	headings	1	0	0		2026-12-24
 ONS_066	inline	0	0	0		2026-12-24
 ONS_066	italics	3	2	0		2026-12-25
+ONS_066	italics-ambiguous	0	0	0		2026-12-25
 ONS_066	legends	0	0	2		2026-12-24
 ONS_066	lists	0	0	0		2026-12-08
 ONS_066	marker-mismatch	0	0	0		2026-12-24
@@ -1760,6 +1813,7 @@ ONS_067	greek	0	0	0		2026-12-24
 ONS_067	headings	0	0	0		2026-12-24
 ONS_067	inline	0	0	0		2026-12-24
 ONS_067	italics	4	1	0		2026-12-25
+ONS_067	italics-ambiguous	0	0	0		2026-12-25
 ONS_067	legends	0	0	3		2026-12-24
 ONS_067	lists	0	0	0		2026-12-24
 ONS_067	marker-mismatch	0	0	0		2026-12-24
@@ -1793,6 +1847,7 @@ ONS_068	greek	0	0	0		2026-12-24
 ONS_068	headings	2	0	0		2026-12-24
 ONS_068	inline	0	0	0		2026-12-24
 ONS_068	italics	0	5	0		2026-12-25
+ONS_068	italics-ambiguous	0	0	0		2026-12-25
 ONS_068	legends	0	0	0		2026-12-24
 ONS_068	lists	0	0	0		2026-12-09
 ONS_068	marker-mismatch	0	0	0		2026-12-24
@@ -1826,6 +1881,7 @@ ONS_069	greek	0	0	0		2026-12-24
 ONS_069	headings	2	0	0		2026-12-24
 ONS_069	inline	0	0	0		2026-12-24
 ONS_069	italics	2	3	0		2026-12-25
+ONS_069	italics-ambiguous	0	0	0		2026-12-25
 ONS_069	legends	0	0	0		2026-12-24
 ONS_069	lists	0	0	0		2026-12-24
 ONS_069	marker-mismatch	0	0	0		2026-12-24
@@ -1858,7 +1914,8 @@ ONS_070	glyphs	0	0	0		2026-12-24
 ONS_070	greek	0	0	0		2026-12-24
 ONS_070	headings	2	0	0		2026-12-24
 ONS_070	inline	0	0	0		2026-12-24
-ONS_070	italics	2	4	0		2026-12-25
+ONS_070	italics	0	4	0		2026-12-25
+ONS_070	italics-ambiguous	2	0	0		2026-12-25
 ONS_070	legends	0	0	0		2026-12-24
 ONS_070	lists	0	0	0		2026-12-08
 ONS_070	marker-mismatch	0	0	0		2026-12-24
@@ -1892,6 +1949,7 @@ ONS_071	greek	0	0	0		2026-12-24
 ONS_071	headings	1	0	0		2026-12-24
 ONS_071	inline	0	0	0		2026-12-24
 ONS_071	italics	3	8	0		2026-12-25
+ONS_071	italics-ambiguous	0	0	0		2026-12-25
 ONS_071	legends	0	0	11		2026-12-24
 ONS_071	lists	0	0	0		2026-12-08
 ONS_071	marker-mismatch	0	0	0		2026-12-24
@@ -1925,6 +1983,7 @@ ONS_072	greek	0	0	0		2026-12-24
 ONS_072	headings	1	0	0		2026-12-24
 ONS_072	inline	0	0	0		2026-12-24
 ONS_072	italics	0	4	0		2026-12-25
+ONS_072	italics-ambiguous	0	0	0		2026-12-25
 ONS_072	legends	0	0	0		2026-12-24
 ONS_072	lists	0	0	0		2026-12-24
 ONS_072	marker-mismatch	0	0	0		2026-12-24
@@ -1958,6 +2017,7 @@ ONS_073	greek	0	0	0		2026-12-24
 ONS_073	headings	2	0	0		2026-12-24
 ONS_073	inline	0	0	0		2026-12-24
 ONS_073	italics	1	0	0		2026-12-25
+ONS_073	italics-ambiguous	0	0	0		2026-12-25
 ONS_073	legends	0	0	2		2026-12-24
 ONS_073	lists	0	0	0		2026-12-08
 ONS_073	marker-mismatch	3	0	0		2026-12-24
@@ -1991,6 +2051,7 @@ ONS_074	greek	0	0	0		2026-12-24
 ONS_074	headings	0	0	0		2026-12-24
 ONS_074	inline	0	0	0		2026-12-24
 ONS_074	italics	0	3	0		2026-12-25
+ONS_074	italics-ambiguous	0	0	0		2026-12-25
 ONS_074	legends	2	0	0		2026-12-24
 ONS_074	lists	1	0	0		2026-12-24
 ONS_074	marker-mismatch	0	0	0		2026-12-24
@@ -2024,6 +2085,7 @@ ONS_075	greek	0	0	0		2026-12-24
 ONS_075	headings	1	0	0		2026-12-24
 ONS_075	inline	0	0	0		2026-12-24
 ONS_075	italics	0	8	0		2026-12-25
+ONS_075	italics-ambiguous	0	0	0		2026-12-25
 ONS_075	legends	4	0	0		2026-12-24
 ONS_075	lists	0	0	0		2026-12-24
 ONS_075	marker-mismatch	0	0	0		2026-12-24
@@ -2057,6 +2119,7 @@ ONS_076	greek	0	0	0		2026-12-24
 ONS_076	headings	1	0	0		2026-12-24
 ONS_076	inline	0	0	0		2026-12-24
 ONS_076	italics	2	2	0		2026-12-25
+ONS_076	italics-ambiguous	0	0	0		2026-12-25
 ONS_076	legends	0	0	7		2026-12-24
 ONS_076	lists	0	0	0		2026-12-24
 ONS_076	marker-mismatch	0	0	0		2026-12-24
@@ -2089,7 +2152,8 @@ ONS_077	glyphs	0	0	0		2026-12-24
 ONS_077	greek	0	0	0		2026-12-24
 ONS_077	headings	1	0	0		2026-12-24
 ONS_077	inline	0	0	0		2026-12-24
-ONS_077	italics	7	1	0		2026-12-25
+ONS_077	italics	3	1	0		2026-12-25
+ONS_077	italics-ambiguous	4	0	0		2026-12-25
 ONS_077	legends	0	0	0		2026-12-24
 ONS_077	lists	0	0	0		2026-12-24
 ONS_077	marker-mismatch	1	0	0		2026-12-24
@@ -2123,6 +2187,7 @@ ONS_078	greek	0	0	0		2026-12-24
 ONS_078	headings	4	0	0		2026-12-24
 ONS_078	inline	0	0	0		2026-12-24
 ONS_078	italics	0	11	0		2026-12-25
+ONS_078	italics-ambiguous	0	0	0		2026-12-25
 ONS_078	legends	0	0	0		2026-12-24
 ONS_078	lists	0	0	0		2026-12-24
 ONS_078	marker-mismatch	0	0	0		2026-12-24
@@ -2156,6 +2221,7 @@ ONS_079	greek	0	0	0		2026-12-24
 ONS_079	headings	5	0	0		2026-12-24
 ONS_079	inline	0	0	0		2026-12-24
 ONS_079	italics	4	1	0		2026-12-25
+ONS_079	italics-ambiguous	0	0	0		2026-12-25
 ONS_079	legends	0	0	7		2026-12-24
 ONS_079	lists	0	0	0		2026-12-09
 ONS_079	marker-mismatch	2	0	0		2026-12-24
@@ -2189,6 +2255,7 @@ ONS_080	greek	0	0	0		2026-12-24
 ONS_080	headings	2	0	0		2026-12-24
 ONS_080	inline	0	0	0		2026-12-24
 ONS_080	italics	6	1	0		2026-12-25
+ONS_080	italics-ambiguous	0	0	0		2026-12-25
 ONS_080	legends	0	0	10		2026-12-24
 ONS_080	lists	0	0	0		2026-12-09
 ONS_080	marker-mismatch	4	0	0		2026-12-24
@@ -2222,6 +2289,7 @@ ONS_081	greek	0	0	0		2026-12-24
 ONS_081	headings	4	0	0		2026-12-24
 ONS_081	inline	0	0	0		2026-12-24
 ONS_081	italics	2	1	0		2026-12-25
+ONS_081	italics-ambiguous	0	0	0		2026-12-25
 ONS_081	legends	0	0	21		2026-12-24
 ONS_081	lists	0	0	0		2026-12-08
 ONS_081	marker-mismatch	0	0	0		2026-12-24
@@ -2254,7 +2322,8 @@ ONS_082-083	glyphs	6	0	0		2026-12-24
 ONS_082-083	greek	0	0	0		2026-12-24
 ONS_082-083	headings	4	0	0		2026-12-24
 ONS_082-083	inline	0	0	0		2026-12-24
-ONS_082-083	italics	5	1	0		2026-12-25
+ONS_082-083	italics	3	1	0		2026-12-25
+ONS_082-083	italics-ambiguous	2	0	0		2026-12-25
 ONS_082-083	legends	0	0	5		2026-12-24
 ONS_082-083	lists	2	0	0		2026-12-24
 ONS_082-083	marker-mismatch	1	0	0		2026-12-24
@@ -2288,6 +2357,7 @@ ONS_084	greek	0	0	0		2026-12-24
 ONS_084	headings	2	0	0		2026-12-24
 ONS_084	inline	0	0	0		2026-12-24
 ONS_084	italics	3	1	0		2026-12-25
+ONS_084	italics-ambiguous	0	0	0		2026-12-25
 ONS_084	legends	1	0	6		2026-12-24
 ONS_084	lists	0	0	0		2026-12-24
 ONS_084	marker-mismatch	3	0	0		2026-12-24
@@ -2321,6 +2391,7 @@ ONS_085-086	greek	0	0	0		2026-12-24
 ONS_085-086	headings	2	0	0		2026-12-24
 ONS_085-086	inline	0	0	0		2026-12-24
 ONS_085-086	italics	3	1	0		2026-12-25
+ONS_085-086	italics-ambiguous	0	0	0		2026-12-25
 ONS_085-086	legends	0	0	19		2026-12-24
 ONS_085-086	lists	0	0	0		2026-12-24
 ONS_085-086	marker-mismatch	2	0	0		2026-12-24
@@ -2354,6 +2425,7 @@ ONS_087	greek	0	0	0		2026-12-24
 ONS_087	headings	2	0	0		2026-12-24
 ONS_087	inline	0	0	0		2026-12-24
 ONS_087	italics	0	4	0		2026-12-25
+ONS_087	italics-ambiguous	0	0	0		2026-12-25
 ONS_087	legends	0	0	0		2026-12-24
 ONS_087	lists	2	0	0		2026-12-24
 ONS_087	marker-mismatch	0	0	0		2026-12-24
@@ -2386,7 +2458,8 @@ ONS_088	glyphs	0	0	0		2026-12-24
 ONS_088	greek	0	0	0		2026-12-24
 ONS_088	headings	3	0	0		2026-12-24
 ONS_088	inline	0	0	0		2026-12-24
-ONS_088	italics	3	5	0		2026-12-25
+ONS_088	italics	1	5	0		2026-12-25
+ONS_088	italics-ambiguous	2	0	0		2026-12-25
 ONS_088	legends	0	0	0		2026-12-24
 ONS_088	lists	0	0	0		2026-12-24
 ONS_088	marker-mismatch	0	0	0		2026-12-24
@@ -2420,6 +2493,7 @@ ONS_089	greek	0	0	0		2026-12-24
 ONS_089	headings	0	0	0		2026-12-24
 ONS_089	inline	0	0	0		2026-12-24
 ONS_089	italics	3	1	0		2026-12-25
+ONS_089	italics-ambiguous	0	0	0		2026-12-25
 ONS_089	legends	0	0	9		2026-12-24
 ONS_089	lists	0	0	0		2026-12-24
 ONS_089	marker-mismatch	0	0	0		2026-12-24
@@ -2453,6 +2527,7 @@ ONS_090-091	greek	0	0	0		2026-12-24
 ONS_090-091	headings	1	0	0		2026-12-24
 ONS_090-091	inline	0	0	0		2026-12-24
 ONS_090-091	italics	0	7	0		2026-12-25
+ONS_090-091	italics-ambiguous	0	0	0		2026-12-25
 ONS_090-091	legends	3	0	2		2026-12-24
 ONS_090-091	lists	2	0	0		2026-12-09
 ONS_090-091	marker-mismatch	0	0	0		2026-12-24
@@ -2486,6 +2561,7 @@ ONS_092-093	greek	0	0	0		2026-12-24
 ONS_092-093	headings	0	0	2		2026-12-24
 ONS_092-093	inline	0	0	0		2026-12-24
 ONS_092-093	italics	2	1	0		2026-12-25
+ONS_092-093	italics-ambiguous	0	0	0		2026-12-25
 ONS_092-093	legends	0	0	17		2026-12-24
 ONS_092-093	lists	0	0	0		2026-12-24
 ONS_092-093	marker-mismatch	1	0	0		2026-12-24
@@ -2519,6 +2595,7 @@ ONS_094-095	greek	0	0	0		2026-12-24
 ONS_094-095	headings	1	0	0		2026-12-24
 ONS_094-095	inline	0	0	0		2026-12-24
 ONS_094-095	italics	3	1	0		2026-12-25
+ONS_094-095	italics-ambiguous	0	0	0		2026-12-25
 ONS_094-095	legends	0	0	32		2026-12-24
 ONS_094-095	lists	0	0	0		2026-12-24
 ONS_094-095	marker-mismatch	2	0	0		2026-12-24
@@ -2552,6 +2629,7 @@ ONS_096	greek	0	0	0		2026-12-24
 ONS_096	headings	5	0	0		2026-12-24
 ONS_096	inline	0	0	0		2026-12-24
 ONS_096	italics	0	0	0		2026-12-25
+ONS_096	italics-ambiguous	0	0	0		2026-12-25
 ONS_096	legends	0	0	5		2026-12-24
 ONS_096	lists	0	0	0		2026-12-08
 ONS_096	marker-mismatch	0	0	0		2026-12-24
@@ -2585,6 +2663,7 @@ ONS_097	greek	0	0	0		2026-12-24
 ONS_097	headings	1	0	0		2026-12-24
 ONS_097	inline	0	0	0		2026-12-24
 ONS_097	italics	0	0	0		2026-12-25
+ONS_097	italics-ambiguous	0	0	0		2026-12-25
 ONS_097	legends	0	0	0		2026-12-24
 ONS_097	lists	2	0	0		2026-12-24
 ONS_097	marker-mismatch	0	0	0		2026-12-24
@@ -2618,6 +2697,7 @@ ONS_098	greek	0	0	0		2026-12-24
 ONS_098	headings	3	0	0		2026-12-24
 ONS_098	inline	0	0	0		2026-12-24
 ONS_098	italics	0	0	0		2026-12-25
+ONS_098	italics-ambiguous	0	0	0		2026-12-25
 ONS_098	legends	0	0	0		2026-12-24
 ONS_098	lists	0	0	0		2026-12-24
 ONS_098	marker-mismatch	0	0	0		2026-12-24
@@ -2651,6 +2731,7 @@ ONS_099	greek	0	0	0		2026-12-24
 ONS_099	headings	8	0	0		2026-12-24
 ONS_099	inline	0	0	0		2026-12-24
 ONS_099	italics	0	0	0		2026-12-25
+ONS_099	italics-ambiguous	0	0	0		2026-12-25
 ONS_099	legends	0	0	13		2026-12-24
 ONS_099	lists	0	0	0		2026-12-09
 ONS_099	marker-mismatch	0	0	0		2026-12-24
@@ -2684,6 +2765,7 @@ ONS_100	greek	0	0	0		2026-12-24
 ONS_100	headings	4	0	0		2026-12-24
 ONS_100	inline	0	0	0		2026-12-24
 ONS_100	italics	0	0	0		2026-12-25
+ONS_100	italics-ambiguous	0	0	0		2026-12-25
 ONS_100	legends	21	0	0		2026-12-24
 ONS_100	lists	1	0	0		2026-12-09
 ONS_100	marker-mismatch	0	0	0		2026-12-24
@@ -2717,6 +2799,7 @@ ONS_101	greek	0	0	0		2026-12-24
 ONS_101	headings	11	0	0		2026-12-24
 ONS_101	inline	0	0	0		2026-12-24
 ONS_101	italics	0	0	0		2026-12-25
+ONS_101	italics-ambiguous	0	0	0		2026-12-25
 ONS_101	legends	0	0	2		2026-12-24
 ONS_101	lists	0	0	0		2026-12-24
 ONS_101	marker-mismatch	0	0	0		2026-12-24
@@ -2749,7 +2832,8 @@ ONS_102	glyphs	2	0	0		2026-12-24
 ONS_102	greek	0	0	0		2026-12-24
 ONS_102	headings	0	0	0		2026-12-24
 ONS_102	inline	0	0	0		2026-12-24
-ONS_102	italics	4	0	0		2026-12-25
+ONS_102	italics	3	0	0		2026-12-25
+ONS_102	italics-ambiguous	1	0	0		2026-12-25
 ONS_102	legends	0	0	7		2026-12-24
 ONS_102	lists	0	0	0		2026-12-24
 ONS_102	marker-mismatch	1	0	0		2026-12-24
@@ -2783,6 +2867,7 @@ ONS_103	greek	0	0	0		2026-12-24
 ONS_103	headings	1	0	0		2026-12-24
 ONS_103	inline	0	0	0		2026-12-24
 ONS_103	italics	4	1	0		2026-12-25
+ONS_103	italics-ambiguous	0	0	0		2026-12-25
 ONS_103	legends	0	0	7		2026-12-24
 ONS_103	lists	1	0	0		2026-12-09
 ONS_103	marker-mismatch	0	0	0		2026-12-24
@@ -2815,7 +2900,8 @@ ONS_104	glyphs	2	0	0		2026-12-24
 ONS_104	greek	0	0	0		2026-12-24
 ONS_104	headings	7	0	0		2026-12-24
 ONS_104	inline	0	0	0		2026-12-24
-ONS_104	italics	3	5	0		2026-12-25
+ONS_104	italics	1	5	0		2026-12-25
+ONS_104	italics-ambiguous	2	0	0		2026-12-25
 ONS_104	legends	0	0	0		2026-12-24
 ONS_104	lists	3	0	0		2026-12-09
 ONS_104	marker-mismatch	0	0	0		2026-12-24
@@ -2848,7 +2934,8 @@ ONS_105	glyphs	10	0	0		2026-12-24
 ONS_105	greek	0	0	0		2026-12-24
 ONS_105	headings	3	0	0		2026-12-24
 ONS_105	inline	0	0	0		2026-12-24
-ONS_105	italics	6	2	0		2026-12-25
+ONS_105	italics	3	2	0		2026-12-25
+ONS_105	italics-ambiguous	3	0	0		2026-12-25
 ONS_105	legends	0	0	31		2026-12-24
 ONS_105	lists	2	0	0		2026-12-24
 ONS_105	marker-mismatch	0	0	0		2026-12-24
@@ -2881,7 +2968,8 @@ ONS_106	glyphs	0	0	0		2026-12-24
 ONS_106	greek	0	0	0		2026-12-24
 ONS_106	headings	4	0	0		2026-12-24
 ONS_106	inline	0	0	0		2026-12-24
-ONS_106	italics	12	0	0		2026-12-25
+ONS_106	italics	7	0	0		2026-12-25
+ONS_106	italics-ambiguous	5	0	0		2026-12-25
 ONS_106	legends	0	0	62		2026-12-24
 ONS_106	lists	5	0	0		2026-12-24
 ONS_106	marker-mismatch	4	0	0		2026-12-24
@@ -2915,6 +3003,7 @@ ONS_107	greek	0	0	0		2026-12-24
 ONS_107	headings	8	0	0		2026-12-24
 ONS_107	inline	0	0	0		2026-12-24
 ONS_107	italics	3	1	0		2026-12-25
+ONS_107	italics-ambiguous	0	0	0		2026-12-25
 ONS_107	legends	0	0	2		2026-12-24
 ONS_107	lists	1	0	0		2026-12-24
 ONS_107	marker-mismatch	0	0	0		2026-12-24
@@ -2947,7 +3036,8 @@ ONS_108	glyphs	0	0	0		2026-12-24
 ONS_108	greek	0	0	0		2026-12-24
 ONS_108	headings	4	0	0		2026-12-24
 ONS_108	inline	0	0	0		2026-12-24
-ONS_108	italics	3	12	0		2026-12-25
+ONS_108	italics	1	12	0		2026-12-25
+ONS_108	italics-ambiguous	2	0	0		2026-12-25
 ONS_108	legends	2	0	0		2026-12-24
 ONS_108	lists	2	0	0		2026-12-24
 ONS_108	marker-mismatch	0	0	0		2026-12-24
@@ -2980,7 +3070,8 @@ ONS_109	glyphs	4	0	0		2026-12-24
 ONS_109	greek	0	0	0		2026-12-24
 ONS_109	headings	4	0	0		2026-12-24
 ONS_109	inline	0	0	0		2026-12-24
-ONS_109	italics	1	2	0		2026-12-25
+ONS_109	italics	0	2	0		2026-12-25
+ONS_109	italics-ambiguous	1	0	0		2026-12-25
 ONS_109	legends	1	0	2		2026-12-24
 ONS_109	lists	0	0	0		2026-12-24
 ONS_109	marker-mismatch	2	0	0		2026-12-24
@@ -3013,7 +3104,8 @@ ONS_110	glyphs	2	0	0		2026-12-24
 ONS_110	greek	0	0	0		2026-12-24
 ONS_110	headings	2	0	0		2026-12-24
 ONS_110	inline	0	0	0		2026-12-24
-ONS_110	italics	6	2	0		2026-12-25
+ONS_110	italics	2	2	0		2026-12-25
+ONS_110	italics-ambiguous	4	0	0		2026-12-25
 ONS_110	legends	5	0	0		2026-12-24
 ONS_110	lists	2	0	0		2026-12-09
 ONS_110	marker-mismatch	0	0	0		2026-12-24
@@ -3047,6 +3139,7 @@ ONS_111	greek	0	0	0		2026-12-24
 ONS_111	headings	1	0	0		2026-12-24
 ONS_111	inline	0	0	0		2026-12-24
 ONS_111	italics	1	0	0		2026-12-25
+ONS_111	italics-ambiguous	0	0	0		2026-12-25
 ONS_111	legends	0	0	3		2026-12-24
 ONS_111	lists	1	0	0		2026-12-09
 ONS_111	marker-mismatch	0	0	0		2026-12-24
@@ -3080,6 +3173,7 @@ ONS_112	greek	0	0	0		2026-12-24
 ONS_112	headings	2	0	0		2026-12-24
 ONS_112	inline	0	0	0		2026-12-24
 ONS_112	italics	3	7	0		2026-12-25
+ONS_112	italics-ambiguous	0	0	0		2026-12-25
 ONS_112	legends	6	0	16		2026-12-24
 ONS_112	lists	1	0	0		2026-12-09
 ONS_112	marker-mismatch	0	0	0		2026-12-24
@@ -3112,7 +3206,8 @@ ONS_113	glyphs	6	0	0		2026-12-24
 ONS_113	greek	0	0	0		2026-12-24
 ONS_113	headings	2	0	0		2026-12-24
 ONS_113	inline	0	0	0		2026-12-24
-ONS_113	italics	3	12	0		2026-12-25
+ONS_113	italics	0	12	0		2026-12-25
+ONS_113	italics-ambiguous	3	0	0		2026-12-25
 ONS_113	legends	16	0	0		2026-12-24
 ONS_113	lists	2	0	0		2026-12-24
 ONS_113	marker-mismatch	1	0	0		2026-12-24
@@ -3145,7 +3240,8 @@ ONS_114	glyphs	0	0	0		2026-12-24
 ONS_114	greek	0	0	0		2026-12-24
 ONS_114	headings	3	0	0		2026-12-24
 ONS_114	inline	0	0	0		2026-12-24
-ONS_114	italics	6	14	0		2026-12-25
+ONS_114	italics	0	14	0		2026-12-25
+ONS_114	italics-ambiguous	6	0	0		2026-12-25
 ONS_114	legends	8	0	0		2026-12-24
 ONS_114	lists	2	0	0		2026-12-24
 ONS_114	marker-mismatch	0	0	0		2026-12-24
@@ -3178,7 +3274,8 @@ ONS_115	glyphs	4	0	0		2026-12-24
 ONS_115	greek	2	0	0		2026-12-24
 ONS_115	headings	3	0	0		2026-12-24
 ONS_115	inline	0	0	0		2026-12-24
-ONS_115	italics	9	6	0		2026-12-25
+ONS_115	italics	1	6	0		2026-12-25
+ONS_115	italics-ambiguous	8	0	0		2026-12-25
 ONS_115	legends	1	0	0		2026-12-24
 ONS_115	lists	8	0	0		2026-12-09
 ONS_115	marker-mismatch	1	0	0		2026-12-24
@@ -3212,6 +3309,7 @@ ONS_116	greek	0	0	0		2026-12-24
 ONS_116	headings	4	0	0		2026-12-24
 ONS_116	inline	0	0	0		2026-12-24
 ONS_116	italics	1	11	0		2026-12-25
+ONS_116	italics-ambiguous	0	0	0		2026-12-25
 ONS_116	legends	0	0	12		2026-12-24
 ONS_116	lists	6	0	0		2026-12-18
 ONS_116	marker-mismatch	0	0	0		2026-12-24
@@ -3244,7 +3342,8 @@ ONS_117	glyphs	4	0	0		2026-12-24
 ONS_117	greek	0	0	0		2026-12-24
 ONS_117	headings	6	0	0		2026-12-24
 ONS_117	inline	0	0	0		2026-12-24
-ONS_117	italics	1	3	0		2026-12-25
+ONS_117	italics	0	3	0		2026-12-25
+ONS_117	italics-ambiguous	1	0	0		2026-12-25
 ONS_117	legends	0	0	13		2026-12-24
 ONS_117	lists	3	0	0		2026-12-24
 ONS_117	marker-mismatch	1	0	0		2026-12-24
@@ -3277,7 +3376,8 @@ ONS_118	glyphs	7	0	0		2026-12-24
 ONS_118	greek	0	0	0		2026-12-24
 ONS_118	headings	3	0	0		2026-12-24
 ONS_118	inline	0	0	0		2026-12-24
-ONS_118	italics	3	15	0		2026-12-25
+ONS_118	italics	0	15	0		2026-12-25
+ONS_118	italics-ambiguous	3	0	0		2026-12-25
 ONS_118	legends	18	0	3		2026-12-24
 ONS_118	lists	4	0	0		2026-12-24
 ONS_118	marker-mismatch	0	0	0		2026-12-24
@@ -3310,7 +3410,8 @@ ONS_119	glyphs	4	0	0		2026-12-24
 ONS_119	greek	0	0	0		2026-12-24
 ONS_119	headings	11	0	0		2026-12-24
 ONS_119	inline	0	0	0		2026-12-24
-ONS_119	italics	6	13	0		2026-12-25
+ONS_119	italics	1	13	0		2026-12-25
+ONS_119	italics-ambiguous	5	0	0		2026-12-25
 ONS_119	legends	0	0	1		2026-12-24
 ONS_119	lists	3	0	0		2026-12-24
 ONS_119	marker-mismatch	1	0	0		2026-12-24
@@ -3343,7 +3444,8 @@ ONS_120	glyphs	0	0	0		2026-12-24
 ONS_120	greek	0	0	0		2026-12-24
 ONS_120	headings	3	0	0		2026-12-24
 ONS_120	inline	0	0	0		2026-12-24
-ONS_120	italics	1	3	0		2026-12-25
+ONS_120	italics	0	3	0		2026-12-25
+ONS_120	italics-ambiguous	1	0	0		2026-12-25
 ONS_120	legends	0	0	14		2026-12-24
 ONS_120	lists	1	0	0		2026-12-24
 ONS_120	marker-mismatch	0	0	0		2026-12-24
@@ -3376,7 +3478,8 @@ ONS_121	glyphs	6	0	0		2026-12-24
 ONS_121	greek	0	0	0		2026-12-24
 ONS_121	headings	2	0	0		2026-12-24
 ONS_121	inline	0	0	0		2026-12-24
-ONS_121	italics	3	20	0		2026-12-25
+ONS_121	italics	1	20	0		2026-12-25
+ONS_121	italics-ambiguous	2	0	0		2026-12-25
 ONS_121	legends	4	0	12		2026-12-24
 ONS_121	lists	4	0	0		2026-12-09
 ONS_121	marker-mismatch	6	0	0		2026-12-24
@@ -3409,7 +3512,8 @@ ONS_122	glyphs	6	0	0		2026-12-24
 ONS_122	greek	0	0	0		2026-12-24
 ONS_122	headings	4	0	0		2026-12-24
 ONS_122	inline	0	0	0		2026-12-24
-ONS_122	italics	2	9	0		2026-12-25
+ONS_122	italics	1	9	0		2026-12-25
+ONS_122	italics-ambiguous	1	0	0		2026-12-25
 ONS_122	legends	0	0	3		2026-12-24
 ONS_122	lists	4	0	0		2026-12-18
 ONS_122	marker-mismatch	2	0	0		2026-12-24
@@ -3442,7 +3546,8 @@ ONS_123	glyphs	4	0	0		2026-12-24
 ONS_123	greek	0	0	0		2026-12-24
 ONS_123	headings	2	0	0		2026-12-24
 ONS_123	inline	0	0	0		2026-12-24
-ONS_123	italics	4	5	0		2026-12-25
+ONS_123	italics	2	5	0		2026-12-25
+ONS_123	italics-ambiguous	2	0	0		2026-12-25
 ONS_123	legends	0	0	0		2026-12-24
 ONS_123	lists	3	0	0		2026-12-09
 ONS_123	marker-mismatch	9	0	0		2026-12-24
@@ -3475,7 +3580,8 @@ ONS_124	glyphs	5	0	0		2026-12-24
 ONS_124	greek	0	0	0		2026-12-24
 ONS_124	headings	3	0	0		2026-12-24
 ONS_124	inline	0	0	0		2026-12-24
-ONS_124	italics	1	8	0		2026-12-25
+ONS_124	italics	0	8	0		2026-12-25
+ONS_124	italics-ambiguous	1	0	0		2026-12-25
 ONS_124	legends	4	0	0		2026-12-24
 ONS_124	lists	4	0	0		2026-12-24
 ONS_124	marker-mismatch	0	0	0		2026-12-24
@@ -3509,6 +3615,7 @@ ONS_125	greek	0	0	0		2026-12-24
 ONS_125	headings	2	0	0		2026-12-24
 ONS_125	inline	0	0	0		2026-12-24
 ONS_125	italics	1	7	0		2026-12-25
+ONS_125	italics-ambiguous	0	0	0		2026-12-25
 ONS_125	legends	1	0	0		2026-12-24
 ONS_125	lists	1	0	0		2026-12-18
 ONS_125	marker-mismatch	0	0	0		2026-12-24
@@ -3541,7 +3648,8 @@ ONS_126	glyphs	15	0	0		2026-12-24
 ONS_126	greek	0	0	0		2026-12-24
 ONS_126	headings	5	0	0		2026-12-24
 ONS_126	inline	0	0	0		2026-12-24
-ONS_126	italics	3	5	0		2026-12-25
+ONS_126	italics	0	5	0		2026-12-25
+ONS_126	italics-ambiguous	3	0	0		2026-12-25
 ONS_126	legends	5	0	0		2026-12-24
 ONS_126	lists	3	0	0		2026-12-24
 ONS_126	marker-mismatch	0	0	0		2026-12-24
@@ -3574,7 +3682,8 @@ ONS_127	glyphs	1	0	0		2026-12-24
 ONS_127	greek	0	0	0		2026-12-24
 ONS_127	headings	5	0	0		2026-12-24
 ONS_127	inline	0	0	0		2026-12-24
-ONS_127	italics	4	12	0		2026-12-25
+ONS_127	italics	1	12	0		2026-12-25
+ONS_127	italics-ambiguous	3	0	0		2026-12-25
 ONS_127	legends	0	0	1		2026-12-24
 ONS_127	lists	3	0	0		2026-12-24
 ONS_127	marker-mismatch	0	0	0		2026-12-24
@@ -3607,7 +3716,8 @@ ONS_128	glyphs	12	0	0		2026-12-24
 ONS_128	greek	0	0	0		2026-12-24
 ONS_128	headings	3	0	0		2026-12-24
 ONS_128	inline	0	0	0		2026-12-24
-ONS_128	italics	3	11	0		2026-12-25
+ONS_128	italics	0	11	0		2026-12-25
+ONS_128	italics-ambiguous	3	0	0		2026-12-25
 ONS_128	legends	5	0	0		2026-12-24
 ONS_128	lists	1	0	0		2026-12-24
 ONS_128	marker-mismatch	1	0	0		2026-12-24
@@ -3641,6 +3751,7 @@ ONS_129	greek	0	0	0		2026-12-24
 ONS_129	headings	7	0	0		2026-12-24
 ONS_129	inline	0	0	0		2026-12-24
 ONS_129	italics	1	6	0		2026-12-25
+ONS_129	italics-ambiguous	0	0	0		2026-12-25
 ONS_129	legends	2	0	4		2026-12-24
 ONS_129	lists	1	0	0		2026-12-09
 ONS_129	marker-mismatch	2	0	0		2026-12-24
@@ -3674,6 +3785,7 @@ ONS_130	greek	0	0	0		2026-12-24
 ONS_130	headings	9	0	0		2026-12-24
 ONS_130	inline	0	0	0		2026-12-24
 ONS_130	italics	0	6	0		2026-12-25
+ONS_130	italics-ambiguous	0	0	0		2026-12-25
 ONS_130	legends	7	0	0		2026-12-24
 ONS_130	lists	0	0	0		2026-12-24
 ONS_130	marker-mismatch	0	0	0		2026-12-24
@@ -3707,6 +3819,7 @@ ONS_131	greek	0	0	0		2026-12-24
 ONS_131	headings	1	0	0		2026-12-24
 ONS_131	inline	0	0	0		2026-12-24
 ONS_131	italics	0	16	0		2026-12-25
+ONS_131	italics-ambiguous	0	0	0		2026-12-25
 ONS_131	legends	1	0	3		2026-12-24
 ONS_131	lists	2	0	0		2026-12-24
 ONS_131	marker-mismatch	0	0	0		2026-12-24
@@ -3740,6 +3853,7 @@ ONS_132	greek	0	0	0		2026-12-24
 ONS_132	headings	4	0	0		2026-12-24
 ONS_132	inline	0	0	0		2026-12-24
 ONS_132	italics	0	2	0		2026-12-25
+ONS_132	italics-ambiguous	0	0	0		2026-12-25
 ONS_132	legends	0	0	0		2026-12-24
 ONS_132	lists	4	0	0		2026-12-09
 ONS_132	marker-mismatch	0	0	0		2026-12-24
@@ -3773,6 +3887,7 @@ ONS_133	greek	1	0	0		2026-12-24
 ONS_133	headings	4	0	0		2026-12-24
 ONS_133	inline	0	0	0		2026-12-24
 ONS_133	italics	0	11	0		2026-12-25
+ONS_133	italics-ambiguous	0	0	0		2026-12-25
 ONS_133	legends	0	0	0		2026-12-24
 ONS_133	lists	6	0	0		2026-12-09
 ONS_133	marker-mismatch	1	0	0		2026-12-24
@@ -3805,7 +3920,8 @@ ONS_134	glyphs	8	0	0		2026-12-24
 ONS_134	greek	0	0	0		2026-12-24
 ONS_134	headings	13	0	0		2026-12-24
 ONS_134	inline	0	0	0		2026-12-24
-ONS_134	italics	12	28	0		2026-12-25
+ONS_134	italics	3	28	0		2026-12-25
+ONS_134	italics-ambiguous	9	0	0		2026-12-25
 ONS_134	legends	1	0	3		2026-12-24
 ONS_134	lists	1	0	0		2026-12-09
 ONS_134	marker-mismatch	0	0	0		2026-12-24
@@ -3838,7 +3954,8 @@ ONS_135	glyphs	1	0	0		2026-12-24
 ONS_135	greek	0	0	0		2026-12-24
 ONS_135	headings	9	0	0		2026-12-24
 ONS_135	inline	0	0	0		2026-12-24
-ONS_135	italics	3	21	0		2026-12-25
+ONS_135	italics	0	21	0		2026-12-25
+ONS_135	italics-ambiguous	3	0	0		2026-12-25
 ONS_135	legends	13	0	3		2026-12-24
 ONS_135	lists	6	0	0		2026-12-09
 ONS_135	marker-mismatch	5	0	0		2026-12-24
@@ -3872,6 +3989,7 @@ ONS_136	greek	0	0	0		2026-12-24
 ONS_136	headings	3	0	1		2026-12-24
 ONS_136	inline	0	0	0		2026-12-24
 ONS_136	italics	0	0	0		2026-12-25
+ONS_136	italics-ambiguous	0	0	0		2026-12-25
 ONS_136	legends	1	0	0		2026-12-24
 ONS_136	lists	0	0	0		2026-12-09
 ONS_136	marker-mismatch	1	0	0		2026-12-24
@@ -3904,7 +4022,8 @@ ONS_137	glyphs	0	0	0		2026-12-24
 ONS_137	greek	0	0	0		2026-12-24
 ONS_137	headings	0	0	19		2026-12-24
 ONS_137	inline	0	0	0		2026-12-24
-ONS_137	italics	5	21	0		2026-12-25
+ONS_137	italics	2	21	0		2026-12-25
+ONS_137	italics-ambiguous	3	0	0		2026-12-25
 ONS_137	legends	0	0	3		2026-12-24
 ONS_137	lists	0	0	0		2026-12-24
 ONS_137	marker-mismatch	2	0	0		2026-12-24
@@ -3937,7 +4056,8 @@ ONS_138	glyphs	1	0	0		2026-12-24
 ONS_138	greek	0	0	0		2026-12-24
 ONS_138	headings	2	0	0		2026-12-24
 ONS_138	inline	0	0	0		2026-12-24
-ONS_138	italics	8	0	0		2026-12-25
+ONS_138	italics	2	0	0		2026-12-25
+ONS_138	italics-ambiguous	6	0	0		2026-12-25
 ONS_138	legends	1	0	6		2026-12-24
 ONS_138	lists	1	0	0		2026-12-24
 ONS_138	marker-mismatch	2	0	0		2026-12-24
@@ -3970,7 +4090,8 @@ ONS_139	glyphs	1	0	0		2026-12-24
 ONS_139	greek	0	0	0		2026-12-24
 ONS_139	headings	9	0	0		2026-12-24
 ONS_139	inline	0	0	0		2026-12-24
-ONS_139	italics	4	0	0		2026-12-25
+ONS_139	italics	2	0	0		2026-12-25
+ONS_139	italics-ambiguous	2	0	0		2026-12-25
 ONS_139	legends	0	0	3		2026-12-24
 ONS_139	lists	3	0	0		2026-12-24
 ONS_139	marker-mismatch	1	0	0		2026-12-24
@@ -4003,7 +4124,8 @@ ONS_140	glyphs	1	0	0		2026-12-24
 ONS_140	greek	0	0	0		2026-12-24
 ONS_140	headings	6	0	0		2026-12-24
 ONS_140	inline	0	0	0		2026-12-24
-ONS_140	italics	14	0	0		2026-12-25
+ONS_140	italics	4	0	0		2026-12-25
+ONS_140	italics-ambiguous	10	0	0		2026-12-25
 ONS_140	legends	1	0	7		2026-12-24
 ONS_140	lists	6	0	0		2026-12-24
 ONS_140	marker-mismatch	0	0	0		2026-12-24
@@ -4036,7 +4158,8 @@ ONS_141	glyphs	13	0	0		2026-12-24
 ONS_141	greek	0	0	0		2026-12-24
 ONS_141	headings	18	0	0		2026-12-24
 ONS_141	inline	1	0	0		2026-12-24
-ONS_141	italics	17	0	0		2026-12-25
+ONS_141	italics	4	0	0		2026-12-25
+ONS_141	italics-ambiguous	13	0	0		2026-12-25
 ONS_141	legends	0	0	0		2026-12-24
 ONS_141	lists	5	0	0		2026-12-18
 ONS_141	marker-mismatch	1	0	0		2026-12-24
@@ -4069,7 +4192,8 @@ ONS_142	glyphs	22	0	0		2026-12-24
 ONS_142	greek	0	0	0		2026-12-24
 ONS_142	headings	18	0	0		2026-12-24
 ONS_142	inline	0	0	0		2026-12-24
-ONS_142	italics	8	3	0		2026-12-25
+ONS_142	italics	2	3	0		2026-12-25
+ONS_142	italics-ambiguous	6	0	0		2026-12-25
 ONS_142	legends	0	0	0		2026-12-24
 ONS_142	lists	2	0	0		2026-12-18
 ONS_142	marker-mismatch	0	0	0		2026-12-24
@@ -4102,7 +4226,8 @@ ONS_143	glyphs	6	0	0		2026-12-24
 ONS_143	greek	0	0	0		2026-12-24
 ONS_143	headings	11	0	0		2026-12-24
 ONS_143	inline	0	0	0		2026-12-24
-ONS_143	italics	10	0	0		2026-12-25
+ONS_143	italics	0	0	0		2026-12-25
+ONS_143	italics-ambiguous	10	0	0		2026-12-25
 ONS_143	legends	1	0	23		2026-12-24
 ONS_143	lists	0	0	0		2026-12-09
 ONS_143	marker-mismatch	2	0	0		2026-12-24
@@ -4135,7 +4260,8 @@ ONS_144	glyphs	20	0	0		2026-12-24
 ONS_144	greek	0	0	0		2026-12-24
 ONS_144	headings	22	0	0		2026-12-24
 ONS_144	inline	3	0	0		2026-12-24
-ONS_144	italics	28	4	0		2026-12-25
+ONS_144	italics	3	4	0		2026-12-25
+ONS_144	italics-ambiguous	25	0	0		2026-12-25
 ONS_144	legends	0	0	0		2026-12-24
 ONS_144	lists	4	0	0		2026-12-24
 ONS_144	marker-mismatch	0	0	0		2026-12-24
@@ -4168,7 +4294,8 @@ ONS_145	glyphs	4	0	0		2026-12-24
 ONS_145	greek	0	0	0		2026-12-24
 ONS_145	headings	9	0	0		2026-12-24
 ONS_145	inline	0	0	0		2026-12-24
-ONS_145	italics	11	0	0		2026-12-25
+ONS_145	italics	9	0	0		2026-12-25
+ONS_145	italics-ambiguous	2	0	0		2026-12-25
 ONS_145	legends	4	0	0		2026-12-24
 ONS_145	lists	1	0	0		2026-12-09
 ONS_145	marker-mismatch	1	0	0		2026-12-24
@@ -4201,7 +4328,8 @@ ONS_146	glyphs	15	0	0		2026-12-24
 ONS_146	greek	0	0	0		2026-12-24
 ONS_146	headings	11	0	0		2026-12-24
 ONS_146	inline	0	0	0		2026-12-24
-ONS_146	italics	16	0	0		2026-12-25
+ONS_146	italics	7	0	0		2026-12-25
+ONS_146	italics-ambiguous	9	0	0		2026-12-25
 ONS_146	legends	5	0	24		2026-12-24
 ONS_146	lists	2	0	0		2026-12-24
 ONS_146	marker-mismatch	5	0	0		2026-12-24
@@ -4234,7 +4362,8 @@ ONS_147	glyphs	11	0	0		2026-12-24
 ONS_147	greek	0	0	0		2026-12-24
 ONS_147	headings	27	0	0		2026-12-24
 ONS_147	inline	0	0	0		2026-12-24
-ONS_147	italics	16	1	0		2026-12-25
+ONS_147	italics	7	1	0		2026-12-25
+ONS_147	italics-ambiguous	9	0	0		2026-12-25
 ONS_147	legends	0	0	41		2026-12-24
 ONS_147	lists	0	0	0		2026-12-24
 ONS_147	marker-mismatch	3	0	0		2026-12-24
@@ -4267,7 +4396,8 @@ ONS_148	glyphs	40	0	0		2026-12-24
 ONS_148	greek	0	0	0		2026-12-24
 ONS_148	headings	20	0	0		2026-12-24
 ONS_148	inline	0	0	0		2026-12-24
-ONS_148	italics	20	1	0		2026-12-25
+ONS_148	italics	6	1	0		2026-12-25
+ONS_148	italics-ambiguous	14	0	0		2026-12-25
 ONS_148	legends	2	0	0		2026-12-24
 ONS_148	lists	1	0	0		2026-12-24
 ONS_148	marker-mismatch	0	0	0		2026-12-24
@@ -4300,7 +4430,8 @@ ONS_149	glyphs	7	0	0		2026-12-24
 ONS_149	greek	0	0	0		2026-12-24
 ONS_149	headings	16	0	0		2026-12-24
 ONS_149	inline	0	0	0		2026-12-24
-ONS_149	italics	21	0	0		2026-12-25
+ONS_149	italics	1	0	0		2026-12-25
+ONS_149	italics-ambiguous	20	0	0		2026-12-25
 ONS_149	legends	4	0	0		2026-12-24
 ONS_149	lists	0	0	0		2026-12-24
 ONS_149	marker-mismatch	6	0	0		2026-12-24
@@ -4333,7 +4464,8 @@ ONS_150	glyphs	33	0	0		2026-12-24
 ONS_150	greek	2	0	0		2026-12-24
 ONS_150	headings	15	0	0		2026-12-24
 ONS_150	inline	1	0	0		2026-12-24
-ONS_150	italics	24	4	0		2026-12-25
+ONS_150	italics	7	4	0		2026-12-25
+ONS_150	italics-ambiguous	17	0	0		2026-12-25
 ONS_150	legends	1	0	0		2026-12-24
 ONS_150	lists	5	0	0		2026-12-18
 ONS_150	marker-mismatch	0	0	0		2026-12-24
@@ -4366,7 +4498,8 @@ ONS_151	glyphs	21	0	0		2026-12-24
 ONS_151	greek	0	0	0		2026-12-24
 ONS_151	headings	17	0	0		2026-12-24
 ONS_151	inline	0	0	0		2026-12-24
-ONS_151	italics	18	3	0		2026-12-25
+ONS_151	italics	7	3	0		2026-12-25
+ONS_151	italics-ambiguous	11	0	0		2026-12-25
 ONS_151	legends	4	0	10		2026-12-24
 ONS_151	lists	1	0	0		2026-12-09
 ONS_151	marker-mismatch	2	0	0		2026-12-24
@@ -4399,7 +4532,8 @@ ONS_152	glyphs	16	0	0		2026-12-24
 ONS_152	greek	0	0	0		2026-12-24
 ONS_152	headings	11	0	0		2026-12-24
 ONS_152	inline	0	0	0		2026-12-24
-ONS_152	italics	11	0	0		2026-12-25
+ONS_152	italics	3	0	0		2026-12-25
+ONS_152	italics-ambiguous	8	0	0		2026-12-25
 ONS_152	legends	0	0	2		2026-12-24
 ONS_152	lists	4	0	0		2026-12-24
 ONS_152	marker-mismatch	1	0	0		2026-12-24
@@ -4432,7 +4566,8 @@ ONS_153	glyphs	18	0	0		2026-12-24
 ONS_153	greek	0	0	0		2026-12-24
 ONS_153	headings	11	0	0		2026-12-24
 ONS_153	inline	0	0	0		2026-12-24
-ONS_153	italics	14	0	0		2026-12-25
+ONS_153	italics	2	0	0		2026-12-25
+ONS_153	italics-ambiguous	12	0	0		2026-12-25
 ONS_153	legends	0	0	8		2026-12-24
 ONS_153	lists	1	0	0		2026-12-18
 ONS_153	marker-mismatch	16	0	0		2026-12-24
@@ -4465,7 +4600,8 @@ ONS_154	glyphs	27	0	0		2026-12-24
 ONS_154	greek	0	0	0		2026-12-24
 ONS_154	headings	21	0	0		2026-12-24
 ONS_154	inline	0	0	0		2026-12-24
-ONS_154	italics	30	0	0		2026-12-25
+ONS_154	italics	12	0	0		2026-12-25
+ONS_154	italics-ambiguous	18	0	0		2026-12-25
 ONS_154	legends	5	0	4		2026-12-24
 ONS_154	lists	0	0	0		2026-12-24
 ONS_154	marker-mismatch	0	0	0		2026-12-24
@@ -4498,7 +4634,8 @@ ONS_155	glyphs	44	0	0		2026-12-24
 ONS_155	greek	2	0	0		2026-12-24
 ONS_155	headings	28	0	0		2026-12-24
 ONS_155	inline	0	0	0		2026-12-24
-ONS_155	italics	38	6	0		2026-12-25
+ONS_155	italics	16	6	0		2026-12-25
+ONS_155	italics-ambiguous	22	0	0		2026-12-25
 ONS_155	legends	10	0	11		2026-12-24
 ONS_155	lists	20	0	0		2026-12-18
 ONS_155	marker-mismatch	0	0	0		2026-12-24
@@ -4531,7 +4668,8 @@ ONS_156	glyphs	46	0	0		2026-12-24
 ONS_156	greek	1	0	0		2026-12-24
 ONS_156	headings	38	0	0		2026-12-24
 ONS_156	inline	1	0	0		2026-12-24
-ONS_156	italics	41	0	0		2026-12-25
+ONS_156	italics	10	0	0		2026-12-25
+ONS_156	italics-ambiguous	31	0	0		2026-12-25
 ONS_156	legends	0	0	3		2026-12-24
 ONS_156	lists	6	0	0		2026-12-24
 ONS_156	marker-mismatch	1	0	0		2026-12-24
@@ -4564,7 +4702,8 @@ ONS_157	glyphs	35	0	0		2026-12-24
 ONS_157	greek	0	0	0		2026-12-24
 ONS_157	headings	20	0	0		2026-12-24
 ONS_157	inline	1	0	0		2026-12-24
-ONS_157	italics	29	0	0		2026-12-25
+ONS_157	italics	8	0	0		2026-12-25
+ONS_157	italics-ambiguous	21	0	0		2026-12-25
 ONS_157	legends	11	0	7		2026-12-24
 ONS_157	lists	3	0	0		2026-12-24
 ONS_157	marker-mismatch	0	0	0		2026-12-24
@@ -4597,7 +4736,8 @@ ONS_158	glyphs	0	0	0		2026-12-24
 ONS_158	greek	0	0	0		2026-12-24
 ONS_158	headings	22	0	1		2026-12-24
 ONS_158	inline	2	0	0		2026-12-24
-ONS_158	italics	122	0	0		2026-12-25
+ONS_158	italics	68	0	0		2026-12-25
+ONS_158	italics-ambiguous	54	0	0		2026-12-25
 ONS_158	legends	1	0	15		2026-12-24
 ONS_158	lists	2	0	0		2026-12-18
 ONS_158	marker-mismatch	3	0	0		2026-12-24
@@ -4630,7 +4770,8 @@ ONS_159	glyphs	0	0	0		2026-12-24
 ONS_159	greek	0	0	0		2026-12-24
 ONS_159	headings	22	0	0		2026-12-24
 ONS_159	inline	0	0	0		2026-12-24
-ONS_159	italics	139	3	0		2026-12-25
+ONS_159	italics	81	3	0		2026-12-25
+ONS_159	italics-ambiguous	58	0	0		2026-12-25
 ONS_159	legends	1	0	24		2026-12-24
 ONS_159	lists	3	0	0		2026-12-24
 ONS_159	marker-mismatch	3	0	0		2026-12-24
@@ -4663,7 +4804,8 @@ ONS_160	glyphs	92	0	0		2026-12-24
 ONS_160	greek	0	0	0		2026-12-24
 ONS_160	headings	20	0	0		2026-12-24
 ONS_160	inline	4	0	0		2026-12-24
-ONS_160	italics	49	0	0		2026-12-25
+ONS_160	italics	15	0	0		2026-12-25
+ONS_160	italics-ambiguous	34	0	0		2026-12-25
 ONS_160	legends	0	0	26		2026-12-24
 ONS_160	lists	1	0	0		2026-12-24
 ONS_160	marker-mismatch	5	0	0		2026-12-24
@@ -4696,7 +4838,8 @@ ONS_161	glyphs	141	0	0		2026-12-24
 ONS_161	greek	0	0	0		2026-12-24
 ONS_161	headings	23	0	0		2026-12-24
 ONS_161	inline	6	0	0		2026-12-24
-ONS_161	italics	28	5	0		2026-12-25
+ONS_161	italics	7	5	0		2026-12-25
+ONS_161	italics-ambiguous	21	0	0		2026-12-25
 ONS_161	legends	54	0	70		2026-12-24
 ONS_161	lists	3	0	0		2026-12-24
 ONS_161	marker-mismatch	9	0	0		2026-12-24
@@ -4729,7 +4872,8 @@ ONS_162	glyphs	1	0	0		2026-12-24
 ONS_162	greek	0	0	0		2026-12-24
 ONS_162	headings	13	0	0		2026-12-24
 ONS_162	inline	0	0	0		2026-12-24
-ONS_162	italics	44	0	0		2026-12-25
+ONS_162	italics	18	0	0		2026-12-25
+ONS_162	italics-ambiguous	26	0	0		2026-12-25
 ONS_162	legends	1	0	28		2026-12-24
 ONS_162	lists	0	0	0		2026-12-24
 ONS_162	marker-mismatch	1	0	0		2026-12-24
@@ -4762,7 +4906,8 @@ ONS_163	glyphs	138	0	0		2026-12-24
 ONS_163	greek	0	0	0		2026-12-24
 ONS_163	headings	0	0	9		2026-12-24
 ONS_163	inline	1	0	0		2026-12-24
-ONS_163	italics	46	0	0		2026-12-25
+ONS_163	italics	19	0	0		2026-12-25
+ONS_163	italics-ambiguous	27	0	0		2026-12-25
 ONS_163	legends	0	0	10		2026-12-23
 ONS_163	lists	0	0	0		2026-12-24
 ONS_163	marker-mismatch	4	0	0		2026-12-24
@@ -4795,7 +4940,8 @@ ONS_164	glyphs	98	0	0		2026-12-24
 ONS_164	greek	0	0	0		2026-12-24
 ONS_164	headings	11	0	0		2026-12-24
 ONS_164	inline	5	0	0		2026-12-24
-ONS_164	italics	55	11	0		2026-12-25
+ONS_164	italics	37	11	0		2026-12-25
+ONS_164	italics-ambiguous	18	0	0		2026-12-25
 ONS_164	legends	0	0	8		2026-12-24
 ONS_164	lists	3	0	0		2026-12-18
 ONS_164	marker-mismatch	0	0	0		2026-12-24
@@ -4828,7 +4974,8 @@ ONS_165	glyphs	39	0	0		2026-12-24
 ONS_165	greek	1	0	0		2026-12-24
 ONS_165	headings	15	0	0		2026-12-24
 ONS_165	inline	2	0	0		2026-12-24
-ONS_165	italics	151	1	0		2026-12-25
+ONS_165	italics	6	1	0		2026-12-25
+ONS_165	italics-ambiguous	145	0	0		2026-12-25
 ONS_165	legends	0	0	23		2026-12-24
 ONS_165	lists	1	0	0		2026-12-24
 ONS_165	marker-mismatch	6	0	0		2026-12-24
@@ -4861,7 +5008,8 @@ ONS_166	glyphs	140	0	0		2026-12-24
 ONS_166	greek	4	0	0		2026-12-24
 ONS_166	headings	48	0	0		2026-12-24
 ONS_166	inline	10	0	0		2026-12-24
-ONS_166	italics	54	0	0		2026-12-25
+ONS_166	italics	2	0	0		2026-12-25
+ONS_166	italics-ambiguous	52	0	0		2026-12-25
 ONS_166	legends	0	0	0		2026-12-24
 ONS_166	lists	4	0	0		2026-12-18
 ONS_166	marker-mismatch	0	0	0		2026-12-24
@@ -4894,7 +5042,8 @@ ONS_167	glyphs	0	0	0		2026-12-25
 ONS_167	greek	0	0	0		2026-12-25
 ONS_167	headings	1	0	24		2026-12-25
 ONS_167	inline	0	0	0		2026-12-25
-ONS_167	italics	37	0	0		2026-12-25
+ONS_167	italics	5	0	0		2026-12-25
+ONS_167	italics-ambiguous	32	0	0		2026-12-25
 ONS_167	legends	1	0	15		2026-12-25
 ONS_167	lists	0	0	0		2026-12-25
 ONS_167	marker-mismatch	0	0	0		2026-12-25
@@ -4927,7 +5076,8 @@ ONS_168	glyphs	218	0	0		2026-12-24
 ONS_168	greek	0	0	0		2026-12-24
 ONS_168	headings	14	0	0		2026-12-24
 ONS_168	inline	2	0	0		2026-12-24
-ONS_168	italics	186	6	0		2026-12-25
+ONS_168	italics	16	6	0		2026-12-25
+ONS_168	italics-ambiguous	170	0	0		2026-12-25
 ONS_168	legends	0	0	54		2026-12-24
 ONS_168	lists	1	0	0		2026-12-18
 ONS_168	marker-mismatch	7	0	0		2026-12-24
@@ -4960,7 +5110,8 @@ ONS_169	glyphs	0	0	0		2026-12-24
 ONS_169	greek	0	0	0		2026-12-24
 ONS_169	headings	24	0	3		2026-12-24
 ONS_169	inline	0	0	0		2026-12-24
-ONS_169	italics	128	1	0		2026-12-25
+ONS_169	italics	8	1	0		2026-12-25
+ONS_169	italics-ambiguous	120	0	0		2026-12-25
 ONS_169	legends	0	0	24		2026-12-24
 ONS_169	lists	0	0	0		2026-12-24
 ONS_169	marker-mismatch	0	0	0		2026-12-24
@@ -4993,7 +5144,8 @@ ONS_170	glyphs	131	0	0		2026-12-24
 ONS_170	greek	1	0	0		2026-12-24
 ONS_170	headings	37	0	0		2026-12-24
 ONS_170	inline	0	0	0		2026-12-24
-ONS_170	italics	25	0	0		2026-12-25
+ONS_170	italics	6	0	0		2026-12-25
+ONS_170	italics-ambiguous	19	0	0		2026-12-25
 ONS_170	legends	0	0	0		2026-12-24
 ONS_170	lists	19	0	0		2026-12-18
 ONS_170	marker-mismatch	0	0	0		2026-12-24
@@ -5026,7 +5178,8 @@ ONS_171	glyphs	3	0	0		2026-12-24
 ONS_171	greek	0	0	0		2026-12-24
 ONS_171	headings	58	0	0		2026-12-24
 ONS_171	inline	0	0	0		2026-12-24
-ONS_171	italics	147	4	0		2026-12-25
+ONS_171	italics	43	4	0		2026-12-25
+ONS_171	italics-ambiguous	104	0	0		2026-12-25
 ONS_171	legends	1	0	15		2026-12-24
 ONS_171	lists	0	0	0		2026-12-24
 ONS_171	marker-mismatch	2	0	0		2026-12-24
@@ -5059,7 +5212,8 @@ ONS_172	glyphs	331	0	0		2026-12-24
 ONS_172	greek	0	0	0		2026-12-24
 ONS_172	headings	32	0	0		2026-12-24
 ONS_172	inline	9	0	0		2026-12-24
-ONS_172	italics	32	0	0		2026-12-25
+ONS_172	italics	5	0	0		2026-12-25
+ONS_172	italics-ambiguous	27	0	0		2026-12-25
 ONS_172	legends	0	0	11		2026-12-24
 ONS_172	lists	6	0	0		2026-12-24
 ONS_172	marker-mismatch	1	0	0		2026-12-24
@@ -5092,7 +5246,8 @@ ONS_173	glyphs	114	0	0		2026-12-24
 ONS_173	greek	0	0	0		2026-12-24
 ONS_173	headings	12	0	0		2026-12-24
 ONS_173	inline	7	0	0		2026-12-24
-ONS_173	italics	95	0	0		2026-12-25
+ONS_173	italics	15	0	0		2026-12-25
+ONS_173	italics-ambiguous	80	0	0		2026-12-25
 ONS_173	legends	0	0	0		2026-12-24
 ONS_173	lists	16	0	0		2026-12-24
 ONS_173	marker-mismatch	0	0	0		2026-12-24
@@ -5125,7 +5280,8 @@ ONS_174	glyphs	174	0	0		2026-12-25
 ONS_174	greek	4	0	0		2026-12-25
 ONS_174	headings	39	0	0		2026-12-25
 ONS_174	inline	1	0	0		2026-12-25
-ONS_174	italics	45	0	0		2026-12-25
+ONS_174	italics	1	0	0		2026-12-25
+ONS_174	italics-ambiguous	44	0	0		2026-12-25
 ONS_174	legends	0	0	0		2026-12-25
 ONS_174	lists	9	0	0		2026-12-25
 ONS_174	marker-mismatch	0	0	0		2026-12-25
@@ -5158,7 +5314,8 @@ ONS_175	glyphs	108	0	0		2026-12-24
 ONS_175	greek	0	0	0		2026-12-24
 ONS_175	headings	29	0	0		2026-12-24
 ONS_175	inline	1	0	0		2026-12-24
-ONS_175	italics	83	1	0		2026-12-25
+ONS_175	italics	17	1	0		2026-12-25
+ONS_175	italics-ambiguous	66	0	0		2026-12-25
 ONS_175	legends	9	0	13		2026-12-24
 ONS_175	lists	4	0	0		2026-12-24
 ONS_175	marker-mismatch	0	0	0		2026-12-24
@@ -5191,7 +5348,8 @@ ONS_176	glyphs	149	0	0		2026-12-24
 ONS_176	greek	0	0	0		2026-12-24
 ONS_176	headings	34	0	0		2026-12-24
 ONS_176	inline	2	0	0		2026-12-24
-ONS_176	italics	43	0	0		2026-12-25
+ONS_176	italics	16	0	0		2026-12-25
+ONS_176	italics-ambiguous	27	0	0		2026-12-25
 ONS_176	legends	16	0	5		2026-12-24
 ONS_176	lists	0	0	0		2026-12-24
 ONS_176	marker-mismatch	0	0	0		2026-12-24
@@ -5224,6 +5382,7 @@ ONS_177	greek	1	0	0		2026-12-24
 ONS_177	headings	0	0	0		2026-12-24
 ONS_177	inline	0	0	0		2026-12-24
 ONS_177	italics	0	0	0		2026-12-25
+ONS_177	italics-ambiguous	0	0	0		2026-12-25
 ONS_177	legends	45	0	0		2026-12-24
 ONS_177	lists	0	0	0		2026-12-18
 ONS_177	marker-mismatch	0	0	0		2026-12-24
@@ -5255,7 +5414,8 @@ ONS_178	glyphs	93	0	0		2026-12-24
 ONS_178	greek	0	0	0		2026-12-24
 ONS_178	headings	37	0	0		2026-12-24
 ONS_178	inline	6	0	0		2026-12-24
-ONS_178	italics	74	0	0		2026-12-25
+ONS_178	italics	11	0	0		2026-12-25
+ONS_178	italics-ambiguous	63	0	0		2026-12-25
 ONS_178	legends	7	0	0		2026-12-24
 ONS_178	lists	6	0	0		2026-12-24
 ONS_178	marker-mismatch	0	0	0		2026-12-24
@@ -5288,7 +5448,8 @@ ONS_179	glyphs	209	0	0		2026-12-24
 ONS_179	greek	0	0	0		2026-12-24
 ONS_179	headings	45	0	0		2026-12-24
 ONS_179	inline	13	0	0		2026-12-24
-ONS_179	italics	66	1	0		2026-12-25
+ONS_179	italics	8	1	0		2026-12-25
+ONS_179	italics-ambiguous	58	0	0		2026-12-25
 ONS_179	legends	0	0	14		2026-12-24
 ONS_179	lists	9	0	0		2026-12-24
 ONS_179	marker-mismatch	3	0	0		2026-12-24
@@ -5321,7 +5482,8 @@ ONS_180	glyphs	113	0	0		2026-12-24
 ONS_180	greek	1	0	0		2026-12-24
 ONS_180	headings	18	0	0		2026-12-24
 ONS_180	inline	0	0	0		2026-12-24
-ONS_180	italics	43	0	0		2026-12-25
+ONS_180	italics	0	0	0		2026-12-25
+ONS_180	italics-ambiguous	43	0	0		2026-12-25
 ONS_180	legends	0	0	0		2026-12-24
 ONS_180	lists	6	0	0		2026-12-18
 ONS_180	marker-mismatch	0	0	0		2026-12-24
@@ -5354,7 +5516,8 @@ ONS_181	glyphs	117	0	0		2026-12-24
 ONS_181	greek	2	0	0		2026-12-24
 ONS_181	headings	24	0	0		2026-12-24
 ONS_181	inline	0	0	0		2026-12-24
-ONS_181	italics	32	1	0		2026-12-25
+ONS_181	italics	6	1	0		2026-12-25
+ONS_181	italics-ambiguous	26	0	0		2026-12-25
 ONS_181	legends	0	0	0		2026-12-24
 ONS_181	lists	8	0	0		2026-12-24
 ONS_181	marker-mismatch	0	0	0		2026-12-24
@@ -5387,7 +5550,8 @@ ONS_182	glyphs	185	0	0		2026-12-24
 ONS_182	greek	1	0	0		2026-12-24
 ONS_182	headings	36	0	0		2026-12-24
 ONS_182	inline	5	0	0		2026-12-24
-ONS_182	italics	27	0	0		2026-12-25
+ONS_182	italics	5	0	0		2026-12-25
+ONS_182	italics-ambiguous	22	0	0		2026-12-25
 ONS_182	legends	0	0	0		2026-12-24
 ONS_182	lists	1	0	0		2026-12-24
 ONS_182	marker-mismatch	0	0	0		2026-12-24
@@ -5420,7 +5584,8 @@ ONS_183	glyphs	173	0	0		2026-12-24
 ONS_183	greek	0	0	0		2026-12-24
 ONS_183	headings	71	0	0		2026-12-24
 ONS_183	inline	7	0	0		2026-12-24
-ONS_183	italics	50	0	0		2026-12-25
+ONS_183	italics	15	0	0		2026-12-25
+ONS_183	italics-ambiguous	35	0	0		2026-12-25
 ONS_183	legends	0	0	0		2026-12-24
 ONS_183	lists	8	0	0		2026-12-24
 ONS_183	marker-mismatch	0	0	0		2026-12-24
@@ -5453,7 +5618,8 @@ ONS_184	glyphs	32	0	0		2026-12-24
 ONS_184	greek	0	0	0		2026-12-24
 ONS_184	headings	9	0	0		2026-12-24
 ONS_184	inline	0	0	0		2026-12-24
-ONS_184	italics	21	0	0		2026-12-25
+ONS_184	italics	2	0	0		2026-12-25
+ONS_184	italics-ambiguous	19	0	0		2026-12-25
 ONS_184	legends	0	0	0		2026-12-24
 ONS_184	lists	5	0	0		2026-12-18
 ONS_184	marker-mismatch	0	0	0		2026-12-24
@@ -5486,7 +5652,8 @@ ONS_185	glyphs	94	0	0		2026-12-24
 ONS_185	greek	1	0	0		2026-12-24
 ONS_185	headings	90	0	0		2026-12-24
 ONS_185	inline	6	0	0		2026-12-24
-ONS_185	italics	38	0	0		2026-12-25
+ONS_185	italics	9	0	0		2026-12-25
+ONS_185	italics-ambiguous	29	0	0		2026-12-25
 ONS_185	legends	0	0	0		2026-12-24
 ONS_185	lists	1	0	0		2026-12-24
 ONS_185	marker-mismatch	0	0	0		2026-12-24
@@ -5519,7 +5686,8 @@ ONS_186	glyphs	38	0	0		2026-12-24
 ONS_186	greek	5	0	0		2026-12-24
 ONS_186	headings	26	0	0		2026-12-24
 ONS_186	inline	0	0	0		2026-12-24
-ONS_186	italics	97	1	0		2026-12-25
+ONS_186	italics	48	1	0		2026-12-25
+ONS_186	italics-ambiguous	49	0	0		2026-12-25
 ONS_186	legends	9	0	0		2026-12-24
 ONS_186	lists	8	0	0		2026-12-24
 ONS_186	marker-mismatch	0	0	0		2026-12-24
@@ -5551,7 +5719,8 @@ ONS_187	glyphs	26	0	0		2026-12-24
 ONS_187	greek	0	0	0		2026-12-24
 ONS_187	headings	30	0	0		2026-12-24
 ONS_187	inline	0	0	0		2026-12-24
-ONS_187	italics	38	0	0		2026-12-25
+ONS_187	italics	24	0	0		2026-12-25
+ONS_187	italics-ambiguous	14	0	0		2026-12-25
 ONS_187	legends	12	0	0		2026-12-24
 ONS_187	lists	10	0	0		2026-12-24
 ONS_187	marker-mismatch	0	0	0		2026-12-24
@@ -5583,7 +5752,8 @@ ONS_188	glyphs	42	0	0		2026-12-24
 ONS_188	greek	0	0	0		2026-12-24
 ONS_188	headings	30	0	0		2026-12-24
 ONS_188	inline	0	0	0		2026-12-24
-ONS_188	italics	108	1	0		2026-12-25
+ONS_188	italics	22	1	0		2026-12-25
+ONS_188	italics-ambiguous	86	0	0		2026-12-25
 ONS_188	legends	23	0	0		2026-12-24
 ONS_188	lists	8	0	0		2026-12-08
 ONS_188	marker-mismatch	0	0	0		2026-12-24
@@ -5615,7 +5785,8 @@ ONS_189	glyphs	17	0	0		2026-12-24
 ONS_189	greek	0	0	0		2026-12-24
 ONS_189	headings	24	0	0		2026-12-24
 ONS_189	inline	1	0	0		2026-12-24
-ONS_189	italics	78	0	0		2026-12-25
+ONS_189	italics	45	0	0		2026-12-25
+ONS_189	italics-ambiguous	33	0	0		2026-12-25
 ONS_189	legends	0	0	0		2026-12-24
 ONS_189	lists	7	0	0		2026-12-24
 ONS_189	marker-mismatch	0	0	0		2026-12-24
@@ -5647,7 +5818,8 @@ ONS_190	glyphs	23	0	0		2026-12-24
 ONS_190	greek	0	0	0		2026-12-24
 ONS_190	headings	50	0	0		2026-12-24
 ONS_190	inline	0	0	0		2026-12-24
-ONS_190	italics	33	1	0		2026-12-25
+ONS_190	italics	11	1	0		2026-12-25
+ONS_190	italics-ambiguous	22	0	0		2026-12-25
 ONS_190	legends	8	0	49		2026-12-24
 ONS_190	lists	17	0	0		2026-12-24
 ONS_190	marker-mismatch	3	0	0		2026-12-24
@@ -5679,7 +5851,8 @@ ONS_191	glyphs	55	0	0		2026-12-24
 ONS_191	greek	0	0	0		2026-12-24
 ONS_191	headings	46	0	0		2026-12-24
 ONS_191	inline	1	0	0		2026-12-24
-ONS_191	italics	79	0	0		2026-12-25
+ONS_191	italics	16	0	0		2026-12-25
+ONS_191	italics-ambiguous	63	0	0		2026-12-25
 ONS_191	legends	9	0	41		2026-12-24
 ONS_191	lists	11	0	0		2026-12-24
 ONS_191	marker-mismatch	4	0	0		2026-12-24
@@ -5711,7 +5884,8 @@ ONS_192	glyphs	52	0	0		2026-12-24
 ONS_192	greek	1	0	0		2026-12-24
 ONS_192	headings	24	0	0		2026-12-24
 ONS_192	inline	0	0	0		2026-12-24
-ONS_192	italics	46	0	0		2026-12-25
+ONS_192	italics	27	0	0		2026-12-25
+ONS_192	italics-ambiguous	19	0	0		2026-12-25
 ONS_192	legends	8	0	0		2026-12-24
 ONS_192	lists	8	0	0		2026-12-24
 ONS_192	marker-mismatch	0	0	0		2026-12-24
@@ -5743,7 +5917,8 @@ ONS_193	glyphs	12	0	0		2026-12-24
 ONS_193	greek	0	0	0		2026-12-24
 ONS_193	headings	16	0	0		2026-12-24
 ONS_193	inline	0	0	0		2026-12-24
-ONS_193	italics	48	0	0		2026-12-25
+ONS_193	italics	29	0	0		2026-12-25
+ONS_193	italics-ambiguous	19	0	0		2026-12-25
 ONS_193	legends	0	0	0		2026-12-24
 ONS_193	lists	5	0	0		2026-12-24
 ONS_193	marker-mismatch	0	0	0		2026-12-24
@@ -5775,7 +5950,8 @@ ONS_194	glyphs	158	0	0		2026-12-24
 ONS_194	greek	0	0	0		2026-12-24
 ONS_194	headings	29	0	0		2026-12-24
 ONS_194	inline	0	0	0		2026-12-24
-ONS_194	italics	95	0	0		2026-12-25
+ONS_194	italics	22	0	0		2026-12-25
+ONS_194	italics-ambiguous	73	0	0		2026-12-25
 ONS_194	legends	32	0	0		2026-12-24
 ONS_194	lists	8	0	0		2026-12-24
 ONS_194	marker-mismatch	0	0	0		2026-12-24
@@ -5807,7 +5983,8 @@ ONS_195	glyphs	21	0	0		2026-12-24
 ONS_195	greek	0	0	0		2026-12-24
 ONS_195	headings	42	0	0		2026-12-24
 ONS_195	inline	0	0	0		2026-12-24
-ONS_195	italics	99	2	0		2026-12-25
+ONS_195	italics	57	2	0		2026-12-25
+ONS_195	italics-ambiguous	42	0	0		2026-12-25
 ONS_195	legends	48	0	0		2026-12-24
 ONS_195	lists	6	0	0		2026-12-24
 ONS_195	marker-mismatch	0	0	0		2026-12-24
@@ -5839,7 +6016,8 @@ ONS_196	glyphs	74	0	0		2026-12-24
 ONS_196	greek	0	0	0		2026-12-24
 ONS_196	headings	25	0	0		2026-12-24
 ONS_196	inline	0	0	0		2026-12-24
-ONS_196	italics	133	5	0		2026-12-25
+ONS_196	italics	51	5	0		2026-12-25
+ONS_196	italics-ambiguous	82	0	0		2026-12-25
 ONS_196	legends	35	0	0		2026-12-24
 ONS_196	lists	19	0	0		2026-12-08
 ONS_196	marker-mismatch	0	0	0		2026-12-24
@@ -5871,6 +6049,7 @@ ONS_197	greek	1	0	0		2026-12-24
 ONS_197	headings	0	0	0		2026-12-24
 ONS_197	inline	2	0	0		2026-12-24
 ONS_197	italics	0	0	0		2026-12-25
+ONS_197	italics-ambiguous	0	0	0		2026-12-25
 ONS_197	legends	68	0	0		2026-12-24
 ONS_197	lists	0	0	0		2026-12-18
 ONS_197	marker-mismatch	0	0	0		2026-12-24
@@ -5902,7 +6081,8 @@ ONS_198	glyphs	71	0	0		2026-12-24
 ONS_198	greek	0	0	0		2026-12-24
 ONS_198	headings	50	0	0		2026-12-24
 ONS_198	inline	0	0	0		2026-12-24
-ONS_198	italics	76	0	0		2026-12-25
+ONS_198	italics	24	0	0		2026-12-25
+ONS_198	italics-ambiguous	52	0	0		2026-12-25
 ONS_198	legends	9	0	0		2026-12-24
 ONS_198	lists	5	0	0		2026-12-24
 ONS_198	marker-mismatch	0	0	0		2026-12-24
@@ -5934,7 +6114,8 @@ ONS_199	glyphs	37	0	0		2026-12-24
 ONS_199	greek	0	0	0		2026-12-24
 ONS_199	headings	20	0	0		2026-12-24
 ONS_199	inline	0	0	0		2026-12-24
-ONS_199	italics	84	1	0		2026-12-25
+ONS_199	italics	49	1	0		2026-12-25
+ONS_199	italics-ambiguous	35	0	0		2026-12-25
 ONS_199	legends	37	0	0		2026-12-24
 ONS_199	lists	11	0	0		2026-12-24
 ONS_199	marker-mismatch	0	0	0		2026-12-24
@@ -5967,7 +6148,8 @@ ONS_200	glyphs	36	0	0		2026-12-24
 ONS_200	greek	0	0	0		2026-12-24
 ONS_200	headings	53	0	0		2026-12-24
 ONS_200	inline	0	0	0		2026-12-24
-ONS_200	italics	103	2	0		2026-12-25
+ONS_200	italics	26	2	0		2026-12-25
+ONS_200	italics-ambiguous	77	0	0		2026-12-25
 ONS_200	legends	14	0	13		2026-12-24
 ONS_200	lists	20	0	0		2026-12-24
 ONS_200	marker-mismatch	0	0	0		2026-12-24
@@ -5999,7 +6181,8 @@ ONS_201	glyphs	370	0	0		2026-12-24
 ONS_201	greek	1	0	0		2026-12-24
 ONS_201	headings	49	0	0		2026-12-24
 ONS_201	inline	48	0	0		2026-12-24
-ONS_201	italics	103	1	0		2026-12-25
+ONS_201	italics	16	1	0		2026-12-25
+ONS_201	italics-ambiguous	87	0	0		2026-12-25
 ONS_201	legends	0	0	5		2026-12-24
 ONS_201	lists	13	0	0		2026-12-24
 ONS_201	marker-mismatch	1	0	0		2026-12-24
@@ -6032,7 +6215,8 @@ ONS_202	glyphs	9	0	0		2026-12-24
 ONS_202	greek	0	0	0		2026-12-24
 ONS_202	headings	2	0	72		2026-12-24
 ONS_202	inline	0	0	0		2026-12-24
-ONS_202	italics	209	4	0		2026-12-25
+ONS_202	italics	128	4	0		2026-12-25
+ONS_202	italics-ambiguous	81	0	0		2026-12-25
 ONS_202	legends	1	0	63		2026-12-24
 ONS_202	lists	0	0	0		2026-12-24
 ONS_202	marker-mismatch	13	0	0		2026-12-24
@@ -6065,7 +6249,8 @@ ONS_203	glyphs	75	0	0		2026-12-24
 ONS_203	greek	0	0	0		2026-12-24
 ONS_203	headings	34	0	0		2026-12-24
 ONS_203	inline	4	0	0		2026-12-24
-ONS_203	italics	84	200	0		2026-12-25
+ONS_203	italics	29	200	0		2026-12-25
+ONS_203	italics-ambiguous	55	0	0		2026-12-25
 ONS_203	legends	76	0	0		2026-12-24
 ONS_203	lists	10	0	0		2026-12-18
 ONS_203	marker-mismatch	0	0	0		2026-12-24
@@ -6097,7 +6282,8 @@ ONS_204	glyphs	8	0	0		2026-12-24
 ONS_204	greek	0	0	0		2026-12-24
 ONS_204	headings	7	0	0		2026-12-24
 ONS_204	inline	0	0	0		2026-12-24
-ONS_204	italics	6	1	0		2026-12-25
+ONS_204	italics	0	1	0		2026-12-25
+ONS_204	italics-ambiguous	6	0	0		2026-12-25
 ONS_204	legends	9	0	0		2026-12-24
 ONS_204	lists	2	0	0		2026-12-24
 ONS_204	marker-mismatch	0	0	0		2026-12-24
@@ -6129,7 +6315,8 @@ ONS_205	glyphs	29	0	0		2026-12-24
 ONS_205	greek	0	0	0		2026-12-24
 ONS_205	headings	19	0	0		2026-12-24
 ONS_205	inline	1	0	0		2026-12-24
-ONS_205	italics	37	1	0		2026-12-25
+ONS_205	italics	10	1	0		2026-12-25
+ONS_205	italics-ambiguous	27	0	0		2026-12-25
 ONS_205	legends	52	0	0		2026-12-24
 ONS_205	lists	0	0	0		2026-12-24
 ONS_205	marker-mismatch	0	0	0		2026-12-24
@@ -6161,7 +6348,8 @@ ONS_206	glyphs	5	0	0		2026-12-24
 ONS_206	greek	0	0	0		2026-12-24
 ONS_206	headings	13	0	0		2026-12-24
 ONS_206	inline	0	0	0		2026-12-24
-ONS_206	italics	47	12	0		2026-12-25
+ONS_206	italics	24	12	0		2026-12-25
+ONS_206	italics-ambiguous	23	0	0		2026-12-25
 ONS_206	legends	18	0	1		2026-12-24
 ONS_206	lists	2	0	0		2026-12-24
 ONS_206	marker-mismatch	1	0	0		2026-12-24
@@ -6193,7 +6381,8 @@ ONS_207	glyphs	13	0	0		2026-12-24
 ONS_207	greek	0	0	0		2026-12-24
 ONS_207	headings	33	0	0		2026-12-24
 ONS_207	inline	0	0	0		2026-12-24
-ONS_207	italics	76	6	0		2026-12-25
+ONS_207	italics	29	6	0		2026-12-25
+ONS_207	italics-ambiguous	47	0	0		2026-12-25
 ONS_207	legends	21	0	0		2026-12-24
 ONS_207	lists	11	0	0		2026-12-24
 ONS_207	marker-mismatch	0	0	0		2026-12-24
@@ -6225,7 +6414,8 @@ ONS_208	glyphs	4	0	0		2026-12-24
 ONS_208	greek	0	0	0		2026-12-24
 ONS_208	headings	30	0	0		2026-12-24
 ONS_208	inline	0	0	0		2026-12-24
-ONS_208	italics	107	22	0		2026-12-25
+ONS_208	italics	50	22	0		2026-12-25
+ONS_208	italics-ambiguous	57	0	0		2026-12-25
 ONS_208	legends	37	0	0		2026-12-24
 ONS_208	lists	4	0	0		2026-12-24
 ONS_208	marker-mismatch	0	0	0		2026-12-24
@@ -6257,7 +6447,8 @@ ONS_209	glyphs	33	0	0		2026-12-24
 ONS_209	greek	0	0	0		2026-12-24
 ONS_209	headings	13	0	0		2026-12-24
 ONS_209	inline	0	0	0		2026-12-24
-ONS_209	italics	33	0	0		2026-12-25
+ONS_209	italics	9	0	0		2026-12-25
+ONS_209	italics-ambiguous	24	0	0		2026-12-25
 ONS_209	legends	30	0	0		2026-12-24
 ONS_209	lists	1	0	0		2026-12-24
 ONS_209	marker-mismatch	0	0	0		2026-12-24
@@ -6289,7 +6480,8 @@ ONS_210	glyphs	59	0	0		2026-12-24
 ONS_210	greek	0	0	0		2026-12-24
 ONS_210	headings	28	0	0		2026-12-24
 ONS_210	inline	0	0	0		2026-12-24
-ONS_210	italics	138	4	0		2026-12-25
+ONS_210	italics	22	4	0		2026-12-25
+ONS_210	italics-ambiguous	116	0	0		2026-12-25
 ONS_210	legends	127	0	0		2026-12-24
 ONS_210	lists	1	0	0		2026-12-18
 ONS_210	marker-mismatch	0	0	0		2026-12-24
@@ -6322,7 +6514,8 @@ ONS_211	glyphs	43	0	0		2026-12-24
 ONS_211	greek	0	0	0		2026-12-24
 ONS_211	headings	33	0	0		2026-12-24
 ONS_211	inline	0	0	0		2026-12-24
-ONS_211	italics	238	2	0		2026-12-25
+ONS_211	italics	32	2	0		2026-12-25
+ONS_211	italics-ambiguous	206	0	0		2026-12-25
 ONS_211	legends	118	0	10		2026-12-24
 ONS_211	lists	9	0	0		2026-12-24
 ONS_211	marker-mismatch	2	0	0		2026-12-24
@@ -6354,7 +6547,8 @@ ONS_212	glyphs	40	0	0		2026-12-24
 ONS_212	greek	1	0	0		2026-12-24
 ONS_212	headings	16	0	0		2026-12-24
 ONS_212	inline	1	0	0		2026-12-24
-ONS_212	italics	119	61	0		2026-12-25
+ONS_212	italics	5	61	0		2026-12-25
+ONS_212	italics-ambiguous	114	0	0		2026-12-25
 ONS_212	legends	59	0	70		2026-12-24
 ONS_212	lists	8	0	0		2026-12-24
 ONS_212	marker-mismatch	2	0	0		2026-12-24
@@ -6386,7 +6580,8 @@ ONS_213	glyphs	15	0	0		2026-12-24
 ONS_213	greek	0	0	0		2026-12-24
 ONS_213	headings	24	0	0		2026-12-24
 ONS_213	inline	0	0	0		2026-12-24
-ONS_213	italics	108	132	0		2026-12-25
+ONS_213	italics	11	132	0		2026-12-25
+ONS_213	italics-ambiguous	97	0	0		2026-12-25
 ONS_213	legends	23	0	0		2026-12-24
 ONS_213	lists	5	0	0		2026-12-08
 ONS_213	marker-mismatch	0	0	0		2026-12-24
@@ -6419,7 +6614,8 @@ ONS_214	glyphs	19	0	0		2026-12-24
 ONS_214	greek	0	0	0		2026-12-24
 ONS_214	headings	15	0	0		2026-12-24
 ONS_214	inline	0	0	0		2026-12-24
-ONS_214	italics	69	60	0		2026-12-25
+ONS_214	italics	15	60	0		2026-12-25
+ONS_214	italics-ambiguous	54	0	0		2026-12-25
 ONS_214	legends	13	0	0		2026-12-24
 ONS_214	lists	0	0	0		2026-12-08
 ONS_214	marker-mismatch	0	0	0		2026-12-24
@@ -6451,7 +6647,8 @@ ONS_215	glyphs	11	0	0		2026-12-24
 ONS_215	greek	0	0	0		2026-12-24
 ONS_215	headings	35	0	0		2026-12-24
 ONS_215	inline	0	0	0		2026-12-24
-ONS_215	italics	332	71	0		2026-12-25
+ONS_215	italics	37	71	0		2026-12-25
+ONS_215	italics-ambiguous	295	0	0		2026-12-25
 ONS_215	legends	23	0	0		2026-12-24
 ONS_215	lists	34	0	0		2026-12-08
 ONS_215	marker-mismatch	0	0	0		2026-12-24
@@ -6483,7 +6680,8 @@ ONS_216	glyphs	25	0	0		2026-12-24
 ONS_216	greek	0	0	0		2026-12-24
 ONS_216	headings	51	0	0		2026-12-24
 ONS_216	inline	0	0	0		2026-12-24
-ONS_216	italics	87	49	0		2026-12-25
+ONS_216	italics	10	49	0		2026-12-25
+ONS_216	italics-ambiguous	77	0	0		2026-12-25
 ONS_216	legends	11	0	0		2026-12-24
 ONS_216	lists	0	0	0		2026-12-08
 ONS_216	marker-mismatch	0	0	0		2026-12-24
@@ -6516,7 +6714,8 @@ ONS_217	glyphs	46	0	0		2026-12-24
 ONS_217	greek	0	0	0		2026-12-24
 ONS_217	headings	46	0	0		2026-12-24
 ONS_217	inline	0	0	0		2026-12-24
-ONS_217	italics	178	0	0		2026-12-25
+ONS_217	italics	15	0	0		2026-12-25
+ONS_217	italics-ambiguous	163	0	0		2026-12-25
 ONS_217	legends	8	0	43		2026-12-24
 ONS_217	lists	38	0	0		2026-12-24
 ONS_217	marker-mismatch	3	0	0		2026-12-24
@@ -6549,7 +6748,8 @@ ONS_218	glyphs	20	0	0		2026-12-24
 ONS_218	greek	0	0	0		2026-12-24
 ONS_218	headings	51	0	0		2026-12-24
 ONS_218	inline	0	0	0		2026-12-24
-ONS_218	italics	191	1	0		2026-12-25
+ONS_218	italics	31	1	0		2026-12-25
+ONS_218	italics-ambiguous	160	0	0		2026-12-25
 ONS_218	legends	62	0	0		2026-12-24
 ONS_218	lists	27	0	0		2026-12-08
 ONS_218	marker-mismatch	0	0	0		2026-12-24
@@ -6581,7 +6781,8 @@ ONS_219	glyphs	32	0	0		2026-12-24
 ONS_219	greek	0	0	0		2026-12-24
 ONS_219	headings	31	0	0		2026-12-24
 ONS_219	inline	0	0	0		2026-12-24
-ONS_219	italics	138	4	0		2026-12-25
+ONS_219	italics	25	4	0		2026-12-25
+ONS_219	italics-ambiguous	113	0	0		2026-12-25
 ONS_219	legends	93	0	0		2026-12-24
 ONS_219	lists	16	0	0		2026-12-24
 ONS_219	marker-mismatch	0	0	0		2026-12-24
@@ -6614,7 +6815,8 @@ ONS_220	glyphs	25	0	0		2026-12-24
 ONS_220	greek	0	0	0		2026-12-24
 ONS_220	headings	48	0	0		2026-12-24
 ONS_220	inline	0	0	0		2026-12-24
-ONS_220	italics	95	55	0		2026-12-25
+ONS_220	italics	23	55	0		2026-12-25
+ONS_220	italics-ambiguous	72	0	0		2026-12-25
 ONS_220	legends	109	0	0		2026-12-24
 ONS_220	lists	6	0	0		2026-12-24
 ONS_220	marker-mismatch	0	0	0		2026-12-24
@@ -6647,7 +6849,8 @@ ONS_221	glyphs	85	0	0		2026-12-24
 ONS_221	greek	0	0	0		2026-12-24
 ONS_221	headings	22	0	0		2026-12-24
 ONS_221	inline	0	0	0		2026-12-24
-ONS_221	italics	195	90	0		2026-12-25
+ONS_221	italics	143	90	0		2026-12-25
+ONS_221	italics-ambiguous	52	0	0		2026-12-25
 ONS_221	legends	50	0	0		2026-12-24
 ONS_221	lists	0	0	0		2026-12-08
 ONS_221	marker-mismatch	0	0	0		2026-12-24
@@ -6680,7 +6883,8 @@ ONS_222	glyphs	26	0	0		2026-12-24
 ONS_222	greek	0	0	0		2026-12-24
 ONS_222	headings	22	0	0		2026-12-24
 ONS_222	inline	0	0	0		2026-12-24
-ONS_222	italics	184	161	0		2026-12-25
+ONS_222	italics	32	161	0		2026-12-25
+ONS_222	italics-ambiguous	152	0	0		2026-12-25
 ONS_222	legends	176	0	0		2026-12-24
 ONS_222	lists	0	0	0		2026-12-08
 ONS_222	marker-mismatch	0	0	0		2026-12-24
@@ -6713,7 +6917,8 @@ ONS_223	glyphs	41	0	0		2026-12-24
 ONS_223	greek	0	0	0		2026-12-24
 ONS_223	headings	23	0	0		2026-12-24
 ONS_223	inline	0	0	0		2026-12-24
-ONS_223	italics	171	93	0		2026-12-25
+ONS_223	italics	35	93	0		2026-12-25
+ONS_223	italics-ambiguous	136	0	0		2026-12-25
 ONS_223	legends	148	0	0		2026-12-24
 ONS_223	lists	0	0	0		2026-12-08
 ONS_223	marker-mismatch	0	0	0		2026-12-24
@@ -6745,7 +6950,8 @@ ONS_224	glyphs	33	0	0		2026-12-24
 ONS_224	greek	0	0	0		2026-12-24
 ONS_224	headings	33	0	0		2026-12-24
 ONS_224	inline	0	0	0		2026-12-24
-ONS_224	italics	88	2	0		2026-12-25
+ONS_224	italics	23	2	0		2026-12-25
+ONS_224	italics-ambiguous	65	0	0		2026-12-25
 ONS_224	legends	59	0	0		2026-12-24
 ONS_224	lists	5	0	0		2026-12-08
 ONS_224	marker-mismatch	0	0	0		2026-12-24
@@ -6778,7 +6984,8 @@ ONS_225	glyphs	40	0	0		2026-12-24
 ONS_225	greek	0	0	0		2026-12-24
 ONS_225	headings	33	0	0		2026-12-24
 ONS_225	inline	0	0	0		2026-12-24
-ONS_225	italics	85	0	0		2026-12-25
+ONS_225	italics	7	0	0		2026-12-25
+ONS_225	italics-ambiguous	78	0	0		2026-12-25
 ONS_225	legends	129	0	0		2026-12-24
 ONS_225	lists	12	0	0		2026-12-08
 ONS_225	marker-mismatch	0	0	0		2026-12-24
@@ -6810,7 +7017,8 @@ ONS_226	glyphs	57	0	0		2026-12-24
 ONS_226	greek	1	0	0		2026-12-24
 ONS_226	headings	23	0	0		2026-12-24
 ONS_226	inline	0	0	0		2026-12-24
-ONS_226	italics	28	0	0		2026-12-25
+ONS_226	italics	1	0	0		2026-12-25
+ONS_226	italics-ambiguous	27	0	0		2026-12-25
 ONS_226	legends	11	0	0		2026-12-24
 ONS_226	lists	8	0	0		2026-12-24
 ONS_226	marker-mismatch	0	0	0		2026-12-24
@@ -6842,7 +7050,8 @@ ONS_227	glyphs	14	0	0		2026-12-24
 ONS_227	greek	0	0	0		2026-12-24
 ONS_227	headings	25	0	0		2026-12-24
 ONS_227	inline	0	0	0		2026-12-24
-ONS_227	italics	55	1	0		2026-12-25
+ONS_227	italics	8	1	0		2026-12-25
+ONS_227	italics-ambiguous	47	0	0		2026-12-25
 ONS_227	legends	14	0	0		2026-12-24
 ONS_227	lists	7	0	0		2026-12-24
 ONS_227	marker-mismatch	0	0	0		2026-12-24
@@ -6875,7 +7084,8 @@ ONS_228	glyphs	23	0	0		2026-12-24
 ONS_228	greek	0	0	0		2026-12-24
 ONS_228	headings	31	0	0		2026-12-24
 ONS_228	inline	0	0	0		2026-12-24
-ONS_228	italics	67	0	0		2026-12-25
+ONS_228	italics	2	0	0		2026-12-25
+ONS_228	italics-ambiguous	65	0	0		2026-12-25
 ONS_228	legends	15	0	0		2026-12-24
 ONS_228	lists	6	0	0		2026-12-08
 ONS_228	marker-mismatch	0	0	0		2026-12-24
@@ -6907,7 +7117,8 @@ ONS_229	glyphs	8	0	0		2026-12-24
 ONS_229	greek	3	0	0		2026-12-24
 ONS_229	headings	48	0	0		2026-12-24
 ONS_229	inline	0	0	0		2026-12-24
-ONS_229	italics	85	0	0		2026-12-25
+ONS_229	italics	8	0	0		2026-12-25
+ONS_229	italics-ambiguous	77	0	0		2026-12-25
 ONS_229	legends	9	0	0		2026-12-24
 ONS_229	lists	2	0	0		2026-12-08
 ONS_229	marker-mismatch	0	0	0		2026-12-24
@@ -6939,7 +7150,8 @@ ONS_230	glyphs	89	0	0		2026-12-24
 ONS_230	greek	0	0	0		2026-12-24
 ONS_230	headings	75	0	0		2026-12-24
 ONS_230	inline	0	0	0		2026-12-24
-ONS_230	italics	95	0	0		2026-12-25
+ONS_230	italics	6	0	0		2026-12-25
+ONS_230	italics-ambiguous	89	0	0		2026-12-25
 ONS_230	legends	6	0	0		2026-12-24
 ONS_230	lists	12	0	0		2026-12-24
 ONS_230	marker-mismatch	0	0	0		2026-12-24
@@ -6971,7 +7183,8 @@ ONS_231	glyphs	20	0	0		2026-12-24
 ONS_231	greek	1	0	0		2026-12-24
 ONS_231	headings	27	0	0		2026-12-24
 ONS_231	inline	0	0	0		2026-12-24
-ONS_231	italics	36	0	0		2026-12-25
+ONS_231	italics	2	0	0		2026-12-25
+ONS_231	italics-ambiguous	34	0	0		2026-12-25
 ONS_231	legends	20	0	0		2026-12-24
 ONS_231	lists	1	0	0		2026-12-08
 ONS_231	marker-mismatch	0	0	0		2026-12-24
@@ -7003,7 +7216,8 @@ ONS_232	glyphs	43	0	0		2026-12-24
 ONS_232	greek	0	0	0		2026-12-24
 ONS_232	headings	22	0	0		2026-12-24
 ONS_232	inline	0	0	0		2026-12-24
-ONS_232	italics	14	0	0		2026-12-25
+ONS_232	italics	3	0	0		2026-12-25
+ONS_232	italics-ambiguous	11	0	0		2026-12-25
 ONS_232	legends	11	0	0		2026-12-24
 ONS_232	lists	5	0	0		2026-12-08
 ONS_232	marker-mismatch	0	0	0		2026-12-24
@@ -7036,7 +7250,8 @@ ONS_233	glyphs	27	0	0		2026-12-24
 ONS_233	greek	0	0	0		2026-12-24
 ONS_233	headings	54	0	0		2026-12-24
 ONS_233	inline	0	0	0		2026-12-24
-ONS_233	italics	57	0	0		2026-12-25
+ONS_233	italics	5	0	0		2026-12-25
+ONS_233	italics-ambiguous	52	0	0		2026-12-25
 ONS_233	legends	5	0	10		2026-12-24
 ONS_233	lists	10	0	0		2026-12-24
 ONS_233	marker-mismatch	2	0	0		2026-12-24
@@ -7069,7 +7284,8 @@ ONS_234	glyphs	44	0	0		2026-12-24
 ONS_234	greek	0	0	0		2026-12-24
 ONS_234	headings	33	0	0		2026-12-24
 ONS_234	inline	0	0	0		2026-12-24
-ONS_234	italics	73	1	0		2026-12-25
+ONS_234	italics	9	1	0		2026-12-25
+ONS_234	italics-ambiguous	64	0	0		2026-12-25
 ONS_234	legends	12	0	9		2026-12-24
 ONS_234	lists	11	0	0		2026-12-24
 ONS_234	marker-mismatch	2	0	0		2026-12-24
@@ -7102,7 +7318,8 @@ ONS_235	glyphs	56	0	0		2026-12-24
 ONS_235	greek	1	0	0		2026-12-24
 ONS_235	headings	26	0	0		2026-12-24
 ONS_235	inline	0	0	0		2026-12-24
-ONS_235	italics	113	0	0		2026-12-25
+ONS_235	italics	6	0	0		2026-12-25
+ONS_235	italics-ambiguous	107	0	0		2026-12-25
 ONS_235	legends	5	0	6		2026-12-24
 ONS_235	lists	9	0	0		2026-12-24
 ONS_235	marker-mismatch	0	0	0		2026-12-24
@@ -7134,7 +7351,8 @@ ONS_236	glyphs	35	0	0		2026-12-24
 ONS_236	greek	0	0	0		2026-12-24
 ONS_236	headings	44	0	0		2026-12-24
 ONS_236	inline	0	0	0		2026-12-24
-ONS_236	italics	28	0	0		2026-12-25
+ONS_236	italics	2	0	0		2026-12-25
+ONS_236	italics-ambiguous	26	0	0		2026-12-25
 ONS_236	legends	18	0	0		2026-12-24
 ONS_236	lists	7	0	0		2026-12-24
 ONS_236	marker-mismatch	0	0	0		2026-12-24
@@ -7167,7 +7385,8 @@ ONS_237	glyphs	38	0	0		2026-12-24
 ONS_237	greek	1	0	0		2026-12-24
 ONS_237	headings	34	0	0		2026-12-24
 ONS_237	inline	0	0	0		2026-12-24
-ONS_237	italics	84	1	0		2026-12-25
+ONS_237	italics	1	1	0		2026-12-25
+ONS_237	italics-ambiguous	83	0	0		2026-12-25
 ONS_237	legends	24	0	18		2026-12-24
 ONS_237	lists	16	0	0		2026-12-24
 ONS_237	marker-mismatch	0	0	0		2026-12-24
@@ -7199,7 +7418,8 @@ ONS_238	glyphs	309	0	0		2026-12-24
 ONS_238	greek	0	0	0		2026-12-24
 ONS_238	headings	62	0	0		2026-12-24
 ONS_238	inline	0	0	0		2026-12-24
-ONS_238	italics	272	1	0		2026-12-25
+ONS_238	italics	73	1	0		2026-12-25
+ONS_238	italics-ambiguous	199	0	0		2026-12-25
 ONS_238	legends	95	0	0		2026-12-24
 ONS_238	lists	9	0	0		2026-12-24
 ONS_238	marker-mismatch	0	0	0		2026-12-24
@@ -7232,7 +7452,8 @@ ONS_239	glyphs	17	0	0		2026-12-24
 ONS_239	greek	0	0	0		2026-12-24
 ONS_239	headings	35	0	0		2026-12-24
 ONS_239	inline	0	0	0		2026-12-24
-ONS_239	italics	40	0	0		2026-12-25
+ONS_239	italics	3	0	0		2026-12-25
+ONS_239	italics-ambiguous	37	0	0		2026-12-25
 ONS_239	legends	19	0	0		2026-12-24
 ONS_239	lists	2	0	0		2026-12-24
 ONS_239	marker-mismatch	0	0	0		2026-12-24
@@ -7264,7 +7485,8 @@ ONS_240	glyphs	13	0	0		2026-12-24
 ONS_240	greek	0	0	0		2026-12-24
 ONS_240	headings	37	0	0		2026-12-24
 ONS_240	inline	0	0	0		2026-12-24
-ONS_240	italics	51	2	0		2026-12-25
+ONS_240	italics	1	2	0		2026-12-25
+ONS_240	italics-ambiguous	50	0	0		2026-12-25
 ONS_240	legends	11	0	0		2026-12-24
 ONS_240	lists	0	0	0		2026-12-24
 ONS_240	marker-mismatch	0	0	0		2026-12-24
@@ -7296,7 +7518,8 @@ ONS_241	glyphs	20	0	0		2026-12-24
 ONS_241	greek	0	0	0		2026-12-24
 ONS_241	headings	30	0	0		2026-12-24
 ONS_241	inline	0	0	0		2026-12-24
-ONS_241	italics	26	0	0		2026-12-25
+ONS_241	italics	1	0	0		2026-12-25
+ONS_241	italics-ambiguous	25	0	0		2026-12-25
 ONS_241	legends	10	0	0		2026-12-24
 ONS_241	lists	5	0	0		2026-12-24
 ONS_241	marker-mismatch	0	0	0		2026-12-24
@@ -7328,7 +7551,8 @@ ONS_242	glyphs	27	0	0		2026-12-24
 ONS_242	greek	5	0	0		2026-12-24
 ONS_242	headings	20	0	0		2026-12-24
 ONS_242	inline	0	0	0		2026-12-24
-ONS_242	italics	71	0	0		2026-12-25
+ONS_242	italics	2	0	0		2026-12-25
+ONS_242	italics-ambiguous	69	0	0		2026-12-25
 ONS_242	legends	65	0	0		2026-12-24
 ONS_242	lists	5	0	0		2026-12-24
 ONS_242	marker-mismatch	0	0	0		2026-12-24
@@ -7360,7 +7584,8 @@ ONS_243	glyphs	12	0	0		2026-12-24
 ONS_243	greek	0	0	0		2026-12-24
 ONS_243	headings	39	0	0		2026-12-24
 ONS_243	inline	1	0	0		2026-12-24
-ONS_243	italics	41	0	0		2026-12-25
+ONS_243	italics	0	0	0		2026-12-25
+ONS_243	italics-ambiguous	41	0	0		2026-12-25
 ONS_243	legends	19	0	0		2026-12-24
 ONS_243	lists	4	0	0		2026-12-24
 ONS_243	marker-mismatch	0	0	0		2026-12-24
@@ -7392,7 +7617,8 @@ ONS_244	glyphs	24	0	0		2026-12-24
 ONS_244	greek	0	0	0		2026-12-24
 ONS_244	headings	23	0	0		2026-12-24
 ONS_244	inline	0	0	0		2026-12-24
-ONS_244	italics	55	0	0		2026-12-25
+ONS_244	italics	5	0	0		2026-12-25
+ONS_244	italics-ambiguous	50	0	0		2026-12-25
 ONS_244	legends	12	0	0		2026-12-24
 ONS_244	lists	3	0	0		2026-12-24
 ONS_244	marker-mismatch	0	0	0		2026-12-24
@@ -7424,7 +7650,8 @@ ONS_245	glyphs	15	0	0		2026-12-24
 ONS_245	greek	0	0	0		2026-12-24
 ONS_245	headings	41	0	0		2026-12-24
 ONS_245	inline	0	0	0		2026-12-24
-ONS_245	italics	89	0	0		2026-12-25
+ONS_245	italics	3	0	0		2026-12-25
+ONS_245	italics-ambiguous	86	0	0		2026-12-25
 ONS_245	legends	16	0	0		2026-12-24
 ONS_245	lists	2	0	0		2026-12-24
 ONS_245	marker-mismatch	0	0	0		2026-12-24
@@ -7456,7 +7683,8 @@ ONS_246	glyphs	7	0	0		2026-12-24
 ONS_246	greek	0	0	0		2026-12-24
 ONS_246	headings	54	0	0		2026-12-24
 ONS_246	inline	0	0	0		2026-12-24
-ONS_246	italics	142	0	0		2026-12-25
+ONS_246	italics	6	0	0		2026-12-25
+ONS_246	italics-ambiguous	136	0	0		2026-12-25
 ONS_246	legends	19	0	0		2026-12-24
 ONS_246	lists	2	0	0		2026-12-24
 ONS_246	marker-mismatch	0	0	0		2026-12-24
@@ -7488,7 +7716,8 @@ ONS_247	glyphs	39	0	0		2026-12-24
 ONS_247	greek	0	0	0		2026-12-24
 ONS_247	headings	91	0	0		2026-12-24
 ONS_247	inline	0	0	0		2026-12-24
-ONS_247	italics	202	0	0		2026-12-25
+ONS_247	italics	19	0	0		2026-12-25
+ONS_247	italics-ambiguous	183	0	0		2026-12-25
 ONS_247	legends	8	0	0		2026-12-24
 ONS_247	lists	2	0	0		2026-12-24
 ONS_247	marker-mismatch	0	0	0		2026-12-24
@@ -7520,7 +7749,8 @@ ONS_248	glyphs	10	0	0		2026-12-24
 ONS_248	greek	0	0	0		2026-12-24
 ONS_248	headings	30	0	0		2026-12-24
 ONS_248	inline	0	0	0		2026-12-24
-ONS_248	italics	123	1	0		2026-12-25
+ONS_248	italics	8	1	0		2026-12-25
+ONS_248	italics-ambiguous	115	0	0		2026-12-25
 ONS_248	legends	17	0	0		2026-12-24
 ONS_248	lists	3	0	0		2026-12-24
 ONS_248	marker-mismatch	0	0	0		2026-12-24
@@ -7552,7 +7782,8 @@ ONS_249	glyphs	45	0	0		2026-12-24
 ONS_249	greek	0	0	0		2026-12-24
 ONS_249	headings	19	0	0		2026-12-24
 ONS_249	inline	0	0	0		2026-12-24
-ONS_249	italics	91	0	0		2026-12-25
+ONS_249	italics	7	0	0		2026-12-25
+ONS_249	italics-ambiguous	84	0	0		2026-12-25
 ONS_249	legends	6	0	0		2026-12-24
 ONS_249	lists	0	0	0		2026-12-08
 ONS_249	marker-mismatch	0	0	0		2026-12-24
@@ -7584,7 +7815,8 @@ ONS_Supplement_193	glyphs	21	0	0		2026-12-24
 ONS_Supplement_193	greek	0	0	0		2026-12-24
 ONS_Supplement_193	headings	39	0	0		2026-12-24
 ONS_Supplement_193	inline	2	0	0		2026-12-24
-ONS_Supplement_193	italics	77	0	0		2026-12-25
+ONS_Supplement_193	italics	8	0	0		2026-12-25
+ONS_Supplement_193	italics-ambiguous	69	0	0		2026-12-25
 ONS_Supplement_193	legends	5	0	0		2026-12-24
 ONS_Supplement_193	lists	3	0	0		2026-12-24
 ONS_Supplement_193	marker-mismatch	0	0	0		2026-12-24
@@ -7616,7 +7848,8 @@ ONS_Supplement_197	glyphs	547	0	0		2026-12-24
 ONS_Supplement_197	greek	0	0	0		2026-12-24
 ONS_Supplement_197	headings	47	0	0		2026-12-24
 ONS_Supplement_197	inline	26	0	0		2026-12-24
-ONS_Supplement_197	italics	154	1	0		2026-12-25
+ONS_Supplement_197	italics	25	1	0		2026-12-25
+ONS_Supplement_197	italics-ambiguous	129	0	0		2026-12-25
 ONS_Supplement_197	legends	0	0	0		2026-12-24
 ONS_Supplement_197	lists	5	0	0		2026-12-24
 ONS_Supplement_197	marker-mismatch	0	0	0		2026-12-24
@@ -7649,7 +7882,8 @@ ONS_Supplement_205	glyphs	12	0	0		2026-12-24
 ONS_Supplement_205	greek	0	0	0		2026-12-24
 ONS_Supplement_205	headings	29	0	0		2026-12-24
 ONS_Supplement_205	inline	0	0	0		2026-12-24
-ONS_Supplement_205	italics	188	1	0		2026-12-25
+ONS_Supplement_205	italics	33	1	0		2026-12-25
+ONS_Supplement_205	italics-ambiguous	155	0	0		2026-12-25
 ONS_Supplement_205	legends	0	0	0		2026-12-24
 ONS_Supplement_205	lists	16	0	0		2026-12-24
 ONS_Supplement_205	marker-mismatch	0	0	0		2026-12-24
@@ -7682,6 +7916,7 @@ OP_001	greek	0	0	0		2026-12-24
 OP_001	headings	1	0	0		2026-12-24
 OP_001	inline	0	0	0		2026-12-24
 OP_001	italics	0	0	0		2026-12-25
+OP_001	italics-ambiguous	0	0	0		2026-12-25
 OP_001	legends	0	0	0		2026-12-24
 OP_001	lists	0	0	0		2026-12-24
 OP_001	marker-mismatch	0	0	0		2026-12-24
@@ -7715,6 +7950,7 @@ OP_002	greek	0	0	0		2026-12-24
 OP_002	headings	1	0	0		2026-12-24
 OP_002	inline	0	0	0		2026-12-24
 OP_002	italics	0	0	0		2026-12-25
+OP_002	italics-ambiguous	0	0	0		2026-12-25
 OP_002	legends	0	0	0		2026-12-24
 OP_002	lists	0	0	0		2026-12-24
 OP_002	marker-mismatch	0	0	0		2026-12-24
@@ -7748,6 +7984,7 @@ OP_003	greek	0	0	0		2026-12-24
 OP_003	headings	0	0	0		2026-12-24
 OP_003	inline	0	0	0		2026-12-24
 OP_003	italics	0	0	0		2026-12-25
+OP_003	italics-ambiguous	0	0	0		2026-12-25
 OP_003	legends	0	0	0		2026-12-24
 OP_003	lists	0	0	0		2026-12-24
 OP_003	marker-mismatch	0	0	0		2026-12-24
@@ -7781,6 +8018,7 @@ OP_004	greek	0	0	0		2026-12-24
 OP_004	headings	1	0	0		2026-12-24
 OP_004	inline	0	0	0		2026-12-24
 OP_004	italics	0	0	0		2026-12-25
+OP_004	italics-ambiguous	0	0	0		2026-12-25
 OP_004	legends	0	0	0		2026-12-24
 OP_004	lists	0	0	0		2026-12-24
 OP_004	marker-mismatch	0	0	0		2026-12-24
@@ -7814,6 +8052,7 @@ OP_005	greek	0	0	0		2026-12-24
 OP_005	headings	6	0	0		2026-12-24
 OP_005	inline	0	0	0		2026-12-24
 OP_005	italics	0	0	0		2026-12-25
+OP_005	italics-ambiguous	0	0	0		2026-12-25
 OP_005	legends	1	0	0		2026-12-24
 OP_005	lists	0	0	0		2026-12-24
 OP_005	marker-mismatch	0	0	0		2026-12-24
@@ -7847,6 +8086,7 @@ OP_006	greek	0	0	0		2026-12-24
 OP_006	headings	1	0	0		2026-12-24
 OP_006	inline	0	0	0		2026-12-24
 OP_006	italics	0	0	0		2026-12-25
+OP_006	italics-ambiguous	0	0	0		2026-12-25
 OP_006	legends	0	0	0		2026-12-24
 OP_006	lists	0	0	0		2026-12-24
 OP_006	marker-mismatch	0	0	0		2026-12-24
@@ -7880,6 +8120,7 @@ OP_007	greek	0	0	0		2026-12-24
 OP_007	headings	1	0	0		2026-12-24
 OP_007	inline	0	0	0		2026-12-24
 OP_007	italics	0	0	0		2026-12-25
+OP_007	italics-ambiguous	0	0	0		2026-12-25
 OP_007	legends	0	0	0		2026-12-24
 OP_007	lists	0	0	0		2026-12-24
 OP_007	marker-mismatch	0	0	0		2026-12-24
@@ -7913,6 +8154,7 @@ OP_008	greek	0	0	0		2026-12-24
 OP_008	headings	4	0	0		2026-12-24
 OP_008	inline	0	0	0		2026-12-24
 OP_008	italics	0	0	0		2026-12-25
+OP_008	italics-ambiguous	0	0	0		2026-12-25
 OP_008	legends	0	0	0		2026-12-24
 OP_008	lists	0	0	0		2026-12-24
 OP_008	marker-mismatch	0	0	0		2026-12-24
@@ -7946,6 +8188,7 @@ OP_009	greek	0	0	0		2026-12-24
 OP_009	headings	3	0	0		2026-12-24
 OP_009	inline	0	0	0		2026-12-24
 OP_009	italics	0	0	0		2026-12-25
+OP_009	italics-ambiguous	0	0	0		2026-12-25
 OP_009	legends	0	0	5		2026-12-24
 OP_009	lists	0	0	0		2026-12-24
 OP_009	marker-mismatch	0	0	0		2026-12-24
@@ -7979,6 +8222,7 @@ OP_010	greek	0	0	0		2026-12-24
 OP_010	headings	0	0	0		2026-12-24
 OP_010	inline	0	0	0		2026-12-24
 OP_010	italics	0	0	0		2026-12-25
+OP_010	italics-ambiguous	0	0	0		2026-12-25
 OP_010	legends	0	0	0		2026-12-24
 OP_010	lists	0	0	0		2026-12-24
 OP_010	marker-mismatch	0	0	0		2026-12-24
@@ -8012,6 +8256,7 @@ OP_011	greek	0	0	0		2026-12-24
 OP_011	headings	2	0	0		2026-12-24
 OP_011	inline	0	0	0		2026-12-24
 OP_011	italics	0	0	0		2026-12-25
+OP_011	italics-ambiguous	0	0	0		2026-12-25
 OP_011	legends	0	0	0		2026-12-24
 OP_011	lists	0	0	0		2026-12-24
 OP_011	marker-mismatch	0	0	0		2026-12-24
@@ -8045,6 +8290,7 @@ OP_012	greek	0	0	0		2026-12-24
 OP_012	headings	1	0	0		2026-12-24
 OP_012	inline	0	0	0		2026-12-24
 OP_012	italics	0	0	0		2026-12-25
+OP_012	italics-ambiguous	0	0	0		2026-12-25
 OP_012	legends	0	0	31		2026-12-24
 OP_012	lists	0	0	0		2026-12-24
 OP_012	marker-mismatch	1	0	0		2026-12-24
@@ -8078,6 +8324,7 @@ OP_013	greek	0	0	0		2026-12-24
 OP_013	headings	0	0	0		2026-12-24
 OP_013	inline	0	0	0		2026-12-24
 OP_013	italics	0	0	0		2026-12-25
+OP_013	italics-ambiguous	0	0	0		2026-12-25
 OP_013	legends	0	0	6		2026-12-24
 OP_013	lists	0	0	0		2026-12-24
 OP_013	marker-mismatch	0	0	0		2026-12-24
@@ -8111,6 +8358,7 @@ OP_014	greek	0	0	0		2026-12-24
 OP_014	headings	0	0	0		2026-12-24
 OP_014	inline	0	0	0		2026-12-24
 OP_014	italics	1	0	0		2026-12-25
+OP_014	italics-ambiguous	0	0	0		2026-12-25
 OP_014	legends	0	0	0		2026-12-24
 OP_014	lists	0	0	0		2026-12-24
 OP_014	marker-mismatch	0	0	0		2026-12-24
@@ -8144,6 +8392,7 @@ OP_015	greek	0	0	0		2026-12-24
 OP_015	headings	4	0	0		2026-12-24
 OP_015	inline	0	0	0		2026-12-24
 OP_015	italics	0	0	0		2026-12-25
+OP_015	italics-ambiguous	0	0	0		2026-12-25
 OP_015	legends	0	0	0		2026-12-24
 OP_015	lists	0	0	0		2026-12-09
 OP_015	marker-mismatch	1	0	0		2026-12-24
@@ -8177,6 +8426,7 @@ OP_016	greek	0	0	0		2026-12-24
 OP_016	headings	8	0	3		2026-12-24
 OP_016	inline	1	0	0		2026-12-24
 OP_016	italics	0	0	0		2026-12-25
+OP_016	italics-ambiguous	0	0	0		2026-12-25
 OP_016	legends	0	0	11		2026-12-24
 OP_016	lists	0	0	0		2026-12-24
 OP_016	marker-mismatch	1	0	0		2026-12-24
@@ -8210,6 +8460,7 @@ OP_017	greek	0	0	0		2026-12-24
 OP_017	headings	6	0	0		2026-12-24
 OP_017	inline	0	0	0		2026-12-24
 OP_017	italics	0	0	0		2026-12-25
+OP_017	italics-ambiguous	0	0	0		2026-12-25
 OP_017	legends	0	0	0		2026-12-24
 OP_017	lists	0	0	0		2026-12-09
 OP_017	marker-mismatch	0	0	0		2026-12-24
@@ -8243,6 +8494,7 @@ OP_018	greek	0	0	0		2026-12-24
 OP_018	headings	0	0	0		2026-12-24
 OP_018	inline	0	0	0		2026-12-24
 OP_018	italics	0	0	0		2026-12-25
+OP_018	italics-ambiguous	0	0	0		2026-12-25
 OP_018	legends	0	0	0		2026-12-24
 OP_018	lists	0	0	0		2026-12-09
 OP_018	marker-mismatch	2	0	0		2026-12-24
@@ -8276,6 +8528,7 @@ OP_019	greek	0	0	0		2026-12-24
 OP_019	headings	2	0	0		2026-12-24
 OP_019	inline	0	0	0		2026-12-24
 OP_019	italics	0	0	0		2026-12-25
+OP_019	italics-ambiguous	0	0	0		2026-12-25
 OP_019	legends	0	0	0		2026-12-24
 OP_019	lists	0	0	0		2026-12-24
 OP_019	marker-mismatch	0	0	0		2026-12-24
@@ -8309,6 +8562,7 @@ OP_020	greek	0	0	0		2026-12-24
 OP_020	headings	0	0	0		2026-12-24
 OP_020	inline	0	0	0		2026-12-24
 OP_020	italics	0	0	0		2026-12-25
+OP_020	italics-ambiguous	0	0	0		2026-12-25
 OP_020	legends	0	0	0		2026-12-24
 OP_020	lists	0	0	0		2026-12-24
 OP_020	marker-mismatch	0	0	0		2026-12-24
@@ -8341,7 +8595,8 @@ OP_021	glyphs	3	0	0		2026-12-24
 OP_021	greek	0	0	0		2026-12-24
 OP_021	headings	5	0	0		2026-12-24
 OP_021	inline	1	0	0		2026-12-24
-OP_021	italics	1	0	0		2026-12-25
+OP_021	italics	0	0	0		2026-12-25
+OP_021	italics-ambiguous	1	0	0		2026-12-25
 OP_021	legends	0	0	0		2026-12-24
 OP_021	lists	0	0	0		2026-12-24
 OP_021	marker-mismatch	0	0	0		2026-12-24
@@ -8374,7 +8629,8 @@ OP_022	glyphs	19	0	0		2026-12-24
 OP_022	greek	0	0	0		2026-12-24
 OP_022	headings	0	0	0		2026-12-24
 OP_022	inline	0	0	0		2026-12-24
-OP_022	italics	2	0	0		2026-12-25
+OP_022	italics	0	0	0		2026-12-25
+OP_022	italics-ambiguous	2	0	0		2026-12-25
 OP_022	legends	0	0	0		2026-12-24
 OP_022	lists	0	0	0		2026-12-24
 OP_022	marker-mismatch	0	0	0		2026-12-24
@@ -8408,6 +8664,7 @@ OP_023	greek	0	0	0		2026-12-24
 OP_023	headings	5	0	0		2026-12-24
 OP_023	inline	0	0	0		2026-12-24
 OP_023	italics	0	0	0		2026-12-25
+OP_023	italics-ambiguous	0	0	0		2026-12-25
 OP_023	legends	0	0	0		2026-12-24
 OP_023	lists	0	0	0		2026-12-09
 OP_023	marker-mismatch	0	0	0		2026-12-24
@@ -8440,7 +8697,8 @@ OP_024	glyphs	1	0	0		2026-12-24
 OP_024	greek	0	0	0		2026-12-24
 OP_024	headings	5	0	0		2026-12-24
 OP_024	inline	0	0	0		2026-12-24
-OP_024	italics	1	0	0		2026-12-25
+OP_024	italics	0	0	0		2026-12-25
+OP_024	italics-ambiguous	1	0	0		2026-12-25
 OP_024	legends	0	0	0		2026-12-24
 OP_024	lists	0	0	0		2026-12-24
 OP_024	marker-mismatch	0	0	0		2026-12-24
@@ -8474,6 +8732,7 @@ OP_025	greek	3	0	0		2026-12-24
 OP_025	headings	5	0	0		2026-12-24
 OP_025	inline	1	0	0		2026-12-24
 OP_025	italics	0	0	0		2026-12-25
+OP_025	italics-ambiguous	0	0	0		2026-12-25
 OP_025	legends	0	0	0		2026-12-24
 OP_025	lists	1	0	0		2026-12-24
 OP_025	marker-mismatch	5	0	0		2026-12-24
@@ -8507,6 +8766,7 @@ OP_026	greek	0	0	0		2026-12-24
 OP_026	headings	1	0	0		2026-12-24
 OP_026	inline	0	0	0		2026-12-24
 OP_026	italics	0	0	0		2026-12-25
+OP_026	italics-ambiguous	0	0	0		2026-12-25
 OP_026	legends	0	0	0		2026-12-24
 OP_026	lists	2	0	0		2026-12-24
 OP_026	marker-mismatch	0	0	0		2026-12-24
@@ -8540,6 +8800,7 @@ OP_027	greek	0	0	0		2026-12-24
 OP_027	headings	2	0	0		2026-12-24
 OP_027	inline	0	0	0		2026-12-24
 OP_027	italics	0	0	0		2026-12-25
+OP_027	italics-ambiguous	0	0	0		2026-12-25
 OP_027	legends	0	0	0		2026-12-24
 OP_027	lists	0	0	0		2026-12-09
 OP_027	marker-mismatch	1	0	0		2026-12-24
@@ -8573,6 +8834,7 @@ OP_028	greek	0	0	0		2026-12-24
 OP_028	headings	1	0	0		2026-12-24
 OP_028	inline	0	0	0		2026-12-24
 OP_028	italics	0	0	0		2026-12-25
+OP_028	italics-ambiguous	0	0	0		2026-12-25
 OP_028	legends	0	0	0		2026-12-24
 OP_028	lists	0	0	0		2026-12-24
 OP_028	marker-mismatch	1	0	0		2026-12-24
@@ -8606,6 +8868,7 @@ OP_029	greek	0	0	0		2026-12-24
 OP_029	headings	0	0	0		2026-12-24
 OP_029	inline	0	0	0		2026-12-24
 OP_029	italics	0	0	0		2026-12-25
+OP_029	italics-ambiguous	0	0	0		2026-12-25
 OP_029	legends	0	0	0		2026-12-24
 OP_029	lists	0	0	0		2026-12-24
 OP_029	marker-mismatch	0	0	0		2026-12-24
@@ -8638,7 +8901,8 @@ OP_030	glyphs	0	0	0		2026-12-24
 OP_030	greek	0	0	0		2026-12-24
 OP_030	headings	10	0	0		2026-12-24
 OP_030	inline	0	0	0		2026-12-24
-OP_030	italics	6	0	0		2026-12-25
+OP_030	italics	1	0	0		2026-12-25
+OP_030	italics-ambiguous	5	0	0		2026-12-25
 OP_030	legends	0	0	0		2026-12-24
 OP_030	lists	0	0	0		2026-12-09
 OP_030	marker-mismatch	0	0	0		2026-12-24

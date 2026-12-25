@@ -58,6 +58,9 @@ Usage:
     detect_italics.py fix  ONS_111                 # write the MISSING ones
     detect_italics.py scan ONS_111 --pair-repeats  # resolve repeated citations
     detect_italics.py rows ONS_111                 # for survey.py
+    detect_italics.py rows ONS_111 --only WORKLIST # survey.py `italics` row
+    detect_italics.py rows ONS_111 --only AMBIGUOUS
+                                   # survey.py `italics-ambiguous` row
     detect_italics.py batch ONS_111                # for survey.py
 
 `rows` and `batch` are `scan` in the shape `survey.py` counts (#476): one
@@ -68,6 +71,18 @@ with nobody watching; `rows` is `PARTIAL`, `AMBIGUOUS`, `UNSAFE`, `OVERLONG`
 and `LOST`, which the verdict table above calls "for a human with the page
 open". `PRESENT` and `NOISE` are in neither: there is nothing to do about
 them.
+
+`rows` reports two populations, and `survey.py` asks for them one at a time
+through `--only` because they mean different things (#479). `WORKLIST` --
+`PARTIAL`, `UNSAFE`, `OVERLONG`, `LOST` -- is a reading a page settles, and
+reaches zero on a finished file. `AMBIGUOUS` is the matcher declining to
+choose between candidate lines, a standing backlog that no page read retires:
+it is assigned for three reasons (a rival line within `margin`, a best line
+that repeats the run's own anchor words, and two runs colliding on one span),
+and `--pair-repeats` addresses only the first. Asked together they are one
+number nobody can read, which is how a file could come out of a full pass
+still reporting dozens. Without `--only`, both, which is the crop-sheet pair
+and unchanged.
 
 A run this script cannot measure at all -- no PDF, no Markdown -- now exits 2
 rather than 1. It used to count the failure as a finding (`total += 1`), which
@@ -714,6 +729,18 @@ ORDER = ("MISSING", "PARTIAL", "AMBIGUOUS", "UNSAFE", "OVERLONG", "LOST",
          "PRESENT", "NOISE")
 QUIET = ("PRESENT", "NOISE")  # only shown with -v
 
+# The two populations `rows` reports, and the reason `--only` exists (#479).
+# They are not two severities of one thing: WORKLIST is what a page read
+# settles and so can reach zero on a finished file, and AMBIGUOUS is the
+# matcher declining to choose between candidate lines, which no page read
+# retires and no setting of `--pair-repeats` reaches -- #479 measured the flag
+# resolving 16.3% of it, 86% of that into `PRESENT`, which writes nothing.
+# Counted together they were one number that could not be read: ONS_167 came
+# out of a full pass reading 37, of which 32 were AMBIGUOUS.
+WORKLIST = ("PARTIAL", "UNSAFE", "OVERLONG", "LOST")
+BACKLOG = ("AMBIGUOUS",)
+POPULATIONS = {"WORKLIST": WORKLIST, "AMBIGUOUS": BACKLOG}
+
 
 def trim_span(line, start, end):
     """Pull the span in to the words it covers, or None if nothing is left.
@@ -1045,6 +1072,19 @@ def main():
                        help="fraction of a page's characters that may be "
                             "italic before the page is judged mis-tagged and "
                             f"dropped whole (default {ITALIC_NOISE})")
+        if name == "rows":
+            p.add_argument("--only", choices=sorted(POPULATIONS),
+                           help="one population only, so each gets a row of "
+                                "its own and neither hides the other (#479). "
+                                "WORKLIST is PARTIAL, UNSAFE, OVERLONG and "
+                                "LOST -- what a page read settles, and what "
+                                "reaches zero on a finished file. AMBIGUOUS "
+                                "is the standing backlog of spans the matcher "
+                                "could not place, which a page read does not "
+                                "retire and only the per-line geometry of "
+                                "#449 removes. `survey.py` always passes "
+                                "this. Without it: both, the crop-sheet pair, "
+                                "unchanged")
         if name == "fix":
             p.add_argument("--force", action="store_true",
                            help="write even to a file whose emphasis layer is "
@@ -1052,6 +1092,9 @@ def main():
                                 "(normally clean-ocr-formatting's job, and "
                                 "refused)")
     args = ap.parse_args()
+    # `--only` is a `rows` flag; the rest of main() reads it unconditionally.
+    if not hasattr(args, "only"):
+        args.only = None
 
     total, measured, failed = 0, 0, 0
     for arg in args.stems:
@@ -1073,7 +1116,12 @@ def main():
             # One line a finding and nothing else: `survey.py` counts stdout
             # lines, so the header, the layer notes and the Markdown context
             # line all stay off. #476.
-            want = FIXABLE if args.cmd == "batch" else REVIEW + ("LOST",)
+            if args.cmd == "batch":
+                want = FIXABLE
+            elif args.only:
+                want = POPULATIONS[args.only]
+            else:
+                want = REVIEW + ("LOST",)
             for f in found:
                 if f["verdict"] not in want:
                     continue

@@ -311,10 +311,19 @@ Two distinctions in the per-file view that are easy to flatten and should not
 be:
 
 - **A worklist row reaches zero on a finished file; a backlog row does not.**
-  `marker-mismatch` and `variants` carry the phase string "standing backlog,
-  not a worklist" for that reason — they are kept out of the worklists
-  deliberately so they cannot hold a file off zero for years. Never tell
-  somebody a file is unfinished on the strength of one.
+  `marker-mismatch`, `variants` and `italics-ambiguous` carry the phase string
+  "standing backlog, not a worklist" for that reason — they are kept out of
+  the worklists deliberately so they cannot hold a file off zero for years.
+  Never tell somebody a file is unfinished on the strength of one.
+
+  `italics-ambiguous` is the newest of the three and the clearest case of why
+  the distinction is kept (#479): it was inside the `italics` row until the
+  two were split, it was most of that row, and while it was there a file that
+  had been worked end to end still reported a double-digit `italics` count. A
+  render settles nothing in it — the finding is the matcher unable to say
+  which Markdown line an italic run belongs to, for want of any geometry to
+  place it with (#449) — so it must never be named as a reason to open a
+  page, and the value-per-page ranking should not be read as speaking for it.
 - **No row is not a count of 0.** `show --file`'s footer lists the screens
   never measured on that file, split from the ones with no oracle to ask.
 

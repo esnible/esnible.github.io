@@ -251,27 +251,51 @@ SCREENS = {
     # narrowed on its account yet; when #477 settles which runs the layer
     # speaks for, this column is what it narrows.
     #
-    # **Read a high render count here as "mostly unmatched spans", not as work
-    # waiting.** Around three quarters of this column is `AMBIGUOUS` -- the
-    # layer has an italic run and the matcher cannot say which Markdown line
-    # carries it, because it matches text and never position: `pdfmd` computes
-    # each line's geometry, uses it to sort, and throws it away (#449). So the
-    # verdict is the matcher declining to choose, the row does not reach zero
-    # on a finished file, and `triage`'s value-per-page ranking reads it as
-    # work. #479 is the measurement and the call about splitting this row;
-    # until then the column is weak evidence and `rank()` over-weights it.
+    # This row is now the worklist alone -- `LOST`, `PARTIAL`, `UNSAFE`,
+    # `OVERLONG`, asked for by name with `--only WORKLIST`. It used to be
+    # those four plus `AMBIGUOUS`, which is three quarters of the population
+    # and is now `italics-ambiguous` below (#479). The caveat that stood here
+    # until the split -- "read a high render count as mostly unmatched spans,
+    # not as work waiting" -- is retired by it: what this column counts is
+    # work waiting, and it reaches zero on a finished file.
     #
     # It reports no `blind` share and should: a page the layer tagged italic
     # end to end is dropped whole, above `--italic-noise`, and this row then
     # says nothing about that page rather than saying it is clean. `scan`
     # prints the dropped count; nothing carries it into the table. That is the
     # `0`-means-two-things problem the `blind` column exists for (#362), left
-    # open here because fixing it means changing what `run_file` returns.
+    # open here because fixing it means changing what `run_file` returns. It
+    # is true of `italics-ambiguous` too, and for the same reason.
     "italics": {
         "rows": ["restore-italics/scripts/detect_italics.py",
-                 "rows", "@stem"],
+                 "rows", "@stem", "--only", "WORKLIST"],
         "batch": ["restore-italics/scripts/detect_italics.py",
                   "batch", "@stem"],
+    },
+    # And this one is the backlog, on `marker-pages`/`marker-mismatch`'s model:
+    # `AMBIGUOUS`, the layer having an italic run and the matcher being unable
+    # to say which Markdown line carries it, because it matches text and never
+    # position -- `pdfmd` computes each line's geometry, uses it to sort, and
+    # throws it away (#449).
+    #
+    # Separate because the two numbers cannot be read together. A file that
+    # has been worked end to end still reports dozens here, so pooled they
+    # held the worklist off zero and `triage`'s value-per-page ranking read a
+    # matcher's shrug as work. #479 measured what the one available lever does
+    # about it: `--pair-repeats` resolves 16.3% of the population, 86% of that
+    # into `PRESENT` -- emphasis the Markdown already carried, where retiring
+    # the finding writes nothing. The verdict is assigned for three reasons (a
+    # rival line within `margin`, a best line repeating the run's own anchor
+    # words, two runs colliding on one span) and the flag reaches only the
+    # first, so no setting of it empties this row. The per-line geometry of
+    # #449/#450 is what removes the class.
+    #
+    # No `batch`, and it could not have one: the finding is the matcher
+    # declining to choose, so there is nothing for `fix` to write. The
+    # `MISSING` batch stays on `italics`, where `fix` already writes it.
+    "italics-ambiguous": {
+        "rows": ["restore-italics/scripts/detect_italics.py",
+                 "rows", "@stem", "--only", "AMBIGUOUS"],
     },
     # restore-headings' third screen: not what became of a line the scan set
     # apart, but which `#` headings have no word in them at all -- a vertical
@@ -1370,6 +1394,7 @@ ORDER = ["boundaries", "severed", "tables", "lists", "headings", "sections",
          "eaten", "legends", "unmasked", "inline", "greek", "script",
          "codes",
          "marker-pages", "marker-mismatch", "splits", "italics",
+         "italics-ambiguous",
          "mirrored", "quotes", "glyphs",
          "vowels", "elisions", "allcaps", "opaque", "variants", "clusters",
          "proposals", "markers", "words",
@@ -1446,6 +1471,11 @@ PHASE = {
     # `merge_emphasis_runs.py` and `splits` both come first.
     "italics":     "content -- after `splits`; `batch` is the layer's word, "
                    "and #477 is measuring what that is worth",
+    # Beside `italics` in a pass, because it is the same screen and the same
+    # render -- but a backlog rather than a worklist, like `marker-mismatch`
+    # and `variants`: a span the matcher could not place is not settled by
+    # opening the page, and this row does not reach zero (#479).
+    "italics-ambiguous": "content -- standing backlog, not a worklist",
     # First of the content phase's letter work, and it has to be: a mirrored
     # run reads as unrecoverable noise to every screen below, which report it
     # as residual garble and call the file done.
@@ -2080,6 +2110,12 @@ TIER = {
     # evidence for some of these in question. Second would rank a file up the
     # triage list for findings a reader may not be able to act on.
     "italics": 3,
+    # The same weight as `italics`, because a finding of either is the same
+    # lost emphasis; what differs is whether opening the page settles it, and
+    # that is the separate row rather than a different tier. The sentence
+    # above -- "findings a reader may not be able to act on" -- was written
+    # about the pooled row and is now about this half of it alone (#479).
+    "italics-ambiguous": 3,
     # Latin garble, and the content is recoverable by reversing each token --
     # which is what keeps it out of tier 1, where the text is simply gone.
     # Within tier 3 it is the first thing to run: until it is decoded the run

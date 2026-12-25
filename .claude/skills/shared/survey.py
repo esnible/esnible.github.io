@@ -297,6 +297,35 @@ SCREENS = {
     "markers": {
         "rows": ["fix-ocr/scripts/detect_marker_noise.py", "rows", "@md"],
     },
+    # The decimal points an extraction ate out of a measurement -- `weighed 2
+    # 52 grams`, `weigh 9 2, 9 3 and 10 2 g` (#478, the corpus-wide form of
+    # #276). Its own row and not a tier of `punctuation`, because the two have
+    # different oracles and that is the whole of the defect: `punctuation` is
+    # about the sentence periods the same pages lost, and the tool behind it
+    # aligns our Markdown against the PDF's text layer -- which on these pages
+    # has lost the decimal points too and reads `2 52 grams` itself. A screen
+    # whose oracle agrees with the damage cannot be the screen that measures
+    # it.
+    #
+    # Nothing else counted this either. cspell does not tokenise numbers, so
+    # `words`, `clusters` and `proposals` are structurally blind, and the
+    # damage is in-line, so no structural row sees it.
+    #
+    # **No `batch`, and the reason is a Hard constraint rather than a
+    # threshold.** fix-ocr's third constraint adds, changes or removes a mark
+    # only with the page image as evidence, and a sibling measurement six
+    # pages away is context; `punctuation` emits no batch for the same reason.
+    # The convenience that was on offer is also smaller than it looks: a
+    # sibling carrying both the point and a unit covers 130 of the 1,180
+    # sites, and the mark between the digits of a weight is not invariably a
+    # point in a corpus with European contributors -- an eaten decimal comma
+    # leaves this shape exactly.
+    #
+    # Markdown-only: no render, no second encoding, seconds corpus-wide. Every
+    # file can have a row and it never exits 2 for want of an oracle.
+    "decimals": {
+        "rows": ["fix-ocr/scripts/detect_eaten_decimals.py", "rows", "@stem"],
+    },
     # The skips keep this row measuring what it has always measured. All
     # three skipped labels are in the screen's default gate, and this row runs
     # with no `--only`, so without the skips it silently absorbs each new tier
@@ -599,6 +628,9 @@ READS = {
     "headings": ("docs/exceptions.tsv",),
     "sections": ("docs/exceptions.tsv",),
     "eaten":    ("docs/exceptions.tsv",),
+    # No cspell: numbers are what this screen reads and no spelling oracle
+    # has an opinion about them. The verdict table is its only shared input.
+    "decimals": ("docs/exceptions.tsv",),
     "unmasked": ("dictionaries", "docs/dictionary-entries.tsv"),
     # The word lists, because a tile is a cspell hit or an OCR disagreement
     # and an edit to either list moves the first; and the source table,
@@ -1213,7 +1245,7 @@ ORDER = ["boundaries", "tables", "lists", "headings", "sections", "figures",
          "marker-pages", "marker-mismatch", "splits", "quotes", "glyphs",
          "vowels", "elisions", "allcaps", "opaque", "variants", "clusters",
          "proposals", "markers", "words",
-         "tiles",
+         "tiles", "decimals",
          "punctuation"]
 PHASE = {
     # First of all, where it can run: it says a heading, a list item or a
@@ -1305,6 +1337,13 @@ PHASE = {
     # which is run-once.
     "tiles":       "content -- letters by eye, after the cheaper letter rows; "
                    "needs the scan",
+    # Beside `tiles` rather than with the letter rows: it is a punctuation
+    # repair, every finding of it needs the page, and the cheapest page a
+    # finding can be read on is one the file is already being cropped for --
+    # so its sites belong on `tiles`' sheets rather than on renders of their
+    # own. Still before `punctuation`, which is run-once.
+    "decimals":    "content -- a mark per finding, on `tiles`' sheets; "
+                   "no render to build the worklist",
     "punctuation": "content -- run last, --apply is run-once",
 }
 
@@ -1880,6 +1919,11 @@ TIER = {
     "allcaps": 3, "opaque": 3, "clusters": 3,
     "tiles": 3,
     "proposals": 3, "splits": 3,
+    # With `punctuation`, which #392's third tier names outright. Not tier 4:
+    # a weight that reads `9 42 g` is a *wrong number* and not a dot missing
+    # off a letter -- the figure a reader takes off the page is false, where a
+    # missing macron leaves the word legible.
+    "decimals": 3,
     "punctuation": 3, "quotes": 3, "markers": 3, "marker-pages": 3,
     "marker-mismatch": 3,
     # 4. Dots and diacritics. A mismatch is a real finding and findings

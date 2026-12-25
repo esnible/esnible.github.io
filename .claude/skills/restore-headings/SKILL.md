@@ -439,10 +439,19 @@ Two verdicts, because the repairs are different. `DEBRIS` is a line of raw C0
 control bytes: font codes the cmap could not decode, which #222 owns and which
 no page read can answer. `WORDLESS` is everything else.
 
-**It has no `screens.tsv` row.** A screen earns one once its verdicts have been
-settled on real files, and these have not been: the shapes the screen was built
-from were confirmed against a rendered page, and the rest of its findings are a
-candidate list.
+**It writes the `wordless` row of `docs/screens.tsv`** (#476). It had none
+until then, on the rule that a screen earns a row once its verdicts have been
+settled on real files; #416's census is that settling, and both gates above are
+what it earned. What the row carries is still a candidate list, so it is all
+`rows` and no `batch` -- the screen says a heading has no word in it and has no
+opinion about what the page has there.
+
+The row counts **runs, not lines**, for the reason above: one destroyed grid is
+one defect and one page read. `survey.py` is the only caller of the `rows`
+mode; `screen` and `scan` are unchanged and are what to run by hand. Neither of
+those two is countable -- `screen` prints a sentence even about a clean file,
+and `scan` prints a per-file header above its findings -- which is why the third
+mode exists at all.
 
 ## When to open a reference
 

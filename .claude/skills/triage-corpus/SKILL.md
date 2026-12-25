@@ -275,10 +275,23 @@ render and nobody's eyes. Report them before the ranking and recommend them
 whatever their total — the ratio that makes everything else a judgement call
 does not apply.
 
-Nearly all of them are one screen, and the reason is worth repeating because it
-is the argument for this skill existing: that screen had no row in the table at
-all until recently, so every worklist read off the table showed none of its
-findings. **A screen nobody has a row for is a screen nobody runs.**
+**It means "needs no render", not "safe to apply blind",** and the phase note
+printed beside each row is where a screen says what its own batch column rests
+on. Recommending the work is not the same as recommending it unrehearsed:
+`docs/running-a-pass.md`, "Rehearse a mutating `fix` on a copy", and the
+measurement that follows it. The `italics` column is the live case — it rests
+on the PDF font layer being evidence about what was emphasised, and #477 is
+measuring where that premise fails.
+
+They used to be nearly all one screen, and the reason is worth repeating
+because it is the argument for this skill existing: that screen had no row in
+the table at all until somebody gave it one, and until then every worklist read
+off the table showed none of its findings. **A screen nobody has a row for is a
+screen nobody runs.** They are now spread across several screens, which is the
+same sentence a third time rather than a refutation of it -- #476 registered
+three more, two of them carrying a batch column, and every one of those
+findings had existed all along. So read the column per screen and name which
+screen each total belongs to; do not assume it is still the one.
 
 ## One file
 
@@ -348,6 +361,7 @@ re-measures, and this skill has to outlive this corpus: run the command.
 
 | Gap | How to size it today |
 |:--- |:--- |
+| **A screen with no row is not in this table at all, and so is in no reading this skill gives.** It has happened three times -- `sections`, `marker-pages`, then six scripts at once in #476 -- and the last of those included the mirror of a screen that does have a row, so the table read clean while a paragraph was cut through a name. It is now a test rather than a habit: the check fails if a `detect_*.py` under any skill is in neither `survey.py`'s `SCREENS` nor its `UNREGISTERED`, and the second requires a reason. Two scripts are exempt there on purpose, and that file says why. | `python3 tools/test_screen_registry.py` |
 | Spaced-out domains in e-mail addresses and URLs — `fix-ocr`'s sweeps filter out `www\|http\|@`, so they are blind to the addresses that lost their periods with the prose. Issue #257, open. | `gh issue view 257` |
 | A list whose labels the OCR destroyed. `restore-lists` anchors on `1.` / `i.` / `a)`, so the one case where the labels *are* the damage is the one case it cannot see. Issue #258, open. | `gh issue view 258` |
 | `check-markers`' `BOUNDARY` verdict: the word score is content with the marker's page and the file's own `page-start` boundaries are not. It is in no row of the table and in no exit status, deliberately — an uncalibrated verdict must not put a file on a worklist — so it is in no worklist at all. | `detect_script_garble.py check-markers`, read the `summary:` line |

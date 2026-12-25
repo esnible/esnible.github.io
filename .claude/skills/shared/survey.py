@@ -38,10 +38,19 @@ it was measured. A screen's findings move when a file is repaired, so a row
 is only as true as its date -- `--refresh` after working a file.
 
 Read the two counts apart. `render` is the budget: a page crop and somebody's
-eyes. `batch` is nearly free. The corpus-wide ratio is 29,260 to 526, so a
-file whose work is mostly `batch` is worth taking first whatever its total --
-and 518 of those 526 are `sections`, a screen that had no row here at all
-until one was added, and so appeared in no worklist.
+eyes. `batch` is nearly free, and the corpus-wide ratio of the two is lopsided
+enough that a file whose work is mostly `batch` is worth taking first whatever
+its total -- `triage` reports both and the column is what to read, not this
+line.
+
+The `batch` side used to be `sections` and almost nothing else, which was the
+standing argument for registering a screen: that row had no place here at all
+until one was added, and so appeared in no worklist. #476 made the same point
+twice over. It registered three more rows that carry a `batch` column --
+`severed`, `italics`, and `sections`' own sibling `wordless` (which carries
+none, and says so) -- and one of them is now the largest batch column in the
+table. Every one of those findings existed before, written by a screen nobody
+had a row for.
 
 A row is written only where a screen actually measured something. A screen
 that cannot reach its inputs -- no scan under `ONS_ARCHIVE_DIR`, no second
@@ -205,6 +214,99 @@ SCREENS = {
     "boundaries": {
         "rows": ["clean-ocr-formatting/scripts/detect_lost_boundaries.py",
                  "rows", "@stem"],
+    },
+    # `boundaries`' mirror, and the reason it got a row (#476). That screen's
+    # safety argument is that a boundary it inserts wrongly breaks a paragraph
+    # in half -- "which is the defect `detect_severed_paragraphs.py` exists to
+    # find, so a mistake here lands in another screen's lap rather than
+    # disappearing". The lap was unread: this screen had no row, so nothing
+    # counted it before a pass or after one. On ONS_167 all 35 `boundaries`
+    # findings were applied and `severed` went 11 -> 13, two footnote entries
+    # cut through a scholar's name, with every row in this table clean.
+    #
+    # Unlike `boundaries` it needs no second encoding and opens no PDF: the
+    # evidence is the line above the break, so every file in the corpus can
+    # have a row. The split is the one `fix` already makes -- `batch` is what
+    # it writes unasked (a function-word tail, a hyphen cut, a bracket left
+    # open), `rows` what it refuses and sends to the page: the OCR'd dash that
+    # renders as a bullet, the capitalised continuation, the margin evidence.
+    "severed": {
+        "rows": ["clean-ocr-formatting/scripts/detect_severed_paragraphs.py",
+                 "rows", "@stem"],
+        "batch": ["clean-ocr-formatting/scripts/detect_severed_paragraphs.py",
+                  "batch", "@stem"],
+    },
+    # restore-italics' only screen, and the whole skill's worklist (#476).
+    # `batch` is `MISSING`, the one verdict `fix` writes; `rows` is the rest of
+    # the actionable ones, which the skill's verdict table calls "for a human
+    # with the page open". `PRESENT` and `NOISE` are in neither column: there
+    # is nothing to do about either.
+    #
+    # Read the `batch` column here more carefully than the others. It means
+    # "needs nobody", on the premise that the PDF's font layer is evidence
+    # about what was italic -- and #477 measured that premise failing on short
+    # runs: judged by ink alone, 10 of 14 one-to-four-character bold runs on
+    # ONS_167 were wrong in the layer, 4 of them invented outright. That was
+    # bold rather than italic and a different writer, so nothing here is
+    # narrowed on its account yet; when #477 settles which runs the layer
+    # speaks for, this column is what it narrows.
+    #
+    # **Read a high render count here as "mostly unmatched spans", not as work
+    # waiting.** Around three quarters of this column is `AMBIGUOUS` -- the
+    # layer has an italic run and the matcher cannot say which Markdown line
+    # carries it, because it matches text and never position: `pdfmd` computes
+    # each line's geometry, uses it to sort, and throws it away (#449). So the
+    # verdict is the matcher declining to choose, the row does not reach zero
+    # on a finished file, and `triage`'s value-per-page ranking reads it as
+    # work. #479 is the measurement and the call about splitting this row;
+    # until then the column is weak evidence and `rank()` over-weights it.
+    #
+    # It reports no `blind` share and should: a page the layer tagged italic
+    # end to end is dropped whole, above `--italic-noise`, and this row then
+    # says nothing about that page rather than saying it is clean. `scan`
+    # prints the dropped count; nothing carries it into the table. That is the
+    # `0`-means-two-things problem the `blind` column exists for (#362), left
+    # open here because fixing it means changing what `run_file` returns.
+    "italics": {
+        "rows": ["restore-italics/scripts/detect_italics.py",
+                 "rows", "@stem"],
+        "batch": ["restore-italics/scripts/detect_italics.py",
+                  "batch", "@stem"],
+    },
+    # restore-headings' third screen: not what became of a line the scan set
+    # apart, but which `#` headings have no word in them at all -- a vertical
+    # column header read one glyph at a time, a ruled grid arriving a cell at a
+    # time, a plate's labels. It was deliberately unregistered until #476, on
+    # the rule that a screen earns a row once its verdicts have been settled on
+    # real files; #416's census settled them, and both of its gates were earned
+    # by a page read that retired every false positive.
+    #
+    # The count is **runs, not lines**: one destroyed grid emits a heading per
+    # cell, and a reader who opens that page settles the whole run at once. No
+    # `batch` -- the screen says a heading has no word in it and has no opinion
+    # about what the page has there, so every finding wants the page.
+    "wordless": {
+        "rows": ["restore-headings/scripts/detect_wordless_heads.py",
+                 "rows", "@stem"],
+    },
+    # A page scanned flipped, which the OCR read left to right in the right
+    # word order with every word's glyphs reversed: `dehsilbup` for
+    # `published`. It earns a row for the reason the screen was written
+    # (#476) -- the damage is invisible to every other screen here. The letter
+    # screens see unknown tokens, correctly judge them unguessable, and report
+    # residual garble; ONS_100 went through a whole pass that way and stayed
+    # broken. No `batch`: the decode is mechanical, but which run on the page
+    # it belongs to, and whether `pdfmd` dropped a clause while it was there,
+    # are not.
+    #
+    # The first fill of this row found nothing outstanding anywhere in the
+    # corpus -- the repairs the screen was written for were all made and all
+    # held. So it is a guard rather than a backlog, and that is worth a row
+    # exactly because the alternative is what it was before: a screen whose
+    # silence nobody had ever recorded, so that "clean" and "never asked"
+    # looked the same on every file.
+    "mirrored": {
+        "rows": ["fix-ocr/scripts/detect_mirrored_text.py", "rows", "@stem"],
     },
     # The other screen that needs a second encoding, and like `boundaries` it
     # now exits 2 without one rather than printing nothing, so its 0 means
@@ -539,6 +641,30 @@ SCREENS = {
     "eaten": {
         "rows": ["shared/detect_eaten_damage.py", "rows", "@stem"],
     },
+}
+
+# The screen-shaped scripts that have no row on purpose, and why. #476 found
+# six scripts with no row; four of them are registered above and these are the
+# two it left, written down rather than left to be re-derived -- and checked,
+# by `tools/test_screen_registry.py`, which fails if a `detect_*.py` appears
+# under any skill and is in neither this mapping nor `SCREENS`. That test is
+# the durable half of #476: "a screen nobody has a row for is a screen nobody
+# runs" was true three times over (`sections`, `marker-pages`, then these six)
+# because nothing but a reader's memory was enforcing it.
+#
+# An entry here is a claim that the script has no worklist to contribute, not
+# that nobody has got round to it. Registering the script is what retires the
+# entry; the test refuses to let a path sit in both.
+UNREGISTERED = {
+    "fix-ocr/scripts/detect_presentation_forms.py":
+        "scan/apply over Arabic presentation forms. `apply` is a "
+        "normalisation, not a worklist: a row would count characters nobody "
+        "has to decide anything about.",
+    "fix-ocr/scripts/punct_candidates.py":
+        "the `--apply` half of `punctuation`, which has a row already, and it "
+        "needs the scan, tesseract and a page range. A row would count the "
+        "same findings twice under two names, which is the one thing a table "
+        "of counts must not do.",
 }
 
 
@@ -1239,10 +1365,12 @@ def cmd_run(args):
 # marker buried in foreign-script garble is invisible until the garble goes.
 # Content last, and punctuation last of all -- punct_candidates.py --apply is
 # a run-once pass, so the structure should be settled before it is spent.
-ORDER = ["boundaries", "tables", "lists", "headings", "sections", "figures",
+ORDER = ["boundaries", "severed", "tables", "lists", "headings", "sections",
+         "wordless", "figures",
          "eaten", "legends", "unmasked", "inline", "greek", "script",
          "codes",
-         "marker-pages", "marker-mismatch", "splits", "quotes", "glyphs",
+         "marker-pages", "marker-mismatch", "splits", "italics",
+         "mirrored", "quotes", "glyphs",
          "vowels", "elisions", "allcaps", "opaque", "variants", "clusters",
          "proposals", "markers", "words",
          "tiles", "decimals",
@@ -1252,6 +1380,12 @@ PHASE = {
     # byline is sitting inside a paragraph, and the three structure screens
     # below all key on those being blocks of their own.
     "boundaries":  "structure -- needs a second encoding (no row: not asked)",
+    # Beside `boundaries` because it is the same question from the other side,
+    # and the screen that catches `boundaries`' own mistakes: an inserted break
+    # that cuts a sentence shows up here and nowhere else. Needs no second
+    # encoding, so unlike `boundaries` every file can have a row. Re-measure
+    # it *after* applying any `boundaries` finding, not only before (#476).
+    "severed":     "structure -- no render; re-measure after `boundaries`",
     "tables":      "structure",
     "lists":       "structure",
     "headings":    "structure",
@@ -1259,6 +1393,11 @@ PHASE = {
     # move a head the scan proves is there, and this one reads the Markdown as
     # it then stands.
     "sections":    "structure -- no render; `batch` needs nobody",
+    # restore-headings' third screen, after the two that can move a head: this
+    # one reads the headings as they then stand and asks which have no word in
+    # them at all. Counts runs rather than lines -- one destroyed grid is one
+    # defect and one page read.
+    "wordless":    "structure -- no render; runs, not lines",
     "figures":     "structure",
     # Step 2 of docs/skill-list.md's order: after the structural work, because
     # a table somebody rebuilds from the text layer stops being eaten, and
@@ -1302,6 +1441,15 @@ PHASE = {
     "splits":      "content -- clean-ocr-formatting's joins, before the "
                    "fix-ocr letter rows; `batch` needs the text layer, no "
                    "render",
+    # Last of clean-ocr-formatting's emphasis work and the gate on this skill:
+    # restore-italics refuses a file whose emphasis is still mangled, so
+    # `merge_emphasis_runs.py` and `splits` both come first.
+    "italics":     "content -- after `splits`; `batch` is the layer's word, "
+                   "and #477 is measuring what that is worth",
+    # First of the content phase's letter work, and it has to be: a mirrored
+    # run reads as unrecoverable noise to every screen below, which report it
+    # as residual garble and call the file done.
+    "mirrored":    "content -- before the letter rows; no render",
     "quotes":      "content",
     # `fix-ocr`'s order within the content phase is letters, then markers,
     # then punctuation, so the two glyph rows come before `markers`.
@@ -1912,10 +2060,31 @@ TIER = {
     #    worth more than per-cell fidelity. The structural screens.
     "tables": 2, "lists": 2, "figures": 2, "headings": 2, "sections": 2,
     "eaten": 2,
+    # A wordless heading run is a destroyed grid or plate far more often than
+    # it is a heading, so it is here with `tables` and `figures` rather than
+    # with the heading rows it is shaped like.
+    "wordless": 2,
     # 3. Spelling, footnote superscripts, paragraph breaks. `boundaries` is
     #    here rather than with the structure rows because #392's third tier
     #    names paragraph breaks explicitly.
     "boundaries": 3, "words": 3, "glyphs": 3, "vowels": 3, "elisions": 3,
+    # `severed` sits with `boundaries` for that row's reason -- #392's third
+    # tier names paragraph breaks -- and the two registries are answering
+    # different questions, which is worth saying once here: `ORDER` is when in
+    # a pass a screen runs, and it runs first; `TIER` is what one of its
+    # findings is worth against a foreign-script run, and that is third. #476
+    # asked for the call and this is it.
+    "severed": 3,
+    # Emphasis is not in #392's list at all. Third rather than second: what is
+    # lost is a title's presentation and not its text, and #477 has the
+    # evidence for some of these in question. Second would rank a file up the
+    # triage list for findings a reader may not be able to act on.
+    "italics": 3,
+    # Latin garble, and the content is recoverable by reversing each token --
+    # which is what keeps it out of tier 1, where the text is simply gone.
+    # Within tier 3 it is the first thing to run: until it is decoded the run
+    # reads as noise to every other letter screen.
+    "mirrored": 3,
     "allcaps": 3, "opaque": 3, "clusters": 3,
     "tiles": 3,
     "proposals": 3, "splits": 3,

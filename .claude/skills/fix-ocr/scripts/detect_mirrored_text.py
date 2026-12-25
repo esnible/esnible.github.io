@@ -49,8 +49,16 @@ table in the corpus lights up.
 Usage:
     detect_mirrored_text.py scan ONS_100
     detect_mirrored_text.py scan jons/*.md
+    detect_mirrored_text.py rows ONS_100     # for survey.py
 
-Exit status is 0 when nothing is found, 1 otherwise (sibling-skill convention).
+`rows` is `scan` in the shape `survey.py` counts (#476): one line a finding,
+no `clean` line, and none of the as-OCR'd/decoded pair, so the stdout line
+count is the finding count. Every finding wants the page -- the decode is
+mechanical, but which run on the page it belongs to, and whether `pdfmd` also
+dropped a clause while it was there, are not -- so there is no `batch` half.
+
+Exit status is 0 when nothing is found, 1 otherwise (sibling-skill convention),
+and 2 when a named file is not there to be read.
 """
 
 import re
@@ -141,18 +149,29 @@ def resolve(arg):
 
 def main(argv):
     args = [a for a in argv[1:] if not a.startswith("-")]
-    if len(args) < 2 or args[0] != "scan":
-        print(__doc__)
+    if len(args) < 2 or args[0] not in ("scan", "rows"):
+        # stderr: a caller counting stdout lines would book this docstring as
+        # findings against a file it never screened. #476.
+        print(__doc__, file=sys.stderr)
         return 2
 
     rc = 0
     for arg in args[1:]:
         path = resolve(arg)
         if not path.exists():
-            print(f"no such file: {path}")
+            print(f"no such file: {path}", file=sys.stderr)
             rc = max(rc, 2)
             continue
         findings = scan(path)
+        if args[0] == "rows":
+            # `survey.py`'s shape (#476): one line a finding, nothing else on
+            # stdout -- not the `clean` line, and not `scan`'s two evidence
+            # lines, which would treble every count.
+            for n, ev, raw, dec in findings:
+                print(f"{path}:{n}: MIRRORED  {len(ev)} reversed token(s): "
+                      f"{', '.join(ev[:6])}")
+                rc = 1
+            continue
         if not findings:
             if len(args) == 2:
                 print(f"{path}: clean")

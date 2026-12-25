@@ -225,7 +225,7 @@ page you never pay for.
 
 | screen | what it finds | open when non-zero |
 |---|---|---|
-| `detect_mirrored_text.py scan <STEM>` | a page pdfmd read mirrored, every word transcribed backwards: `dehsilbup` is `published`. Reads as unrecoverable noise and is not | [`references/mirrored-text.md`](references/mirrored-text.md) |
+| `detect_mirrored_text.py scan <STEM>` | a page pdfmd read mirrored, every word transcribed backwards: `dehsilbup` is `published`. Reads as unrecoverable noise and is not. The `mirrored` row of `docs/screens.tsv` (#476), which `survey.py` fills from a `rows` mode; run `scan` by hand | [`references/mirrored-text.md`](references/mirrored-text.md) |
 | the `¥`, `€` and `®` grep under *Beyond spellcheck* | a symbol standing in for a shape the typewriter had: `¥` is usually `½`, `®` is always a footnote digit, `€` cannot predate 1999 | [`references/suspect-symbols.md`](references/suspect-symbols.md) |
 | `detect_quote_pairs.py scan "<path>"` | one printed `"` read as two or three; a `''` that closes nothing and is a `?`; a quote run after a digit that is an ordinal or a footnote marker | [`references/quote-pairs.md`](references/quote-pairs.md) |
 | `detect_marker_noise.py scan <STEM>` | the characters pdfmd leaves standing where the scan printed something else — `^` for a superscript, `«`, `¬`, a `\>` for a letter | [`references/garble-traces.md`](references/garble-traces.md) |
@@ -741,6 +741,13 @@ After all edits and dictionary updates:
    writing a word off, run `detect_mirrored_text.py` over the file, and ask
    whether the run is garbled *or* merely transformed. Transformed text is
    recoverable; garble is not, and the two look identical until you test.
+
+   That screen had no `docs/screens.tsv` row until #476, which is the same
+   failure one level up: the defect is invisible to every other screen here,
+   and the screen that can see it was in no worklist, so nothing put it in
+   front of the next pass either. It has the `mirrored` row now, and it comes
+   **before** the letter rows -- an undecoded run is what every one of them
+   reports as residual garble.
 
 3. **Run the mechanical screens** that catch what cspell structurally
    cannot, and resolve or explain each hit:

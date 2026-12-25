@@ -175,6 +175,8 @@ Usage:
     detect_severed_paragraphs.py scan jons/ONS_049.md jons/ONS_050.md
     detect_severed_paragraphs.py scan jons/*.md --loose
     detect_severed_paragraphs.py fix  ONS_050
+    detect_severed_paragraphs.py rows ONS_049    # for survey.py
+    detect_severed_paragraphs.py batch ONS_049   # for survey.py
 
 `fix` collapses one newline for `severed` and `hyphen-split` findings only --
 `fake-list` needs the dash decided by eye against the PDF, `fake-ol` needs the
@@ -182,7 +184,24 @@ number read and its `{: start=}` IAL deleted along with the break, and
 `--loose` findings need a human to say whether the paragraph break is real, so
 `fix` refuses all three and says so.
 
-Exit status is 0 when nothing is found, 1 otherwise (sibling-skill convention).
+`rows` and `batch` are `scan` split along exactly that line, in the shape
+`survey.py` reads (#476): one finding to a line, nothing else on stdout, and
+silence rather than a `clean` line on a file with nothing in it. `batch` is
+what `fix` would write unasked, `rows` what it refuses and a reader has to
+settle on the page. Both honour `--rules=`, so the split is always "what this
+invocation of `fix` would write" and not a second opinion about it.
+
+Three things about `scan` made it uncountable, and all three are why the split
+is a separate mode rather than a flag. It prints `{path}: clean`, which is a
+stdout line on a file with no findings and so reads as one finding. It prints
+this docstring on a usage error -- to stdout, where a caller counting lines
+books 60-odd findings against a file nobody screened; that now goes to stderr,
+and so does `no such file`, with exit 2, which is `survey.py`'s code for *not
+measured* and leaves the old row and its old date alone. #476 was filed because
+a count taken off the help text went into a commit message as evidence.
+
+Exit status is 0 when nothing is found, 1 otherwise (sibling-skill convention),
+and 2 when a named file is not there to be read.
 """
 
 import re
@@ -1084,8 +1103,10 @@ def main(argv):
     for a in argv[1:]:
         if a.startswith("--rules="):
             rules = tuple(x for x in a.split("=", 1)[1].split(",") if x)
-    if len(args) < 2 or args[0] not in ("scan", "fix"):
-        print(__doc__)
+    if len(args) < 2 or args[0] not in ("scan", "fix", "rows", "batch"):
+        # stderr, not stdout: a caller that counts stdout lines counts this
+        # docstring as findings. #476.
+        print(__doc__, file=sys.stderr)
         return 2
 
     mode, targets = args[0], args[1:]
@@ -1093,12 +1114,23 @@ def main(argv):
     for arg in targets:
         path = resolve(arg)
         if not path.exists():
-            print(f"no such file: {path}")
+            print(f"no such file: {path}", file=sys.stderr)
             rc = max(rc, 2)
             continue
 
         if mode == "fix":
             rc = max(rc, fix(path, rules))
+            continue
+
+        if mode in ("rows", "batch"):
+            # One line a finding and nothing else: no `clean` line, no header,
+            # no total. `survey.py` counts stdout lines.
+            want_batch = mode == "batch"
+            for n, sev, label, msg in sorted(scan(path, loose=loose)):
+                if (sub_rule(label, msg) in rules) != want_batch:
+                    continue
+                print(f"{path}:{n}: {sev}  [{label}] {msg}")
+                rc = max(rc, 1)
             continue
 
         findings = scan(path, loose=loose)

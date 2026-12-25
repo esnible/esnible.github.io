@@ -105,6 +105,12 @@ a finding calls for it.
    `scan` exits non-zero when there is something to fix. It needs no PDF, so
    it runs on the whole corpus in seconds.
 
+   Since #476 it also writes the `severed` row of `docs/screens.tsv`, through
+   two modes `survey.py` calls and you need not: `batch` is what `fix` writes
+   unasked and `rows` what it refuses, so the two columns are this table's own
+   split, measured rather than estimated. The row matters most **after** a
+   `detect_lost_boundaries.py` pass, not only before one -- see below.
+
    **The rule reads the line before the break, not the continuation.** It
    stops mid-clause, with no terminal punctuation. The regex this step used to
    run tested how the continuation happened to be capitalised instead, and

@@ -57,6 +57,24 @@ Usage:
     detect_italics.py scan ONS_111 -v              # include PRESENT and NOISE
     detect_italics.py fix  ONS_111                 # write the MISSING ones
     detect_italics.py scan ONS_111 --pair-repeats  # resolve repeated citations
+    detect_italics.py rows ONS_111                 # for survey.py
+    detect_italics.py batch ONS_111                # for survey.py
+
+`rows` and `batch` are `scan` in the shape `survey.py` counts (#476): one
+finding to a line, nothing else on stdout -- not the per-file header, not the
+layer notes, not the second line `scan` prints under each finding showing the
+Markdown around the span. `batch` is `MISSING`, the one verdict `fix` writes
+with nobody watching; `rows` is `PARTIAL`, `AMBIGUOUS`, `UNSAFE`, `OVERLONG`
+and `LOST`, which the verdict table above calls "for a human with the page
+open". `PRESENT` and `NOISE` are in neither: there is nothing to do about
+them.
+
+A run this script cannot measure at all -- no PDF, no Markdown -- now exits 2
+rather than 1. It used to count the failure as a finding (`total += 1`), which
+is `survey.py`'s code for *one thing found* and would have stamped a fresh
+date and a count of 1 on a file nobody screened. That is #300's bug, which
+cost the four rendering screens 260 false clean rows, arriving by a different
+door.
 
 Requires PyMuPDF.
 """
@@ -1002,7 +1020,9 @@ def main():
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name, help_text in (("scan", "report, change nothing"),
-                            ("fix", "wrap the MISSING spans in the Markdown")):
+                            ("fix", "wrap the MISSING spans in the Markdown"),
+                            ("rows", "survey.py: the verdicts wanting a page"),
+                            ("batch", "survey.py: the MISSING `fix` writes")):
         p = sub.add_parser(name, help=help_text)
         p.add_argument("stems", nargs="+", metavar="ONS_111")
         p.add_argument("-v", "--verbose", action="store_true",
@@ -1033,7 +1053,7 @@ def main():
                                 "refused)")
     args = ap.parse_args()
 
-    total = 0
+    total, measured, failed = 0, 0, 0
     for arg in args.stems:
         # The argument says which Markdown file; its stem says which PDF, and
         # names the file in every report. #279: these were the same thing, so
@@ -1043,9 +1063,24 @@ def main():
         data, err = run_file(stem, md, args)
         if err:
             print(err, file=sys.stderr)
-            total += 1
+            # Not `total += 1`: a file that could not be read is not a file
+            # with one finding in it. See the docstring, and #476.
+            failed += 1
             continue
+        measured += 1
         md, md_lines, found, artifacts, dropped, source = data
+        if args.cmd in ("rows", "batch"):
+            # One line a finding and nothing else: `survey.py` counts stdout
+            # lines, so the header, the layer notes and the Markdown context
+            # line all stay off. #476.
+            want = FIXABLE if args.cmd == "batch" else REVIEW + ("LOST",)
+            for f in found:
+                if f["verdict"] not in want:
+                    continue
+                total += 1
+                print(f"{stem}: {f['verdict']:10s} p{f['run']['page']:<3d} "
+                      f"ratio={f.get('ratio', 0.0):4.2f} {f['text'][:56]!r}")
+            continue
         if dropped:
             print(f"{stem}: {dropped} page(s) dropped -- italic end to end, "
                   "the text layer's own mistake")
@@ -1060,6 +1095,10 @@ def main():
                     md.write_text("\n".join(new), encoding="utf-8")
                     print(f"  wrote {md} ({applied} span(s) italicised)")
         total += open_n
+    # Nothing measured at all is `survey.py`'s exit 2: not a clean file and
+    # not a file with findings, but a question nobody was able to ask.
+    if failed and not measured:
+        return 2
     return 1 if total else 0
 
 

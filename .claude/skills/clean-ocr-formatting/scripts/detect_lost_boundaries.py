@@ -46,6 +46,16 @@ has none breaks a paragraph in half -- which is the defect
 another screen's lap rather than disappearing. That is the reason this script
 only reports and never writes: see the confidence tiers below.
 
+**That argument is worth exactly as much as somebody reading the other lap**,
+and for most of this screen's life nobody was: the sibling had no
+`docs/screens.tsv` row until #476, so nothing counted it before a pass or after
+one. On ONS_167 all 35 findings here were applied and the sibling went 11 -> 13
+-- two footnote entries cut through a scholar's name, `Muhammad Abu l-` /
+`Fadl Ibrahim` and `Shraga` / `Qedar` -- with every row in the table clean and
+this screen itself reading 0. It now has a row (`severed`), so **re-measure it
+after applying anything from here**, which is the only thing that makes the
+paragraph above true rather than merely reasonable.
+
 ## Running it
 
     detect_lost_boundaries.py scan ONS_171          # find the second encoding

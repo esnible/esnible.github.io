@@ -118,6 +118,45 @@ Only `MISSING` is ever written, because a wrong call here is silent: a `*` in
 the wrong place reads as ordinary prose, and nothing downstream flags it. The
 other verdicts are for a human with the page open.
 
+That sentence is also the split `docs/screens.tsv` carries. Since #476 this
+screen writes the `italics` row: `batch` is `MISSING` alone, the verdict `fix`
+writes with nobody watching, and `rows` is `PARTIAL`, `AMBIGUOUS`, `UNSAFE`,
+`OVERLONG` and `LOST`. `PRESENT` and `NOISE` are in neither column, there
+being nothing to do about either. `survey.py` is the only caller of the `rows`
+and `batch` modes; `scan` is what to run by hand and is unchanged.
+
+**The `batch` column is a claim about the font layer, and #477 is measuring
+what that claim is worth.** It rests on the premise this skill opens with --
+that the layer records the emphasis the Markdown lost -- and on short runs the
+premise fails: judged by ink alone at 1100-3000 dpi, 10 of 14 one-to-four
+character **bold** runs on ONS_167 were wrong in the layer, four of them
+invented outright, and two of those had split a year and a page range into
+separate tokens. That was bold rather than italic, and a different writer than
+this screen's `fix`, so nothing here is narrowed on its account yet. When #477
+settles which runs the layer speaks for, that column is what it narrows. Until
+then, a `batch` figure in this row means "`fix` would write these", not "these
+are right".
+
+**Most of that `rows` column is `AMBIGUOUS`, and a high count there is not
+work waiting.** Over a sample of the files with the largest counts it ran about
+three quarters, and on some files nearly all of it. The verdict is this
+matcher declining to choose between two lines that look alike, which it has to
+do because it matches a span's *text* and never its position -- `pdfmd` knows
+where every line came from and does not write it down (#449). The consequence
+for the table is that this row does not reach zero on a finished file: ONS_167
+came out of a full pass still reading 37, 32 of them `AMBIGUOUS`. #479 holds
+the measurement, the `--pair-repeats` lever nobody has sized yet, and the
+decision about splitting the worklist from the backlog.
+
+One thing the row does not say, and should: a page dropped above
+`--italic-noise` -- tagged italic end to end, the layer's own mistake -- is a
+page this screen cannot speak for, and the row reports nothing about it rather
+than reporting that it is clean. `scan` prints the dropped count in its header;
+nothing carries it into `screens.tsv`'s `blind` column, which is where that
+distinction lives for the screens that do report it (#362). So read a low
+`italics` count on a file whose `scan` header mentions dropped pages as "clean
+across the pages the layer could be asked about".
+
 `PRESENT` asks `shared/emphasis.py`'s `open_at`, not whether the markers are
 flush with the span. That is #226: ABBYY's run boundary and the Markdown's
 emphasis boundary differ by a character of trailing punctuation often enough

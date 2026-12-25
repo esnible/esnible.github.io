@@ -68,12 +68,25 @@ that still wants the page, or the PDF's own text layer where the file is
 born-digital and the rotation is simply recorded in the text object's direction
 vector (#399). The findings are a candidate list, ranked by nothing.
 
-Deliberately **not** registered in `survey.py`: a screen earns a row once its
-verdicts have been settled on real files, and these have not been.
+Registered in `survey.py` as `wordless` (#476). It was deliberately left out
+when it was written, on the ground that a screen earns a row once its verdicts
+have been settled on real files; #416's census is that settling -- it read the
+population and retired every false positive, which is where both gates above
+come from. What the row carries is still a candidate list and nothing more, so
+all of it is `rows` and none of it is `batch`: no finding here can be written
+without the page, and the screen has no opinion about what the page says.
 
     detect_wordless_heads.py screen <STEM>      # the count, and an exit code
     detect_wordless_heads.py scan <STEM>...     # the lines, with their runs
     detect_wordless_heads.py scan --all         # every file
+    detect_wordless_heads.py rows <STEM>        # for survey.py: one run a line
+
+`rows` counts **runs, not lines**, because a run is the defect: one destroyed
+grid emits a heading per cell, and a reader who opens that page settles all of
+it at once. `screen` prints a sentence whatever it finds -- including on a
+clean file, where that sentence is a stdout line and so reads as one finding --
+and `scan` prints a per-file header above its findings, which makes its count
+one too many. Neither is countable; this is. (#476)
 """
 import argparse
 import os
@@ -225,7 +238,7 @@ def stems():
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = parser.add_subparsers(dest="cmd", required=True)
-    for name in ("screen", "scan"):
+    for name in ("screen", "scan", "rows"):
         p = sub.add_parser(name)
         p.add_argument("stems", nargs="*")
         p.add_argument("--all", action="store_true",
@@ -247,6 +260,17 @@ def main():
             raise SystemExit(2)
         found = scan(stem)
         total += len(found)
+        if args.cmd == "rows":
+            # One line a run, nothing else on stdout: `survey.py` counts the
+            # lines, and the run is the unit a reader settles. #476.
+            for run in sorted({f[3] for f in found}):
+                lines = sorted(f[1] for f in found if f[3] == run)
+                verdicts = sorted({f[0] for f in found if f[3] == run})
+                print(f"{stem}: run {run} L{lines[0]}"
+                      + (f"-{lines[-1]}" if len(lines) > 1 else "")
+                      + f"  {'/'.join(verdicts)}"
+                      f"  {len(lines)} wordless heading(s)")
+            continue
         if args.cmd == "screen":
             if found or not args.all:
                 runs = len({f[3] for f in found})

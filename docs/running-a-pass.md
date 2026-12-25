@@ -403,6 +403,14 @@ Three states, and only two of them are in the table:
 | `0` | the screen ran and found nothing |
 | no row at all | nobody asked, or the screen could not reach its inputs |
 
+There is a fourth state the table cannot hold at all, because it is about the
+table rather than in it: **a screen that has no row for any file**. Nothing
+distinguishes that from a screen that does not exist, which is how six of them
+went uncounted at once (#476) -- a file reads clean because the screens with
+something to say about it were in no worklist. `python3
+tools/test_screen_registry.py` is the check; it fails if a `detect_*.py` under
+any skill is in neither `survey.py`'s `SCREENS` nor its `UNREGISTERED`.
+
 A screen that cannot reach its inputs -- no scan under `$ONS_ARCHIVE_DIR`, no
 second encoding under `$ONS_SECOND_DIR`, no Markdown where the stem said --
 exits **2**, and `survey.py` leaves whatever row was there untouched: same
@@ -487,8 +495,22 @@ and four inflated rows: `figures` 2 for 1, `headings` 3 for 2, `tables` 1 for
 indistinguishable from a row of 1 plus a font warning without re-running the
 screen.
 
+The screen's own courtesies count too, which is what #476 added to this: a
+`{path}: clean` line is a stdout line, so a screen that says so reads as one
+finding on every clean file; a per-file header above a list of findings reads
+as one more than there are; a report that prints two lines per finding reads as
+twice as many. Three of the four screens registered in #476 had one of those
+shapes, which is why each got a `rows` mode of its own rather than a flag on
+the mode a person runs. The worst of the four printed its own **docstring to
+stdout** on a usage error -- 60-odd lines, exit 2 -- and a count taken off it by
+hand went into a commit message as evidence that a pass had not made anything
+worse. `survey.py` would not have been fooled, because exit 2 means *not
+measured* whatever is on stdout; a person reading the same output was.
+
 So anything a screen has to say that is not a finding goes on **stderr**,
-where `survey.py` reads it only to explain a refusal. Every screen that opens
+where `survey.py` reads it only to explain a refusal. A mode written for the
+table prints findings or nothing at all: no header, no total, no `clean`, and
+no help text. Every screen that opens
 a PDF calls `shared/mupdf_quiet.py`'s `quiet()` after its own `import fitz`,
 which turns MuPDF's stdout display off and re-emits the accumulated buffer on
 stderr -- more of it than the display ever showed, since ONS_058 displays one

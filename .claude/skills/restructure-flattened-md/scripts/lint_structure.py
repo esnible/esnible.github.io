@@ -47,6 +47,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shared"))
+import line_verdicts as LV                # noqa: E402 -- after the path insert
+
 FENCE_RE = re.compile(r"^\s*```")
 HEADING_RE = re.compile(r"^\s{0,3}#{1,6}\s")
 BARE_HASH_RE = re.compile(r"^\s{0,3}#+[^#\s]")  # kramdown needs no space after `#`
@@ -197,8 +200,33 @@ def visible(lines):
 def lint(path):
     lines = path.read_text(encoding="utf-8").split("\n")
     findings = []  # (line_no, severity, message)
+    settled = []   # (line_no, Verdict) -- findings a reader has already answered
 
+    # Every rule below goes through here, so this is the one place a verdict
+    # has to be consulted, and the reason this lint can honour one at all.
+    #
+    # `other` is the class that reaches this file (#447's discussion, and the
+    # closed list in `shared/line_verdicts.py`). The five named classes are
+    # screens; this is not one, and the knowledge it produces had nowhere to
+    # go before -- ONS_167's five printed double bars are its finding and
+    # nobody else's, so a verdict reaching only the screens would have left
+    # them reported forever. `other` has to be asked for by name for exactly
+    # that reason: it is the bucket whose scope cannot be enumerated, so
+    # nobody should get it by default.
+    #
+    # `double-bar-ok` is narrower and answers one rule, the escaped-pipe one
+    # below. It is checked here rather than there so that the claim is
+    # honoured wherever the pipe rule's message is raised, and refused
+    # everywhere else: a verdict about a bar is not a verdict about a heading
+    # that lost its blank line.
     def add(n, sev, msg):
+        line = lines[n - 1] if 0 < n <= len(lines) else ""
+        v = LV.settles(line, "other")
+        if v is None and "flattened residue" in msg:
+            v = LV.double_bar(line)
+        if v is not None:
+            settled.append((n, v))
+            return
         findings.append((n, sev, msg))
 
     # --- fences -------------------------------------------------------------
@@ -385,7 +413,10 @@ def lint(path):
                     f"leftover copy from a rebuilt table?")
                 break
 
-    return findings
+    # Three lists and not one. A finding is work; a settled finding is work
+    # somebody did that must not be shown as work again; a faulty marker is a
+    # verdict that is doing nothing and whose writer has to be told (#445).
+    return findings, settled, LV.file_faults(lines)
 
 
 def main(argv):
@@ -400,17 +431,28 @@ def main(argv):
         print(f"no such file: {path}")
         return 2
 
-    findings = lint(path)
+    findings, settled, faults = lint(path)
+
+    # Printed whether or not the file is otherwise clean, and before the
+    # verdict on the file: a marker that is doing nothing is the one thing
+    # here its writer cannot find out any other way.
+    for n, v in faults:
+        print(f"{path}:{n}: {v.says()}")
+
+    def settled_tail():
+        return (f"; {len(settled)} settled by a line verdict" if settled
+                else "")
+
     if not findings:
-        print(f"{path}: clean")
-        return 0
+        print(f"{path}: clean{settled_tail()}")
+        return 1 if faults else 0
 
     findings.sort()
     errs = sum(1 for _, s, _ in findings if s == "ERROR")
     warns = len(findings) - errs
     for n, sev, msg in findings:
         print(f"{path}:{n}: {sev}  {msg}")
-    print(f"-- {errs} error(s), {warns} warning(s)")
+    print(f"-- {errs} error(s), {warns} warning(s){settled_tail()}")
     return 1
 
 

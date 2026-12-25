@@ -29,11 +29,15 @@ sys.path.insert(0, str(SKILLS / "shared"))
 sys.path.insert(0, str(SKILLS / "detect-missing-tables/scripts"))
 sys.path.insert(0, str(SKILLS / "restore-lists/scripts"))
 sys.path.insert(0, str(SKILLS / "restructure-flattened-md/scripts"))
+sys.path.insert(0, str(SKILLS / "fix-ocr/scripts"))
 
 import line_verdicts as LV                      # noqa: E402
 import detect_tables as DT                      # noqa: E402
 import detect_lists as DL                       # noqa: E402
 import lint_structure as LS                     # noqa: E402
+import detect_confused_glyphs as CG             # noqa: E402
+import detect_rare_clusters as RC               # noqa: E402
+import detect_word_disagreements as WD          # noqa: E402
 
 FAILED = []
 
@@ -177,10 +181,62 @@ def check_lint_structure():
         ck("and is reported", [v.state for _n, v in faults], ["STALE"])
 
 
+def check_letters():
+    print("\nthe letters family: one class name covers one screen")
+    text = "the Chach-nama of Bakuya"
+    ck("glyphs: an unmarked line is not settled",
+       CG.line_settled(text), False)
+    ck("glyphs: classes=glyphs settles the line",
+       CG.line_settled(line_ok(text, "glyphs")), True)
+    # `detect_confused_glyphs.py` drives six rows of the table. One class
+    # name covers all of them on purpose: a reader who says the letters on
+    # this line are right has settled the letters, and asking them to name
+    # six rows would be asking about the table rather than about the page.
+    ck("glyphs: and that is the whole screen, not one tier",
+       CG.line_settled(line_ok(text, "glyphs")), True)
+    ck("glyphs: another class does not reach it",
+       [CG.line_settled(line_ok(text, c))
+        for c in ("words", "clusters", "lists", "other")],
+       [False, False, False, False])
+    ck("glyphs: a stale marker does not settle it",
+       CG.line_settled(line_ok(text, "glyphs").replace("Chach", "Chak")),
+       False)
+
+    # The three screens are wired through the same call, so what is checked
+    # per screen is that each asks for its own class and no other.
+    for name, cls, fn in (
+            ("clusters", "clusters", lambda ln: LV.settles(ln, "clusters")),
+            ("words", "words", lambda ln: LV.settles(ln, "words"))):
+        ck(f"{name}: its own class settles",
+           bool(fn(line_ok(text, cls))), True)
+        ck(f"{name}: a neighbour's does not",
+           fn(line_ok(text, "glyphs")), None)
+
+
+def check_glue_is_retired_by_a_line_verdict():
+    print("\nGLUE: a line verdict reaches it and a word marker does not (#447)")
+    # The real case, from ONS_171 line 656: a `glyph-ok` written for one
+    # finding on the line must not retire `Elephant/ Bull`, which is about
+    # the slash and not about either word.
+    word_marked = "a stray 'Bull <!-- glyph-ok 'Bull reason=as printed -->"
+    ck("a word marker says nothing about the separator",
+       "GLUE" in WD.glyph_ok(word_marked), False)
+    # A line verdict is a different claim: the reader had the line in front
+    # of them, separators and all. If it did not reach GLUE it would be a
+    # `glyph-ok` with extra fields.
+    text = "Elephant/ Bull on the reverse"
+    ck("a line verdict for words does",
+       bool(LV.settles(line_ok(text, "words"), "words")), True)
+    ck("and a line verdict for another family does not",
+       LV.settles(line_ok(text, "glyphs"), "words"), None)
+
+
 def main():
     check_tables()
     check_lists()
     check_lint_structure()
+    check_letters()
+    check_glue_is_retired_by_a_line_verdict()
     print()
     if FAILED:
         print(f"{len(FAILED)} check(s) failed: " + ", ".join(FAILED))

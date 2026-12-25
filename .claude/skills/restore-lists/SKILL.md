@@ -137,12 +137,26 @@ tests with a label a reader can see perfectly well:
 - `ONS_158.md:949`, `- 2) - un d'ocho ...`: the label is `2)`, but the dash that
   follows it is not in `REST_RE`'s class.
 
-Read and rejected both; `lint` will keep reporting them, because
-`detect_lists.py` reads neither an in-file marker nor `docs/exceptions.tsv`
-(it is absent from the marker table in `docs/ocr-conventions.md`). Widening the
-lookahead to admit a label followed directly by a capital would clear ONS_137's
-and has not been measured against the `{: start=}` IALs the `FALSE-OL`
-note describes, so it is left alone. **A `lists` row of `0` in `screens.tsv` is a
+Read and rejected both. This screen had nowhere to record that until #461:
+`DROP_RE` blanks every comment before the run detection, so a verdict was
+invisible to it by construction, and there was no spelling to write even if it
+had looked. It now honours a line verdict —
+
+    <!-- line-ok sha=<hash> classes=lists reason=... -->
+
+— written on any line of the run's own Markdown range, and counts what it
+retires into `# excepted n`, so the verdict reaches `screens.tsv` rather than
+vanishing with the finding. `docs/ocr-conventions.md`'s *The marker
+vocabulary* is the reference; the hash is over the line with its comments
+removed, and an edited line goes `STALE` and stops being honoured, which is
+the wanted behaviour. A run the matcher could not place at all has no
+Markdown range and so cannot be settled this way — that is `rect=`'s business
+(#450).
+
+`lint` is a separate question: widening the lookahead to admit a label
+followed directly by a capital would clear ONS_137's and has not been measured
+against the `{: start=}` IALs the `FALSE-OL` note describes, so it is left
+alone. **A `lists` row of `0` in `screens.tsv` is a
 clean `screen`, not a clean `lint`** -- `survey.py` drives that row from `rows`.
 
 **`FALSE-OL` is a pointer at somebody else's defect, and it exists because

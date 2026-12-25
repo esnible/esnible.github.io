@@ -244,6 +244,7 @@ try:
 except ImportError:  # pragma: no cover -- keep the screen usable if shared/ moves
     exceptions_tsv = None
 import marker_vocab  # noqa: E402 -- after the path insert
+import line_verdicts as LV  # noqa: E402 -- after the path insert
 
 CACHE = pathlib.Path(os.environ.get(
     "ONS_CLUSTER_CACHE", pathlib.Path(tempfile.gettempdir()) / "ons-clusters"))
@@ -923,8 +924,15 @@ def scan(stem, prof, oracle, keep_self=False, rare_max=RARE_MAX):
                 continue
             if lineno not in marks:
                 src = raw[lineno - 1] if lineno <= len(raw) else ""
-                marks[lineno] = (settled(src), bool(SCRIPT_OK_RE.search(src)))
-            words, legend_ok = marks[lineno]
+                marks[lineno] = (settled(src), bool(SCRIPT_OK_RE.search(src)),
+                                 LV.settles(src, "clusters") is not None)
+            words, legend_ok, line_ok = marks[lineno]
+            # A line read whole settles every token on it. This screen's
+            # findings cluster on a line more than most -- its subject is the
+            # spellchecker's unknown list, and an unfamiliar name produces
+            # several at once -- which is the case #447 was filed about.
+            if line_ok:
+                continue
             # A marker naming the word settles the possessive of it too:
             # the verdict is about the letters, and the `'s` is not in dispute.
             if words & {token, token.strip(QUOTES), bare(token)}:

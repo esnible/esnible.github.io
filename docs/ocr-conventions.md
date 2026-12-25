@@ -360,6 +360,33 @@ narrower or wider than the thing you settled.
    `'Farshi'` until `edgeless()` was added, which strips a quote at a token's
    edge and never inside one, because `al-Mada'in` needs the inside one.
 
+### What `classes=` reaches, where it is not obvious
+
+Three of the six names answer questions #447 raised and asked to have settled
+out loud rather than left to fall out of an implementation.
+
+**`glyphs` is one screen, not one row.** `detect_confused_glyphs.py` drives
+six rows of `screens.tsv`, and `classes=glyphs` settles the line for all of
+them. A reader who says the letters on this line are right has settled the
+letters; asking them to name six rows would be asking them about the table
+rather than about the page.
+
+**`words` retires a `GLUE` finding, and a word marker does not.** The word
+marker does not because it names a word and `GLUE` is about the separator
+beside it — the whole reason `glyph-ok 'Bull` must not retire
+`Elephant/ Bull`. A line verdict is not about a word: the reader had the line
+in front of them, separators and all. If it did not reach `GLUE` it would be
+a `glyph-ok` with extra fields.
+
+**`other` has to be asked for by name.** It is the bucket for a check in no
+screen family — `lint_structure.py` is the one that exists — and its scope
+cannot be enumerated, so nobody should get it by default.
+
+A verdict does **not** compose with a token marker on the same line. A line
+marked checked that also carries a `glyph-ok` is two markers saying
+overlapping things, and the narrower one is then doing nothing; write one or
+the other.
+
 ### The two scopes that were missing, and the one spelling that reads as neither
 
 Everything above `line-ok` scopes a verdict to a **token** or to a **page**,

@@ -3046,3 +3046,5 @@ Tashi
 Tsimandria
 Yasha
 Zamyag
+# ONS_182 -- the Stein collection review (Eastern Central Asia), read off the scan.
+woodslips

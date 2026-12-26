@@ -10313,3 +10313,5 @@ Adhyay
 Ditiya
 Pratham
 Srihatter
+# ONS_182 -- the Bombay Presidency article's place name, read off the scan.
+Concan

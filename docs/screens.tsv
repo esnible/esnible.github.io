@@ -5539,40 +5539,40 @@ ONS_181	variants	46	0	0		2026-12-24
 ONS_181	vowels	15	0	0		2026-12-24
 ONS_181	wordless	5	0	0		2026-12-25
 ONS_181	words	371	0	0	2201/32566	2026-12-24
-ONS_182	allcaps	7	0	0		2026-12-24
-ONS_182	boundaries	36	0	0		2026-12-25
-ONS_182	clusters	87	0	0	8/707	2026-12-24
+ONS_182	allcaps	7	0	0		2026-12-25
+ONS_182	boundaries	7	0	0		2026-12-25
+ONS_182	clusters	38	0	0	6/368	2026-12-25
 ONS_182	decimals	63	0	0		2026-12-25
-ONS_182	eaten	7	0	0		2026-12-24
-ONS_182	elisions	0	0	0		2026-12-24
-ONS_182	figures	15	0	0		2026-12-24
-ONS_182	glyphs	185	0	0		2026-12-24
-ONS_182	greek	1	0	0		2026-12-24
-ONS_182	headings	36	0	0		2026-12-24
-ONS_182	inline	5	0	0		2026-12-24
-ONS_182	italics	5	0	0		2026-12-25
-ONS_182	italics-ambiguous	22	0	0		2026-12-25
-ONS_182	legends	0	0	0		2026-12-24
-ONS_182	lists	1	0	0		2026-12-24
-ONS_182	marker-mismatch	0	0	0		2026-12-24
-ONS_182	marker-pages	0	0	0		2026-12-24
-ONS_182	markers	160	0	0		2026-12-24
+ONS_182	eaten	5	0	37		2026-12-25
+ONS_182	elisions	0	0	0		2026-12-25
+ONS_182	figures	15	0	0		2026-12-25
+ONS_182	glyphs	93	0	0		2026-12-25
+ONS_182	greek	1	0	0		2026-12-25
+ONS_182	headings	32	0	0		2026-12-25
+ONS_182	inline	1	0	0		2026-12-25
+ONS_182	italics	26	0	0		2026-12-25
+ONS_182	italics-ambiguous	25	0	0		2026-12-25
+ONS_182	legends	3	0	0		2026-12-25
+ONS_182	lists	1	0	0		2026-12-25
+ONS_182	marker-mismatch	0	0	0		2026-12-25
+ONS_182	marker-pages	0	0	0		2026-12-25
+ONS_182	markers	108	0	0		2026-12-25
 ONS_182	mirrored	0	0	0		2026-12-25
-ONS_182	opaque	4	0	0		2026-12-24
-ONS_182	proposals	0	0	0	4/732	2026-12-24
-ONS_182	punctuation	142	0	0		2026-12-24
-ONS_182	quotes	0	0	0		2026-12-24
-ONS_182	script	2	0	0		2026-12-24
-ONS_182	sections	3	2	0		2026-12-24
-ONS_182	severed	11	4	0		2026-12-25
-ONS_182	splits	2	0	1		2026-12-22
-ONS_182	tables	2	0	0		2026-12-24
-ONS_182	tiles	53	0	0	647/700	2026-12-24
-ONS_182	unmasked	0	0	0		2026-12-24
-ONS_182	variants	8	0	0		2026-12-24
-ONS_182	vowels	0	0	0		2026-12-24
-ONS_182	wordless	15	0	0		2026-12-25
-ONS_182	words	635	0	0	1853/36625	2026-12-24
+ONS_182	opaque	1	0	0		2026-12-25
+ONS_182	proposals	0	0	0	5/390	2026-12-25
+ONS_182	punctuation	140	0	0		2026-12-25
+ONS_182	quotes	0	0	0		2026-12-25
+ONS_182	script	1	0	0		2026-12-25
+ONS_182	sections	3	0	0		2026-12-25
+ONS_182	severed	4	0	0		2026-12-25
+ONS_182	splits	1	0	0		2026-12-25
+ONS_182	tables	1	0	0		2026-12-25
+ONS_182	tiles	89	0	0	331/420	2026-12-25
+ONS_182	unmasked	0	0	0		2026-12-25
+ONS_182	variants	30	0	0		2026-12-25
+ONS_182	vowels	0	0	0		2026-12-25
+ONS_182	wordless	6	0	0		2026-12-25
+ONS_182	words	476	0	0	1360/36529	2026-12-25
 ONS_183	allcaps	2	0	0		2026-12-24
 ONS_183	boundaries	82	0	0		2026-12-25
 ONS_183	clusters	95	0	0	4/864	2026-12-24
@@ -7837,40 +7837,40 @@ ONS_Supplement_193	variants	81	0	0		2026-12-24
 ONS_Supplement_193	vowels	0	0	0		2026-12-24
 ONS_Supplement_193	wordless	0	0	0		2026-12-25
 ONS_Supplement_193	words	38	0	0	2324/36338	2026-12-24
-ONS_Supplement_197	allcaps	5	0	0		2026-12-24
-ONS_Supplement_197	boundaries	34	0	0		2026-12-25
-ONS_Supplement_197	clusters	431	0	0	18/910	2026-12-24
+ONS_Supplement_197	allcaps	3	0	0		2026-12-25
+ONS_Supplement_197	boundaries	4	0	0		2026-12-25
+ONS_Supplement_197	clusters	126	0	0	8/339	2026-12-25
 ONS_Supplement_197	decimals	67	0	0		2026-12-25
-ONS_Supplement_197	eaten	12	0	0		2026-12-24
-ONS_Supplement_197	elisions	1	0	0		2026-12-24
-ONS_Supplement_197	figures	35	0	0		2026-12-24
-ONS_Supplement_197	glyphs	547	0	0		2026-12-24
-ONS_Supplement_197	greek	0	0	0		2026-12-24
-ONS_Supplement_197	headings	47	0	0		2026-12-24
-ONS_Supplement_197	inline	26	0	0		2026-12-24
-ONS_Supplement_197	italics	25	1	0		2026-12-25
-ONS_Supplement_197	italics-ambiguous	129	0	0		2026-12-25
-ONS_Supplement_197	legends	0	0	0		2026-12-24
-ONS_Supplement_197	lists	5	0	0		2026-12-24
-ONS_Supplement_197	marker-mismatch	0	0	0		2026-12-24
-ONS_Supplement_197	marker-pages	0	0	0		2026-12-24
-ONS_Supplement_197	markers	221	0	0		2026-12-24
+ONS_Supplement_197	eaten	12	0	0		2026-12-25
+ONS_Supplement_197	elisions	0	0	0		2026-12-25
+ONS_Supplement_197	figures	34	0	0		2026-12-25
+ONS_Supplement_197	glyphs	358	0	0		2026-12-25
+ONS_Supplement_197	greek	0	0	0		2026-12-25
+ONS_Supplement_197	headings	48	0	0		2026-12-25
+ONS_Supplement_197	inline	19	0	0		2026-12-25
+ONS_Supplement_197	italics	31	1	0		2026-12-25
+ONS_Supplement_197	italics-ambiguous	136	0	0		2026-12-25
+ONS_Supplement_197	legends	5	0	0		2026-12-25
+ONS_Supplement_197	lists	3	0	0		2026-12-25
+ONS_Supplement_197	marker-mismatch	0	0	0		2026-12-25
+ONS_Supplement_197	marker-pages	0	0	0		2026-12-25
+ONS_Supplement_197	markers	213	0	0		2026-12-25
 ONS_Supplement_197	mirrored	0	0	0		2026-12-25
-ONS_Supplement_197	opaque	3	0	0		2026-12-24
-ONS_Supplement_197	proposals	1	0	0	4/1062	2026-12-24
-ONS_Supplement_197	punctuation	172	0	0		2026-12-24
-ONS_Supplement_197	quotes	5	0	0		2026-12-24
-ONS_Supplement_197	script	47	0	0		2026-12-24
-ONS_Supplement_197	sections	6	2	0		2026-12-24
-ONS_Supplement_197	severed	18	21	0		2026-12-25
-ONS_Supplement_197	splits	0	0	1		2026-12-22
-ONS_Supplement_197	tables	4	0	0		2026-12-24
-ONS_Supplement_197	tiles	38	0	0	778/816	2026-12-24
-ONS_Supplement_197	unmasked	0	0	0		2026-12-24
-ONS_Supplement_197	variants	14	0	0		2026-12-24
-ONS_Supplement_197	vowels	1	0	0		2026-12-24
+ONS_Supplement_197	opaque	1	0	0		2026-12-25
+ONS_Supplement_197	proposals	1	0	0	4/449	2026-12-25
+ONS_Supplement_197	punctuation	170	0	0		2026-12-25
+ONS_Supplement_197	quotes	5	0	0		2026-12-25
+ONS_Supplement_197	script	27	0	0		2026-12-25
+ONS_Supplement_197	sections	6	0	0		2026-12-25
+ONS_Supplement_197	severed	19	5	0		2026-12-25
+ONS_Supplement_197	splits	0	0	0		2026-12-25
+ONS_Supplement_197	tables	4	0	0		2026-12-25
+ONS_Supplement_197	tiles	298	0	0	191/489	2026-12-25
+ONS_Supplement_197	unmasked	0	0	0		2026-12-25
+ONS_Supplement_197	variants	17	0	0		2026-12-25
+ONS_Supplement_197	vowels	1	0	0		2026-12-25
 ONS_Supplement_197	wordless	2	0	0		2026-12-25
-ONS_Supplement_197	words	619	0	0	6387/47500	2026-12-24
+ONS_Supplement_197	words	508	0	0	5442/46855	2026-12-25
 ONS_Supplement_205	allcaps	0	0	0		2026-12-24
 ONS_Supplement_205	boundaries	391	0	0		2026-12-25
 ONS_Supplement_205	clusters	22	0	0	1/1201	2026-12-24

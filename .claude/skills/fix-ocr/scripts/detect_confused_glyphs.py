@@ -268,6 +268,7 @@ try:
 except ImportError:  # pragma: no cover -- keep the screen usable if shared/ moves
     exceptions_tsv = None
 import marker_vocab  # noqa: E402 -- after the path insert
+import line_verdicts as LV  # noqa: E402 -- after the path insert
 
 LABELS = ("CAPITAL", "VOWEL", "OPAQUE", "ELISION", "ALLCAPS", "DIGIT",
           "NUMERIC", "RUN", "WELD", "PAREN", "PUNCT", "VARIANT")
@@ -496,6 +497,18 @@ def _strip_comments(line):
     return re.sub(r"<!--.*?-->", "", line)
 
 
+def line_settled(raw):
+    """True when a `line-ok`/`line-deferred` on this line covers `glyphs`.
+
+    The whole line, and so **every tier this screen drives** -- `glyphs`,
+    `vowels`, `elisions`, `allcaps`, `opaque`, `variants`. One class name for
+    one screen is the honest scope: a reader who says the letters on this
+    line are right has settled the letters, and asking them to name six rows
+    would be asking them about the table rather than about the page (#447).
+    """
+    return LV.settles(raw, "glyphs") is not None
+
+
 def _glyph_ok(raw):
     """Tokens and labels this line's own inline marker has already settled."""
     settled = set()
@@ -699,7 +712,7 @@ def scan_text(text, lexicon=None):
     """
     for lineno, raw in enumerate(text.split("\n"), 1):
         line = _strip_comments(raw)
-        if not line.strip():
+        if not line.strip() or line_settled(raw):
             continue
         settled = _glyph_ok(raw)
 
@@ -1033,7 +1046,8 @@ def punct_candidates(text):
         # catalogue cell is mostly hijri/AD date pairs (`401/1010`), where a
         # slash is notation rather than a letter; a mistake there lands in
         # `detect-missing-tables`' lap rather than nobody's.
-        if not line.strip() or line.lstrip().startswith(("|", "![")):
+        if not line.strip() or line.lstrip().startswith(("|", "![")) \
+                or line_settled(raw):
             continue
         settled = _glyph_ok(raw)
         for m in ODD_TOKEN.finditer(line):

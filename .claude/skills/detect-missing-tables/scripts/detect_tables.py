@@ -35,6 +35,7 @@ except ImportError as exc:  # pragma: no cover
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "shared"))
 from mupdf_quiet import quiet            # noqa: E402 -- after the path insert
 from mdpath import resolve as resolve_md  # noqa: E402 -- after the path insert
+import line_verdicts as LV                # noqa: E402 -- after the path insert
 quiet()
 
 # ONS_ARCHIVE_DIR overrides the default checkout-relative path -- set it when
@@ -567,9 +568,45 @@ def flattened_lines(lines):
     Lines that are themselves pipe-table rows are excluded: cells_by_column()
     escapes pipes inside cell text, so a correctly rebuilt table legitimately
     contains them.
+
+    **A settled line is not returned, and `settled_pipe_lines` is what counts
+    them.** Until #461 this was a pure text test consulting no marker and no
+    exceptions row -- `md_markers()` reads `table-ok`, but it is keyed by page
+    and was never shown to this function -- so a `\\|` that is not a flattened
+    table had no answer anywhere and came back on every pass forever. Two
+    verdicts answer it now, and they are different claims: `double-bar-ok`
+    says the escaped double bar is the divider `docs/ocr-conventions.md`
+    defines, and a `line-ok`/`line-deferred` naming `tables` says a reader
+    settled this line's pipe some other way -- ONS_167 md 713, where the
+    author is describing a countermark that is literally a bar and an arrow.
     """
-    return [n for n, ln in enumerate(lines)
-            if "\\|" in ln and not ln.lstrip().startswith("|")]
+    return [n for n, ln in enumerate(lines) if _is_flat(ln) and not _settled(ln)]
+
+
+def _is_flat(ln):
+    return "\\|" in ln and not ln.lstrip().startswith("|")
+
+
+def _settled(ln):
+    """A verdict covering this line's escaped pipe, honourable, or None.
+
+    `double-bar-ok` only answers for a *double* bar, which is the whole of
+    its claim; a single stray pipe it says nothing about and the finding
+    stands.
+    """
+    return LV.double_bar(ln) or LV.settles(ln, "tables")
+
+
+def settled_pipe_lines(lines):
+    """`(line number from 0, Verdict)` for the flat-looking lines a marker settles.
+
+    Counted into `# excepted N` rather than dropped silently: a count that
+    fell because somebody read the page and a count that fell because the
+    text was repaired are different facts, and the `excepted` column is where
+    the table keeps them apart.
+    """
+    return [(n, _settled(ln)) for n, ln in enumerate(lines)
+            if _is_flat(ln) and _settled(ln)]
 
 
 def md_markers(lines):
@@ -705,6 +742,7 @@ def cmd_screen(args):
         counts = {v: sum(1 for f in findings if f[4] == v)
                   for v in ("MISSING", "UNKNOWN", "PRESENT", "RESOLVED", "DEFERRED")}
         flat = [] if args.no_flat else flattened_lines(lines)
+        settled = [] if args.no_flat else settled_pipe_lines(lines)
         open_items = counts["MISSING"] + counts["UNKNOWN"] + (1 if flat else 0)
         if open_items:
             needs_attention = True
@@ -713,6 +751,8 @@ def cmd_screen(args):
             tail = f" | RESOLVED {counts['RESOLVED']}  DEFERRED {counts['DEFERRED']}"
         if flat:
             tail += f" | FLATTENED {len(flat)} line(s)"
+        if settled:
+            tail += f" | SETTLED {len(settled)} line(s)"
         status = "nothing outstanding" if not open_items else f"{open_items} to review"
         print(f"{stem}: {len(findings)} bordered table(s) >= {args.min_cols} cols | "
               f"MISSING {counts['MISSING']}  UNKNOWN {counts['UNKNOWN']}  "
@@ -725,6 +765,16 @@ def cmd_screen(args):
                 print(f"      md line {n + 1}: {lines[n].strip()[:88]!r}")
             if len(flat) > len(shown):
                 print(f"      ... {len(flat) - len(shown)} more (-v to list)")
+        if settled and args.verbose:
+            print(f"  SETTLED {len(settled)} escaped pipe(s) carry a verdict:")
+            for n, v in settled:
+                print(f"      md line {n + 1}: {v.marker} -- {v.reason}")
+        # A marker nobody reports is a marker nobody can fix, which is the
+        # whole of #445. Printed in every mode and not behind -v: a reader who
+        # wrote a verdict that does nothing has to be told while they are
+        # still the person who remembers writing it.
+        for n, v in LV.file_faults(lines):
+            print(f"  md line {n}: {v.says()}")
         for pno, t, keys, hit, verdict, why, text in findings:
             if verdict in ("PRESENT", "RESOLVED", "DEFERRED") and not args.verbose:
                 continue

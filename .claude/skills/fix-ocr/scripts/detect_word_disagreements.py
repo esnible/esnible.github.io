@@ -234,6 +234,7 @@ try:
 except ImportError:  # pragma: no cover -- keep the screen usable if shared/ moves
     exceptions_tsv = None
 import marker_vocab  # noqa: E402 -- after the path insert
+import line_verdicts as LV  # noqa: E402 -- after the path insert
 
 # The tiers this screen reports, and the second thing a `glyph-ok` here may
 # name instead of a token: `glyph-ok GLUE` settles the separator finding on
@@ -828,7 +829,18 @@ def scan(stem, second, show_all=False):
             if not show_all:
                 continue
             tier = "OTHER"
-        settled = glyph_ok(ours_raw[lineno - 1]) if lineno <= len(ours_raw) else set()
+        raw = ours_raw[lineno - 1] if lineno <= len(ours_raw) else ""
+        # **A line verdict retires a `GLUE` finding and a word marker does
+        # not**, which #447 asked to have said out loud rather than left to
+        # fall out of the implementation. The reason the word marker does not
+        # is directly below: it names a word, and `GLUE` is about the
+        # separator beside it. A line verdict is not about a word. The reader
+        # had the line in front of them, separators and all, and that is the
+        # whole of what distinguishes this scope from the token one -- if it
+        # did not reach `GLUE` it would be a `glyph-ok` with extra fields.
+        if LV.settles(raw, "words") is not None:
+            continue
+        settled = glyph_ok(raw)
         # A `GLUE` finding is about the separator between two words both
         # encodings agree on, so a marker naming one of those words says
         # nothing about it. ONS_171's line 656 carries `glyph-ok 'Bull`

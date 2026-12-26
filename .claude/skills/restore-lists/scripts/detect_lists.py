@@ -99,6 +99,7 @@ finally:
 # Display off; the buffer is re-emitted on stderr, where it belongs.
 sys.path.insert(0, str(HERE.parents[2] / "shared"))
 from mupdf_quiet import quiet            # noqa: E402 -- after the path insert
+import line_verdicts as LV               # noqa: E402 -- after the path insert
 quiet()
 
 # ONS_ARCHIVE_DIR overrides the default checkout-relative path -- set it when
@@ -628,9 +629,44 @@ def judge(lines, members, labels, parsed, md, cursor):
     return verdict, {"rows": rows, "missing": missing, "glued": glued, "inner": flat - glued}, cursor
 
 
+def settling_verdict(md_lines, rows):
+    """The `line-ok`/`line-deferred` covering a run's own Markdown lines.
+
+    A `lists` finding is a *run* spanning a range of lines, not one line, so
+    a verdict anywhere inside the range answers it: the reader who settled
+    the run read it whole, and which of its lines they put the marker on is
+    not a fact about the finding. The marker goes on the run's first line by
+    convention, because that is the line the screen names.
+
+    `rows` is 1-based and may be `None` -- an UNPLACED run with nothing
+    placed has no Markdown range at all, and nothing line-scoped can reach
+    it. That is a real limit and not an oversight: a verdict about a line
+    cannot settle a finding that could not be tied to a line. Those are
+    `rect=`'s business (#450).
+
+    This reads the **raw** lines. `DROP_RE` blanks every comment before the
+    run detection, which is #461's "invisible to it by construction" -- but
+    that blanking is right and must stay: it pads with spaces of the same
+    width so the normalised text keeps its offsets, which is what lets a run
+    be placed at all. So the marker is read from the file's own lines beside
+    the matcher rather than let through it.
+    """
+    if not rows:
+        return None
+    lo, hi = rows
+    for n in range(lo, hi + 1):
+        if 0 < n <= len(md_lines):
+            v = LV.settles(md_lines[n - 1], "lists")
+            if v is not None:
+                return v
+    return None
+
+
 def screen_file(stem, md_path, loose):
     pdf_path = PDF_DIR / f"{stem}.pdf"
-    md = MdIndex(md_path.read_text(encoding="utf-8"))
+    text = md_path.read_text(encoding="utf-8")
+    md_lines = text.split("\n")
+    md = MdIndex(text)
     found, cursor = [], 0
     with fitz.open(pdf_path) as doc:
         for pno, page in enumerate(doc):
@@ -640,6 +676,7 @@ def screen_file(stem, md_path, loose):
                     verdict, detail, cursor = judge(lines, members, labels, parsed, md, cursor)
                     sel = [lines[m] for m in members]
                     found.append({
+                        "settled": settling_verdict(md_lines, detail["rows"]),
                         "verdict": verdict, "page": pno,
                         "rect": (min(l["x0"] for l in sel), min(l["y0"] for l in sel),
                                  max(l["x1"] for l in sel), max(l["y1"] for l in sel)),
@@ -684,13 +721,27 @@ def cmd_screen(args):
         for f in found:
             v = f["verdict"] if f["verdict"] in shown + ("OK", "UNPLACED") else "OK"
             counts[v] = counts.get(v, 0) + 1
-        todo = sum(counts.get(v, 0) for v in shown)
+        # A settled run is one somebody read and answered, so it is not work
+        # -- but the number is not allowed to go missing with it. A count
+        # that fell because the list was rebuilt and one that fell because a
+        # reader rejected the finding are different facts (#461).
+        settled = [f for f in found
+                   if f["settled"] is not None and f["verdict"] in shown]
+        todo = sum(counts.get(v, 0) for v in shown) - len(settled)
         tail = "  ".join(f"{v} {counts[v]}" for v in shown + ("OK", "UNPLACED") if v in counts)
+        if settled:
+            tail += f"  SETTLED {len(settled)}"
         print(f"{stem}: {len(found)} run(s) | {tail or 'none'} -- "
               + (f"{todo} to look at" if todo else "nothing outstanding"))
         for f in found:
+            if f["settled"] is not None and not args.verbose:
+                continue
             if f["verdict"] in shown or args.verbose:
                 print(describe(f))
+        # Printed in every mode: a verdict that is doing nothing is the one
+        # thing its writer cannot find out any other way (#445).
+        for n, v in LV.file_faults(md_path.read_text(encoding="utf-8").split("\n")):
+            print(f"  md line {n}: {v.says()}")
         status |= bool(todo)
     # 2 before 1: a run that could not reach one of its files has not measured
     # what it was asked about, whatever it found in the rest.
@@ -710,14 +761,23 @@ def cmd_rows(args):
                   file=sys.stderr)
             unreachable += 1
             continue
+        excepted = 0
         for f in screen_file(stem, md_path, args.loose):
             if f["verdict"] not in REPORTED + (LOOSE if args.loose else ()):
+                continue
+            if f["settled"] is not None:
+                excepted += 1
                 continue
             x0, y0, x1, y1 = f["rect"]
             where = f"line {f['rows'][0]}" if f["rows"] else f"p{f['page']}"
             labs = f"{f['labels'][0]}..{f['labels'][-1]}" if f["labels"] else ""
             out.append(f"{stem}\t{where} {f['verdict']} {labs}".rstrip()
                        + f"\t{f['page']}\t@{x0 - 4:.0f},{y0 - 3:.0f},{x1 + 4:.0f},{y1 + 3:.0f}")
+        # `survey.py`'s channel for "these findings exist and are settled",
+        # so the verdict reaches `screens.tsv`'s `excepted` column instead of
+        # vanishing with the finding it retired.
+        if excepted:
+            out.append(f"# excepted {excepted} {stem}")
     print("\n".join(out))
     if unreachable:
         return 2

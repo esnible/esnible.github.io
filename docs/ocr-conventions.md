@@ -300,6 +300,130 @@ legend's line keeps the printed paragraph intact just as well as putting it
 after the paragraph does, and it is the placement that survives a widening of
 the screen.
 
+## The marker vocabulary
+
+A marker in the wrong vocabulary is **silently inert**. It is not rejected, not
+warned about, not logged — the screen simply does not match it, and the finding
+returns on the next pass as though nobody had looked. The cost of that is a
+re-read of a page that has already been read, which is the most expensive thing
+a pass does. The matching rules are not guessable from the markers themselves,
+so they are written down here, once (#445).
+
+This table is the reference. Each skill's own page keeps its worked examples
+and the argument behind its markers; what is here is what a marker claims, how
+far the claim reaches, and what makes it fail.
+
+**Scope** is the question "what does this verdict cover?", and it is the column
+to read first — the commonest mistake is writing a marker whose scope is
+narrower or wider than the thing you settled.
+
+| marker | claims | scope | required | honoured by |
+|---|---|---|---|---|
+| `page-start` | this is where a PDF page begins in the Markdown. **Not a verdict** — it is structure, and the thing every `page=` is counted against | a page boundary | `page=` | `shared/page_markers.py`, and through it the screens that place a finding on a page |
+| `script-ok` | a foreign-script legend, transcribed and corroborated | the span, or the page where no `rect=` is given | `page=`; `rect=` where a screen needs the place | `detect_script_garble.py`; also read by `detect_figures.py`, `detect_headings.py`, `detect_rare_clusters.py` |
+| `script-guess` | a plausible reading nobody has corroborated | as `script-ok` | as `script-ok` | as `script-ok` |
+| `script-deferred` | real foreign script, transcription declined | as `script-ok` | as `script-ok` | as `script-ok` |
+| `script-unchecked` | legible in a `fix-ocr` tile, but the page was never rendered. **The one marker that keeps a file off a clean screen** until somebody confirms it | the span | `page=` | `detect_script_garble.py`, `detect_figures.py` |
+| `script-removed` | a run the PDF's text layer has and our Markdown lost | the span | `page=`, `rect=` | `detect_script_garble.py` counts it `REMOVED`; `detect_eaten_damage.py` and `detect_figures.py` read it |
+| `glyph-ok` | the token is what the page prints | the named token, wherever it occurs **on this line** | the token | `detect_confused_glyphs.py`, `detect_word_disagreements.py`, `detect_rare_clusters.py`, `detect_marker_noise.py`, `propose_confusions.py` |
+| `glyph-deferred` | the token is wrong, the repair is declined | as `glyph-ok` | the token | `detect_confused_glyphs.py`, `detect_marker_noise.py`, `detect_rare_clusters.py`, `detect_word_disagreements.py` |
+| `source-typo` | the **page** is wrong and the file is faithful to it | as `glyph-ok`, or the line when it carries no token | the token, or nothing | as `glyph-ok` |
+| `table-ok` | the grid on this page was reviewed and there is nothing to do | the page | `page=`, `reason=` | `detect_tables.py` |
+| `table-deferred` | a real table, transcription declined | the page | `page=`, `reason=` | `detect_tables.py` |
+| `head-ok` | a heading finding read and rejected. **Which screen it answers is decided by a field it does not have** — see below | the head, or the line | the quoted head; `page=` *only* for `detect_headings.py` | `detect_headings.py` **or** `detect_section_heads.py`, never both |
+| `figure-unchecked` | a figure somebody noticed in passing and nobody has looked at | the figure | `page=` | `detect_figures.py`, `detect_wordless_heads.py` |
+| `boundary-ok` | a lost-boundary finding read and rejected | the join, keyed `before\|after` | the key | `detect_lost_boundaries.py` |
+| `split-ok` | a split-word run read and rejected | the run, keyed on its own tokens, **file-wide** | the key | `detect_split_words.py` |
+| `line-ok` | this line was read against the page and is right | the line, keyed by content hash | `sha=`, `classes=` | whichever of `words`, `glyphs`, `clusters`, `lists`, `tables`, `other` the marker names |
+| `line-deferred` | this line was read; the work is real and declined | as `line-ok` | as `line-ok` | as `line-ok` |
+| `double-bar-ok` | the escaped double bar on this line is ink the author printed, not residue from a flattened table. **Claims nothing else about the line** | the double bar alone | `reason=` | `detect_tables.py`, `lint_structure.py` |
+
+### Four rules that are in the code and in no marker
+
+1. **`script-*` needs a `rect=` for one screen and not for another.**
+   `detect_headings.py` honours a `script-ok` only as `page=N rect=…`; a bare
+   `script-ok page=29` it ignores deliberately, because `detect_figures.py`
+   lets a rectless marker cover its whole page, and honouring that here would
+   blind the heading screen to every head on that page. The same marker is
+   live for one screen and dead for another, by design, and nothing in the
+   marker says so.
+2. **`head-ok` is told from its sibling by the *absence* of a field.**
+   `detect_section_heads.py` matches `head-ok` with a negative lookahead for
+   `page=`. A `page=` makes the marker `detect_headings.py`'s; no `page=`
+   makes it `detect_section_heads.py`'s. Write the field you did not mean and
+   the marker silently changes owner.
+3. **A word marker does not settle a `GLUE` finding.** That tier of
+   `detect_word_disagreements.py` is about the separator between two words
+   both encodings agree on, so a verdict about a word is not a verdict about
+   it.
+4. **Token edges.** `glyph-ok Farshi` did not match its own finding
+   `'Farshi'` until `edgeless()` was added, which strips a quote at a token's
+   edge and never inside one, because `al-Mada'in` needs the inside one.
+
+### What `classes=` reaches, where it is not obvious
+
+Three of the six names answer questions #447 raised and asked to have settled
+out loud rather than left to fall out of an implementation.
+
+**`glyphs` is one screen, not one row.** `detect_confused_glyphs.py` drives
+six rows of `screens.tsv`, and `classes=glyphs` settles the line for all of
+them. A reader who says the letters on this line are right has settled the
+letters; asking them to name six rows would be asking them about the table
+rather than about the page.
+
+**`words` retires a `GLUE` finding, and a word marker does not.** The word
+marker does not because it names a word and `GLUE` is about the separator
+beside it — the whole reason `glyph-ok 'Bull` must not retire
+`Elephant/ Bull`. A line verdict is not about a word: the reader had the line
+in front of them, separators and all. If it did not reach `GLUE` it would be
+a `glyph-ok` with extra fields.
+
+**`other` has to be asked for by name.** It is the bucket for a check in no
+screen family — `lint_structure.py` is the one that exists — and its scope
+cannot be enumerated, so nobody should get it by default.
+
+A verdict does **not** compose with a token marker on the same line. A line
+marked checked that also carries a `glyph-ok` is two markers saying
+overlapping things, and the narrower one is then doing nothing; write one or
+the other.
+
+### The two scopes that were missing, and the one spelling that reads as neither
+
+Everything above `line-ok` scopes a verdict to a **token** or to a **page**,
+and `docs/exceptions.tsv` scopes one to a **class**. A human reads none of
+those: a person with a crop sheet in front of them reads a *line*. `line-ok`
+and `line-deferred` are that scope (#447, #461), and they are the only markers
+here keyed by a **content hash** rather than by the thing they name — a line
+number would not stop matching when text is inserted above it, it would start
+vouching for a different line.
+
+`double-bar-ok` is the other new one and is deliberately **not** a line
+verdict. It exists because the claim it makes is narrow and a `line-ok` would
+have been a lie: the reader settled the bar, not the line.
+
+**`list-ok` is in this corpus and is read by nothing.** One marker, carrying a
+full page read — five footnotes split against the printed list, three terminal
+periods restored, a source typo identified by name. Nothing in the repository
+has ever matched that spelling, so none of it has ever retired a finding.
+It is the defect at the head of this section, in the wild, and it is left in
+place because its prose is worth more than the spelling costs. Write
+`line-ok classes=lists` instead. `tools/test_marker_vocabulary.py` now fails
+on any new verdict-shaped spelling that this table does not list, so the next
+one is caught at the point it is written.
+
+### When a marker is doing nothing, the screen says so
+
+A marker whose key no longer matches is **`STALE`**; one in a shape the screen
+cannot read is **`MALFORMED`**. Both are reported rather than ignored, because
+a verdict that quietly does nothing is indistinguishable from one nobody ever
+wrote. A screen that honours a marker and does not report its faults is the
+silent-inertness defect with an extra step.
+
+Not every screen manages this yet. The letters family reports `STALE` since
+#446; the two heading screens always have; `line-ok`'s readers do. Where a
+screen is silent, a marker it cannot read is still inert and still costs a
+page.
+
 ## Recording a finding you have read and rejected
 
 A screen holds no state. A finding read against the page and **rejected** comes
@@ -308,15 +432,9 @@ in `screens.tsv` never reaches zero and the next pass re-renders the page to
 re-derive a verdict somebody already reached. That render is the budget, so
 writing the verdict down is not bookkeeping — it is the saving.
 
-Write it in the file where the verdict is about **one site**:
-
-| marker | screen it answers |
-|---|---|
-| `glyph-ok`, `source-typo` | `detect_marker_noise.py`, `detect_confused_glyphs.py`, `detect_word_disagreements.py`, `detect_rare_clusters.py`, `propose_confusions.py` |
-| `boundary-ok before\|after` | `detect_lost_boundaries.py` |
-| `script-ok`, `script-guess`, `script-deferred` | `detect_script_garble.py`, and `detect_figures.py`, `detect_headings.py` and `detect_rare_clusters.py` read them too |
-| `script-removed page=N rect=…` | `detect_script_garble.py` counts it `REMOVED`; `detect_figures.py` and `detect_eaten_damage.py` read it |
-| `head-ok` | `detect_headings.py`, `detect_section_heads.py` |
+Which marker, and what it covers, is *The marker vocabulary* above; this
+section is about choosing between them and about the fourth route, which is
+not a marker at all.
 
 `detect_rare_clusters.py` reads two of those rows and is the one screen here
 with a *fourth* way to retire a finding, which is worth knowing because it is

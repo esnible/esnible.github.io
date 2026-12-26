@@ -6204,40 +6204,40 @@ ONS_201	variants	60	0	0		2026-12-24
 ONS_201	vowels	17	0	0		2026-12-24
 ONS_201	wordless	6	0	0		2026-12-25
 ONS_201	words	552	0	0	3113/38316	2026-12-24
-ONS_202	allcaps	0	0	0		2026-12-24
-ONS_202	boundaries	27	0	0		2026-12-25
-ONS_202	clusters	22	0	0	11/837	2026-12-24
-ONS_202	decimals	57	0	0		2026-12-25
-ONS_202	eaten	9	0	0		2026-12-24
-ONS_202	elisions	0	0	0		2026-12-24
-ONS_202	figures	1	0	0		2026-12-24
-ONS_202	glyphs	9	0	0		2026-12-24
-ONS_202	greek	0	0	0		2026-12-24
-ONS_202	headings	2	0	72		2026-12-24
-ONS_202	inline	0	0	0		2026-12-24
-ONS_202	italics	128	4	0		2026-12-25
-ONS_202	italics-ambiguous	81	0	0		2026-12-25
-ONS_202	legends	1	0	63		2026-12-24
-ONS_202	lists	0	0	0		2026-12-24
-ONS_202	marker-mismatch	13	0	0		2026-12-24
-ONS_202	marker-pages	18	0	0		2026-12-24
-ONS_202	markers	31	0	0		2026-12-24
-ONS_202	mirrored	0	0	0		2026-12-25
-ONS_202	opaque	2	0	0		2026-12-24
-ONS_202	proposals	0	0	0	6/867	2026-12-24
-ONS_202	punctuation	1	0	0		2026-12-24
-ONS_202	quotes	0	0	0		2026-12-24
-ONS_202	script	7	0	0		2026-12-24
-ONS_202	sections	1	0	0		2026-12-24
-ONS_202	severed	6	2	0		2026-12-25
-ONS_202	splits	0	0	0		2026-12-24
-ONS_202	tables	0	0	0		2026-12-24
-ONS_202	tiles	1328	0	0	576/1904	2026-12-24
-ONS_202	unmasked	0	0	0		2026-12-24
-ONS_202	variants	266	0	0		2026-12-24
-ONS_202	vowels	0	0	0		2026-12-24
-ONS_202	wordless	3	0	0		2026-12-25
-ONS_202	words	180	0	0	4428/47332	2026-12-24
+ONS_202	allcaps	0	0	0		2026-12-26
+ONS_202	boundaries	0	0	1		2026-12-26
+ONS_202	clusters	22	0	0	11/835	2026-12-26
+ONS_202	decimals	57	0	0		2026-12-26
+ONS_202	eaten	9	0	0		2026-12-26
+ONS_202	elisions	0	0	0		2026-12-26
+ONS_202	figures	1	0	0		2026-12-26
+ONS_202	glyphs	7	0	0		2026-12-26
+ONS_202	greek	0	0	0		2026-12-26
+ONS_202	headings	2	0	73		2026-12-26
+ONS_202	inline	0	0	0		2026-12-26
+ONS_202	italics	130	3	0		2026-12-26
+ONS_202	italics-ambiguous	80	0	0		2026-12-26
+ONS_202	legends	1	0	63		2026-12-26
+ONS_202	lists	0	0	0		2026-12-26
+ONS_202	marker-mismatch	16	0	0		2026-12-26
+ONS_202	marker-pages	16	0	0		2026-12-26
+ONS_202	markers	29	0	0		2026-12-26
+ONS_202	mirrored	0	0	0		2026-12-26
+ONS_202	opaque	2	0	0		2026-12-26
+ONS_202	proposals	0	0	0	6/869	2026-12-26
+ONS_202	punctuation	1	0	0		2026-12-26
+ONS_202	quotes	0	0	0		2026-12-26
+ONS_202	script	7	0	0		2026-12-26
+ONS_202	sections	0	0	0		2026-12-26
+ONS_202	severed	7	0	0		2026-12-26
+ONS_202	splits	0	0	0		2026-12-26
+ONS_202	tables	0	0	0		2026-12-26
+ONS_202	tiles	1333	0	0	583/1916	2026-12-26
+ONS_202	unmasked	0	0	0		2026-12-26
+ONS_202	variants	264	0	0		2026-12-26
+ONS_202	vowels	0	0	0		2026-12-26
+ONS_202	wordless	0	0	0		2026-12-26
+ONS_202	words	178	0	0	4434/47408	2026-12-26
 ONS_203	allcaps	0	0	0		2026-12-24
 ONS_203	boundaries	128	0	0		2026-12-25
 ONS_203	clusters	11	0	0	2/178	2026-12-24

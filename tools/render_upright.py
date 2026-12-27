@@ -42,6 +42,16 @@ Arabic into 15 pixels, which is unreadable in a way the full-size strip is
 not. `--dpi` above the scan's own resolution buys nothing except that
 head-room -- the tool says so when it applies.
 
+## When a strip reads as garble on BOTH sheets
+
+Suspect the rectangle, not the text. A rect off by ten points yields a sheet
+that looks exactly like the damage this tool is for, so the failure mode is
+indistinguishable from the fault -- which is how the same mistake was made
+twice on ONS_201 page 39. Re-clip the gap plain, at a high `--dpi`, with
+`detect_script_garble.py render`: that shows where the column really is, and
+the strip then reads clean. `--grid` is the cheaper way to not make the
+mistake at all.
+
 ## What it will not do
 
 Find the strips. It takes rectangles and asks no questions about them, the

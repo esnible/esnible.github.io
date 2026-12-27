@@ -185,6 +185,27 @@ where more pixels stop being used, and prints what you are really getting. When
 a legend is hard to read the answer is almost always `--clip`, not a bigger
 `--dpi` -- see *Crop; don't scale* under Known limits.
 
+**Text set sideways is not unreadable -- it is unrotated.** A marginal legend
+running up the side of a coin's central legend, or a rotated column head,
+renders as glyph soup and reads as exactly the damage this skill defers. Turn
+the clip upright and it is ordinary script:
+
+```
+ONS_ARCHIVE_DIR=... tools/render_upright.py ONS_201 --page 30 --grid   # read the rects off
+ONS_ARCHIVE_DIR=... tools/render_upright.py ONS_201 --page 30 \
+    --strip 54,188,64,224 --strip 168,186,184,229
+```
+
+Three things that cost a pass on ONS_201 p30 before the tool existed. **The two
+margins of one block turn opposite ways**, so it writes a `-ccw.png` and a
+`-cw.png` and you take the readable tile from each -- a strip turned the wrong
+way looks like garble, which is indistinguishable from the fault you are
+chasing. **Clip each strip separately**: two rotated texts usually sit side by
+side in the gap between the obverse and reverse blocks, a few points wide each,
+and one clip spanning both returns one line and a cut one. And a reading taken
+this way is a reading like any other -- `script-ok` only if something
+corroborates it, `script-unchecked` if you simply read it off the sheet.
+
 Never render to a fixed scratch name such as `/tmp/p.png`: parallel agents overwrite each other's image between the write and the Read, and you end up checking the wrong page. Use `render`'s default path (named for stem, page, dpi and clip) and Read the path it prints; put any other scratch file under a folder named for your stem.
 
 `locate` pulls the alphabetic words of 5+ letters from a few lines around the candidate and ranks PDF pages by how many appear in that page's text layer — the same trick as manually grepping the PDF for a distinctive nearby phrase, generalized. It is a ranking, not a certainty: garbled surrounding text yields fewer usable words, so widen `--window` or check the runner-up page if the top match's score looks weak. `render` takes an optional `--clip x0 y0 x1 y1` (PDF points) to zoom into just the legend once you know roughly where it sits on the page.

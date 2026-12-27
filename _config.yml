@@ -1,5 +1,11 @@
 title: Oriental Numismatic Society
 description: Experimental content for the Oriental Numismatic Society
+
+# The site is served from the custom domain in CNAME. On GitHub this value is filled
+# in automatically from the Pages settings, so it matters only to local builds:
+# without it, `bundle exec jekyll build` writes localhost into the jekyll-feed output
+# instead of the real host. No baseurl -- the site lives at the subdomain's root.
+url: https://jons.orientalnumismaticsociety.org
 theme: minima
 header_pages: []
 

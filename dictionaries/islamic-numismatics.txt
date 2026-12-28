@@ -12302,3 +12302,11 @@ russkikh
 vertskhli
 vladychestva
 vtoroy
+
+# ONS_165 round 3 -- repairs the second encoding and the file's own survivors settled,
+# with no page read: the Russian bibliography's `li` read as `h` (Kochnev's chapter
+# title), and the four archangels of the talisman description, whose `-il` endings the
+# correctly-spelled Azrail and Mikail beside them attest.
+Blizhnem
+Israfil
+Jibrail

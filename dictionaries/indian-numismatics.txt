@@ -10315,3 +10315,8 @@ Pratham
 Srihatter
 # ONS_182 -- the Bombay Presidency article's place name, read off the scan.
 Concan
+
+# ONS_165 round 3 -- the Musee Guimet director named in the meeting report, printed
+# twice and damaged differently each time (`Jamge`, `Jarnge`), so neither spelling is
+# the author's own; identified by the office named in the same sentence.
+Jarrige

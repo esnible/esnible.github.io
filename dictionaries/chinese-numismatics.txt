@@ -3052,3 +3052,15 @@ woodslips
 # ONS_165 round 3 -- the silver-ingot article's author, `in` read as `m`; settled by
 # the second encoding, with no page read.
 Guiqin
+
+# ONS_165 round 4 -- vocabulary surfaced by detect_rare_clusters' ZERO-NAME tier,
+# each confirmed from its own line: place names and scholars of the Chinese
+# articles and the Lists Received notices. No page read; none of them is damage.
+Aylmer
+Gucheng
+Huoguan
+Xuchuan
+Xueqin
+Yiwu
+Yuyao
+Wuwei

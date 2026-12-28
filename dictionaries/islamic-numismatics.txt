@@ -12310,3 +12310,21 @@ vtoroy
 Blizhnem
 Israfil
 Jibrail
+
+# ONS_165 round 4 -- ZERO-NAME tier: scholars, a Farghana town, a Kirghiz hillfort,
+# a Sasanian mint, and two German words from the Mayer review quotations. Each read
+# against its own line; `Sadyr-kurgan` and `Kuva-Sai` are named as compounds there.
+Betger
+Bizamqubadh
+Gvaberidze
+Kuva
+Regierungszeit
+Richtigkeit
+Sadyr
+# The calligraphic device at md 615 names six of the divine attributes in the
+# vocative -- `ya subhan ya deyyan ya mannan ya hannan ya rahman ya sultan`. The
+# article says "six Arabic words", which is what confirmed that the spaces before
+# each `ya` had been lost rather than the words run together.
+deyyan
+hannan
+mannan

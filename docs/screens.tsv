@@ -4976,11 +4976,11 @@ ONS_165	headings	13	0	5		2026-12-28
 ONS_165	inline	0	0	0		2026-12-28
 ONS_165	italics	9	1	0		2026-12-28
 ONS_165	italics-ambiguous	158	0	0		2026-12-28
-ONS_165	legends	0	0	25		2026-12-28
+ONS_165	legends	0	0	26		2026-12-28
 ONS_165	lists	1	0	0		2026-12-28
 ONS_165	marker-mismatch	8	0	0		2026-12-28
 ONS_165	marker-pages	2	0	0		2026-12-28
-ONS_165	markers	12	0	0		2026-12-28
+ONS_165	markers	10	0	0		2026-12-28
 ONS_165	mirrored	0	0	0		2026-12-28
 ONS_165	opaque	0	0	0		2026-12-28
 ONS_165	proposals	0	0	0	1/1473	2026-12-28
@@ -4996,7 +4996,7 @@ ONS_165	unmasked	0	0	0		2026-12-28
 ONS_165	variants	330	0	0		2026-12-28
 ONS_165	vowels	0	0	0		2026-12-28
 ONS_165	wordless	0	0	0		2026-12-28
-ONS_165	words	88	0	0	640/79059	2026-12-28
+ONS_165	words	45	0	17	637/79057	2026-12-28
 ONS_166	allcaps	2	0	0		2026-12-27
 ONS_166	boundaries	62	0	0		2026-12-25
 ONS_166	clusters	85	0	0	17/463	2026-12-27

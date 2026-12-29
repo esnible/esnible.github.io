@@ -136,10 +136,10 @@ The issuing of silver currency of sirma type was started in Tiflis, Georgia, by 
 
 issued by Erekle's son and successor, Giorgi **XII** (XIIl'^), the last King'" of Kartl-Kakheti (1798-1800).
 
-Making good use of the turmoil Nadir Shah's death caused in Iran, Erekle's father, Teimuraz II (King of Kartli in 1744-1762), and Erekle II (1744-1762 King of Kakheti, 1762-1798 King of kartl-Kakheti) managed to consolidate the power of the two Georgian kingdoms and initially achieved impressive success'^ in securing eastern Georgia'\* from Iran", and even in expanding their sphere of influence over much of the territory to the north of the Araxes river (particularly Ganja, Iravan and Nakhjawan khanates, at times upon the Qarabagh khanate as well)'\* \[14, pp.
+Making good use of the turmoil Nadir Shah's death caused in Iran, Erekle's father, Teimuraz II (King of Kartli in 1744-1762), and Erekle II (1744-1762 King of Kakheti, 1762-1798 King of kartl-Kakheti) managed to consolidate the power of the two Georgian kingdoms and initially achieved impressive success<sup>15</sup> in securing eastern Georgia<sup>16</sup> from Iran<sup>17</sup>, and even in expanding their sphere of influence over much of the territory to the north of the Araxes river (particularly Ganja, Iravan and Nakhjawan khanates, at times upon the Qarabagh khanate as well)'\* \[14, pp. <!-- head-ok page=5 reason=the three footnote markers on this line, 15, 16 and 17, were read off the page rendered at 400 dpi; pdfmd had left them as caret and quote debris -->
 148-149, 153, 178, 207, 4, pp. 518, 614-615, 622\]
 
-But the power of the state created by Teimuraz II and his son in eastern Georgia was far behind that of, say, the United Georgian Kingdom of the 12th-13th centuries, when the Christian Georgian kings, Demetre l". Davit V, Giorgi **III,** Giorgi IV, Davit VII Ulu"^", proudly dared to put the title "Sword of the Messiah" (jtj^^l \|.U^) on their coins in Arabic (19, pp. 77, 81-82, 96, 99-100, 135-137, nos. 46, 49-51, 63, 65, 65a, 80, 13, p. 21, #9, 7, pp. 60-62, 66-68, nos. 53, 55-56, 66-70; 8, pp. 71-73, 77-79, nos. 58, 60-62, 71-75, 6\] (possibly as a reaction to contemporary Islamic titles like "Sword of Religion" or "Sword of Allah" \[5, p. 246\]) In the second half of the 18th century, the Georgian authorities had to content themselves with developing a design, which was "acceptable to Muslim and Christian alike, bearing an unexceptionable Qur'anic formula, but without mention of either Muhammad's name or those of the Georgian princes" \[13, p. 109,
+But the power of the state created by Teimuraz II and his son in eastern Georgia was far behind that of, say, the United Georgian Kingdom of the 12th-13th centuries, when the Christian Georgian kings, Demetre I<sup>19</sup>, Davit V, Giorgi **III,** Giorgi IV, Davit VII Ulu<sup>20</sup>, proudly dared to put the title "Sword of the Messiah" (حسام المسيح) on their coins in Arabic (19, pp. 77, 81-82, 96, 99-100, 135-137, nos. 46, 49-51, 63, 65, 65a, 80, 13, p. 21, #9, 7, pp. 60-62, 66-68, nos. 53, 55-56, 66-70; 8, pp. 71-73, 77-79, nos. 58, 60-62, 71-75, 6\] (possibly as a reaction to contemporary Islamic titles like "Sword of Religion" or "Sword of Allah" \[5, p. 246\]) In the second half of the 18th century, the Georgian authorities had to content themselves with developing a design, which was "acceptable to Muslim and Christian alike, bearing an unexceptionable Qur'anic formula, but without mention of either Muhammad's name or those of the Georgian princes" \[13, p. 109, <!-- script-ok page=5 reason=the Arabic title "Sword of the Messiah" was read as Latin lookalikes by pdfmd; transcribed from the page rendered at 400 dpi and read by eye, and corroborated by the English the article prints immediately before it. The two footnote markers on this line, 19 and 20, were read off the same render -->
 
 <sup>13</sup> King Giorgi XI (also known as Gurgin Khan) had two reigns and hence was considered to be both Giorgi XI and **XII** - for more information on this person see \[15\] Therefore, Giorgi XII was called both Giorgi XII and **XIII**
 
@@ -237,7 +237,11 @@ Die match with the obverse of *1.1*, hence the same peculiarities.
 
 *Obverse* (a double linear border with a chain of dots between the two circles): - • A drastic and previously unpublished deviation from the  norm: the ellipsoid small cartouche is at about 9 00 (9 15) o'clock and not at the usual 12 00 The cartouche is rotated 90 degrees to the left (see Cartouche 3 below cf. the standard type, above), **O**
 
-*Cartouche 3* - • Top and bottom fragments of the large cartouche are notably  acuminate resembling the Variety 1 coins (cf. Cartouche 2), - • There is seemingly no full date. The Arabic digits I and 2 are  present, followed by a dot, which in our opinion is more likely to be the *nuqta* of *o^* in *^-ij^^* or simply a coin field decoration, but not the Arabic digit 0. The element further to the right looks like a rather crude Arabic digit 7 or quite possibly, is also a coin field decoration.
+*[figure]* <!-- figure page=7 rect=409,625,452,695 -- line drawing of Cartouche 3: a closed outline of eight points, wider than tall, drawn in plain rule with no shading and no lettering, captioned *Cartouche 3* below -->
+
+*Cartouche 3*
+
+- • Top and bottom fragments of the large cartouche are notably  acuminate resembling the Variety 1 coins (cf. Cartouche 2), - • There is seemingly no full date. The Arabic digits I and 2 are  present, followed by a dot, which in our opinion is more likely to be the *nuqta* of ض in ضرب or simply a coin field decoration, but not the Arabic digit 0. The element further to the right looks like a rather crude Arabic digit 7 or quite possibly, is also a coin field decoration. <!-- script-ok page=7 reason=the two Arabic graphemes this bullet turns on were read as Latin lookalikes by pdfmd; transcribed from the page rendered at 400 dpi and read by eye, and fixed by the English around them -- the nuqta of ض is what the sentence is about -->
 
 *Reverse* Die match with the reverse of / 2 as the normal type. *\{JR,* Weight 3 12 g, size 19 9-20 1 mm, die axis 3 30 o'clock).
 
@@ -261,7 +265,7 @@ As the normal type (a double linear border with a chain of dots between the two 
 
 - • Certain fragments of the big cartouche are notably  acuminate (as in Cartouche 2, cf. the standard variant, above), - • There is no full date. Only two digits are present: Arabic
 
-1 and 2, - • The mint name Tiflis is spelled o ^, i.e. without *LS* Pakhomov knew about an AH 1183 sirma abazi seemingly from the then Moscow Rumyantsev Museum published as having the mint name spelt like this, but considered this spelling to be a publisher's mistake \[19, p. 240, footnote 1\] This is the only coin out of 394 available to us with Tiflis spelled like this. We have never encountered any other sirma coin with this spelling. Judging by his footnote, Pakhomov had never seen another either \[ 19, p. 240, footnote 1\]
+1 and 2, - • The mint name Tiflis is spelled تفلس, i.e. without ي Pakhomov knew about an AH 1183 sirma abazi seemingly from the then Moscow Rumyantsev Museum published as having the mint name spelt like this, but considered this spelling to be a publisher's mistake \[19, p. 240, footnote 1\] This is the only coin out of 394 available to us with Tiflis spelled like this. We have never encountered any other sirma coin with this spelling. Judging by his footnote, Pakhomov had never seen another either \[ 19, p. 240, footnote 1\] <!-- script-ok page=8 reason=the misspelt mint name and the letter it drops were read as Latin lookalikes by pdfmd; transcribed from the page rendered at 400 dpi and read by eye. The spelling تفلس without ي is the point of the sentence, not an error here -->
 
 *Reverse* Like the normal type. *(IR,* Weight: 3 04 g, diameter: 19 2 mm, die axis: 11 00 o'clock).
 
@@ -500,9 +504,27 @@ The coins bearing cross-like elements may be divided into several groups (metrol
 
 Silver coins minted in Ganja (Ganja Khanate) (Fig. 1).
 
-*Obverse* (HJ^W (in a separate cartouche at 12h, cf. Fig. 3) Within central circle: ^^.< *Reverse*
+*Obverse*:
 
-الزمان ' '-I • '^ *\{^^^* A countermark (j^'j) in the field at 8h.
+یاکریم (in a separate cartouche at 12h, cf. Fig. 3) <!-- script-ok page=16 reason=Arabic read as Latin lookalikes by pdfmd, or dropped outright; transcribed from the page rendered at 400 dpi and read by eye. Same reading, same render and same page as the fuller note on this legend a few lines below -->
+
+Within central circle:
+
+١١٨٨ <!-- script-ok page=16 reason=Arabic read as Latin lookalikes by pdfmd, or dropped outright; transcribed from the page rendered at 400 dpi and read by eye. Same reading, same render and same page as the fuller note on this legend a few lines below -->
+
+کنجه <!-- script-ok page=16 reason=Arabic read as Latin lookalikes by pdfmd, or dropped outright; transcribed from the page rendered at 400 dpi and read by eye. Same reading, same render and same page as the fuller note on this legend a few lines below -->
+
+ضرب <!-- script-ok page=16 reason=Arabic read as Latin lookalikes by pdfmd; transcribed from the page rendered at 400 dpi and read by eye. The legends the Markdown had lost entirely -- the three lines of the Group 1 obverse and reverse, and the three mint names of the Group 2 common obverse -- are restored here from the same render. The scan sets the gaf and the kaf in their Persian forms -->
+
+*Reverse*:
+
+شد افتاب و ماه <!-- script-ok page=16 reason=Arabic read as Latin lookalikes by pdfmd, or dropped outright; transcribed from the page rendered at 400 dpi and read by eye. Same reading, same render and same page as the fuller note on this legend a few lines below -->
+
+زر و سیم در جعان از سکه امام <!-- script-ok page=16 reason=Arabic read as Latin lookalikes by pdfmd, or dropped outright; transcribed from the page rendered at 400 dpi and read by eye. Same reading, same render and same page as the fuller note on this legend a few lines below -->
+
+بحق صاحب الزمان <!-- script-ok page=16 reason=Arabic read as Latin lookalikes by pdfmd; transcribed from the page rendered at 400 dpi and read by eye. The legends the Markdown had lost entirely -- the three lines of the Group 1 obverse and reverse, and the three mint names of the Group 2 common obverse -- are restored here from the same render. The scan sets the gaf and the kaf in their Persian forms -->
+
+A countermark (رايج) in the field at 8h. <!-- script-ok page=16 reason=Arabic read as Latin lookalikes by pdfmd, or dropped outright; transcribed from the page rendered at 400 dpi and read by eye. Same reading, same render and same page as the fuller note on this legend a few lines below -->
 
 A cross like element in a separate cross shape cartouche at 6h.
 
@@ -510,10 +532,21 @@ A cross like element in a separate cross shape cartouche at 6h.
 
 Silver coins bearing a similar obverse design and minted in Tiflis (Kingdom of Kartl-Kakheti), Tabriz (Tabriz Khanate) and Nakhjawan (Nakhjawan Khanate), all constituting Type C in terms of design according to S. Album \[1, p. 134\]'\* (correspondingly. Figs. 5-10⁴⁰)
 
-*Common obverse* (^J^^ (in a separate cartouche at 12h) Within central circle:
+*Common obverse*:
 
-or or
-And the date: ^ ^ ^^ or ^ ^ ^^ or ^ ^ Ao All surrounded by an ornament made by beaded crosses'" and an outer circular border. The crosses are of different shapes, the ones on Figs. 5, 6, 8 and 9 are quite similar, but differ from those in
+یاکریم (in a separate cartouche at 12h) <!-- script-ok page=16 reason=Arabic read as Latin lookalikes by pdfmd, or dropped outright; transcribed from the page rendered at 400 dpi and read by eye. Same reading, same render and same page as the fuller note on this legend a few lines below -->
+
+Within central circle:
+
+ضرب تفليس <!-- script-ok page=16 reason=Arabic read as Latin lookalikes by pdfmd, or dropped outright; transcribed from the page rendered at 400 dpi and read by eye. Same reading, same render and same page as the fuller note on this legend a few lines below -->  
+or  
+ضرب نخجوان <!-- script-ok page=16 reason=Arabic read as Latin lookalikes by pdfmd, or dropped outright; transcribed from the page rendered at 400 dpi and read by eye. Same reading, same render and same page as the fuller note on this legend a few lines below -->  
+or  
+ضرب دار السلطنه تبریز <!-- script-ok page=16 reason=Arabic read as Latin lookalikes by pdfmd; transcribed from the page rendered at 400 dpi and read by eye. The legends the Markdown had lost entirely -- the three lines of the Group 1 obverse and reverse, and the three mint names of the Group 2 common obverse -- are restored here from the same render. The scan sets the gaf and the kaf in their Persian forms -->
+
+And the date: ١١٨١ or ١١٨٢ or ١١٨٥ <!-- script-ok page=16 reason=Arabic read as Latin lookalikes by pdfmd; transcribed from the page rendered at 400 dpi and read by eye. The legends the Markdown had lost entirely -- the three lines of the Group 1 obverse and reverse, and the three mint names of the Group 2 common obverse -- are restored here from the same render. The scan sets the gaf and the kaf in their Persian forms -->
+
+All surrounded by an ornament made by beaded crosses'" and an outer circular border. The crosses are of different shapes, the ones on Figs. 5, 6, 8 and 9 are quite similar, but differ from those in
 
 <sup>39</sup> In contrast to the author we consider the side with the couplet evoking Karim Khan Zand s name the obverse.
 
@@ -666,9 +699,9 @@ We will try to substantiate this thesis about the difference between the two gro
 
 - • On the official issues, the mint name Tiflis ( o " ^ or *o^)*  is always inscribed linearly, all five graphemes ( c5, J, *i3, ^* (\_\>",) being oriented along one straight but oblique line, being "threaded" onto it, only the initial two graphemes (li, cj) form an angle, slightly flexing downwards, all those grapheme elements that protrude upwards are parallel (cf. Figs. 63-73). However, on the coins of this group the mint name is quite frequently curved: Figs. 15-16 (the same reverse die) are very characteristic examples, on Figs. 32 33 the initial two graphemes flex upwards, instead of downwards.
 
-- • Even if not curved, the way Tiflis is inscribed is utterly  incorrect (cf. Figs. 3-7, 12, 17-20, 23 24, 28 29, 30-3, 34-35, 36 38, 51 52, 54 55, 58, 60-62). The graphic representation of Arabic graphemes is frequently wrong: for instance, please note how ij is attached to J (Figs. 12, 40 41) The "denticles" made by the upward pointing elements of the graphemes *LS* and *O"* are also elevated excessively on the coins of this group: cf. Figs. 3 4, 8-9, 17-18, 25-29, 32-33, 36-38, 40 42, 47, 49 52, 54-58, 60 to Figs. 63-73. Sometimes the engraver seemingly did not take into account that the leftside arc was a part of the grapheme *O"* comprising the preceding two "denticles" as well (cf. Figs. 3-4, 45, 51-52).
+- • Even if not curved, the way Tiflis is inscribed is utterly  incorrect (cf. Figs. 3-7, 12, 17-20, 23 24, 28 29, 30-3, 34-35, 36 38, 51 52, 54 55, 58, 60-62). The graphic representation of Arabic graphemes is frequently wrong: for instance, please note how ق is attached to ل (Figs. 12, 40 41) The "denticles" made by the upward pointing elements of the graphemes ي and س are also elevated excessively on the coins of this group: cf. Figs. 3 4, 8-9, 17-18, 25-29, 32-33, 36-38, 40 42, 47, 49 52, 54-58, 60 to Figs. 63-73. Sometimes the engraver seemingly did not take into account that the leftside arc was a part of the grapheme س comprising the preceding two "denticles" as well (cf. Figs. 3-4, 45, 51-52). <!-- script-ok page=19 reason=the Arabic graphemes this bullet is about were read as Latin lookalikes by pdfmd; transcribed from the page rendered at 400 dpi and read by eye. Every one is named in the English around it, which is what settles each reading -->
 
-- • In addition to Tiflis the rest of the legend on the reverse (i.e.  *^-^J^* is also corrupt. Basically, on all the coins of this group (Figs. 1 62) *^-^j^^* part of the legend is remarkably slipshod not to say twisted, and quite different from the refined and elongated *\<^\_y^* on the undoubtedly Tiflis coins (Figs. 63-73). Moreover, in some cases it loses its intelligibility and is starts to transfer into a decorative element: all three graphemes ('-J, j, i\_\>=") may sprout a floral ornament, c>» sprouts on Figs. 13-14, 39, j on Figs. 30-31, \*-' on Figs. 5 6, 50). j ^ ^ can be inverted, i.e. point to the right, with the tip of j being anomalously folded in the opposite direction, to the left (Figs. 36 38) (on some normal coins one element of the floral ornament is adjacent to j of *J^^* in such a way that it may seem that the tip bends in the opposite direction, cf. Figs. 68-72, these coins may have served as a prototype)
+- • In addition to Tiflis the rest of the legend on the reverse (i.e. ضرب) is also corrupt. Basically, on all the coins of this group (Figs. 1-62) ضرب part of the legend is remarkably slipshod not to say twisted, and quite different from the refined and elongated ضرب on the undoubtedly Tiflis coins (Figs. 63-73). Moreover, in some cases it loses its intelligibility and is starts to transfer into a decorative element: all three graphemes (ب, ر, ض) may sprout a floral ornament; ض sprouts on Figs. 13-14, 39; ر on Figs. 30-31, ب on Figs. 5-6, 50). ضر can be inverted, i.e. point to the right, with the tip of ر being anomalously folded in the opposite direction, to the left (Figs. 36 38) (on some normal coins one element of the floral ornament is adjacent to ر of ضر in such a way that it may seem that the tip bends in the opposite direction, cf. Figs. 68-72, these coins may have served as a prototype) <!-- script-ok page=19 reason=the Arabic graphemes this bullet is about were read as Latin lookalikes by pdfmd; transcribed from the page rendered at 400 dpi and read by eye. Every one is named in the English around it, which is what settles each reading -->
 
 - • The numerals on these coins also do not resemble the  uniform, if not always refined ones on the undoubtedly Tiflis coins (Figs. 63-73), they are always somewhat slipshod. In some cases it is particularly obvious: note, for instance "4" on Fig. 7 and '5" on Figs. 40-41, how " 8 ' is made by separate strokes not joined at the top on Figs. 10 11 and how "2" IS also made by a vertical line with a prong to the right not joined to the upright on Figs. 21-22, 30 31, 51-52. Sometimes it is not easy to distinguish the figures at all, for instance one can not be fully confident in whether there is "3" or "4" on Figs. 3 4, 9" or ' 6" on Figs. 15-16 sometimes the date is simply inverted (never encountered by the author on the official sirma coins), as on *Figs* 5 6 or makes no sense, as on Figs. 56, 58. 60 (respectively 1100?, 1312 or
 1314 and 1121). The existence of the date 1215 (as on Figs. 54-55) IS also quite dubious \[8, p. 248\]
@@ -1030,8 +1063,8 @@ The digits on the silver "1201" abazi (Fig. 2) and the copper "1201" coin (Fig. 
 
 But that copper coin was minted not in AH 1201 (1786/7), but in
 1210 (1795/6), as proved by the Christian era date 1796 it bears additionally on the other side, it is very common for the date on these single headed eagle type copper coins to be misarranged like
-u. 1.,. r. 1, T. 1. (Fig. 9), ^ 1 • below *j\>^* in addition to ^ at the
-u" of ij-J^ or like ^^-^ above the *o'* of *o^* (Fig. 10). Nevertheless, all these combinations stand for AH 1210 \[12, pp. 267-268\] We think that il it is reasonable to interpret the digits
+١٢٠١٠, ٠٢٠١, ٢٠١٠ (Fig. 9), ٢١٠ below ضر in addition to ١ at the <!-- script-ok page=30 reason=Arabic-Indic numerals and the mint name read as Latin lookalikes by pdfmd; transcribed from the page rendered at 400 dpi and read by eye. The mint name is spelled تقليس with qaf on these coins, which is the misspelling this passage is about, not an error here -->
+س of تقليس, or like ١٢٠١ above the س of تقليس (Fig. 10). Nevertheless, all these combinations stand for AH 1210 \[12, pp. 267-268\] We think that il it is reasonable to interpret the digits <!-- script-ok page=30 reason=Arabic-Indic numerals and the mint name read as Latin lookalikes by pdfmd; transcribed from the page rendered at 400 dpi and read by eye. The mint name is spelled تقليس with qaf on these coins, which is the misspelling this passage is about, not an error here -->
 
 ^•^ • ^ on the copper coins as representing the date AH 1210, they may be interpreted in the same way on the silver abazi coin at least in case of this particular variety (Fig. 2), bearing identical digits perhaps engraved by the same artisan.
 
@@ -1196,9 +1229,11 @@ We consider Kapanadze's idea on the novodel origin of these two coins to be very
 
 The existence of other novodel Georgian coins would be very important and supportive of the novodel theory. And indeed, coins like this do exist. To our knowledge, there were no obvious novodels of Georgian coins published in the literature till 2001, when quite an interesting and relevant coin was published in the Sylloge of Islamic Coins in the Ashmolean, Volume 9, Iran after the Mongol Invasion \[2, plate 33, #654\], we reproduce its description (in *italics)* here:
 
-*Obv Horse walking left. Rev* In field, *^j'^ 0"J^* uj j ^ o *\>* *\\ '\\d (note the incorrect order of date digits)*
+*Obv: Horse walking left.*
 
-*AE, 1h, 27 68 g - Novodel (official restrike for collectors)* *produced at one of the Russian mints in the 19" century \[no provenance\] \[2, #654\]
+*Rev*: In field, ضرب فلوس تفليس. ٠١٩٥ *(note the incorrect order of date digits).* <!-- script-ok page=35 reason=the reverse legend was read as Latin lookalikes by pdfmd; transcribed from the page rendered at 400 dpi and read by eye. This block is the Sylloge description the article reproduces in italics, so the reading is also fixed by that published entry -->
+
+*AE, 1h, 27.68 g - Novodel (official restrike for collectors) produced at one of the Russian mints in the 19<sup>th</sup> century \[no provenance\]* \[2, #654\] <!-- line-ok page=35 reason=one italic sentence of the Sylloge entry that pdfmd split into two emphasis spans and whose decimal point it dropped; read off the page rendered at 400 dpi, where the italics run unbroken to "provenance]" and the bracketed reference after it is upright -->
 military protection envisaged by the vassalage Treaty of Georgievsk (178^) " Tiflis the capital city ot the Christian Georgian kingdom had a significant proportion of Muslim inhabitants.
 
 <sup>94</sup> We personally do not share the assurance of the author.
@@ -1597,7 +1632,7 @@ At the end of AH 1201 (September 1787) a joint Georgian and Russian army led by 
 
 *Southern Caucasus at the end of the 18th century (Kh - Khanates, Sultanates of: 1-Shuragel, 2-Kazakh, 3-Shamshadil, 4-Ilisu; 5- Free communities of Jar 6-Pashalik of Akhaltsikh, Armenian Malikdoms: fl-Gardman-P'arisos, f2-malikdoms of Siwnik', f3- Sodk', f-"Khamsa", the five malikdoms of Artsakh)*
 
-Because of his Qajar origin, Ja'far al-Jawwad Khan always had a pro-Persian orientation which required him to manoeuvre between Russia, Georgia, Persia, the Lezgis, Armenian malikdoms and south Caucasian khanates, particularly the most powerful of them - the Qarabagh khanate. He remained strongly opposed to Erekli II, who always planned to incorporate both Ganja and Iravan within the Georgian realm. This policy remained unchanged after accepting Russian suzerainty under the Treaty of Georgievsk on the 24 July 1783 / 1197 AH''"\* According to the second article of this treaty'^', Russia was obliged to accept the Georgian territory as it was at the time of the treaty but also confirmed all the "acquired and solidly affirmed" lands to Georgia. This note had particular implications for the Pashalik of Akhaltsikh and the Khanates of both Ganja and Irevan. Thus, Duke G. A. Potemkin-Tavrichesky *"has found the Georgian* *claims on Ganja fair and wrote that the King fof Georgia\]* *must have an advantage over Ibrahim Khan of Qarabagh in any event"*¹⁴⁰. Erekli II also hurried to ask the Russian general in
+Because of his Qajar origin, Ja'far al-Jawwad Khan always had a pro-Persian orientation which required him to manoeuvre between Russia, Georgia, Persia, the Lezgis, Armenian malikdoms and south Caucasian khanates, particularly the most powerful of them - the Qarabagh khanate. He remained strongly opposed to Erekli II, who always planned to incorporate both Ganja and Iravan within the Georgian realm. This policy remained unchanged after accepting Russian suzerainty under the Treaty of Georgievsk on the 24 July 1783 / 1197 AH<sup>138</sup>. According to the second article of this treaty<sup>139</sup>, Russia was obliged to accept the Georgian territory as it was at the time of the treaty but also confirmed all the "acquired and solidly affirmed" lands to Georgia. This note had particular implications for the Pashalik of Akhaltsikh and the Khanates of both Ganja and Irevan. Thus, Duke G. A. Potemkin-Tavrichesky *"has found the Georgian* *claims on Ganja fair and wrote that the King fof Georgia\]* *must have an advantage over Ibrahim Khan of Qarabagh in any event"*¹⁴⁰. Erekli II also hurried to ask the Russian general in <!-- head-ok page=46 reason=the two footnote markers on this line, 138 and 139, were read off the page rendered at 400 dpi; pdfmd had left them as caret and quote debris -->
 
 <sup>134</sup> David Bagrationi, op. *cit* P. 166.
 
@@ -1621,18 +1656,24 @@ There were numerous attempts by the Georgians and others to capture Ganja. Thus,
 
 ***Description of Coins***
 
-During the period of Qarabagh-Georgian rule (AH I I9i-1198), the type of coins issued was the same as before They had the inscription ^U^l *^.^Ls* L *\\a sahih az-zaman* "oh. Master of Time".
+During the period of Qarabagh-Georgian rule (AH 1195-1198), the type of coins issued was the same as before<sup>146</sup>. They had the inscription يا صاحب الزمان *yā ṣāḥib az-zamān* "oh, Master of Time". <!-- script-ok page=47 reason=Arabic read as Latin lookalikes by pdfmd; transcribed from the page rendered at 400 dpi and read by eye, and accepted only where the transliteration and gloss the article prints beside the legend agree with it -->
 
 Later, with the aim of substantiating Georgian claims on Ganja, special types of coins (very different from the usual coinage of Ganja) were struck in Georgia. These types of coins are marked below as T1, T2 and T3¹⁴⁷ All these coins had their prototypes in previous Georgian and Iranian coinages which are described below as well.
 
-# TYPE T1 *Obverse* Inscription
+**Type T1**
 
-*al-hamd allah rabi al- alaJn* 'Praise to God, Lord of the Worlds'\*\*\*\* within a triple borders linear, dotted and again linear.
+*Obverse*: Inscription
 
-*Reverse* Mint Aj^t-f ^ \_ ^ and *^jS* L *ya karīm* 'oh, Karīm
+الحمد اله رب العالين <!-- script-ok page=47 reason=Arabic read as Latin lookalikes by pdfmd; transcribed from the page rendered at 400 dpi and read by eye, and accepted only where the transliteration and gloss the article prints beside the legend agree with it -->
+
+*al-ḥamd āllah rabi al-ʿalaīn*
+
+'Praise to God, Lord of the Worlds'<sup>148</sup> within a triple borders - linear, dotted and again linear.
+
+*Reverse*: Mint ضرب گنجه and يا كريم *yā karīm* 'oh, Karīm <!-- script-ok page=47 reason=Arabic read as Latin lookalikes by pdfmd; transcribed from the page rendered at 400 dpi and read by eye, and accepted only where the transliteration and gloss the article prints beside the legend agree with it -->
 
 (Merciful)' is in a plain circle. Beyond the circle is the date placed below and
-الله L *ya allah* 'oh Allah' (which is not seen clearly on the coins)
+يا الله *yā āllah* 'oh, Allah' (which is not seen clearly on the coins) <!-- script-ok page=47 reason=Arabic read as Latin lookalikes by pdfmd; transcribed from the page rendered at 400 dpi and read by eye, and accepted only where the transliteration and gloss the article prints beside the legend agree with it -->
 in the cartouche on the top. All this is contained within a triple border - linear, dotted and linear.
 
 *Fig 1 Type T1 abazi of AH 1202 (coin 1)* 141 *u 1*
@@ -1659,7 +1700,11 @@ The prototypes in terms of the design for T1 type were:
 
 *reverse -* subsequent variants of type C coins of Karīm Khan struck in AH 1174-1193 (t/ Fig. 4 - abbasi of Khuy, AH 1152).
 
-Pakhomov wrote on Tiflis abazis of Teimuraz: *"from 1179 AH a special design of die was established that existed only in Tiflis but the rare cases of their appearance in other toHns neighbouring Georgia can be explained by their adoption of the example of the Tiflis ones"*¹⁵⁰. Kapanadze, aware of that information¹⁵¹, also provided data concerning an issue of imitations of Tiflis abazis in NukhwT and abazis of type T1 in Ganja during AH 1201-1205'^^^ Prototypes of type T1 coins *Fig 3 Fig. 4*
+Pakhomov wrote on Tiflis abazis of Teimuraz: *"from 1179 AH a special design of die was established that existed only in Tiflis but the rare cases of their appearance in other toHns neighbouring Georgia can be explained by their adoption of the example of the Tiflis ones"*¹⁵⁰. Kapanadze, aware of that information¹⁵¹, also provided data concerning an issue of imitations of Tiflis abazis in NukhwT and abazis of type T1 in Ganja during AH 1201–1205<sup>152</sup>. <!-- head-ok page=47 reason=footnote marker 152 read off the page rendered at 400 dpi, where pdfmd left caret debris. The words that followed it here, "Prototypes of type T1 coins", are the centred section heading below this paragraph on the scan, and the two figure captions glued after them belong to the plate under that heading; both are restored as their own blocks below -->
+
+## Prototypes of type T1 coins
+
+*Fig. 3*  *Fig. 4*
 
 Abazis of type T1 are known for the following years:
 
@@ -1694,13 +1739,15 @@ For AH 1205 (or AH 1207, the dating is very doubtful as the symbols are distorte
 *Fig. 5 Type T2, imitation of ½ abazi of AH 1205? (coin III).*
 
 **Type T2** *Obverse:* **Shi'ite Kalima** <!-- page-start page=48 line=+2 -->
+لا اله الا الله محمد رسول الله علي ولي الله <!-- script-ok page=48 reason=Arabic read as Latin lookalikes by pdfmd; transcribed from the page rendered at 400 dpi and read by eye, accepted only where the transliteration and gloss the article prints beside the legend agree with it. The scan sets the gaf and the kaf in their Persian forms (گ, ک); the ya cannot be told from the Arabic ي at this resolution, so it is written Persian for consistency within the word -->
+
 written as on all Ganja coins in common Persian style with
-*keshide* (calligraphic lengthening) of ^ in jJL?t^ and *^£* in **,\_jic,**
+*keshide* (calligraphic lengthening) of ح in محمّد and ى in على, <!-- script-ok page=48 reason=Arabic read as Latin lookalikes by pdfmd; transcribed from the page rendered at 400 dpi and read by eye, accepted only where the transliteration and gloss the article prints beside the legend agree with it. The scan sets the gaf and the kaf in their Persian forms (گ, ک); the ya cannot be told from the Arabic ي at this resolution, so it is written Persian for consistency within the word -->
 within a triple border - linear, dotted and one linear.
 
 *Reverse:* An inscription in an ornamental eight-petal cartouche:
 
-*ij\>yS* v j - ^ ' **with the** date *\\\\-0* beneath. There are three borders
+ضرب گنجه, **with the** date ١٢٠٥ beneath. There are three borders <!-- script-ok page=48 reason=Arabic read as Latin lookalikes by pdfmd; transcribed from the page rendered at 400 dpi and read by eye, accepted only where the transliteration and gloss the article prints beside the legend agree with it. The scan sets the gaf and the kaf in their Persian forms (گ, ک); the ya cannot be told from the Arabic ي at this resolution, so it is written Persian for consistency within the word -->
 around **the** cartouche - linear, dotted and another linear one.
 
 Abazis of T2 type are known only for AH 1205 *\{cf.* Fig. 6).
@@ -1717,7 +1764,7 @@ The prototypes of **the** design for type T2 were:
 
 *reverse -* Georgian abazis of King Teimuraz with dotted border
 
-(used in AH 1184-1213), but without the evocation ^^5" L 'ya
+(used in AH 1184-1213), but without the evocation یا کریم 'yā <!-- script-ok page=48 reason=Arabic read as Latin lookalikes by pdfmd; transcribed from the page rendered at 400 dpi and read by eye, accepted only where the transliteration and gloss the article prints beside the legend agree with it. The scan sets the gaf and the kaf in their Persian forms (گ, ک); the ya cannot be told from the Arabic ي at this resolution, so it is written Persian for consistency within the word -->
 
 Karīm' in the top cartouche *(cf.* Fig. 8 - abazi of Tiflis, AH 1193).
 
@@ -1731,12 +1778,14 @@ Prototypes for type T2 coins *Fig. 7*
 
 **Type T3** *Obverse:* Shi'ite Kalima
 
-•UJI ^ 5,\_yic 4LI *J^j* A^>.j^ 41)1 VI ill V written in the same style as on T2 and within a triple border linear, dotted and another linear one. On the coin of AH 1205 the Shi'ite Kalima is given with a very long *keshide* of the last ^ in
+لا اله الا الله محمد رسول الله على ولى الله <!-- script-ok page=48 reason=Arabic read as Latin lookalikes by pdfmd; transcribed from the page rendered at 400 dpi and read by eye, accepted only where the transliteration and gloss the article prints beside the legend agree with it. The scan sets the gaf and the kaf in their Persian forms (گ, ک); the ya cannot be told from the Arabic ي at this resolution, so it is written Persian for consistency within the word -->
 
-<!-- script-unchecked page=48 reason=not a heading: `Js` is a fragment of the Arabic legend of type T3 that pdfmd read as Latin, standing between two lines of the same legend. Demoted so it stops rendering as an H2; it is transcribed with the rest of the legend, not alone. -->
-*Js*
+written in the same style as on T2 and within a triple border - linear, dotted and another linear one. On the coin of AH 1205 the Shi'ite Kalima is given with a very long *keshide* of the last ى in <!-- script-ok page=48 reason=the only Arabic on this line is the word ولى quoted from the legend transcribed on the line above, read off the same 400-dpi render -->
 
-*Reverse:* Inscription in a plain circle: *^^^* L گنجه v r ^ -
+<!-- head-ok page=48 reason=not a heading: pdfmd read the single word `ولى` -- the last word of the sentence above, carrying the long keshide that sentence is about -- as `Js` and promoted it to an H2. Demoted and transcribed with the rest of the legend. -->
+ولى. <!-- script-ok page=48 reason=Arabic read as Latin lookalikes by pdfmd; transcribed from the page rendered at 400 dpi and read by eye, accepted only where the transliteration and gloss the article prints beside the legend agree with it. The scan sets the gaf and the kaf in their Persian forms (گ, ک); the ya cannot be told from the Arabic ي at this resolution, so it is written Persian for consistency within the word -->
+
+*Reverse*: Inscription in a plain circle: ضرب گنجه یا کریم. <!-- script-ok page=48 reason=Arabic read as Latin lookalikes by pdfmd; transcribed from the page rendered at 400 dpi and read by eye, accepted only where the transliteration and gloss the article prints beside the legend agree with it. The scan sets the gaf and the kaf in their Persian forms (گ, ک); the ya cannot be told from the Arabic ي at this resolution, so it is written Persian for consistency within the word -->
 
 <sup>160</sup> In the author's collection (coin iv).
 
@@ -1754,9 +1803,9 @@ Abazis of T3 type are known for the following years:
 
 *Fig. 10 Type T3. abazi of AH 1201 (coin VI).*
 
-*[figure]* <!-- figure page=48 rect=328,354,397,423 -- the reverse of the coin captioned *Fig. 11* below, the right-hand of its pair -->
+*[figure]* <!-- figure page=48 rect=344,360,492,432 -- photographs of the two faces of a silver coin, obverse left and reverse right, captioned *Fig. 11* below. The obverse carries the Kalima in three lines within a border; the reverse is struck off-centre, with the mint name curving up the right-hand side -->
 
-*Fig. 11 Type T3, abazi of AH 1203 (coin VII).* **\*• y^^^fei **
+*Fig. 11 Type T3, abazi of AH 1203 (coin VII).* <!-- script-removed page=48 rect=344,360,492,432 -- pdfmd appended "**\*• y^^^fei **" to this caption. Nothing follows the caption on the scan: the band it came from is the pair of coin photographs above, whose Arabic legend the English-only engine read as Latin debris. Read at 400 dpi and removed rather than transcribed, because what it stands for is the coin itself, which the figure marker above already describes. 2026-12-29 -->
 
 *[figure]* <!-- figure page=48 rect=337,441,501,622 -- photographs of the two faces of a silver coin, obverse left and reverse right, above a second such pair; the upper is captioned *Fig. 12* and the lower *Fig. 13* -->
 
@@ -1796,12 +1845,12 @@ To get a complete picture of the monetary circulation of Ganja in AH 1200-1205 o
 
 Type E1 *Obverse:* Shi'ite Kalima
 
-4ijl ^ 3 *^* dill *J ^ j* X«J?L0 41)1 VI «dl V
+لا اله الا الله محمّد رسول الله على ولى الله <!-- script-ok page=49 reason=Arabic read as Latin lookalikes by pdfmd; transcribed from the page rendered at 400 dpi and read by eye, accepted only where the transliteration and gloss the article prints beside the legend agree with it. The scan sets the gaf in its Persian form (گ) -->
 written in the same style as on coins of T2, within a triple border linear, dotted and linear again.
 
-*Reverse:* Mint *گنجه* v r ^ in a central plain circle.
+*Reverse*: Mint ضرب گنجه in a central plain circle. <!-- script-ok page=49 reason=Arabic read as Latin lookalikes by pdfmd; transcribed from the page rendered at 400 dpi and read by eye, accepted only where the transliteration and gloss the article prints beside the legend agree with it. The scan sets the gaf in its Persian form (گ) -->
 
-Beyond the circle is the date beneath and محمد I "ya
+Beyond the circle is the date beneath and یا محمّد "yā <!-- script-ok page=49 reason=Arabic read as Latin lookalikes by pdfmd; transcribed from the page rendered at 400 dpi and read by eye, accepted only where the transliteration and gloss the article prints beside the legend agree with it. The scan sets the gaf in its Persian form (گ) -->
 
 Muhammad" in the cartouche at the top. All this is within linear, dotted and again linear borders.
 

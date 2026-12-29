@@ -269,6 +269,30 @@ spans were drawn at random from 8 other files; the 3 rendered and read (ONS_125'
 ONS_064's `Regional Secretaries`) were right, and the other 5 were masthead
 labels of the kind already checked on ONS_111.
 
+**A repaired file stops matching, and the screen reads that as lost
+emphasis.** The span comes from the PDF's text layer, and the ratio is a
+fuzzy match of that span against our line. So the better our spelling is, the
+worse the match: a bibliography title this corpus has corrected off the scan
+-- diacritics restored, a transliteration un-garbled -- no longer resembles
+the layer's own reading of it, and the screen reports `LOST` at ratio 0.00
+over text that is already correctly wrapped in `*...*`. A worked pass can
+therefore *raise* this row while improving the file, and every finding on a
+file whose words have been repaired wants the line read before it is
+believed. `PARTIAL` has a second, milder form of the same thing: a title our
+encoding deliberately breaks -- a volume number left roman inside an italic
+run -- scores just under the threshold.
+
+**A heading is not a lost italic.** Where the page sets a section head in
+italic and this corpus marks it `##`, our structure is the better encoding
+and `SKIP_MD` takes `#` lines off our side of the comparison -- so the span
+survives on the PDF side with nothing to match, and reports `LOST`.
+Restoring the emphasis would be a regression.
+
+**Neither can be retired.** This screen reads no `docs/exceptions.tsv` and
+honours no marker, so a finding read against the page and rejected comes back
+on every run, and a file in that state can never reach zero. Record the
+verdict wherever the next reader will find it and expect the count to stand.
+
 ## What NOT to do
 
 - Don't run `fix` on a file whose per-word asterisks have not been cleaned --

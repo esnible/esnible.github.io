@@ -55,10 +55,20 @@ FAILED = []
 # worth more than the spelling costs -- not that nobody has got round to it.
 # Each says what to write instead, because the next person to want that
 # verdict needs the answer and not the history.
+# name -> (why it is legacy and what to write instead, how many instances the
+# corpus may still hold). The cap is a ratchet, not a budget: it is today's
+# count, and the only edit it permits is downwards. Presence alone was the
+# test until a pass writing ONS_165 added two fresh `list-ok` markers and the
+# suite passed them, because LEGACY tolerated the spelling and nothing counted
+# it -- so two page reads went into markers no script matches, which is the
+# exact defect this file was written to catch, committed by the file's own
+# reader. A legacy spelling is one to stop writing; this is what makes that
+# enforceable.
 LEGACY = {
-    "list-ok": "written before any line-scoped verdict existed, and read by "
-               "nothing. Its one instance carries a page read worth keeping, "
-               "so it stays where it is. Write `line-ok classes=lists`.",
+    "list-ok": ("written before any line-scoped verdict existed, and read by "
+                "nothing. The instances left carry page reads worth keeping, "
+                "so they stay until somebody migrates them. "
+                "Write `line-ok classes=lists`.", 7),
 }
 
 VERDICT_SUFFIXES = ("-ok", "-deferred", "-unchecked", "-guess", "-removed",
@@ -88,6 +98,16 @@ def in_corpus():
             if verdict_shaped(m.group(1)):
                 found.add(m.group(1))
     return found
+
+
+def legacy_counts():
+    """How many times each LEGACY spelling is written in `jons/`."""
+    counts = {name: 0 for name in LEGACY}
+    for path in sorted((ROOT / "jons").glob("*.md")):
+        for m in MARKER_RE.finditer(path.read_text(encoding="utf-8")):
+            if m.group(1) in counts:
+                counts[m.group(1)] += 1
+    return counts
 
 
 def documented():
@@ -140,7 +160,21 @@ def main():
     ck("every legacy entry is actually in the corpus",
        sorted(set(LEGACY) - corpus), [])
     ck("every legacy entry says what to write instead",
-       sorted(n for n, why in LEGACY.items() if "Write `" not in why), [])
+       sorted(n for n, (why, _) in LEGACY.items() if "Write `" not in why), [])
+    # The ratchet. A legacy spelling may be migrated away but never written
+    # afresh, and a cap that has fallen is a cap to lower here.
+    counts = legacy_counts()
+    over = sorted(f"{n} {counts[n]} > {cap}"
+                  for n, (_, cap) in LEGACY.items() if counts[n] > cap)
+    if over:
+        print("        a legacy spelling gained instances. Nothing reads it: "
+              "write the replacement its LEGACY entry names instead.")
+    ck("no legacy spelling gained instances", over, [])
+    slack = sorted(f"{n} {counts[n]} < {cap}"
+                   for n, (_, cap) in LEGACY.items() if counts[n] < cap)
+    if slack:
+        print("        lower the cap in LEGACY to match: " + ", ".join(slack))
+    ck("every legacy cap is tight", slack, [])
 
     print("\nevery documented marker is read by something")
     # The defect in reverse: a row that documents a spelling no script matches

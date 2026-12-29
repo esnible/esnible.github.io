@@ -21,3 +21,7 @@
   fidelity to the source, footnote apparatus, masthead structure.
 - `docs/pdf-sources.md` — which issues are born-digital rather than scanned,
   and what that changes.
+- `docs/article-inventory.md` — the article tables and the Society's published
+  index measured against them: how the master index is read (and the blank
+  continuation rows a line-splitting parse loses), how a supplement citation
+  resolves, and why `articles.tsv`'s `anchor` column is empty.

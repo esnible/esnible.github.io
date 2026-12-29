@@ -189,3 +189,34 @@ the class in two:
   as `<sup>6</sup>`, the convention for new work (the 1,817 Unicode `⁶`
   already in place stay), and **the digit is not fixed** -- read it off the page and cross-check it against the footnote
   list, exactly as for the `®` of `suspect-symbols.md`.
+
+### Read the digit off a second encoding before rendering anything
+
+"Render each one" is the fallback, not the first move. Where the file has a
+`<stem>.ou.md`, look there first: that converter keeps a footnote reference
+as `$^{N}$` or `\( ^{N} \)` in the running text, in exactly the places
+`pdfmd` dropped to caret and quote debris. Anchor on the words *before* the
+run, normalised to letters and digits only, and read the number out of the
+tail; where our side's garble defeats that, anchor on the words *after* it
+instead. On one 52-page supplement this settled 38 of 44 runs with no page
+rendered at all.
+
+The second encoding is a second OCR, so one number from it is one witness.
+Two more come free and are what make the batch safe to write:
+
+- **The gap.** Each number must fall in a gap in the file's own sequence of
+  `<sup>N</sup>` *definition* blocks -- the footnote bodies at the foot of
+  each page, which `pdfmd` usually keeps. A number the file already defines
+  elsewhere, or one outside the sequence, is wrong.
+- **Monotonicity.** In file order the in-text markers must run strictly
+  ascending, with no duplicate and no inversion. No reading is fitted to
+  this, so it is a real test, and a single wrong digit breaks it. Check it
+  after writing the batch, not before. One inversion is expected per table
+  that carries footnotes of its own, since those restart at 1.
+
+The six runs that survive all three checks unresolved are the ones that
+were never footnote markers, and they are why the sequence alone cannot
+settle this class: a question mark (`(falcon tearing a pheasant?)`, `the
+death of this father? Or were...`, and a caption query on an uncertain
+date, `AH 1180 (1185?)`), an ordinal suffix, and in one case the word
+`by`. Those still want the page.

@@ -11180,12 +11180,16 @@ Bildirileri
 Galst
 Gellman
 Ivison
+izvlechenie
 Kunstgeschichte
 Leitold
+oazisa
+obwohl
 Olster
 Partrick
 Raby
 Sempozyumu
+sluzhbu
 Stahl
 Uluslararası
 بايلاق
@@ -12298,3 +12302,45 @@ russkikh
 vertskhli
 vladychestva
 vtoroy
+
+# ONS_165 round 3 -- repairs the second encoding and the file's own survivors settled,
+# with no page read: the Russian bibliography's `li` read as `h` (Kochnev's chapter
+# title), and the four archangels of the talisman description, whose `-il` endings the
+# correctly-spelled Azrail and Mikail beside them attest.
+Blizhnem
+Israfil
+Jibrail
+
+# ONS_165 round 4 -- ZERO-NAME tier: scholars, a Farghana town, a Kirghiz hillfort,
+# a Sasanian mint, and two German words from the Mayer review quotations. Each read
+# against its own line; `Sadyr-kurgan` and `Kuva-Sai` are named as compounds there.
+Betger
+Bizamqubadh
+Gvaberidze
+Kuva
+Regierungszeit
+Richtigkeit
+Sadyr
+# The calligraphic device at md 615 names six of the divine attributes in the
+# vocative -- `ya subhan ya deyyan ya mannan ya hannan ya rahman ya sultan`. The
+# article says "six Arabic words", which is what confirmed that the spaces before
+# each `ya` had been lost rather than the words run together.
+deyyan
+hannan
+mannan
+# ONS_165: two Russian-transliterated scholar names and two of a Seljuq
+# chronicle's title, each spelled two ways by the issue's own reference lists,
+# and all four readings confirmed against the scan. `Munedzhzhim-Bashi` is set
+# on p10 and `Munneddzhim-Bashi` on p24; `al-Daulat al-Saljuqiia` on p49 and
+# `ad-Daulat as-Seldjuqiia` on p57. `Qlych` is the Qarakhanid regnal name as
+# the genealogy tables of pp70-73 print it, beside the prose's own `Qilych`
+# on p46 -- the mixed-convention case docs/ocr-conventions.md warns about, so
+# neither spelling may be normalised to the other. `Fuvati` is from Buniyatov's
+# title on p57, `Gars an-Ni'ma as-Sabi i Kamal ad-Din ibn Fuvati ob istorii
+# Karakhanidov`.
+Fuvati
+Munedzhzhim
+Munneddzhim
+Qlych
+Saljuqiia
+Seldjuqiia

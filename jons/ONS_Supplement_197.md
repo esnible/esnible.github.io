@@ -191,7 +191,13 @@ Although the currency type we are discussing was subject to virtually no signifi
 
 Three main varieties may be distinguished among them. We have two specimens for each of the first two varieties and one specimen for the third variety at our disposal"\*" ***Variety 1*** *I 1*
 
-*Fig Obverse* Generally speaking, as the normal type, a double linear border with a chain of dots between the two linear circles. However, the following peculiarities are present and noteworthy:
+*[figure]* <!-- figure page=7 rect=95,518,251,605 -- photographs of the two faces of silver coin 1.1, obverse left and reverse right, captioned *Fig. 1.1* below -->
+
+*Fig. 1.1*
+
+*Obverse:*
+
+Generally speaking, as the normal type, a double linear border with a chain of dots between the two linear circles. However, the following peculiarities are present and noteworthy:
 
 - • Certain fragments of the big cartouche are notably  acuminate (see Cartouche 4, cf. Cartouche 1 - the standard type).
 
@@ -200,7 +206,7 @@ Three main varieties may be distinguished among them. We have two specimens for 
 ' Even the ^J^IJ formula in the small cartouche became stereotyped and still appears on Georgian abazi twenty years after Kerīm s death \[13 p.
 110\] '^ Ail five coins are preserved in private collections in Georgia.
 
-# O
+*[figure]* <!-- figure page=7 rect=400,34,464,92 -- line drawing of Cartouche 2: a closed outline of eight points, drawn in plain rule with no shading and no lettering, captioned *Cartouche 2* below -->
 
 *Cartouche 2* - • There is no full date, which is untypical: normally all  the digits were engraved on sirma coins, only zeros sometimes being omitted \[19, pp. 239-249 plate XIX,
 la-47a\] Only two digits are present in this case: Arabic 2 and 1, both of a peculiar shape, not typical for the sirma coins (cf. to these very digits on Figs. 4, 6, 8, 10- 17.
@@ -209,15 +215,25 @@ la-47a\] Only two digits are present in this case: Arabic 2 and 1, both of a pec
 
 *1.2*
 
-## ^'
+*[figure]* <!-- figure page=7 rect=363,233,501,320 -- photographs of the two faces of silver coin 1.2, obverse left and reverse right, captioned *Fig. 1.2* below -->
 
-*Fig Obverse* Die match with the obverse of i 7, hence the same peculiarities.
+*Fig. 1.2*
+
+*Obverse:*
+
+Die match with the obverse of *1.1*, hence the same peculiarities.
 
 - *• ^J^*  (effaced and partially off-flan on variety / /) is engraved in a very strange way.
 
 *Reverse* As the normal type. *(JR,* Weight 2 89 g, size 20-20 2 mm, die axis 8 o'clock).
 
-***Variety 2*** *2 1 Fig. 2 1*
+***Variety 2***
+
+*2.1*
+
+*[figure]* <!-- figure page=7 rect=363,423,492,510 -- photographs of the two faces of silver coin 2.1, obverse left and reverse right, captioned *Fig. 2.1* below -->
+
+*Fig. 2.1*
 
 *Obverse* (a double linear border with a chain of dots between the two circles): - • A drastic and previously unpublished deviation from the  norm: the ellipsoid small cartouche is at about 9 00 (9 15) o'clock and not at the usual 12 00 The cartouche is rotated 90 degrees to the left (see Cartouche 3 below cf. the standard type, above), **O**
 
@@ -225,13 +241,23 @@ la-47a\] Only two digits are present in this case: Arabic 2 and 1, both of a pec
 
 *Reverse* Die match with the reverse of / 2 as the normal type. *\{JR,* Weight 3 12 g, size 19 9-20 1 mm, die axis 3 30 o'clock).
 
-*Fig 2 2 Obverse* Die match with the obverse of 2 /, hence the same deviation and peculiarities. In contrast to 2 *1,* the ellipsoid small cartouche is almost completely on the flan and does contain *^j^* <!-- page-start page=8 -->
+*[figure]* <!-- figure page=8 rect=95,43,251,130 -- photographs of the two faces of a silver coin, obverse left and reverse right, captioned *Fig. 2.2* below -->
+
+*Fig. 2.2*
+
+*Obverse:*
+
+Die match with the obverse of 2 /, hence the same deviation and peculiarities. In contrast to 2 *1,* the ellipsoid small cartouche is almost completely on the flan and does contain *^j^* <!-- page-start page=8 -->
 
 *Reverse* As the normal type. *(^,* Weight 3 03 g, size 18 6 20 2 ram, die axis 9 o clock) ***Variety 3*** *3* ***1***
 
-# I
+*[figure]* <!-- figure page=8 rect=104,242,225,328 -- photographs of the two faces of a silver coin, obverse left and reverse right, captioned *Fig. 3* below -->
 
-*Fig 3 Obverse* As the normal type (a double linear border with a chain of dots between the two linear circles) except for the following significant deviations:
+*Fig. 3*
+
+*Obverse:*
+
+As the normal type (a double linear border with a chain of dots between the two linear circles) except for the following significant deviations:
 
 - • Certain fragments of the big cartouche are notably  acuminate (as in Cartouche 2, cf. the standard variant, above), - • There is no full date. Only two digits are present: Arabic
 
@@ -252,6 +278,10 @@ above, which distinguish these coins from the regular undoubtedly Tiflis sirma a
 Taking into consideration the foregoing, one cannot be sure that these silver coins were minted at the Tiflis mint. They could well be imitations of the official Tiflis issues. Generally speaking, there do exist imitations of Georgian sirma abazis: they were mentioned by Kapanadze \[8, p. 159, plate XIX, 235\] Unfortunately, probably due to the selected format and "genre" of the book (a student manual) the author did not provide a detailed description of these coins and confined himself to just stating that they were lighter, of lesser silver standard and inferior workmanship, while the image he provided is of mediocre quality \[8, p. 159, plate XIX, 235\] Kapanadze expressed the opinion that these coins were issued in the Shaki Khanate \[8 p. 159\], but did not provide any reasoning for this view. In our opinion, based on the available information, one cannot exclude the possibility that those imitations were minted somewhere else, probably in some khanate(s) in south eastern Caucasus, or maybe even by some Daghestanian ruler^^ Anyway, the description and the image of these "Shaki" imitations do not correspond to the full weight and seemingly high-standard sirma abazis with the above-mentioned deviations that we are studying in this paper.
 
 It IS also noteworthy, that some coins bearing the mint name Ganja have the design elements typical of sirma coins"\* \[1\], but there seems to be no connection with Ganja in the case of these coins. It can be pointed out, however, that some of the Ganja Khanate coins occasionally also have the invocation dislocated anti-clockwise from its standard position at 12 o'clock (Fig. 5 ) <if *Fig 5*
+
+*[figure]* <!-- figure page=8 rect=368,400,478,470 -- photographs of the two faces of a silver coin, obverse left and reverse right, captioned *Fig. 5* below. Neither the photographs nor the caption survived pdfmd: the paragraph above refers to this figure and the next block carried straight on. -->
+
+*Fig. 5*
 
 With no documentary evidence on these extraordinary sirma abazis, we had to limit ourselves to analysing the coins themselves, particularly the die impressions on the planchets. The die analysis method which we applied to sirma coins for the first time ever to our knowledge, gave us quite valuable results, seemingly refuting the "imitations' version".
 
@@ -304,7 +334,7 @@ We would like to express our sincere gratitude to our loyal friend, Mr Severian 
 
 \[Akopyan A, Molchanov A. The New Data about the Monetary Production of Ganja of the Second Half of the 18th century. In: *Abstracts of the 14th All-Russian Numismatic Conference* Saint Petersburg, 2007. Pp. 98 99\] (In Russian: А. В. Акопян, А. А. Молчанов. Новые данные о монетном чекане Гянджи второй половины XVIII в. Тезисы XIV Всероссийской нумизматической конференции. СПб, 2007, с. 98-99). Albums *A Checklist of Islamic Coins* Santa Rosa 1998. <!-- page-start page=10 line=-2 --> <!-- script-ok page=10 reason=Cyrillic read as Latin lookalikes by pdfmd; retranscribed from a tesseract -l rus re-OCR of the rendered page at 400 dpi, accepted only where it agreed with the English translation printed beside the entry and with the Cyrillic this file had already got right, then scored against the garble it replaces with a Cyrillic-to-Latin lookalike table -->
 
-# I I
+<!-- script-removed page=10 rect=41,33,70,60 -- the reference list on this page is numbered 1-21 down two columns, and pdfmd kept none of the numbers: every entry in every `References:` section of this file is unnumbered. This heading was the one surviving trace of them, the numerals at the head of the left column read as `I I`, rendering as an H1 in the middle of the bibliography. Removed rather than guessed at: restoring the numbering is a restore-lists job over the whole file, not this one. 2026-12-29 -->
 
 Album S. *Sylloge of Islamic Coins in the Ashmolean* Volume 9 *Iran after the Mongol Invasion,* **Ashmolean Museum** Oxford, 2001. \[Dumbadze M. (editor). *Studies in Georgian history,* V. 4. Tbilisi, 1973 \] (In Georgian: დუმბაძე მ. (ტომის <!-- script-ok page=10 reason=Mkhedruli read as Latin lookalikes by pdfmd; retranscribed from a tesseract -l kat re-OCR of the rendered page at 400 dpi, and accepted only where it agreed with the Georgian this file had already got right and with the English translation printed beside the entry -->
 რედაქტორი). საქართველოს ისტორიის ნარკვევები,
@@ -319,19 +349,9 @@ Lang D. *Studies in the Numismatic History of Georgia in Transcaucasia* New-York
 
 *1832* New York, 1957. Matthee R. 'Gorgin Khan'. In: *Encyclopædia Iranica* (http *//www* iranica com/articles/vl lf2/vl 112041 html) \[Mayer T. *(editor) Sylloge of Coins of Caucasus and Eastern Europe* Wiesbaden, 2005 \] (In German: Mayer T. (bearbeitet von). Sylloge der Munzen des Kaukasus und Osteuropas. Wiesbaden, 2005 ) \[Orbeliani S-S *Georgian Lexicon,* *Vol.* 1. Tbilisi, 1966\] (In Georgian: ორბელიანი სულხან-საბა. ლექსიკონი ქართული, I ტომი. თბილისი, 1966) \[Orbeliani S-S *Georgian Lexicon,* *Vol. 2* Tbilisi, 1993\] (In Georgian: ორბელიანი სულხან-საბა ლექსიკონი ქართული, II ტომი. თბილისი, 1993) \[Pakhomov Ye. *Coins of Georgia* Tbilisi, 1970\] (In Russian: Пахомов Е.А. Монеты Грузии. Тбилиси, 1970). \[Sharadzenidze T, Meskhishvili M. (editors). *Explanatory Dictionary of Georgian Language,* Volume **VI Tbilisi,** 1960 \] (In Georgian: შარაძენიძე თ., მესხიშვილი მ. (რედაქტორები), ქართული ენის განმარტებითი ლექსიკონი, ტომი VI. თბილისი, 1960). Zeno Oriental Coins Database (http://www.zeno.ru/). Category: Special Projects / Georgian Numismatics / "Sirma abazi" (http //www zeno ru/showgallery php''cat=1835) <!-- script-ok page=10 reason=Mkhedruli read as Latin lookalikes by pdfmd; retranscribed from a tesseract -l kat re-OCR of the rendered page at 400 dpi, and accepted only where it agreed with the Georgian this file had already got right and with the English translation printed beside the entry --> <!-- script-ok page=10 reason=Cyrillic read as Latin lookalikes by pdfmd; retranscribed from a tesseract -l rus re-OCR of the rendered page at 400 dpi, accepted only where it agreed with the English translation printed beside the entry and with the Cyrillic this file had already got right, then scored against the garble it replaces with a Cyrillic-to-Latin lookalike table -->
 
-# Obv. *Fig.* ***1.1***
+*[figure]* <!-- figure page=10 rect=54,458,550,778 -- Chart 1, a die-link tree of coin photographs in three rows, labelled down the left *Obv.*, *Rev.*, *Obv.*: two obverses along the top joined by ruled lines to two reverses in the middle, the links lettered *Fig. 1.1*, *Fig. 1.2*, *Fig. 2.1* and *Fig. 2.2*; a third obverse at the top right joined straight down to a reverse of its own, lettered *Fig. 3*; and the middle reverses joined to five obverses along the foot, lettered *Fig. 9*, *Fig. 14*, *Fig. 15*, *Fig. 16* and *Fig. 17*, which carry the dates 1203 AH, "121" [1201/1210] AH and 1211 AH beneath them -->
 
-# Rev.
-
-# Obv.
-
-# 1 2 0 3 A H **"121"** **\[1201/1210\]**
-
-# A H
-
-# 1211 AH
-
-## Chart I
+*Chart 1*
 
 **Table 1. Collections of sirma coins and numismatic literature publishing them Collection / Publication** <!-- page-start page=11 -->
 
@@ -407,7 +427,8 @@ Here is an example: instead of Pakhomov's designation *29c* for an abazi bearing
 
 12/2-11(1) 12oo2-S(l) 12oo2-S(l) 12/2-S(I) 12o/o2-li(l) 12o/o3-Ii(l)
 
-## nu
+<!-- head-ok page=13 reason=not a heading: `nu` is a fragment of a column header inside the unruled catalogue that fills this page, which pdfmd flattened into running text and which flag-unruled-catalogs says not to process automatically. Demoted so it stops rendering as an H2; rebuilding the catalogue is a separate job. -->
+*nu*
 
 abazi abazi abazi abazi abazi abazi '/z and '/i abazi *VA* abazi abazi abazi abazi abazi abazi abazi abazi abazi abazi abazi *Vi* and *'A* abazi *Vi* abazi abazi abazi abazi abazi *Vi* and *VA* abazi *Vi* abazi abazi abazi abazi abazi abazi abazi abazi abazi abazi abazi abazi abazi abazi abazi abazi abazi abazi abazi *Vi* abazi *Vi* abazi abazi abazi abazi abazi abazi *Vi* and *VA* abazi <!-- page-start page=14 line=+1 -->
 
@@ -1057,19 +1078,9 @@ Perry J. *Karim Khan Zand* Oxford, 2006. I Sharashenidze Z. *Iran in the Second 
 
 *1800,* Third Edition. (By Chester L. Krause and Clifford Mishler).
 
-## "1166"
+*[figure]* <!-- figure page=31 rect=54,241,538,613 -- a die-link tree of coin photographs, labelled "1166" above the apex and in three rows down the left *Obv.*, *Rev.*, *Obv.*: a single obverse at the top joined by ruled lines to two reverses, the links lettered *Fig. 8* (annotated "D. Lang plate XIII, 2") and *Fig. 7*; the left reverse joined to one obverse by *Fig. 2*, and the right reverse to four more by *Fig. 3*, *Fig. 4*, *Fig. 5* and *Fig. 6*; the five obverses along the foot carry the dates 1201 (1210?), 1210 (1215?), 1211 and 1213 -->
 
-# Obv.
-
-## D. Lang ***plate XIII, 2***
-
-# Rev.
-
-# Obv.
-
-## (12107)
-
-## (12157) *Chart showing die-links*
+*Chart showing die-links*
 
 # THE YELLOW METAL COINS ASCRIBED TO EREKLE II AND THE FATE OF
 
@@ -1251,9 +1262,7 @@ Countermarks were in common use in Georgia in the 12th-13th century. \[22, pp. 1
 
 Three different countermarks of these Georgian rulers were known (Fig. 1a-c) (22, pp. 269-270, plate XIX, 86, 11, pp. 153- 154, l,pp 109-111\]
 
-# \<^ m m
-
-# a **b c**
+*[figure]* <!-- figure page=37 rect=87,323,246,393 -- three line drawings of countermarks side by side, lettered *a*, *b* and *c* beneath: (a) the Mkhedruli letter თ inside a horizontally extended hexagon, (b) a monogram inside a plain square, (c) a larger, denser monogram inside a plain square -->
 
 *Fig 1a-c Countermarks of Teimuraz II and Erekle II Reproduced from Ye. Pakhomov's* *Coins of Georgia, 1970 \[Pakhomov,* *plate* ***XIX,*** *nos 86 88\]*
 
@@ -1308,7 +1317,8 @@ The countermarked coins may be distributed among the following groups (this divi
 While studying some of the coins bearing the countermarks of Erekle II (Figs. 7 8) we noticed that the design of the countermarks does not fully correspond to the descriptions and drawings provided by either Pakhomov or Kapanadze: namely, the monograms of Erekle's name are not put in the square. The mirror image of what had been sunk on the punches constitutes just the monogram within an incuse square, without any border
 separately engraved on the punch. Thus, one could claim, that, at least in some cases, Erekle's countermarks are as Figs. 3b-c, not Figs. 1b-c.
 
-# b' **c'**
+<!-- figure-unchecked page=37 reason=the drawings this labels, the b and c varieties of Erekle II's countermark captioned *Fig. 3b-c* on the next line, were not located on a render in this pass, so no rect is claimed. Demoted from an H1 to the label line it is. -->
+*b′*  *c′*
 
 *Fig 3b c Varieties of the countermarks of Erekle* ***II***
 
@@ -1473,7 +1483,7 @@ In this paper we have attempted to express our vision of the countermarking proc
 
 We are very grateful to Dr Alexey N. Alyoshin, who provided us with some valuable references.
 
-## References: es
+## References:
 
 \[Abramishvili T. Countermarks Applied to Georgian and Byzantine Coins In: *Bulletin of the State Museum nf Georgia, XXII-B* Pp. 103-112\] (In Georgian: აბრამიშვილი თ. ქართულ და ბიზანტიურ ფულზე მოთავსებული დამღები. „საქართველოს <!-- script-ok page=43 reason=Mkhedruli read as Latin lookalikes by pdfmd; retranscribed from a tesseract -l kat re-OCR of the rendered page at 400 dpi, and accepted only where it agreed with the Georgian this file had already got right and with the English translation printed beside the entry; the inserted words were additionally read off a 400-dpi crop of the page by eye -->
 სახელმწიფო მუზეუმის მოამბე“, XXII-B 1961. გვ. 103-112) Albums *Sylloge of Islamic Coins in the Ashmolean* Volume 9 *Iran after the Mongol Im anon* Ashmolean Museum Oxford 2001. \[Dumbadze M. (editor). *Studies in Georgian History* V. 4. Tbilisi, 1973\] (In Georgian: დუმბაძე მ. (ტომის რედაქტორი). საქართველოს ისტორიის ნარკვევები, ტომი IV. თბილისი, 1973.  \[Gogoladze D. *Metal mining and Metallurgical Industry in Georgia and Some Capitalism Genesis Issues (in the* /S\* /P" *c* ) Tbilisi, 1966 \] (In Georgian: გოგოლაძე დ. სამთამადნო, სამთო-საქარხნო მრეწველობა საქართველოში და კაპიტალიზმის გენეზისის ზოგიერთი საკითხი (XVIII-XIX bb). თბილისი, 1966.  \[Gugusbvili P. Pieces of Currency and Their Circulation in Georgia and Ciscaucasia in the 19th c ' In: *Proceedings of the Tbilisi State University* VI 1938. Pp. 16-72\] (In Georgian: გუგუშვილი პ. ფულის ნიშნები და ტრიალი საქართველოსა და ა.-კავკასიაში მე-19 საუკუნეში. „თბილისის სახელმწიფო უნივერსიტეტის შრომები“, VI, 1938. გვ. 16-72) \[Guseynov I Sumbat zade A Gulieva A Tokarzhevskiy Ye. (editors). *History of Azerbaijan* Vol. I Baku 1958 j (In Russian: Гусейнов И.А., Сумбат-заде А.С., Гулиева А.Н., Токаржевский Е.А. (Под изданием). История Азербайджана, Т. 1. Баку 1958) \[Kakabadze S. *History of the Georgian Nation J7SJ 1921* Tbilisi, 1997 \] (In Georgian: კაკაბაძე ს. ქართველი ერის ისტორია, 1783-1921. თბილისი 1997) <!-- script-ok page=43 reason=Mkhedruli read as Latin lookalikes by pdfmd; retranscribed from a tesseract -l kat re-OCR of the rendered page at 400 dpi, and accepted only where it agreed with the Georgian this file had already got right and with the English translation printed beside the entry; the inserted words were additionally read off a 400-dpi crop of the page by eye --> <!-- script-ok page=43 reason=Cyrillic read as Latin lookalikes by pdfmd; retranscribed from a tesseract -l rus re-OCR of the rendered page at 400 dpi, accepted only where it agreed with the English translation printed beside the entry and with the Cyrillic this file had already got right, then scored against the garble it replaces with a Cyrillic-to-Latin lookalike table -->
@@ -1499,21 +1509,18 @@ Langlois V. Essai de Classification des Suites Monetaires de la Géorgie, depuis
 {: start="1985"}
 1985.  Valentine WH. *Modern Copper Coins of the Muhammadan States* London 1911. \[Winkler von P. From the History of Monetary Affairs in Russia. Minting coins for Georgia (1804-1833). Saint-Petersburg, 1898 \] (In Russian: Винклер фон П.П. Из истории монетного дела в России. Чеканка монет для Грузии (1804-1833 гг.) СПб. 1898) \[Winkler von P. Taurida Coins (1783 1788) Saint Petersburg. 1899. Reprinted in Anthology *of Russian Numismatics 2005* *Pp 93 138\]* (In Russian: Винклер фон П.П. Таврическая монета (1783 1788) СПб. 1899. Репринтное издание в *Антологии Российской Нумизматики 2005. Стр. 93 138 )* <!-- script-ok page=44 reason=Cyrillic read as Latin lookalikes by pdfmd; retranscribed from a tesseract -l rus re-OCR of the rendered page at 400 dpi, accepted only where it agreed with the English translation printed beside the entry and with the Cyrillic this file had already got right, then scored against the garble it replaces with a Cyrillic-to-Latin lookalike table -->
 
-## Table 2. The succession of copper coinage types in the kingdom of Kartl-Kakheti **Coinage type (by effigy)** *Lion left Falcon tearing pheasant Coat of arms Fish Double- headed eagle Single- headed eagle* **Issuer** Teimuraz II Teimuraz II & Erekle II Erekle II Erekle II Erekle II Erekle **II Introduction date^**
+**Table 2. The succession of copper coinage types in the kingdom of Kartl-Kakheti**
 
-# AH 1162 (1748/9)
+| **Coinage type (by effigy)** | **Issuer** | **Introduction date<sup>1</sup>** | **Change of the weight standard<sup>2</sup>** |
+|---|---|---|---|
+| *Lion left* | Teimuraz II | AH 1162 (1748/9) |  |
+| *Falcon tearing pheasant* | Teimuraz II & Erekle II | AH 1166 (1752/3) |  |
+| *Coat of arms* | Erekle II | AH 1179 (1765/6) |  |
+| *Fish* | Erekle II | AH 1190 (1776/7) | Changed |
+| *Double-headed eagle* | Erekle II | AH 1201 (1786/7) or 1781<sup>3</sup> | Changed |
+| *Single-headed eagle* | Erekle II | AH 1210 (1796) | Changed |
 
-# AH 1166 (1752/3)
-
-# AH 1179 (1765/6)
-
-# AH 1190 (1776/7) AH 1201 (1786/7) or
-
-# I78I'
-
-# AH 1210 (1796)
-
-**Change of the weight standard** Changed Changed Changed
+<!-- table-ok page=44 rect=160,405,438,650 reason=Table 2 is ruled on the scan, four columns by six rows, and pdfmd flattened it: the header row and the first two columns ran into the caption line, the Introduction date column became six H1 headings, and the last column became a bold run of three Changed. Rebuilt cell by cell from the page rendered at 400 dpi. -->
 
 1. The date indicated on the coinage may be the year when the die type was affirmed, and not the actual minting year \[Pakhomov, p. 251\] However, the earliest year of those appearing on the coins of the same type (if more than one) is the time when the type was first introduced.
 
@@ -1682,7 +1689,7 @@ For AH 1205 (or AH 1207, the dating is very doubtful as the symbols are distorte
 
 <sup>159</sup> In the author s collection (coin IlO
 
-# ^^tit **^ ,**
+*[figure]* <!-- figure page=48 rect=93,35,226,106 -- photographs of the two faces of a silver coin, obverse left and reverse right, each with a soldered suspension loop at its edge, captioned *Fig. 5* below -->
 
 *Fig. 5 Type T2, imitation of ½ abazi of AH 1205? (coin III).*
 
@@ -1700,6 +1707,8 @@ Abazis of T2 type are known only for AH 1205 *\{cf.* Fig. 6).
 
 *Date,* AH *Weight Diameter* 1205 160 2.96\] 3.09: 18 mm 18 mm
 
+*[figure]* <!-- figure page=48 rect=69,311,242,406 -- photographs of the two faces of a silver coin, obverse left and reverse right, captioned *Fig. 6* below -->
+
 *Fig. 6 Type T2, abazi of AH 1205 (coin IV).*
 
 The prototypes of **the** design for type T2 were:
@@ -1714,13 +1723,18 @@ Karīm' in the top cartouche *(cf.* Fig. 8 - abazi of Tiflis, AH 1193).
 
 The style of the inscription was changed as well. It conformed to **the** usual style of coins of Ganja with *nasta'llq* instead of the *naskh* script of Tiflis coins.
 
+*[figure]* <!-- figure page=48 rect=60,570,147,631 -- photograph of a single face of a silver coin, captioned *Fig. 7* below -->
+
+*[figure]* <!-- figure page=48 rect=164,536,259,631 -- photograph of a single face of a silver coin, captioned *Fig. 8* below -->
+
 Prototypes for type T2 coins *Fig. 7*
 
-**Type T3** *OI?verse:* Shi'ite Kalima
+**Type T3** *Obverse:* Shi'ite Kalima
 
 •UJI ^ 5,\_yic 4LI *J^j* A^>.j^ 41)1 VI ill V written in the same style as on T2 and within a triple border linear, dotted and another linear one. On the coin of AH 1205 the Shi'ite Kalima is given with a very long *keshide* of the last ^ in
 
-## Js
+<!-- script-unchecked page=48 reason=not a heading: `Js` is a fragment of the Arabic legend of type T3 that pdfmd read as Latin, standing between two lines of the same legend. Demoted so it stops rendering as an H2; it is transcribed with the rest of the legend, not alone. -->
+*Js*
 
 *Reverse:* Inscription in a plain circle: *^^^* L گنجه v r ^ -
 
@@ -1734,11 +1748,17 @@ Abazis of T3 type are known for the following years:
 
 *Date.* AH 1200¹⁶² 1201¹⁶³ \_.. \_164 1203¹⁶⁵ 1204¹⁶⁶ 1205¹⁶⁷ *Weight* 2.62 g 2.54 g 2.49 g 2.43 g 2.54 g *no data Diameter* 15 mm 23 mm 22 mm 19 mm 19mm
 
+*[figure]* <!-- figure page=48 rect=337,181,510,432 -- three stacked pairs of coin photographs, each pair showing the two faces of one silver coin, obverse left and reverse right; captioned in turn *Fig. 9*, *Fig. 10* and *Fig. 11*. The *Fig. 10* reverse is pierced -->
+
 *Fig. 9 Type T3, abazi of AH 1201 (coin V).*
 
 *Fig. 10 Type T3. abazi of AH 1201 (coin VI).*
 
+*[figure]* <!-- figure page=48 rect=328,354,397,423 -- the reverse of the coin captioned *Fig. 11* below, the right-hand of its pair -->
+
 *Fig. 11 Type T3, abazi of AH 1203 (coin VII).* **\*• y^^^fei **
+
+*[figure]* <!-- figure page=48 rect=337,441,501,622 -- photographs of the two faces of a silver coin, obverse left and reverse right, above a second such pair; the upper is captioned *Fig. 12* and the lower *Fig. 13* -->
 
 *Fig. 12 Type T3, abazi of AH 1204 (coin VIII).*
 
@@ -1764,7 +1784,11 @@ The prototypes for the design of T3 type are as follows: <!-- page-start page=49
 
 Prototypes for type T3 coins
 
+*[figure]* <!-- figure page=49 rect=69,130,147,207 -- photograph of a single face of a silver coin, captioned *Same as Fig. 7* below -->
+
 *Same as Fig. 7*
+
+*[figure]* <!-- figure page=49 rect=173,121,259,207 -- photograph of a single face of a silver coin, captioned *Fig. 14* below -->
 
 *Fig. 14*
 
@@ -1787,6 +1811,8 @@ Abbasis of this type are known for the following years:
 
 # 1201¹⁷¹ **\_ I. \_ 1 7 2** 1203¹⁷³ \_ " \_¹⁷⁴ 1205¹⁷⁵ *Weight Diameter* 2.43 *no data no data no data* 2.62 2.60 2.23 *no data* 25 mm 24-25 mm 22 mm 25 mm 25 mm *no data* 25 mm *no data*
 
+*[figure]* <!-- figure page=49 rect=60,510,259,622 -- photographs of the two faces of a silver coin, obverse left and reverse right, captioned *Fig. 15* below -->
+
 *Fig. 15 Type E1, abbasi of AH 1200 (coin X).*
 
 <sup>168</sup> In the author's collection (coin x).
@@ -1803,6 +1829,8 @@ Abbasis of this type are known for the following years:
 
 <sup>174</sup> State Hermitage, inv. no. 36638.
 
+*[figure]* <!-- figure page=49 rect=328,26,518,233 -- photographs of the two faces of a silver coin, obverse left and reverse right, above a second such pair; the upper is captioned *Fig. 16* and the lower *Fig. 17* -->
+
 *Fig. 16 Type E1, abbasi of AH 1203 (coin xi).* 
 
 *Fig. 17 Type E1, abbasi of AH 1205 (coin XII).* 
@@ -1817,7 +1845,11 @@ For these years the same type of coins are also known from Khuy (AH 1210-1212), 
 
 Prototypes for the coins of type E1
 
+*[figure]* <!-- figure page=49 rect=354,354,441,423 -- photograph of a single face of a silver coin, captioned *Same as Fig. 7* below -->
+
 *Same as Fig. 7*
+
+*[figure]* <!-- figure page=49 rect=449,337,518,423 -- photograph of a single face of a silver coin, captioned *Fig. 18* below -->
 
 *Fig. 18*
 
@@ -1825,25 +1857,15 @@ Weight Standards
 
 *A* summary for the coinage of Ganja is provided below for comparison with that of Tiflīs during the period AH 1200-1205 "':
 
-# ^ \\ A H
+| AH \\ type | 1200 | 1201 | 1202 | 1203 | 1204 | 1205 |
+|---|---|---|---|---|---|---|
+| **Tiflīs' abazi** | *Are known for all years, nominal weight* = 3.00 g (*diameter of dies* = 21-23 mm)<sup>178</sup> |  |  |  |  |  |
+| **T1 abbasi** | — | † | 2.62 g (ø 23) | † | † | † |
+| **T2 abazi** | — | — | — | — | — | 2.96 g (ø 18) 3.09 g (ø 18) |
+| **T3 abbasi** | 2.62 g (ø 15) | 2.54 g (ø 23) 2.49 g (ø 22) | — | 2.43 g (ø 19) | † | 2.54 g (ø 19) |
+| **E1 abbasi** | 2.43 g | (ø 22) (ø 25) | — | 2.62 g (ø 25) 2.60 g | — | 2.23 g (ø 25) |
 
-## t y p ^ \\ **Tiflis' abazi**
-
-| Tl | abbasi |
-|:--- |:--- |
-| T2 | abazi |
-| T3 | abbasi |
-| El | abbasi | **T2 abazi T3 abbasi El abbasi** *Are known for all years.* \_ 2.62 g (0 15) 2.43 g *(diameter of dies*
-
-## t \_ 2.54 g (0 23) 2.49 g (0 22) (0 22) (0 25) 2.62 g (0 23) \_ *nominal* = 21-23
-
-## t \_ 2.43 g (0 19) 2.62 g (0 25) 2.60 g *weight =* mm)"\*
-
-## t \_
-
-## t 3.00 g
-
-## t 2.96 g (0 18) 3.09 g (0 18) 2.54 g (0 19) 2.23 g (0 25)
+<!-- table-ok page=49 rect=306,470,580,700 reason=the Ganja summary is ruled on the scan, seven columns by five rows, and pdfmd flattened it: the corner cell became `# ^ \\ A H`, the first two rows became a two-column Markdown table of type names, and each remaining row of figures became an H2 beginning `## t`. Rebuilt cell by cell from the page rendered at 400 dpi. The Tiflis row spans all six year columns on the scan; Markdown cannot span, so it is written in the 1200 cell and the rest left empty. In the E1 row the scan really does print "2.43 g" under 1200 with "(ø 22)" and "(ø 25)" under 1201, not beside it; transcribed as printed. -->
 
 <sup>175</sup> In the author's collection (com XII).
 

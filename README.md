@@ -1,8 +1,11 @@
-# esnible.github.io
+# jons.orientalnumismaticsociety.org
 
 This is a test of the Journal of the Oriental Numismatic Society, converted to Markdown (currently without images) and OCRed, then improved by Claude Code.
 
-Currently these pages are hosted at https://esnible.github.io/
+Currently these pages are hosted at https://jons.orientalnumismaticsociety.org/.
+The repository is still `esnible/esnible.github.io`, which is what the subdomain's
+DNS `CNAME` record points at; the old address https://esnible.github.io/ redirects
+to the custom domain, preserving paths.
 
 # Run locally without pushing
 

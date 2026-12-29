@@ -300,7 +300,10 @@ def block_starts(text, tokens):
 # There is deliberately no `boundary-deferred`. A finding nobody could settle
 # belongs on the report, which is where it already is.
 BOUNDARY_OK_RE = re.compile(
-    r"<!--\s*boundary-ok\s+(?P<before>[^\s|]+)\s*\|\s*(?P<after>[^\s|]+)"
+    # `+` since #503; `|` is read as well so that no marker written the old
+    # way goes STALE, but `|` is a table delimiter and kramdown printed such a
+    # marker on the site.
+    r"<!--\s*boundary-ok\s+(?P<before>[^\s+|]+)\s*[+|]\s*(?P<after>[^\s+|]+)"
     r"(?P<rest>.*?)-->", re.S)
 
 

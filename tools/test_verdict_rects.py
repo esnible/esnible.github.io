@@ -82,11 +82,17 @@ def main():
        subj("x <!-- head-ok centre square contains the word darb page=14 "
             "reason=... -->"),
        [("centre square contains the word darb", False)])
-    ck("several heads split on the bar",
+    ck("several heads split on the separator",
+       subj("x <!-- head-ok Catalogue+Bibliography reason=... -->"),
+       [("Catalogue", False), ("Bibliography", False)])
+    # `+` since #503, where `|` was found to be a table delimiter that kramdown
+    # printed on the site. A marker written the old way is still read, so no
+    # verdict recorded before the change goes STALE.
+    ck("a marker written before #503 is still read",
        subj("x <!-- head-ok Catalogue|Bibliography reason=... -->"),
        [("Catalogue", False), ("Bibliography", False)])
     ck("a boundary names the pair either side",
-       subj("x <!-- boundary-ok sic|scheduled reason=... -->"),
+       subj("x <!-- boundary-ok sic+scheduled reason=... -->"),
        [("sic", False), ("scheduled", False)])
     # The whole and its parts are alternatives, whole first: `locate` takes the
     # first that is on the line, so a printed `Depeartment,` is not also looked

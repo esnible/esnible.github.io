@@ -332,11 +332,55 @@ narrower or wider than the thing you settled.
 | `table-deferred` | a real table, transcription declined | the page | `page=`, `reason=` | `detect_tables.py` |
 | `head-ok` | a heading finding read and rejected. **Which screen it answers is decided by a field it does not have** — see below | the head, or the line | the quoted head; `page=` *only* for `detect_headings.py` | `detect_headings.py` **or** `detect_section_heads.py`, never both |
 | `figure-unchecked` | a figure somebody noticed in passing and nobody has looked at | the figure | `page=` | `detect_figures.py`, `detect_wordless_heads.py` |
-| `boundary-ok` | a lost-boundary finding read and rejected | the join, keyed `before\|after` | the key | `detect_lost_boundaries.py` |
+| `boundary-ok` | a lost-boundary finding read and rejected | the join, keyed `before+after` | the key | `detect_lost_boundaries.py` |
 | `split-ok` | a split-word run read and rejected | the run, keyed on its own tokens, **file-wide** | the key | `detect_split_words.py` |
 | `line-ok` | this line was read against the page and is right | the line, keyed by content hash | `sha=`, `classes=` | whichever of `words`, `glyphs`, `clusters`, `lists`, `tables`, `other` the marker names |
 | `line-deferred` | this line was read; the work is real and declined | as `line-ok` | as `line-ok` | as `line-ok` |
 | `double-bar-ok` | the escaped double bar on this line is ink the author printed, not residue from a flattened table. **Claims nothing else about the line** | the double bar alone | `reason=` | `detect_tables.py`, `lint_structure.py` |
+
+### No pipe in a marker, ever
+
+A marker is an HTML comment and must compile to one. **`|` is a table
+delimiter**, and kramdown decides table-ness per block: a one-line paragraph
+containing a pipe is read as a table row, so a marker appended to such a line
+is cut in half at the pipe, its `<!--` escaped, and both halves printed on the
+published page. That is how 30 markers came to be rendered as body text across
+20 pages (#503) — pass verdicts, subagent reading notes and dpi, shown to
+readers.
+
+So, in a marker body:
+
+* where the marker names **several things** — `split-ok`, `head-ok`,
+  `boundary-ok` — they are separated by **`+`**, which no Markdown construct
+  claims. The readers still accept `|` so that no marker written before #503
+  goes `STALE`, but nothing writes one.
+* where a pipe is **prose** — a `reason=` describing a two-column layout —
+  write `/` or spell it out. A divider stroke the page prints is still `|` in
+  the *text*; this rule is about the inside of a comment.
+
+The second half of that defect is indentation. kramdown reads a four-space
+indented block as code and escapes everything in it, markers included — the
+trap `tools/add_page_anchors.py` already records for anchors. A marker must
+not sit on an indented line.
+
+Prove it after a build, not by reading:
+
+```sh
+bundle exec jekyll build --destination /tmp/site
+grep -c '&lt;!--\|&lt;!–' /tmp/site/jons/*.html | grep -v ':0'   # must print nothing
+```
+
+Match the **comment opener**, not `&lt;!`: three files print a `<!` the OCR
+left in the body text (`fi <!- (in/at)` on `ONS_153`), which kramdown escapes
+correctly and which a looser gate reports as a leak. And match `–` as well as
+`--`: kramdown turns a double hyphen into an en dash, so a leaked marker
+arrives as `&lt;!– split-ok …`.
+
+and before one, over the Markdown alone:
+
+```sh
+python3 -B tools/check_marker_render.py --all
+```
 
 ### Four rules that are in the code and in no marker
 
@@ -450,7 +494,7 @@ own screen: an entry admitted to cover garble masks that garble corpus-wide
 `head-ok` is the newest and splits by whether it carries a page:
 
 ```
-... a *Bibliography* a list of *Collections*.  <!-- head-ok Catalogue|Bibliography reason=prose naming a CD-ROM's own sections, not folded heads -->
+... a *Bibliography* a list of *Collections*.  <!-- head-ok Catalogue+Bibliography reason=prose naming a CD-ROM's own sections, not folded heads -->
 ... <!-- head-ok BACIA page=20 reason=a legend, already encoded as Greek at md 909 -->
 ```
 
@@ -459,7 +503,7 @@ own screen: an entry admitted to cover garble masks that garble corpus-wide
 **Without** it, it answers `detect_section_heads.py`, whose findings are
 anchored on a line of the Markdown. The two share the name and the `headings`
 row, and that is how each knows which markers are its own; several heads to one
-marker, separated by `|`. The text is the head **as the screen prints it** —
+marker, separated by `+`. The text is the head **as the screen prints it** —
 the scan's `BACIA`, not our `ΒΑΣΙΛ` — because that is what the finding is about.
 Either marker may be appended to the line it excuses, as above, or set on its
 own line just before it: both screens blank every comment to spaces before they

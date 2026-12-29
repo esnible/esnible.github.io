@@ -215,7 +215,7 @@ def subjects(marker, classes=None):
 
     Three kinds of subject, and the screens split them three ways:
 
-    * `head-ok` names whole **heads**, several to a marker separated by `|`
+    * `head-ok` names whole **heads**, several to a marker separated by `+`
       (`docs/ocr-conventions.md`). A head is a phrase -- `centre square
       contains the word darb` -- so it is never split on its spaces.
     * `boundary-ok` names the token either side of a lost boundary, also
@@ -232,7 +232,8 @@ def subjects(marker, classes=None):
     if not whole:
         return []
     if marker.kind in ("head-ok", "boundary-ok"):
-        return [(p.strip(), False) for p in whole.split("|") if p.strip()]
+        # `+` since #503, `|` still read so no marker goes STALE.
+        return [(p.strip(), False) for p in re.split(r"[+|]", whole) if p.strip()]
     parts = [p for p in SUBJECT_SPLIT_RE.split(whole) if p]
     seen, out = set(), []
     for cand in ([whole] if parts != [whole] else []) + parts:

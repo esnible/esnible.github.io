@@ -80,7 +80,7 @@ An UNCONFIRMED run read against the page and rejected -- a standalone sigil, a
 word the Markdown has already been edited to carry -- is settled in the file,
 inline, on a line that has text on it, keyed on the run's own tokens:
 
-    <!-- split-ok by|ā|and reason=the glyph stands alone in the sentence -->
+    <!-- split-ok by+ā+and reason=the glyph stands alone in the sentence -->
 
 `scan` then leaves it out and says so, and `rows` counts it into
 `# excepted N <stem>` so the verdict reaches `screens.tsv`. A marker whose key
@@ -612,21 +612,34 @@ def cover(run, vocabulary, floor=1):
 # --- markers --------------------------------------------------------------
 
 MARKER = re.compile(r"<!--\s*split-ok\s+(?P<key>\S+)(?P<rest>[^>]*?)-->")
+SEP = "+"
+SEP_RE = re.compile(r"[+|]")
 COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 
 
 def run_key(run):
-    """The `split-ok` key for a run: its tokens, separated by `|`."""
+    """The `split-ok` key for a run: its tokens, separated by `+`.
+
+    It was `|` until #503, which is a table delimiter: a marker carrying one
+    at the end of a one-line paragraph was cut in half by kramdown and printed
+    on the site.  A marker still written the old way is read (`SEP_RE`), so no
+    verdict goes `STALE` on the change; only the writer moved.
+    """
     toks = run["toks"]
-    return "|".join(key_of(t[0]) or t[0]
+    return SEP.join(key_of(t[0]) or t[0]
                     for t in toks[run["lo"]:run["hi"] + 1])
+
+
+def norm_key(key):
+    """A marker's key under the current separator, whichever one it was written with."""
+    return SEP_RE.sub(SEP, key)
 
 
 def read_markers(text):
     out = []
     for line_no, line in enumerate(text.split("\n"), 1):
         for m in MARKER.finditer(line):
-            out.append({"key": m.group("key"), "line": line_no,
+            out.append({"key": norm_key(m.group("key")), "line": line_no,
                         "text": m.group(0)[:90]})
     return out
 

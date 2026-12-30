@@ -257,7 +257,23 @@ def main() -> int:
         else:
             say(f"  STRUCTURE  clear{' -- ' + tail[-1][3:] if tail else ''}")
 
-    # 5. unscreened residue
+    # 5. markers that would be printed on the published page (#503)
+    render = ROOT / "tools" / "check_marker_render.py"
+    if render.exists():
+        proc = subprocess.run([sys.executable, "-B", str(render), args.stem,
+                               "--verbose"], cwd=ROOT,
+                              capture_output=True, text=True)
+        hits = [l for l in proc.stdout.splitlines() if "\t" in l]
+        if hits:
+            bad.append(f"{len(hits)} marker(s) would render")
+            print(f"  RENDER     outstanding: {len(hits)} marker(s) "
+                  "kramdown would print")
+            for l in hits[:4]:
+                print(f"             {l.strip()[:110]}")
+        else:
+            say("  RENDER     clear")
+
+    # 6. unscreened residue
     res = [(n, c, why, ex) for n, c, why, ex in residue(text) if c]
     if res:
         bad.append(f"{len(res)} unscreened residue class(es)")
@@ -268,7 +284,7 @@ def main() -> int:
     else:
         say("  RESIDUE    clear")
 
-    # 6. the suite
+    # 7. the suite
     if args.test:
         proc = subprocess.run(["make", "test"], cwd=ROOT,
                               capture_output=True, text=True)

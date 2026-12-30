@@ -800,7 +800,8 @@ def head_ok_keys(raw_line):
     """The heads a `head-ok` on this line names, folded for comparison."""
     keys = set()
     for m in HEAD_OK_RE.finditer(raw_line):
-        for part in m.group(1).split("|"):
+        # `+` since #503, `|` still read so no marker goes STALE.
+        for part in re.split(r"[+|]", m.group(1)):
             key = _fold_head(part)
             if key:
                 keys.add(key)

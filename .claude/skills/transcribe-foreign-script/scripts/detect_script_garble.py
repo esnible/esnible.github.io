@@ -1525,10 +1525,22 @@ def cmd_rows(args):
     sys.exit(2 if unreachable else (1 if rows else 0))
 
 
+# A kramdown block attribute list, which is a whole line and this toolchain's
+# own: `{: start="27"}` over a renumbered list, `{: #art-...}` naming an
+# article's anchor.  Its words are not on the scan, so a probe set that holds
+# them scores every page of the PDF at zero for them -- and an article anchor's
+# slug is seven such words at a stroke.  Line-anchored for the reason
+# `garble_tiles.ATTR_RE` gives: the unanchored form also matches a brace the
+# page printed, and the corpus has those.
+ATTR_LINE_RE = re.compile(r"^[ \t]*\{:[^{}\n]*\}[ \t]*$")
+
+
 def _distinctive_words(lines, center, window=4, min_len=5):
     lo, hi = max(0, center - window), min(len(lines), center + window + 1)
     words = set()
     for line in lines[lo:hi]:
+        if ATTR_LINE_RE.match(line):
+            continue
         for w in re.findall(r"[A-Za-z]{%d,}" % min_len, line):
             words.add(w.lower())
     return words

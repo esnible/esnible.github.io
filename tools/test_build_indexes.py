@@ -12,6 +12,11 @@ invent an entry:
 * that a volume we hold is linked even when it carries no anchors at all.  An
   earlier cut keyed the volume link off `page-anchors.tsv`, which left the 160
   unmeasured files unlinked although their text is on the site.
+* that the page number links to the **article** where the corpus carries an
+  anchor for it, and to the measured page otherwise.  The article anchor is
+  the better of the two targets and it is right even where no page boundary
+  was ever measured, which is 316 of the matches; the page anchor is the
+  fallback, not the first choice.
 * that Excel's date coercion is undone in the printed cell -- `Jan-52` is the
   range `1-52`, and the Society's page prints it as a month.
 * that a cell cannot break the table it sits in, and that the trailing `; `
@@ -41,7 +46,8 @@ def ck(name, got, want):
 
 def row(**kw):
     base = {
-        "file": "", "page_anchor": "", "volume": "", "pages": "", "folio": "",
+        "file": "", "anchor": "", "page_anchor": "", "volume": "",
+        "pages": "", "folio": "",
         "keyword": "", "phrase": "", "author": "", "year": "",
     }
     base.update(kw)
@@ -81,6 +87,20 @@ def main():
        I.pages_cell(row(file="ONS_197", pages="11-20")), "11-20")
     ck("not held: no link",
        I.pages_cell(row(pages="61")), "61")
+
+    print("\nthe page number links to the article where there is one")
+    ck("the article wins over the page",
+       I.pages_cell(row(file="ONS_164", anchor="art-a-fals-of-sijistan",
+                        page_anchor="page-14", folio="14", pages="14-15")),
+       "[14](/jons/ONS_164.html#art-a-fals-of-sijistan)-15")
+    ck("an article on a page nobody measured still links",
+       I.pages_cell(row(file="ONS_197", anchor="art-a-fals-of-sijistan",
+                        folio="11", pages="11-20")),
+       "[11](/jons/ONS_197.html#art-a-fals-of-sijistan)-20")
+    ck("no article: the measured page still links",
+       I.pages_cell(row(file="ONS_164", page_anchor="page-14", folio="14",
+                        pages="14")),
+       "[14](/jons/ONS_164.html#page-14)")
 
     print("\nExcel's date coercion, undone in the printed cell")
     ck("unlinked", I.pages_cell(row(pages="Jan-52")), "1-52")

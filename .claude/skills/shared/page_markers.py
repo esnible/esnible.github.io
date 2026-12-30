@@ -128,6 +128,11 @@ quiet()
 # half the offsets the writer emits cannot strip what it wrote.
 MARKER_RE = re.compile(r" ?<!-- page-start page=(\d+)(?: [a-z]+=[-+\d]+)* -->")
 COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
+# A kramdown block attribute list: a whole line, and this toolchain's own --
+# `{: start="27"}` over a renumbered list, `{: #art-...}` naming an article's
+# anchor.  Line-anchored for `garble_tiles.ATTR_RE`'s reason: the unanchored
+# form also matches a brace the page printed, and the corpus has those.
+ATTR_LINE_RE = re.compile(r"^[ \t]*\{:[^{}\n]*\}[ \t]*$")
 WORD_RE = re.compile(r"[0-9A-Za-zÀ-ɏ]+")
 # A line the marker must not be appended to, and why.
 UNSAFE = (
@@ -155,10 +160,15 @@ def md_words(text):
     """[(normalised word, line number)] for the Markdown, comments removed.
 
     A marker or an `<!-- OCR: ... -->` note is this toolchain talking, not the
-    page, so its words must not take part in the alignment.
+    page, so its words must not take part in the alignment.  So is a block
+    attribute list, and an article anchor's slug is seven of its words:
+    `{: #art-some-new-denomination-coins-of-nadir-shah}` moved one of ONS_202's
+    markers from MARKER-MISMATCH to MARKER-PAGES by itself.
     """
     out = []
     for n, line in enumerate(text.split("\n"), 1):
+        if ATTR_LINE_RE.match(line):
+            continue
         bare = COMMENT_RE.sub(" ", line)
         out += [(norm(m.group()), n) for m in WORD_RE.finditer(bare)]
     return out

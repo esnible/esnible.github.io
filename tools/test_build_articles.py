@@ -30,6 +30,16 @@ checked against text written by hand -- no corpus, no PDF, no master index:
   ONS_224 f26 and peeling it publishes `Part 3` as the author, while
   ONS_239 f9's byline lost its text altogether and the empty heading left
   behind must not be joined into the title.
+* that an article's id is derived from the **index's** phrase and not from the
+  corpus title, which is the whole argument of #494's second half: the master
+  is stable and the OCR'd heading is not, so a repair pass that rewrites a
+  title must not rewrite the citation.  And that an id already in a file is
+  never renamed when the slug derives to something else, for the same reason.
+* that an `{: #art-...}` written under the first fragment of a joined title
+  does not break the heading run the match was derived from.  It would
+  otherwise erase its own evidence: the next rebuild would see two runs where
+  there was one, find no joined title, and report the anchor as unaccounted
+  for.
 * that nothing written here can crash the Society's build, which asserts
   `'|' not in ''.join(row)`.
 
@@ -261,6 +271,89 @@ def main():
     ck("a double issue", B.cited_as("ONS_062-063", "main"), "62-63")
     ck("an Information Sheet is cited by neither index",
        B.cited_as("IS_024", "main"), "")
+
+    print("\na citable id, from the index's phrase")
+    ck("plain", B.slugify("The accession of Harun al-Rashid"),
+       "the-accession-of-harun-al-rashid")
+    ck("diacritics decompose rather than transliterate",
+       B.slugify("Ab\u016b al-\u1e24usayn A\u1e25mad"), "abu-al-husayn-ahmad")
+    ck("the two spellings slug alike",
+       B.slugify("Abu al-Husayn Ahmad"), B.slugify("Ab\u016b al-\u1e24usayn A\u1e25mad"))
+    ck("an apostrophe closes up",
+       B.slugify("Some \u2018Alid revolts"), "some-alid-revolts")
+    ck("quotation marks and commas separate",
+       B.slugify('The Coinage of "Ibn Malik", part 2'),
+       "the-coinage-of-ibn-malik-part-2")
+    ck("cut at a word boundary, never mid-word",
+       B.slugify("A new mint discovered for the Mughal emperor Ahmad Shah "
+                 "Bahadur of Hindustan"),
+       "a-new-mint-discovered-for-the-mughal-emperor-ahmad-shah")
+    ck("nothing to slug", B.slugify("\u0627\u0644\u0639\u0631\u0628\u064a\u0629"), "")
+
+    print("\nwho gets an id, and who keeps the one the file already has")
+
+    def art(**kw):
+        base = {"file": "ONS_164", "head_line": 10, "title_src": "heading",
+                "phrase": "The accession of Harun al-Rashid", "title": "X"}
+        base.update(kw)
+        return base
+
+    arts = [art(), art(head_line=20, phrase="Some \u2018Alid revolts"),
+            art(head_line=30, title_src="runin-inline", phrase="A bold run"),
+            art(head_line="", title_src="index", phrase="Nothing matched"),
+            art(head_line=40, phrase="The accession of Harun al-Rashid")]
+    B.assign_anchors(arts, {})
+    ck("a heading is anchored", arts[0]["anchor_id"],
+       "art-the-accession-of-harun-al-rashid")
+    ck("nothing is in the file yet", arts[0]["anchor"], "")
+    ck("the state says so", arts[0]["anchor_state"], "proposed")
+    ck("a run found inside a line is not anchored", arts[2]["anchor_id"], "")
+    ck("an entry with no corpus match is not anchored",
+       arts[3]["anchor_id"], "")
+    ck("a second article with the same phrase gets its own id",
+       arts[4]["anchor_id"], "art-the-accession-of-harun-al-rashid-2")
+
+    arts = [art(), art(head_line=10, phrase="Another entry, same heading")]
+    B.assign_anchors(arts, {})
+    ck("one heading, one id", arts[1]["anchor_id"], arts[0]["anchor_id"])
+    ck("and the second says it is sharing", arts[1]["anchor_state"], "shared")
+
+    arts = [art()]
+    B.assign_anchors(arts, {"ONS_164": {10: "art-the-accession-of-harun-al-rashid"}})
+    ck("the file carries it", arts[0]["anchor_state"], "written")
+    arts = [art()]
+    B.assign_anchors(arts, {"ONS_164": {10: "art-an-older-slug"}})
+    ck("an id in the file is never renamed", arts[0]["anchor"], "art-an-older-slug")
+    ck("and the table publishes that one", arts[0]["anchor_id"], "art-an-older-slug")
+    ck("the state says it was kept", arts[0]["anchor_state"], "kept")
+
+    print("\nreading the ids back out of a file")
+    text = ("# ARTICLES\n\n## THE ACCESSION OF HARUN AL-RASHID\n"
+            "{: #art-the-accession-of-harun-al-rashid}\n\nbody\n\n"
+            "## A TITLE <!-- page-start page=7 -->\n\n{: #art-a-title}\n\n"
+            '<span id="art-ibn-malik"></span> **The Coinage of "Ibn Malik"**'
+            " by A S. DeShazo\n")
+    with tempfile.TemporaryDirectory() as tmp:
+        d = pathlib.Path(tmp)
+        (d / "ONS_999.md").write_text(text, encoding="utf-8")
+        got = B.load_article_anchors(d)["ONS_999"]
+    ck("an IAL names the heading above it",
+       got.get(2), "art-the-accession-of-harun-al-rashid")
+    ck("across a blank line too", got.get(7), "art-a-title")
+    ck("a span names its own line", got.get(11), "art-ibn-malik")
+    ck("nothing else is claimed", len(got), 3)
+
+    print("\nan IAL does not break the heading run it was derived from")
+    lines = ["# ARTICLES", "{: #art-articles}", "", "# A TITLE SET",
+             "{: #art-a-title-set}", "", "## OVER TWO LINES", ""]
+    hs = [{"line": 0, "text": "ARTICLES", "level": 1, "folio": 4, "ns": "main"},
+          {"line": 3, "text": "A TITLE SET", "level": 1, "folio": 4, "ns": "main"},
+          {"line": 6, "text": "OVER TWO LINES", "level": 2, "folio": 4,
+           "ns": "main"}]
+    ck("the run survives", len(B.heading_runs(lines, hs)), 1)
+    ck("all three fragments are in it", len(B.heading_runs(lines, hs)[0]), 3)
+    ck("and the joined title is still found",
+       [j["text"] for j in B.joined_titles(lines, hs)], ["A TITLE SET OVER TWO LINES"])
 
     print("\nthe tables are plain tab-separated, quotation marks and all")
     with tempfile.TemporaryDirectory() as tmp:

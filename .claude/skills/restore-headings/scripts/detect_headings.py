@@ -142,6 +142,13 @@ GAP, WIDTH, UNDERLINE, MARGIN, BOLD, BOLD_NOISE, RATIO = 1.4, 0.75, 0.45, 0.25, 
 SHAPE_WIDTH, SHAPE_PREV, SHAPE_NEXT = 0.35, 0.95, 0.90
 
 MARKER_RE = re.compile(r"^(#{1,6}\s+|\*\*|__)")
+# An empty anchor this toolchain wrote at the head of a line -- a page
+# boundary's `<span id="page-7"></span>`, or an article's `<span
+# id="art-..."></span>` before a bold run-in.  It is not text and it must not
+# hide the marker behind it: on ONS_174, an anchor written before `**Dating
+# King Menander Relative to Eukratides I**` took that run-in's OVERSET-EMPH
+# row off the screen, which is the worklist for promoting it to a heading.
+ANCHOR_LEAD_RE = re.compile(r'^(?:<span id="[^"]*"></span>\s*)+')
 # Longest a marked line may be and still be trusted as a real title rather than
 # a paragraph that picked up a stray marker.
 TITLE_LEN = 60
@@ -810,9 +817,10 @@ def analyse(pdf_lines, md_lines, min_ratio=RATIO, underline=UNDERLINE,
     # Markdown -> PDF: markers the scan does not justify. Only lines the pass
     # above did not already account for, so nothing is reported twice.
     for row, line in enumerate(md_lines):
-        if row in claimed or not MARKER_RE.match(line.lstrip()):
+        marked = ANCHOR_LEAD_RE.sub("", line.lstrip())
+        if row in claimed or not MARKER_RE.match(marked):
             continue
-        body = MARKER_RE.sub("", line.lstrip(), count=1).strip().rstrip("*_")
+        body = MARKER_RE.sub("", marked, count=1).strip().rstrip("*_")
         hit = locate_in_pdf(pdf_lines, body, min_ratio)
         if hit is None:
             # Only a `#` heading, and only one that is mostly not words: a real
@@ -820,7 +828,7 @@ def analyse(pdf_lines, md_lines, min_ratio=RATIO, underline=UNDERLINE,
             # OF PUNCHMARKED COINAGE`) is not garble, and bold run-in openers
             # (`**Lists Received**`) are not headings at all. Too short to
             # match reliably (`## by`) is not evidence either.
-            if (line.lstrip().startswith("#") and len(normalize(body)[0]) >= 4
+            if (marked.startswith("#") and len(normalize(body)[0]) >= 4
                     and not mostly_words(body)):
                 found.append({"verdict": "UNMATCHED", "pdf": None, "head": None,
                               "row": row, "col": 0, "ratio": 0.0})
@@ -832,7 +840,7 @@ def analyse(pdf_lines, md_lines, min_ratio=RATIO, underline=UNDERLINE,
         # at all -- no underline, no capitals, and no bold.
         head = is_head(ln, underline, margin, bold)
         if not head:
-            found.append({"verdict": ("OVERSET" if unmark(line) is not None
+            found.append({"verdict": ("OVERSET" if unmark(marked) is not None
                                       else "OVERSET-EMPH"),
                           "pdf": ln, "head": head,
                           "row": row, "col": 0, "ratio": ratio})

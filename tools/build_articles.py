@@ -84,6 +84,7 @@ import difflib
 import os
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 JONS = Path("jons")
@@ -135,6 +136,42 @@ def load_anchors(md_dir):
                 int(m.group("page")),
                 m.group("src"),
             )
+        if found:
+            table[path.stem] = found
+    return table
+
+
+ART_IAL_RE = re.compile(r"^\{:\s*#(?P<id>art-[A-Za-z0-9_-]+)\s*\}\s*$")
+ART_SPAN_RE = re.compile(r'<span id="(?P<id>art-[A-Za-z0-9_-]+)">')
+
+
+def load_article_anchors(md_dir):
+    """`{stem: {line: anchor_id}}` -- the article anchors the corpus carries.
+
+    Keyed on the line the anchor *addresses*, not the line it is written on,
+    so it can be compared with a match's own `line`: a block IAL sits on the
+    line after the heading it names, and a span wraps the bold run in place.
+
+    This is read rather than derived for the reason `folio-src` exists (#484):
+    an id a citation can use is one that is in the file, and
+    `tools/add_article_anchors.py` is the only thing that puts one there.
+    """
+    table = {}
+    for path in sorted(md_dir.glob("*.md")):
+        lines = path.read_text(encoding="utf-8").splitlines()
+        found = {}
+        for i, line in enumerate(lines):
+            m = ART_IAL_RE.match(line.strip())
+            if m:
+                # The heading it belongs to, back over blank lines.
+                j = i - 1
+                while j >= 0 and not lines[j].strip():
+                    j -= 1
+                if j >= 0 and HEADING_RE.match(lines[j]):
+                    found[j] = m.group("id")
+                continue
+            for m in ART_SPAN_RE.finditer(line):
+                found[i] = m.group("id")
         if found:
             table[path.stem] = found
     return table
@@ -244,10 +281,19 @@ def is_byline(text):
 
 def heading_runs(lines, hs):
     """Runs of two or more headings with nothing but blank lines between."""
+    def spacer(line):
+        """Blank, or the block IAL that carries a heading's own id.
+
+        An `{: #art-...}` written under the first fragment of a joined title
+        would otherwise end the run it was derived from, so the next rebuild
+        would not re-derive the match -- the anchor erasing its own evidence.
+        """
+        return not line.strip() or bool(ART_IAL_RE.match(line.strip()))
+
     out, cur = [], []
     for h in hs:
         if cur and all(
-            not line.strip() for line in lines[cur[-1]["line"] + 1 : h["line"]]
+            spacer(line) for line in lines[cur[-1]["line"] + 1 : h["line"]]
         ):
             cur.append(h)
             continue
@@ -691,6 +737,8 @@ def build(entries, anchors, headings, held):
             "page_anchor": "",
             "title": "",
             "title_src": "index",
+            "head_line": "",
+            "anchor": "",
             "score": "",
             "found_folio": "",
             "byline": "",
@@ -779,6 +827,7 @@ def build(entries, anchors, headings, held):
             # on ONS_237 f14, #501).  106 titles carried them into the table.
             rec["title"] = bare(head["text"])
             rec["title_src"] = head.get("src", "heading")
+            rec["head_line"] = head["line"]
             rec["found_folio"] = "" if head["folio"] is None else head["folio"]
             if where != "cited page":
                 rec["note"] = f"heading found at {where}"
@@ -846,6 +895,18 @@ def build(entries, anchors, headings, held):
 SRC_RANK = {"index": 0, "runin-inline": 1, "runin": 2, "joined": 3, "heading": 4}
 
 
+def art_key(rec):
+    """The key #495 measured a duplicate on: author, volume cell, pages cell."""
+    key = (
+        " ".join(sorted(surnames(rec["author"]))),
+        rec["volume"].strip(),
+        rec["pages"].strip(),
+    )
+    if not any(key):
+        key = ("", "", "", rec["line"])
+    return key
+
+
 def dedupe(joined):
     """One row per article.  822 master rows file the same piece twice.
 
@@ -855,15 +916,9 @@ def dedupe(joined):
     """
     out, order = {}, []
     for rec in joined:
-        key = (
-            " ".join(sorted(surnames(rec["author"]))),
-            rec["volume"].strip(),
-            rec["pages"].strip(),
-        )
-        if not any(key):
-            key = ("", "", "", rec["line"])
+        key = art_key(rec)
         if key not in out:
-            out[key] = dict(rec, keywords=[], entries=0, lines=[])
+            out[key] = dict(rec, keywords=[], entries=0, lines=[], key=key)
             order.append(key)
         art = out[key]
         art["entries"] += 1
@@ -882,9 +937,103 @@ def dedupe(joined):
         if better:
             for col in ("phrase", "title", "title_src", "score", "byline",
                         "page_anchor", "pdf_page", "file", "ns", "folio",
-                        "folio_end", "kind"):
+                        "folio_end", "kind", "head_line"):
                 art[col] = rec[col]
     return [out[k] for k in order]
+
+
+# ------------------------------------------------------- the article anchor
+
+# Which matches may carry an id.  `runin-inline` is left out: a bold run found
+# in the middle of a line is as often emphasis as a title whose boundary was
+# lost (`RUNIN_ANY_RE`), and an id is a thing other sites cite -- the weakest
+# claim in the set is the one not to publish a permanent target for.
+ANCHOR_SOURCES = ("heading", "joined", "runin")
+
+SLUG_LIMIT = 56         # a readable id, cut at a word boundary
+
+
+def slugify(text, limit=SLUG_LIMIT):
+    """A citable id from a phrase: ASCII, lower case, hyphens, no diacritics.
+
+    `Abū al-Ḥusayn Aḥmad` and `Abu al-Husayn Ahmad` must slug alike, so the
+    text is decomposed and its combining marks dropped rather than
+    transliterated.  An apostrophe closes up (`sijistans` not `sijistan-s`);
+    everything else becomes a separator.
+    """
+    text = unicodedata.normalize("NFKD", text)
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    text = re.sub(r"[\u2018\u2019\u02bb\u02bc'`\u00b4]", "", text)
+    text = re.sub(r"[^A-Za-z0-9]+", "-", text).strip("-").lower()
+    if len(text) > limit:
+        head = text[: limit + 1]
+        text = head.rsplit("-", 1)[0] if "-" in head[1:] else head[:limit]
+    return text.strip("-")
+
+
+def assign_anchors(articles, written, tally=None):
+    """Give each anchorable article an id, and say whether the file carries it.
+
+    The slug comes from the **index's phrase**, not from the corpus title: the
+    master is stable and the OCR'd heading is not, so a repair pass that
+    rewrites a title does not rewrite the citation.  Where the file already
+    carries an id at that line, that id wins whatever the slug now derives to
+    -- an id somebody may have cited is not silently renamed.
+
+    `written` is `load_article_anchors`'s table.  Sets `anchor` (what the file
+    carries, or ''), `anchor_id` (what the slug derives to) and `anchor_state`.
+    """
+    def bump(key):
+        if tally is not None:
+            tally[key] = tally.get(key, 0) + 1
+
+    used, at_line = {}, {}
+    order = sorted(
+        range(len(articles)),
+        key=lambda i: (articles[i]["file"], articles[i]["head_line"] if
+                       articles[i]["head_line"] != "" else -1, i),
+    )
+    for i in order:
+        art = articles[i]
+        art["anchor_id"] = art["anchor"] = ""
+        art["anchor_state"] = ""
+        if art["title_src"] not in ANCHOR_SOURCES or art["head_line"] == "":
+            bump("no anchorable match" if art["title_src"] == "index"
+                 else f"match not anchored ({art['title_src']})")
+            continue
+        stem, line = art["file"], int(art["head_line"])
+        if (stem, line) in at_line:
+            # Two index entries matched the one heading; it can carry one id.
+            art["anchor_id"], art["anchor"] = at_line[(stem, line)]
+            art["anchor_state"] = "shared"
+            bump("second article on an anchored line")
+            continue
+        base = "art-" + (slugify(art["phrase"]) or slugify(art["title"]))
+        if base == "art-":
+            art["anchor_state"] = "unslugged"
+            bump("phrase slugs to nothing")
+            continue
+        slug, n = base, 1
+        while slug in used.setdefault(stem, set()):
+            n += 1
+            slug = f"{base}-{n}"
+        used[stem].add(slug)
+        art["anchor_id"] = slug
+        have = written.get(stem, {}).get(line, "")
+        if not have:
+            art["anchor_state"] = "proposed"
+            bump(f"anchor to write ({art['title_src']})")
+        elif have == slug:
+            art["anchor"] = have
+            art["anchor_state"] = "written"
+            bump(f"anchor in the file ({art['title_src']})")
+        else:
+            art["anchor_id"] = art["anchor"] = have
+            art["anchor_state"] = "kept"
+            used[stem].add(have)
+            bump("id in the file differs from the slug now derived")
+        at_line[(stem, line)] = (art["anchor_id"], art["anchor"])
+    return articles
 
 
 # ---------------------------------------------------------------- the tables
@@ -942,13 +1091,15 @@ def cited_as(stem, ns):
 
 
 ARTICLE_HEADER = [
-    "file", "anchor", "page_anchor", "pdf_page", "folio", "folio_end",
+    "file", "anchor", "anchor_id", "anchor_line", "anchor_state",
+    "page_anchor", "pdf_page", "folio", "folio_end",
     "title", "author", "author_sort", "kind", "year", "keywords",
     "entries", "source", "measured",
 ]
 
 DIFF_HEADER = [
-    "line", "verdict", "file", "page_anchor", "pdf_page", "volume", "pages",
+    "line", "verdict", "file", "anchor", "page_anchor", "pdf_page",
+    "volume", "pages",
     "folio", "found_folio", "keyword", "phrase", "author", "year",
     "corpus_title", "score", "note",
 ]
@@ -1028,6 +1179,7 @@ def main():
         sys.exit(f"no {md_dir}/ here -- run from the repository root")
     held = set(stems(md_dir))
     anchors = load_anchors(md_dir)
+    written = load_article_anchors(md_dir)
 
     stamp = today()
     if args.write:
@@ -1050,13 +1202,19 @@ def main():
     entries, mstats = load_master(path)
     headings = load_headings(md_dir)
     joined, tally = build(entries, anchors, headings, held)
-    articles = dedupe(joined)
+    articles = assign_anchors(dedupe(joined), written, tally)
+    # One article, one id: every entry filed under it cites the same anchor,
+    # whichever of them the matched heading came from.
+    by_key = {a["key"]: a for a in articles}
+    for rec in joined:
+        rec["anchor"] = by_key[art_key(rec)]["anchor"]
 
     if args.write:
         write_tsv(
             DOCS / "articles.tsv", ARTICLE_HEADER,
             [[clean(c) for c in [
-                a["file"], "", a["page_anchor"], a["pdf_page"], a["folio"],
+                a["file"], a["anchor"], a["anchor_id"], a["head_line"],
+                a["anchor_state"], a["page_anchor"], a["pdf_page"], a["folio"],
                 a["folio_end"] or "", a["title"] or a["phrase"], a["author"],
                 author_sort(a["author"]), a["kind"], a["year"],
                 "; ".join(a["keywords"]), a["entries"], a["title_src"], stamp,
@@ -1065,7 +1223,8 @@ def main():
         write_tsv(
             DOCS / "index-diff.tsv", DIFF_HEADER,
             [[clean(c) for c in [
-                r["line"], r["verdict"], r["file"], r["page_anchor"],
+                r["line"], r["verdict"], r["file"], r["anchor"],
+                r["page_anchor"],
                 r["pdf_page"], r["volume"], r["pages"], r["folio"] or "",
                 r["found_folio"], r["keyword"], r["phrase"], r["author"],
                 r["year"], r["title"], r["score"], r["note"],

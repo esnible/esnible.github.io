@@ -22,3 +22,12 @@ img.figure {
   height: auto;
   vertical-align: middle;
 }
+
+// A figure-and-caption table restores a strip the page set as drawings over
+// captions, rotated so each drawing sits beside its own name. The source
+// prints no column headings, so the header row is empty -- it is there
+// because a table without one is kramdown-only syntax, and the file has to
+// read in an ordinary Markdown previewer too.
+table.figure-table thead {
+  display: none;
+}

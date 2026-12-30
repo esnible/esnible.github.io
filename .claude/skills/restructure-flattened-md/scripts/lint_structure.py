@@ -51,6 +51,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shared"))
 import line_verdicts as LV                # noqa: E402 -- after the path insert
 
 FENCE_RE = re.compile(r"^\s*```")
+IAL_RE = re.compile(r"^\{:[^}]*\}$")
 HEADING_RE = re.compile(r"^\s{0,3}#{1,6}\s")
 BARE_HASH_RE = re.compile(r"^\s{0,3}#+[^#\s]")  # kramdown needs no space after `#`
 OL_ITEM_RE = re.compile(r"^\s{0,3}(\d{1,9})[.)]\s")  # an ordered-list item
@@ -310,11 +311,17 @@ def lint(path):
     # so it goes unnoticed there. ONS_146 (14 edges), ONS_043 and ONS_048
     # regressed this way after #168 had cleared the corpus, because only
     # scripts/check_tables.rb caught it. Fix: scripts/fix_table_blank_lines.py.
+    # The one line allowed to touch a table is kramdown's own attribute list
+    # (`{: .figure-table}`), which attaches to the block directly above it and
+    # would attach to nothing with a blank line between. It ends the table the
+    # way kramdown means it to, so it is not this error.
     for i, l in enumerate(lines):
         if fence_state[i] or i == 0 or not l.strip() or not lines[i - 1].strip():
             continue
         prev = lines[i - 1]
         if fence_state[i - 1] or FENCE_RE.match(prev):
+            continue
+        if IAL_RE.match(l.strip()) and is_table_row(prev):
             continue
         if is_table_row(l) != is_table_row(prev):
             add(i + 1, "ERROR",

@@ -64,10 +64,36 @@ ending in `; ` come from.
 |---|---|
 | `index` | never opened; the row is the master's own claim |
 | `heading` | never opened; a heading in the Markdown matched the entry |
+| `joined` | never opened; consecutive headings, joined, matched the entry |
+| `runin` | never opened; a bold run-in at the head of a line matched it |
+| `runin-inline` | never opened; a bold run *inside* a line matched it |
 | `read` | opened and read |
 
 `build_articles.py` opens no PDF and writes no `read`. A row only becomes
 `read` when somebody reads the page and says so.
+
+The middle three are all "a title the Markdown holds but not as a heading of
+its own", and they are kept apart because they are not equally strong claims:
+
+* `joined` — `pdfmd` reads a display-set title as one heading per printed
+  line, so a title set over three lines arrives as three headings (#501).
+  The run is joined after peeling a leading section label (`Articles`, set
+  much larger on the page) and a trailing byline. Nothing requires the run to
+  share a heading level: the byline under a `#` title is normally `##`, and a
+  rule that demands one level excludes exactly the commonest case.
+* `runin` — the older newsletters print an article title as a bold run-in
+  with the byline on the same line, which offers no heading to hang a match
+  on. `docs/ocr-conventions.md` would set these as a heading; much of the
+  corpus does not.
+* `runin-inline` — the same bold run, found in the middle of a line. It is
+  usually a run-in title whose block boundary was lost, so the display line
+  was welded into the paragraph above; but a bold run inside prose is also
+  just emphasis. Weakest of the three, and ranked last when one article's
+  rows disagree.
+
+A title's emphasis marks are the OCR's rather than the page's — `pdfmd` bolds
+part of a title printed in one uniform face — so `title` is written without
+them.
 
 ## Three page numbers, which must not be conflated
 
@@ -102,7 +128,7 @@ silently the main volume.
 |---|---|
 | `MATCH` | a heading on the cited page matched the entry |
 | `PAGE-OFF` | a heading matched, but not on the cited page; `note` says where |
-| `AUTHOR-DIFF` | a heading matched and the byline under it names nobody the index names |
+| `AUTHOR-DIFF` | a title matched and the byline by it names nobody the index names |
 | `NO-ARTICLE` | nothing in the corpus matched; `note` says why |
 | `NO-ENTRY` | **reserved** — see below |
 
@@ -110,6 +136,11 @@ silently the main volume.
 The master files `Bose, SK & Rhodes, N` where the page prints `SK Bose and NG
 Rhodes`; an earlier cut compared first surnames and reported a disagreement for
 every entry whose author was spelled out.
+
+A review is exempt, and so is a publications notice: the byline printed by a
+review's title is the *reviewed book's* author, not the reviewer's, so
+comparing them reports a disagreement that is not one. Half of the
+disagreements raised when run-in titles were first admitted were this.
 
 `NO-ENTRY` — an article we hold that the index has no entry for — cannot be
 emitted yet. It needs an inventory of our own saying which heading in the

@@ -174,11 +174,190 @@ def load_headings(md_dir):
     return table
 
 
+# --------------------------------------------------- titles that are not a
+# --------------------------------------------------- heading of their own
+
+# A title `pdfmd` set as a bold run-in at the head of its paragraph, and the
+# same bold run found inside a line.  The second is a weaker claim and is
+# recorded as one (`title_src=runin-inline`): it is usually a title whose
+# block boundary was lost, so the display line was welded into the paragraph
+# above it, but a bold run in the middle of prose is also just emphasis.
+RUNIN_RE = re.compile(r"^\s*(?:<[^>]+>\s*)*\*\*(?P<t>[^*]{8,200})\*\*")
+RUNIN_ANY_RE = re.compile(r"\*\*(?P<t>[^*]{8,200})\*\*")
+
+# The department heading that opens a section of an issue.  Read against the
+# page (#501, 2026-12-30) these are set much larger than the title and in
+# upper-and-lower case, with white space either side: they are not part of
+# the title that follows them.
+SECTION_LABELS = {
+    "articles", "article", "other items", "reviews", "book reviews",
+    "news", "notes", "correspondence", "obituaries", "new publications",
+}
+
+RUNIN_NAME_RE = re.compile(
+    r"^(?:by\s+)?(?:[A-Z]\.?\s*)*[A-Z][a-z\u00e0-\u024f'\-]+"
+    r"(?:[\s,&]+(?:and\s+)?(?:[A-Z]\.?\s*)*[A-Z][a-z\u00e0-\u024f'\-]+)*"
+    r"[\s,()\w.\-]*$",
+    re.IGNORECASE,
+)
+
+
+def bare(text):
+    """`text` without emphasis marks, HTML tags or a trailing comment."""
+    text = re.sub(r"\s*<!--.*?-->\s*", " ", text)
+    text = re.sub(r"<[^>]+>", " ", text)
+    return " ".join(re.sub(r"[*_`]", "", text).split())
+
+
+def is_section_label(text):
+    return bare(text).lower().strip(":.") in SECTION_LABELS
+
+
+def is_byline(text):
+    """Whether a heading is really the byline printed under a title.
+
+    Typography is what separates the two on the page -- the byline is set in
+    ordinary roman where the title is bold caps -- and the Markdown keeps none
+    of it.  What survives is the case and the shape of a name, which is why a
+    fragment is tested for being a name rather than for not being a title.
+    """
+    core = bare(text).strip().rstrip(",")
+    if not core:
+        # An empty heading where the byline is printed: ONS_239 f9 lost
+        # `Joe Cribb` entirely, and the heading is all that is left of it.
+        return True
+    if re.match(r"^(?:by|By|BY)\b", core):
+        return True
+    letters = [c for c in core if c.isalpha()]
+    if not letters:
+        return False
+    if sum(c.isupper() for c in letters) / len(letters) >= 0.9:
+        return False            # still in the title's caps
+    if re.search(r"\d", core):
+        # A numbered part of the title, not a name.  `Part 3` is printed as
+        # the third line of ONS_224 f26's display block (#501, read
+        # 2026-12-30), and peeling it as a byline both loses it from the
+        # title and publishes `Part 3` as the article's author.
+        return False
+    return bool(RUNIN_NAME_RE.match(core)) and len(core.split()) <= 8
+
+
+def heading_runs(lines, hs):
+    """Runs of two or more headings with nothing but blank lines between."""
+    out, cur = [], []
+    for h in hs:
+        if cur and all(
+            not line.strip() for line in lines[cur[-1]["line"] + 1 : h["line"]]
+        ):
+            cur.append(h)
+            continue
+        if cur:
+            out.append(cur)
+        cur = [h]
+    if cur:
+        out.append(cur)
+    return [r for r in out if len(r) > 1]
+
+
+def peel_run(run):
+    """`(title_fragments, byline)` -- the run with its label and byline off.
+
+    #501's narrowing requires every fragment to be ALL CAPS and all of them to
+    share a heading level, and a byline is neither: read against the page,
+    29 of 34 runs that a joined match scores higher than a fragment match are
+    rejected for a fragment that is the byline, and 15 for the level it sits
+    at.  So the byline is peeled rather than used to reject, and the level is
+    not tested at all -- the byline at `##` under a `#` title is the commonest
+    shape there is.
+    """
+    frags, byline = run[:], ""
+    while frags and is_section_label(frags[0]["text"]):
+        frags = frags[1:]
+    while len(frags) > 1 and is_byline(frags[-1]["text"]):
+        byline = byline or bare(frags[-1]["text"])
+        frags = frags[:-1]
+    return frags, byline
+
+
+def joined_titles(lines, hs):
+    """A candidate per heading run whose fragments are one printed title.
+
+    `pdfmd` reads a display-set title as one heading per printed line, so a
+    title set over three lines arrives as three headings (#501).  Every
+    contiguous sub-run is offered, shortest first, because a run can hold a
+    title and its neighbour; `match_heading` takes the best score, so a
+    fragment that already matches on its own cannot be demoted by this.
+    """
+    out = []
+    for run in heading_runs(lines, hs):
+        frags, byline = peel_run(run)
+        if len(frags) < 2:
+            continue
+        for a in range(len(frags)):
+            for b in range(a + 2, min(len(frags), a + MAX_TITLE_LINES) + 1):
+                part = frags[a:b]
+                out.append(
+                    {
+                        "folio": part[0]["folio"],
+                        "ns": part[0]["ns"],
+                        "level": part[0]["level"],
+                        "text": " ".join(bare(h["text"]) for h in part),
+                        "line": part[0]["line"],
+                        "src": "joined",
+                        "lines_joined": len(part),
+                        "byline": byline,
+                    }
+                )
+    return out
+
+
+def runin_titles(lines, hs):
+    """A candidate per bold run-in, with the page it falls on.
+
+    `docs/ocr-conventions.md` sets an article title as a heading, and much of
+    the corpus does, but the older newsletters print it as a bold run-in with
+    the byline on the same line -- `**The Coinage of "Ibn Malik"** by A S.
+    DeShazo` -- which offers no heading to match against.
+    """
+    out = []
+    cur_ns, cur_folio = None, None
+    for i, line in enumerate(lines):
+        for m in ANCHOR_RE.finditer(line):
+            cur_ns = "sup" if m.group("ns") else "main"
+            cur_folio = int(m.group("folio"))
+        if HEADING_RE.match(line):
+            continue
+        head = RUNIN_RE.match(line)
+        for m in RUNIN_ANY_RE.finditer(line):
+            at_head = bool(head) and m.start() == head.start("t") - 2
+            out.append(
+                {
+                    "folio": cur_folio,
+                    "ns": cur_ns,
+                    "level": 0,
+                    "text": m.group("t"),
+                    "line": i,
+                    "src": "runin" if at_head else "runin-inline",
+                    "byline": "",
+                }
+            )
+    return out
+
+
+MAX_TITLE_LINES = 5     # ONS_217 f9's title is printed over five lines
+
+
 def page_index(headings):
-    """`{(stem, ns, folio): [heading, ...]}`."""
+    """`{(stem, ns, folio): [candidate, ...]}`.
+
+    A candidate is a heading, a run of headings joined back into the one title
+    they were printed as, or a bold run-in.  Each carries `src`, so a row in
+    `docs/articles.tsv` says which of the three its title came from.
+    """
     out = {}
-    for stem, (_lines, hs) in headings.items():
-        for h in hs:
+    for stem, (lines, hs) in headings.items():
+        cands = list(hs) + joined_titles(lines, hs) + runin_titles(lines, hs)
+        for h in cands:
             if h["folio"] is None:
                 continue
             out.setdefault((stem, h["ns"], h["folio"]), []).append(h)
@@ -414,6 +593,38 @@ def byline_near(lines, start, window=4):
     return None
 
 
+SOURCE_TYPO_RE = re.compile(r"<!--\s*source-typo\s+(?P<token>\S+)")
+
+
+def source_typo_tokens(line):
+    """The tokens a `source-typo` marker on this line says the page got wrong.
+
+    `docs/ocr-conventions.md`: the marker means the **page** is wrong and the
+    file is faithful to it.  A byline it names therefore cannot be compared
+    against the index -- ONS_171 f9 prints `By Vincent Price` for an article
+    the Society's index files under `West, V`, and the misprint is the
+    newsletter's.  Without this the row comes back an `AUTHOR-DIFF` on every
+    run and somebody re-derives a verdict already written down.
+    """
+    return {m.group("token") for m in SOURCE_TYPO_RE.finditer(line)}
+
+
+def byline_after(lines, start, title):
+    """The author printed after a run-in title, on the title's own line.
+
+    A run-in sets the byline beside the title rather than under it --
+    `**The Coinage of "Ibn Malik"** by A S. DeShazo` -- so the four lines
+    `byline_near` looks at hold the article's first sentence instead.
+    """
+    line = lines[start]
+    cut = line.find(title)
+    if cut < 0:
+        return None
+    tail = bare(line[cut + len(title):])
+    m = BYLINE_RE.match(tail) or RUNIN_BY_RE.match(tail)
+    return m.group("who").strip() if m else None
+
+
 BYLINE_STOPWORDS = {
     "and", "the", "our", "with", "for", "from", "его", "editor", "editors",
     "secretary", "general", "society", "members", "member", "contributed",
@@ -563,8 +774,11 @@ def build(entries, anchors, headings, held):
                 )
         if head is not None:
             rec["score"] = score
-            rec["title"] = head["text"]
-            rec["title_src"] = "heading"
+            # Emphasis marks are the OCR's, not the page's: `pdfmd` bolds
+            # part of a title that is printed in one uniform face (confirmed
+            # on ONS_237 f14, #501).  106 titles carried them into the table.
+            rec["title"] = bare(head["text"])
+            rec["title_src"] = head.get("src", "heading")
             rec["found_folio"] = "" if head["folio"] is None else head["folio"]
             if where != "cited page":
                 rec["note"] = f"heading found at {where}"
@@ -588,14 +802,32 @@ def build(entries, anchors, headings, held):
             continue
 
         lines = headings[rec["file"]][0]
-        rec["byline"] = byline_near(lines, head["line"]) or ""
+        rec["byline"] = (
+            head.get("byline")
+            or byline_after(lines, head["line"], head["text"])
+            or byline_near(lines, head["line"])
+            or ""
+        )
         bump("byline printed under the heading" if rec["byline"]
              else "no byline under the heading")
         if rec["note"].startswith("heading found at"):
             rec["verdict"] = "PAGE-OFF"
             bump("PAGE-OFF")
+        elif rec["byline"] and (
+            source_typo_tokens(lines[head["line"]]) & set(rec["byline"].split())
+        ):
+            rec["verdict"] = "MATCH"
+            rec["note"] = "byline is a source-typo the page prints"
+            bump("MATCH")
+            bump("  byline left uncompared: a source-typo marker names it")
         elif (
             rec["byline"]
+            # A review's byline is the reviewed book's author, not the
+            # reviewer's: 12 of the 23 author disagreements this raised on
+            # first run were `Goron, S` reviewing a book the run-in credits
+            # to its own author (`Joe Cribb 288pp 80 plates ...`).  Comparing
+            # them reports a disagreement that is not one.
+            and rec["kind"] not in ("review", "publications")
             and surnames(author_cell)
             and surnames(rec["byline"])
             and not (surnames(author_cell) & surnames(rec["byline"]))
@@ -609,6 +841,9 @@ def build(entries, anchors, headings, held):
         joined.append(rec)
 
     return joined, tally
+
+
+SRC_RANK = {"index": 0, "runin-inline": 1, "runin": 2, "joined": 3, "heading": 4}
 
 
 def dedupe(joined):
@@ -636,7 +871,12 @@ def dedupe(joined):
         if rec["keyword"] and rec["keyword"] not in art["keywords"]:
             art["keywords"].append(rec["keyword"])
         # Prefer the entry the corpus corroborated, and the longer phrase.
-        better = (rec["title_src"] == "heading" and art["title_src"] != "heading") or (
+        # `index` means no corpus title at all; the other four are ranked by
+        # how directly the page says this is a title, a bold run found inside
+        # a line being the weakest claim of the four (see `RUNIN_ANY_RE`).
+        better = SRC_RANK.get(rec["title_src"], 0) > SRC_RANK.get(
+            art["title_src"], 0
+        ) or (
             rec["title_src"] == art["title_src"] and len(rec["phrase"]) > len(art["phrase"])
         )
         if better:

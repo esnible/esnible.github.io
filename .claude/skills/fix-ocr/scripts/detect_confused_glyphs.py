@@ -490,11 +490,22 @@ WELD_WORDS = re.compile(
 )
 
 
+# A kramdown block attribute list is a whole line of its own and is this
+# toolchain's, not the page's -- `{: start="27"}` over a renumbered list,
+# `{: #art-...}` naming a heading's anchor.  Line-anchored, like
+# `garble_tiles.ATTR_RE` and for its reason: an unanchored form also matches a
+# brace the page printed, and the corpus has those.
+ATTR_LINE_RE = re.compile(r"(?m)^[ \t]*\{:[^{}\n]*\}[ \t]*$")
+
+
 def _strip_comments(line):
-    """Drop HTML comments: the OCR skills quote bad readings in their own
-    markers on purpose, and a screen that read them would report its own
-    evidence as the defect."""
-    return re.sub(r"<!--.*?-->", "", line)
+    """Drop HTML comments and a block attribute list: the OCR skills quote bad
+    readings in their own markers on purpose, and a screen that read them would
+    report its own evidence as the defect.  An anchor's slug is the same thing
+    one step further on -- `{: #art-a-dinar-of-hisam-al-din-aydoghdi}` put 17
+    spellings of its own into ONS_202's VARIANT rows, each of them a word this
+    toolchain wrote."""
+    return ATTR_LINE_RE.sub("", re.sub(r"<!--.*?-->", "", line))
 
 
 def line_settled(raw):
@@ -1103,7 +1114,7 @@ def scan_variants(text):
     fix. So this reports the forms side by side for one render, which is also
     why it anchors a row at each form rather than at every occurrence.
     """
-    body = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    body = ATTR_LINE_RE.sub("", re.sub(r"<!--.*?-->", "", text, flags=re.S))
     groups = collections.defaultdict(lambda: collections.defaultdict(list))
     for lineno, raw in enumerate(body.split("\n"), 1):
         for m in re.finditer(r"[^\W\d_][\w'’]{3,}", raw, re.UNICODE):

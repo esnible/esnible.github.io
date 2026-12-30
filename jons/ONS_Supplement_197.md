@@ -9,6 +9,7 @@
 *[figure]* <!-- figure page=0 rect=112,147,501,467 -- map of Kartl-Kakheti and its neighbours, 1744-1801: Russian Empire, Georgian Principalities, Ossetia, Avars, Daghestan, Caspian Sea, Sublime Porte, Kartl-Kakheti, Iravan Khanate (tributary), Shaki Khanate, Ganja Kh. (tribut.), Qarabagh Khanate, East. Kakheti (occupied); settlements Kutaisi, Tskhinvali, Ananuri, Dusheti, Gori, Qvareli, Telavi, Tiflis, Akhaltsikhe, Akhalkalaki, Artaani, Akhtala, Alaverdi, Sighnaghi, Qars, Iravan, Nakhj. Kh., Shusha, Ganja, Shaki; key: state borders, major reservoirs, major settlements, major rivers, ore-deposits and mines (Cu, Fe, Ar, Au), trade routes -->
 
 # THE INDIAN SUMMER OF GEORGIAN STATEHOOD: POLITICAL AND ECONOMIC OUTLINES OF KARTL-KAKHETI HISTORY, 1744-1801
+{: #art-the-indian-summer-of-georgian-statehood-political-and}
 
 By Irakli Paghava
 
@@ -112,6 +113,7 @@ Allen W *A History of the Georgian People London* 1932. \[Dumbadze M. (editor): 
 <sup>8</sup> The scene may have some connotation with the Tiflis foundation legend and thus could serve as a city coat of arms. We would like to acknowledge Mr. G. Lobzhanidze who expressed this idea in a private conversation. <span id="page-6"></span> <!-- page-start page=5 line=-2 folio=6 folio-src=printed -->
 
 # A GROUP OF UNUSUAL SIRMA ABAZIS: DIE ANALYSIS
+{: #art-a-group-of-unusual-sirma-abazis-did-analysis}
 
 ## By Irakli Paghava and Gia Bebia
 
@@ -382,6 +384,7 @@ Sylloge of Islamic Coins in the Ashmolean Volume 9 Iran after the Mongol Invasio
 <sup>37</sup> Some coins (10) in our opinion do not constitute official Tiflis issues and hence were disregarded. <span id="page-13"></span> <!-- page-start page=12 line=-2 folio=13 folio-src=printed -->
 
 # VARIATIONS IN THE COMPOSITION AND ARRANGEMENT OF DATES ON SIRMA
+{: #art-variations-in-the-composition-and-arrangement-of-dates}
 
 # COINS: APPROACH TO DIE ANALYSIS By Irakli Paghava
 
@@ -490,6 +493,7 @@ Album S. *Sylloge of Islamic Coins in the Ashmolean* Volume 9 *Iran after the Mo
 *Tiflis in the 18" century (Image courtesy B Koblianidze)* <span id="page-17"></span> <!-- page-start page=16 line=-2 folio=17 folio-src=printed -->
 
 # THE CROSS MOTIVE ON TIFLIS, GANJA, NAKHJAWAN AND TABRIZ COINS MINTED
+{: #art-the-cross-motif-on-tiflis-ganja-nakhjawan-and-tabriz}
 
 # IN AH 1181-1190 By Irakli Paghava and Severian Turkia
 
@@ -938,6 +942,7 @@ All the above makes us incline to the idea that these items are probably modern 
 10.  Zeno Oriental Coins Database, <http://www.zeno.ru/> *Giorgi XII* <span id="page-28"></span> <!-- page-start page=27 line=-2 folio=28 folio-src=printed -->
 
 # THE START OF SIRMA COINAGE: THE SIRMA ABAZI OF AH "1166" AND ITS DATING
+{: #art-the-start-of-sirma-coinage-the-sirma-abazi-of-ah-1166}
 
 ## By Severian Turkia and Irakli Paghava
 
@@ -1116,6 +1121,7 @@ Perry J. *Karim Khan Zand* Oxford, 2006. I Sharashenidze Z. *Iran in the Second 
 *Chart showing die-links*
 
 # THE YELLOW METAL COINS ASCRIBED TO EREKLE II AND THE FATE OF
+{: #art-the-yellow-metal-coins-ascribed-to-erekle-ii-and-the}
 
 # GEORGIAN DIES OF THE 17th-18th CENTURY By Irakli Paghava
 
@@ -1286,6 +1292,7 @@ Das Asiatische Museum der Kaiserlichen Akademie der Wissenschaften zu St Petersb
 Lang D. *Studies in the Numismatic History of Georgia in Transcaucasia* New-York, 1955. \[Langlois V. *An Attempt to Classify the Monetary Series of Georgia from Ancient Times till the Present Day* Paris. 1860\] (In French: Langlois V. *Essai de Classification des Suites Monetaires de la Georgië depuis I Antiquitejusqu anos Jours* Paris. 1860) Managadze I. (Editor). *Money in Georgia* Tbilisi, 2003. \[Morgan J. de. *Scientific Mission to Caucasus Archeological and Historical Essays Vol II Studies on the Origin of Peoples of Caucasus* Paris 1889\] (In French: Morgan J. de. *Mission scientifique au Caucase, Etudes Archeologiques & Historiques Tome Deuxieme. Recherches sur les origines des peuples du Caucase* Paris, 1889 ) \[Pakhomov Ye. *Coins of Georgia* Tbilisi, 1970\] (In Russian: Пахомов Е.А. Монеты Грузии. Тбилиси, 1970). Spasskiy I. Novodels In: *The Past of our Motherland in Numismatic Relics* Leningrad, 1977. Pp. 105-125\] (In Russian: Спасский И.Г. Новоделы. „Прошлое нашей родины в памятниках нумизматики“. Ленинград, 1977. Стр. 105-125) JUzdennikov V. " Novodel Coins' In: *The Coins of Russia of the 18th - Beginning of the 19th C* Moscow 1994. Pp. 178 188\] (In Russian: Узденников В. Новодельные монеты. „Монеты России XVIII — начала XIX века“. Москва, 1994. Стр. 178-188) \[Uzdennikov V. *Russian Coins* Moscow, 1985\] (In Russian: Узденников В. Монеты России. Москва, 1985). \[VinklerP *I rom the History of Minting in Russia. Minting Coins for Georgia (1804-1811)* Saint Petersburg 1898\] *(in* Russian: Винклер П. Из истории монетного дела в России. Чеканка монет для Грузии (1804 1833 гг.). СПб. 1898 ) <span id="page-38"></span> <!-- page-start page=37 line=-2 folio=38 folio-src=printed --> <!-- script-ok page=36 reason=Cyrillic read as Latin lookalikes by pdfmd; retranscribed from a tesseract -l rus re-OCR of the rendered page at 400 dpi, accepted only where it agreed with the English translation printed beside the entry and with the Cyrillic this file had already got right, then scored against the garble it replaces with a Cyrillic-to-Latin lookalike table -->
 
 # COUNTERMARKING OF COPPER COINS IN LATE 18th CENTURY GEORGIA
+{: #art-countermarking-of-copper-coins-in-late-18th-century}
 
 ## By Irakli Paghava, Giorgi Lobzhanidze, Severian Turkia
 
@@ -1595,6 +1602,7 @@ Listed as 1206AH (1791/92AD), but no date is visible on the provided drawing **R
 *Camels in Tiflis \{Image courtesy B.Koblianidze)* 
 
 # GANJA COINS OF GEORGIAN TYPES, AH 1200-1205 By Alexander Akopyan ***Historical Background***
+{: #art-ganja-coins-of-georgian-types-ah-1200-1205}
 
 The coinage of the south Caucasian khanates in the second half of the 18th - beginning of the 19th centuries (12th - 13th centuries AH) has been poorly investigated by scholars till now. Unfortunately, the only activity conducted in the field has been a classification of coinage as well as an accumulation of new numismatic facts. No comprehensive study or an attempt to bring the entire numismatic data together has been done so far. The author of this note has been working on a corpus of coins of the Ganja Khanate which is still in progress'""\*, and this note is a preliminary communication on the Ganja coinage during the short period of AH 1200-1205. <span id="page-47"></span> <!-- page-start page=46 line=+2 folio=47 folio-src=printed -->
 

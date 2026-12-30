@@ -259,7 +259,12 @@ def lint(path):
         if i > 0 and not blank(i - 1):
             add(i + 1, "ERROR",
                 f"heading has no blank line before it: {l.strip()[:60]!r}")
-        if not blank(i + 1):
+        # A block IAL is the one thing that *must* follow a heading with no
+        # blank line between: kramdown attaches `{: #art-...}` to the block on
+        # the line above it and to nothing else, so demanding a blank line here
+        # would be demanding that an article's anchor not work
+        # (`docs/article-inventory.md`).
+        if not blank(i + 1) and not IAL_RE.match(lines[i + 1].strip()):
             add(i + 1, "ERROR",
                 f"heading has no blank line after it: {l.strip()[:60]!r}")
 

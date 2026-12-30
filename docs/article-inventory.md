@@ -148,25 +148,71 @@ corpus is an article title, and heading level does not say: `IS_001` uses `#`
 for the article title, for the author's name and for a section heading alike.
 Writing one would be guessing, so nothing writes it.
 
-## What `anchor` is waiting on
+## The article anchor
 
-`articles.tsv`'s `anchor` column holds the `{#art-…}` id an external citation
-would use, and it is **empty on every row**. Writing those ids means deciding,
-per heading, that it is an article title — the same question `NO-ENTRY` is
-blocked on. When they are written:
+A page anchor makes the printed page addressable; an article anchor makes the
+*article* addressable, which is what an index entry actually cites:
 
-* the slugs are hand-written, not generated;
-* they go in as a **block IAL on the following line**, `{: #art-slug}`, not as
-  an inline `{#…}` — headings in this corpus carry trailing comments, and the
-  inline form renders those as literal text;
-* no anchor goes *inside* a heading. kramdown derives a heading's auto id from
+    /jons/ONS_223.html#art-the-24th-shukla-day-exhibition
+
+`tools/add_article_anchors.py` writes them, from the matches this program
+already found — it derives no title of its own, and it writes an anchor only
+where `source` is `heading`, `joined` or `runin`. `runin-inline` is left out:
+a bold run found in the *middle* of a line is as often emphasis as a title
+whose block boundary was lost, and an id is the one thing other sites keep a
+copy of.
+
+### The slug comes from the index, not from the corpus
+
+The id is built from the master's own descriptive phrase, not from the title
+the OCR read. That is the whole argument for writing an explicit id at all:
+the master is stable and the heading is not, so a repair pass that corrects a
+title must not break a citation. For the same reason **an id already in a file
+is never renamed** — where the slug now derives to something else, the file
+wins and the table publishes what the file carries. `anchor_state` says which:
+
+| `anchor_state` | means |
+|---|---|
+| `written` | the file carries the id this slug derives to |
+| `kept` | the file carries a different id, and keeps it |
+| `proposed` | the slug is derived; nothing has written it yet |
+| `shared` | a second entry matched the same heading, which can carry one id |
+| *(blank)* | no anchorable match — `source` is `index` or `runin-inline` |
+
+`anchor` is read back out of the Markdown, never assumed, which is
+`folio-src`'s discipline again (#484): `anchor_id` is what the slug derives to
+and `anchor` is what a citation can actually reach.
+
+### Two forms, and neither is a choice of taste
+
+* A heading takes a **block IAL on the following line**, `{: #art-slug}`, not
+  an inline `{#…}`: headings in this corpus carry trailing comments, and the
+  inline form renders the brace *and the comment* as heading text.
+* A run-in takes an **empty span before the bold run**, not one wrapped around
+  it. Wrapping welds the tag onto the title's first and last word, and
+  `garble_tiles` tokenises on whitespace, so a wrapped title becomes a token
+  no word on the scan can match — a tile request for a word that is not there,
+  which is #448 again. A standalone span is space-separated and costs nothing,
+  which is why every page anchor costs nothing.
+* No anchor goes *inside* a heading. kramdown derives a heading's auto id from
   its text, and an inline element there poisons it
   (`tools/add_page_anchors.py` has the measurement).
+
+### An id is not a word of the page
+
+Four screens read a file word by word and had to be told so — `variants`,
+`marker-pages`/`marker-mismatch`, the alignment in `page_markers.md_words`,
+and `headings`, where an anchor in front of a run-in hid the very row that
+says to promote it. `tools/test_anchor_not_text.py` holds each case and what
+it cost before it was fixed. `tiles`, `clusters` and `words` already knew.
 
 Build the site before believing any of it works:
 
     bundle exec jekyll build --destination /tmp/site
     grep -c '&lt;span id=' /tmp/site/jons/*.html     # must be 0
+
+and check that every id reaches the HTML, once and unescaped, rather than that
+the build succeeded.
 
 ## The two index pages
 
@@ -180,19 +226,29 @@ nothing is dropped and nothing is invented. What changes is the destination:
     theirs    [14](/archive/ONS_164.pdf#page=14)      a PDF, at a guessed page
     ours      [14](/jons/ONS_164.html#page-14)        the text, at a measured one
 
-A page number is a link only where we hold the volume **and** that page's
-boundary has been measured. Where the volume is held but unmeasured, the
-volume is a link and the page number is plain text — writing `#page-14` for a
-page nobody located would be #484 in a link's clothing. Where the volume is
-not held, neither is a link; there is no dead link to `/jons/unavailable/`.
+A page number is a link where we hold the volume **and** can reach the piece:
+to the article's own anchor where one was written, and otherwise to the
+printed page, where that page's boundary has been measured. The article is
+preferred because it is the better target of the two and because it is right
+even where no boundary was ever measured. Where neither is located, the volume
+is a link and the page number is plain text — writing `#page-14` for a page
+nobody located would be #484 in a link's clothing. Where the volume is not
+held, neither is a link; there is no dead link to `/jons/unavailable/`.
 
 Two presentation repairs, and no others: Excel's date coercion is undone in
 the printed cell (`Jan-52` is the range `1-52`), and the trailing `; ` a blank
 continuation row leaves on four cells of the entry above it is dropped. A
 blank or `?` author reads `Unknown`, which is their own loader's substitution.
 
-Rebuild order after a pass that records new page boundaries:
+Rebuild order after a pass that records new page boundaries, or repairs a
+heading an article was matched on:
 
     python3 -B tools/add_page_anchors.py --write
     python3 -B tools/build_articles.py --write
+    python3 -B tools/add_article_anchors.py --write    # new matches only
+    python3 -B tools/build_articles.py --write         # read the new ids back
     python3 -B tools/build_indexes.py --write
+
+The writer is idempotent and never renames, so the middle step is safe on
+every rebuild: it writes an anchor for a match that has none and leaves every
+id already in a file alone.

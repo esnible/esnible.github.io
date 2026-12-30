@@ -1,0 +1,158 @@
+---
+name: extract-figures
+description: Turn a `jons/` file's `<!-- figure -->` markers back into pictures — cut each illustration out of the page scan at 300 dpi, write it under `assets/figures/<STEM>/`, and put an `![](...)` into the Markdown where the `*[figure]*` placeholder is. Also covers settling the rects first (measuring the ones that have none, pulling the loose ones onto the drawing, and bounding them by catalogue row), and rebuilding a caption strip that `pdfmd` flattened into a two-row table of drawings-over-captions. Use when a file's figures are marked but not shown, when a published crop cuts a drawing or reaches into the row below, or when a figure's caption has become a sentence.
+---
+
+# extract-figures
+
+`scripts/build.sh` ran `pdfmd` with no image handling at all — the comment at
+the top of it says "Markdown without images" — so every drawing, plate and map
+in the corpus survives only as a `<!-- figure -->` marker saying one was there,
+with a `*[figure]*` placeholder in the text. This skill turns those markers
+back into pictures.
+
+The program is `tools/extract_figures.py`; its module docstring holds the
+measured reasoning (why JPEG, why 300 dpi, why a `rect=` is not believed) and
+is the reference for the flags. This page is the order to work in and the
+judgement each step needs.
+
+## The order
+
+```
+tools/extract_figures.py measure  <STEM> [--windows F]   # markers with no rect=
+tools/extract_figures.py refit    <STEM> [--bands F]     # rects that do not fit
+tools/extract_figures.py rects    <STEM> --from F        # splice the accepted ones
+tools/extract_figures.py extract  <STEM>                 # write the .jpg files
+tools/extract_figures.py sheet    <STEM> --out F.png     # review them on one page
+tools/extract_figures.py link     <STEM>                 # put ![](...) in the text
+```
+
+`measure`, `refit` and `rects` are only for settling the rects. Once they are
+settled, `extract` → `sheet` → `link` is the whole job, and `link` is
+idempotent: re-running it refreshes a stale `width` rather than duplicating
+the image.
+
+## Step 1 — settle the rects
+
+A `rect=` in this corpus was recorded to say *a figure is here*, which is a
+weaker claim than *this is where to cut* (`docs/ocr-conventions.md`: "a rect
+is not an oracle"). Expect to spend most of the pass here, and expect three
+shapes of trouble.
+
+**A marker with no rect at all.** `measure` finds the ink. Where it cannot —
+a symbol in a dense catalogue cell, a mark among its neighbours — give it a
+search window in `docs/figure-windows/<STEM>.tsv`, one `name<TAB>x0,y0,x1,y1`
+line apiece, read off a render.
+
+**A rect that is loose.** `refit` relabels the ink inside the rect plus a
+little padding, keeps the component that already holds most of the rect's ink
+(the *anchor*) and anything with a large enough share of itself inside, and
+reports rather than proposes a shrink past `--floor`. Review every held-back
+proposal: `--floor 0` prints them all, and a side-by-side of now-against-
+proposed answers each one in a glance.
+
+**A rect that reaches into the next row.** `refit` alone cannot fix this, and
+the reason is worth knowing: a rect that is already too deep contains the
+intruder *whole*, so the share test counts it as part of the figure. Supply
+the row boundaries with `--bands` (`docs/figure-windows/<STEM>.bands.tsv`,
+`page<TAB>y0,y1`). The window is then clipped to the band the rect's middle
+falls in, so a figure may be as tall as its row and no taller.
+
+### Reading the bands
+
+Expect to read them by eye, and say so in the file's header comment. Two
+automatic sources look promising and are not reliable:
+
+- **The ink projection.** Cutting the page's horizontal ink profile at its
+  blank lines works on a ruled table. It fails wherever the drawings of
+  adjacent rows touch, which in a hand-set catalogue is common — and it fails
+  silently, returning several rows as one deep band.
+- **The printed row numbers.** The text layer has them where tesseract read
+  them, which can be a minority of the rows.
+
+Set each boundary midway between the foot of one row's drawings and the top of
+the next, and **check the rows that nearly touch**: a taller figure in the row
+below can reach up past where a glance at the row would put the line.
+
+### What `refit` must not touch
+
+`--skip` a figure whose own drawing *is* a long thin frame — a map, a bordered
+plate. The rule mask exists to keep table rules out of a crop, and it removes
+exactly that frame, after which `refit` crops the figure down to its contents.
+Such a rect is hand-set; keep it in `docs/figure-windows/<STEM>.fixed.tsv`,
+which is the `rects --from` format, so re-running the pass restores it.
+
+## Step 2 — review the sheet, not the files
+
+`sheet` lays every crop on one page with its name under it. A box round the
+wrong thing is obvious there and invisible in a directory listing. Two faults
+the sheet shows and no count will:
+
+- **A rule or a cell divider inside the crop.** The rule mask keys on a long
+  thin run; a divider the scan has broken into dashes does not qualify, so a
+  rect can come to rest on one and keep a dark column at its edge.
+- **A crop that spans a divider down its middle.** That is a *table* fault,
+  not a crop fault — `pdfmd` gave the row one cell where the page prints two —
+  and it belongs with the table work, not here.
+
+## Step 3 — the caption strip
+
+Where a page sets a row of drawings with their names underneath, `pdfmd`
+produces one wide figure plus a sentence of run-together captions, and
+sometimes a 2-row Markdown table around them. Rebuild it **rotated**: one row
+per symbol, the drawing in the first column and its printed name in the
+second. Rotating is what keeps a figure and its caption together in the
+Markdown, where the printed layout separates them by a row.
+
+Split the composite on its column gaps, merging groups a few points apart —
+a symbol with an internal gap (a balance, a railing) otherwise splits in two
+— and check each sub-rect against its caption on a sheet before writing
+anything. Then write the table with an **empty header row** and the
+`figure-table` class, and run `link`:
+
+```
+| | |
+|---|---|
+| *[figure]* <!-- figure page=2 rect=107.0,480.7,133.0,511.7 -- sun --> | 1, sun |
+{: .figure-table}
+```
+
+The header row is empty because the source prints no column headings, and it
+is *present* because a table without one is kramdown-only syntax. Kramdown
+accepts a leading `|---|---|` and gives a table with no `<thead>` at all,
+which is tidier and looks right on the site -- and under GFM or CommonMark
+that block is not a table at all: it falls through as a paragraph of literal
+pipes. The corpus is read in ordinary Markdown previewers as well as built by
+Jekyll, so the portable form wins and `table.figure-table thead` is hidden in
+`assets/main.scss`. A printed row label (`Obverse:`) stays as a line above the
+table; it is on the page and belongs in the text.
+
+**Adding markers renumbers the page.** Names are `p<page>-<nth marker on the
+page>`, so a figure split into five shifts every later name on that page.
+`extract` deletes a `.jpg` no marker names, which is what keeps the old names
+from staying served and linked from nothing.
+
+## Alt text
+
+`link` copies the marker's description into the `alt`. A marker with no
+description gets an empty `alt`, which is correct for a decorative image and
+wrong for these: the corpus names its own symbols in the surrounding text.
+See issue #506. When splitting a composite, write the name into the marker —
+that is the one moment the name is in front of you.
+
+## Checks
+
+```
+make test                                   # the suite, incl. this tool's test
+python3 -B tools/test_extract_figures.py    # hermetic, no PDF needed
+make lint FILE=<STEM>
+```
+
+and three counts that should agree: `*[figure]*` remaining (0), `<!-- figure
+page=` markers, `{: .figure` images, and files in `assets/figures/<STEM>/`.
+`link` is idempotent, so running it twice must leave the file's checksum
+unchanged — that is the cheapest proof the pass is reproducible.
+
+For a figure that is only *suspected* missing — on the page but with no marker
+at all — that is `detect-missing-figures`, which works from the render; this
+skill starts once the marker exists.

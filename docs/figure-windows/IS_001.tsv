@@ -1,0 +1,87 @@
+# Hand-read search windows for IS_001's figures.
+#
+# name<TAB>x0,y0,x1,y1  -- PDF points on the marker's own page. The ink inside
+# still sets the rect; a window only says where to look.
+#
+# How this file was used, in order. `refit` does most of the work now, so a
+# window is only for what it cannot settle:
+#
+#   extract_figures.py refit   IS_001 > f-refit.tsv   # 70 rects pulled onto
+#   extract_figures.py rects   IS_001 --from f-refit.tsv        # their drawing
+#   extract_figures.py measure IS_001 --windows <this file> > f-win.tsv
+#   extract_figures.py rects   IS_001 --from f-win.tsv
+#   extract_figures.py refit   IS_001 --floor 0 > f-held.tsv    # the ones refit
+#   ... review, then apply the accepted names from f-held.tsv   # held back
+#   extract_figures.py link    IS_001
+#   extract_figures.py extract IS_001
+#
+# `refit --floor 0` holds back any shrink past 60% of a rect's area rather
+# than taking it automatically. On this file thirteen were held and nine were
+# right -- each dropped a leftover rule or the top of the row below. The four
+# that were wrong are the reason the guard exists.
+
+# -- First pass: the 32 markers that had no rect at all, plus eight whose
+# -- rect was estimated by hand and took in a caption line or a table rule.
+# -- These are now superseded by `refit` for all but the ones below, and are
+# -- kept commented so the reading is not lost.# p05-04	374,100,415,132
+# p05-05	416,98,450,130
+# p05-06	450,94,550,140
+# p05-17	448,205,552,240
+# p05-28	614,294,668,322
+# p05-34	446,342,552,386
+# p06-07	572,100,604,126
+# p06-14	572,144,604,168
+# p06-19	370,190,414,228
+# p06-21	556,205,602,227
+# p06-25	340,233,370,267
+# p06-26	372,233,415,268
+# p06-27	416,233,508,268
+# p06-28	556,237,598,270
+# p06-49	552,373,602,400
+# p06-56	552,414,604,441
+# p06-62	412,460,520,492
+# p06-63	556,459,598,489
+# p06-64	216,495,264,540
+# p07-10	474,182,516,212
+# p07-12	282,341,321,375
+# p07-14	486,343,526,370
+# p08-01	90,68,522,706
+# p09-01	50,112,581,684
+# p02-01	90,474,425,513
+# p02-02	450,452,598,540
+# p02-03	90,642,435,684
+# p02-04	450,622,598,696
+# p02-05	88,703,145,742
+# p03-01	70,142,710,178
+# p04-10	436,538,520,585
+# p07-04	474,130,516,172
+# p02-02	450,452,586,540
+# p02-04	450,622,586,696
+# p03-01	70,142,740,178
+# p04-10	441,538,520,585
+# p09-01	40,130,545,700
+
+# -- The two coin sketches on page 2. Each is drawn with its five mark
+# -- positions numbered, and the numerals stand clear of the sketch with
+# -- leader lines pointing in. A rect tight on the drawing leaves them
+# -- outside, where `refit` reads them as a neighbour and will not take
+# -- them back. This is the case `refit` says it cannot do.
+p02-02	426,448,584,534
+p02-04	426,618,584,686
+
+# Page 6's "ALTERNATIVE 3RD, 4TH, 5TH Mks." column, one window per catalogue
+# row. The cell holds two or three separate groups of marks spread right
+# across it, which is what defeated both automatic rules: the row's own
+# neighbours are far enough apart that `refit`'s anchor keeps only the group
+# with the most ink, and the rows are close enough that a rect a few points
+# too tall shows the top of the marks belonging to the next coin. The row
+# bands are read off the page; the ink still sets each rect.
+p06-06	417,99,514,136
+p06-13	417,140,514,176
+p06-20	417,190,514,228
+p06-27	417,232,514,266
+p06-34	417,276,514,312
+p06-41	417,322,514,360
+p06-48	417,366,514,398
+p06-55	417,416,514,452
+p06-62	417,458,514,490

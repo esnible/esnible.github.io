@@ -1,0 +1,49 @@
+# Catalogue row bands for IS_001, read off the rendered pages by eye.
+# page<TAB>y0,y1 in PDF points. A figure may be as tall as its row and no
+# taller; `extract_figures.py refit --bands` holds every rect inside the band
+# its middle falls in.
+#
+# Read by eye because neither automatic source works on this file. The ink
+# projection merges rows wherever the drawings touch -- coins 16, 17 and 18
+# come back as one band 128 points deep -- because the author did not keep
+# to a strict grid. The row numbers printed down the left column would settle
+# it, but tesseract read only eight of the eighteen.
+#
+# Boundaries are set midway between the bottom of one row's drawings and the
+# top of the next. Rows 6 and 7 on page 4 very nearly touch, and the figure
+# of coin 6 really is the taller one; the boundary there is 549. On page 6
+# the fifth mark of coin 15 reaches up to 133, above the foot of coin 14's
+# own fifth mark at 131, so that boundary is 132 and not the 137 a glance
+# at the rows suggests.
+
+# page 4 -- coins 3, 4, 5, 6, 7
+4	95,130
+4	150,200
+4	235,285
+4	500,549
+4	549,592
+
+# page 5 -- coins 8 to 13
+5	92,139
+5	139,192
+5	192,242
+5	242,290
+5	290,336
+5	336,388
+
+# page 6 -- coins 14 to 23
+6	98,132
+6	132,182
+6	182,228
+6	228,274
+6	274,317
+6	317,366
+6	366,407
+6	407,455
+6	455,497
+6	497,545
+
+# page 7 -- coins 24, 25, 26
+7	120,175
+7	175,220
+7	335,380

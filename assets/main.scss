@@ -11,3 +11,23 @@
 ul.labelled {
   list-style: none;
 }
+
+// Figures cut out of the scan by tools/extract_figures.py. Each one carries
+// an explicit width in the Markdown -- the size it is printed at -- because
+// the crops are 300 dpi and would otherwise lay out four times too wide. This
+// only keeps them inside a narrow screen and off the text baseline; the
+// catalogue tables set a coin symbol in the middle of a row of them.
+img.figure {
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle;
+}
+
+// A figure-and-caption table restores a strip the page set as drawings over
+// captions, rotated so each drawing sits beside its own name. The source
+// prints no column headings, so the header row is empty -- it is there
+// because a table without one is kramdown-only syntax, and the file has to
+// read in an ordinary Markdown previewer too.
+table.figure-table thead {
+  display: none;
+}

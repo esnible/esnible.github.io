@@ -55,7 +55,7 @@ import sys
 
 import fitz
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageOps
 from scipy import ndimage
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -69,6 +69,7 @@ DPI = 300
 SCALE = DPI / 72.0
 MAX_PX = 1600          # longest side of a stored figure
 QUALITY = 85
+MARGIN = 2.0           # points of white added around a cut figure
 
 # The marker, and the placeholder that stands in the rendered page for it.
 # Only `figure` is handled: `script-*` and `table-*` mark text and tables,
@@ -153,6 +154,51 @@ def open_pdf(stem):
 # --------------------------------------------------------------------------
 # finding ink
 
+RULE_LEN = 50.0        # points: shorter than this is not a ruled line
+RULE_THICK = 10        # pixels: wider than this is a drawing, not a rule
+                       # (counted after the drift dilation widens the run)
+
+
+def rules(a):
+    """The ruled lines in an ink mask: long, thin, straight runs.
+
+    A table rule has to go, because the blob finder treats it as ink. One
+    column separator welds every cell of a window into a single component,
+    and a rule a point outside a cell's drawing lands in the rect and then
+    in the published figure as a black bar down its edge.
+
+    Two earlier tests were not enough. Masking any column dark over 45% of
+    the **page** catches the frame of a full-page plate and little else: a
+    rule between two catalogue cells spans one band of the table, nowhere
+    near half the sheet. Probing for a long run straight down one column
+    then missed them too, and for a reason particular to scans -- a ruled
+    line on a scanned page is not axis-aligned. It drifts a pixel or two
+    sideways over its length and breaks where the threshold clips it, so a
+    rule 104 points long held no vertical run even 50 points long.
+
+    So the run is allowed to wander: close the small vertical breaks, widen
+    by a pixel or two to let a drifting line answer as one column, and only
+    then ask for a run of `RULE_LEN`. What comes back is intersected with
+    the real ink, so only pixels that were actually dark are masked. The
+    thinness test rejects anything wider than a rule -- a drawn stroke in
+    this corpus is not both this long and this thin."""
+    out = np.zeros(a.shape, bool)
+    n = int(RULE_LEN * SCALE)
+    for along, across in ((0, 1), (1, 0)):
+        gap = [1, 1]; gap[along] = 7            # close breaks along the run
+        drift = [1, 1]; drift[across] = 3       # let it wander across
+        run = [1, 1]; run[along] = n
+        wide = [1, 1]; wide[across] = RULE_THICK
+        work = ndimage.binary_closing(a, np.ones(gap, bool))
+        work = ndimage.binary_dilation(work, np.ones(drift, bool))
+        long_ = ndimage.binary_opening(work, np.ones(run, bool))
+        if not long_.any():
+            continue
+        thick = ndimage.binary_opening(long_, np.ones(wide, bool))
+        out |= (long_ & ~thick) & a
+    return out
+
+
 class Scan:
     """The pages of one PDF as ink masks, with the text and the rules removed.
 
@@ -180,8 +226,7 @@ class Scan:
                    slice(max(0, int(x0 * SCALE)), int(x1 * SCALE) + 1))
             if a[box].size and a[box].mean() < INK_TEXT_MAX:
                 a[box] = False
-        a[:, a.mean(axis=0) > 0.45] = False
-        a[a.mean(axis=1) > 0.45, :] = False
+        a &= ~rules(a)
         self._cache[page] = a
         return a
 
@@ -234,10 +279,127 @@ class Scan:
                 (px0 + c1) / SCALE, (py0 + r1) / SCALE)
 
 
-def crop(doc, page, rect):
+def crop(doc, page, rect, margin=0.0):
+    """The rect's pixels at 300 dpi, inside a white border of `margin` points.
+
+    The border is **added**, not cut from the page. Taking it off the scan
+    instead looks like the same thing and is not: a rect is measured to the
+    ink, and in a catalogue table the nearest thing a few points outside it
+    is the ruled line between two cells. Cutting wide puts that rule in the
+    picture -- a black bar down the edge of a coin symbol, in dozens of
+    cells at once. Padding gives the figure the same room and can bring in
+    nothing that was not already in the rect.
+
+    `extract` and `sheet` pass the same margin, so what is reviewed is what
+    is stored."""
     pix = doc[page].get_pixmap(dpi=DPI, clip=fitz.Rect(*rect),
                                colorspace=fitz.csGRAY)
-    return Image.open(io.BytesIO(pix.tobytes("png"))).convert("L")
+    img = Image.open(io.BytesIO(pix.tobytes("png"))).convert("L")
+    if margin:
+        img = ImageOps.expand(img, border=round(margin * SCALE), fill=255)
+    return img
+
+
+# --------------------------------------------------------------------------
+# refit
+
+def cmd_refit(args):
+    """Pull every rect back onto its own drawing.
+
+    Two faults show up on a contact sheet and neither is visible in the
+    numbers. A rect can **cut** its drawing -- IS_001's coin 6 carries two
+    marks whose rects stop three points above the bottom of the symbol -- and
+    a rect can **reach** past it into the row beneath, so a catalogue cell
+    shows its own mark with a slice of the next one under it.
+
+    The same test settles both. Look in the rect grown by `--pad`, take the
+    ink components there, and keep the ones that are mostly inside the rect
+    as it stands. A drawing the rect cuts is still mostly inside, so it is
+    kept and the rect grows to hold all of it. The top of the symbol below is
+    mostly outside, so it is dropped and the rect shrinks off it. Neither
+    judgement needs to know which fault it is looking at.
+
+    What it cannot do is find something the rect never had: the numerals and
+    leader lines around a coin sketch sit clear of the drawing, and a rect
+    drawn tight around the sketch leaves them wholly outside, where this
+    reads them as a neighbour. Those want a hand window, same as before."""
+    stem = args.stem
+    _, marks = read_markers(stem)
+    scan = Scan(open_pdf(stem))
+    print("# name\tpage\tline\trect\tsource")
+    grew = shrank = still = 0
+    for mk in marks:
+        if not mk.rect:
+            continue
+        x0, y0, x1, y1 = mk.rect
+        p = args.pad
+        a = scan.ink(mk.page)
+        wx0, wy0 = max(0, int((x0 - p) * SCALE)), max(0, int((y0 - p) * SCALE))
+        wx1 = min(a.shape[1], int((x1 + p) * SCALE))
+        wy1 = min(a.shape[0], int((y1 + p) * SCALE))
+        sub = a[wy0:wy1, wx0:wx1]
+        if not sub.any():
+            continue
+        # the original rect, in this window's pixels
+        ir0, ir1 = int(y0 * SCALE) - wy0, int(y1 * SCALE) - wy0
+        ic0, ic1 = int(x0 * SCALE) - wx0, int(x1 * SCALE) - wx0
+        inside = np.zeros(sub.shape, bool)
+        inside[max(0, ir0):ir1, max(0, ic0):ic1] = True
+        lab, n = ndimage.label(ndimage.binary_dilation(sub, np.ones((9, 9), bool)))
+        cand = []
+        for s_ in ndimage.find_objects(lab):
+            if s_ is None:
+                continue
+            tot = sub[s_].sum()
+            if tot < 40:
+                continue
+            cand.append((s_, tot, (sub[s_] & inside[s_]).sum()))
+        if not cand:
+            continue
+        # Always keep the component holding most of the ink that is already
+        # inside the rect. Without an anchor a figure can come back as a
+        # sliver: the pad lets a dense table's neighbours merge into one
+        # component that is then mostly outside and dropped, and whatever
+        # scrap is left decides the rect. IS_001's coin 14 mark 5 collapsed
+        # to five per cent of itself that way.
+        anchor = max(cand, key=lambda c: c[2])
+        if not anchor[2]:
+            continue
+        keep = [anchor[0]] + [c[0] for c in cand
+                              if c is not anchor and c[2] >= args.share * c[1]]
+        # undo the dilation's 4 px halo, back to the ink's own extent
+        r0 = min(s_[0].start for s_ in keep) + 4
+        r1 = max(s_[0].stop for s_ in keep) - 4
+        c0 = min(s_[1].start for s_ in keep) + 4
+        c1 = max(s_[1].stop for s_ in keep) - 4
+        new = ((wx0 + c0) / SCALE, (wy0 + r0) / SCALE,
+               (wx0 + c1) / SCALE, (wy0 + r1) / SCALE)
+        delta = max(abs(a - b) for a, b in zip(new, mk.rect))
+        if delta < args.tol:
+            still += 1
+            continue
+        area = ((new[2] - new[0]) * (new[3] - new[1])
+                / max(1e-6, (x1 - x0) * (y1 - y0)))
+        if area < args.floor:
+            # Too big a loss to take on an automatic reading. These are the
+            # cells holding several separate marks, where which of them
+            # belong to this marker is a question about the catalogue and
+            # not about ink. Reported, not proposed.
+            print(f"# {mk.name}\tline {mk.line + 1}: would shrink to "
+                  f"{area:.0%} of its area -- look at it", file=sys.stderr)
+            continue
+        bigger = (new[0] < x0 or new[1] < y0 or new[2] > x1 or new[3] > y1)
+        smaller = (new[0] > x0 or new[1] > y0 or new[2] < x1 or new[3] < y1)
+        how = ("cut and reaching" if bigger and smaller
+               else "cut" if bigger else "reaching")
+        grew += bigger and not smaller
+        shrank += smaller and not bigger
+        nums = ",".join(f"{v:.1f}" for v in new)
+        print(f"{mk.name}\t{mk.page}\t{mk.line + 1}\t{nums}\t{how} by "
+              f"{delta:.1f}pt")
+    print(f"# {still} rect(s) already fit within {args.tol}pt; "
+          f"{grew} only cut, {shrank} only reaching, rest both",
+          file=sys.stderr)
 
 
 # --------------------------------------------------------------------------
@@ -361,7 +523,12 @@ def cmd_extract(args):
         if not mk.rect:
             skipped.append(mk.name)
             continue
-        img = crop(doc, mk.page, mk.rect)
+        # A rect is measured to the ink, so cutting on it exactly puts the
+        # outermost stroke in the boundary pixel and the figure reads as
+        # cropped even when it is whole. The margin is taken here rather
+        # than added to the rect: the rect is the shared record of where
+        # the figure is, and the screens read it.
+        img = crop(doc, mk.page, mk.rect, args.margin)
         if max(img.size) > args.max_px:
             img.thumbnail((args.max_px, args.max_px), Image.LANCZOS)
         path = out / mk.stored
@@ -392,7 +559,7 @@ def cmd_sheet(args):
     sheet = Image.new("L", (cols * cell, rows * cell), 255)
     draw = ImageDraw.Draw(sheet)
     for i, mk in enumerate(have):
-        img = crop(doc, mk.page, mk.rect)
+        img = crop(doc, mk.page, mk.rect, args.margin)
         img.thumbnail((cell - 8, cell - 22), Image.LANCZOS)
         ox, oy = (i % cols) * cell, (i // cols) * cell
         sheet.paste(img, (ox + (cell - img.width) // 2,
@@ -470,6 +637,20 @@ def main():
     p.add_argument("--windows", help="TSV of hand-read search windows")
     p.set_defaults(fn=cmd_measure)
 
+    p = sub.add_parser("refit", help="pull every rect back onto its drawing")
+    p.add_argument("stem")
+    p.add_argument("--pad", type=float, default=4.0,
+                   help="points to look beyond the rect (default 4)")
+    p.add_argument("--share", type=float, default=0.55,
+                   help="fraction of a component that must already be inside "
+                        "the rect for it to count as part of the figure")
+    p.add_argument("--floor", type=float, default=0.6,
+                   help="report rather than propose a shrink past this "
+                        "fraction of the rect's area (default 0.6)")
+    p.add_argument("--tol", type=float, default=1.5,
+                   help="points of difference worth reporting (default 1.5)")
+    p.set_defaults(fn=cmd_refit)
+
     p = sub.add_parser("rects", help="splice measured rects into the markers")
     p.add_argument("stem")
     p.add_argument("--from", required=True, dest="from", help="output of `measure`")
@@ -478,6 +659,8 @@ def main():
     p = sub.add_parser("extract", help="write the .jpg files")
     p.add_argument("stem")
     p.add_argument("--max-px", type=int, default=MAX_PX, dest="max_px")
+    p.add_argument("--margin", type=float, default=MARGIN,
+                   help="points of white to leave around the rect (default 2)")
     p.add_argument("--quality", type=int, default=QUALITY)
     p.set_defaults(fn=cmd_extract)
 
@@ -486,6 +669,7 @@ def main():
     p.add_argument("--out", required=True)
     p.add_argument("--cols", type=int, default=10)
     p.add_argument("--cell", type=int, default=160)
+    p.add_argument("--margin", type=float, default=MARGIN)
     p.set_defaults(fn=cmd_sheet)
 
     p = sub.add_parser("link", help="replace the placeholders with images")

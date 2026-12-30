@@ -31,8 +31,24 @@
 #    circle is a separate connected component which the 9-pixel dilation in
 #    `Scan.blob` does not join to the ring -- so the anchor-plus-overlap rule
 #    drops it. Four points off the top of p03-12, 2.3 off the bottom of
-#    p03-13. Threshold is not the cause: the masked page and the raw page
-#    agree on the extent to a tenth of a point everywhere on this plate.
+#    p03-13. The masked page and the raw page agree on the extent to a tenth
+#    of a point everywhere on this plate, so `refit`'s mask is not at fault.
+#
+# The ink extent does not settle those two either, and p03-12 and p03-13 are
+# the only rects here not taken from it. The pencilled circle is lighter than
+# the threshold that measures an extent, and raising the threshold does not
+# reach it before it reaches the paper: on p03-13, 200 still misses the
+# circle and 215 has already swallowed 16 points of blank page. There is no
+# cut that separates them, so both rects are read by eye under a 2-point
+# grid -- p03-13's crest at 619, its base at 714.5, p03-12's base at 583.5 --
+# and set a point outside what the eye can follow.
+#
+# The grid was rendered at 900 dpi off this 300 dpi scan (page 3 is one
+# embedded JPEG, 2507x3539 px over a 601.68x849.36 pt page, 300.00 both
+# ways). The upscale is for the ruling, which is vector -- 2.5-point labels
+# are about ten pixels tall at 300 dpi and not readable against a scan -- and
+# it adds no detail to the page. So these readings claim no more than the
+# scan's own pixel, which is a quarter of a point; they are given to half.
 #
 # name	page	line	rect	source
 p03-01	3	59	67.5,104.8,126.8,239.9	ink extent: both sides of the Sanah 24 rupee, the pair taken whole
@@ -46,5 +62,5 @@ p03-08	3	81	207.6,372.5,262.8,428.6	ink extent inside the row
 p03-09	3	81	318.6,375.6,372.2,427.4	ink extent inside the row
 p03-10	3	81	411.4,370.6,468.7,427.7	ink extent inside the row
 p03-11	3	81	498.5,374.6,549.8,427.7	ink extent inside the row
-p03-12	3	85	40.5,482.5,137.2,581.8	ink extent, faint outer circle included
-p03-13	3	98	36.2,620.1,130.5,713.2	ink extent, faint outer circle included
+p03-12	3	85	40.5,482.5,137.2,584.5	read by eye: the faint outer circle, which no threshold separates from the paper
+p03-13	3	98	36.0,618.3,130.6,715.3	read by eye: the faint outer circle, which no threshold separates from the paper

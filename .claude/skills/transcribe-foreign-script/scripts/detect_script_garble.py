@@ -1105,6 +1105,17 @@ def find_candidates(lines):
                 last_table_block = table_block
                 table_block = []
             continue
+        # A kramdown attribute list (`{: .no-head}`) is a rendering
+        # instruction about the block above it, not a line of the page. Every
+        # test below already skips one; the attribution above must skip it
+        # too, or an IAL between a table and its `script-ok` marker becomes
+        # `prev_content_idx` and the marker settles the IAL instead of the
+        # table's rows. That is how IS_002's four Persian legend tables --
+        # 17 settled lines -- reopened the moment the tables were classed.
+        # Transparent, not a gap: it must not end `table_block` either, since
+        # in kramdown it belongs to the table it follows.
+        if stripped.startswith("{:") and stripped.endswith("}"):
+            continue
         m = MARKER_RE.search(line)
         if m and m.group(1) == "removed":
             # A removal marker retires nothing. The text it excuses is not in

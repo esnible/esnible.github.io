@@ -1,0 +1,53 @@
+# Hand-read search windows for figure markers whose automatic window was wrong.
+# name<TAB>x0,y0,x1,y1  -- PDF points on the marker's own page. The ink inside
+# still sets the rect; this only says where to look.
+#
+# Why each one needed a hand: the automatic window is the marker's column
+# x-range crossed with its row's y-range, and that fails where the column has
+# too few measured rows to bound it, where the row's tallest sibling reaches
+# into the next row, or where the cell holds a drawing the OCR text layer read
+# as a word and so erased.
+p05-04	374,100,415,132
+p05-05	416,98,450,130
+p05-06	450,94,550,140
+p05-17	448,205,552,240
+p05-28	614,294,668,322
+p05-34	446,342,552,386
+p06-07	572,100,604,126
+p06-14	572,144,604,168
+p06-19	370,190,414,228
+p06-21	556,205,602,227
+p06-25	340,233,370,267
+p06-26	372,233,415,268
+p06-27	416,233,508,268
+p06-28	556,237,598,270
+p06-49	552,373,602,400
+p06-56	552,414,604,441
+p06-62	412,460,520,492
+p06-63	556,459,598,489
+p06-64	216,495,264,540
+p07-10	474,182,516,212
+p07-12	282,341,321,375
+p07-14	486,343,526,370
+p08-01	90,68,522,706
+p09-01	50,112,581,684
+# Second round: markers that already had a rect, estimated by hand rather than
+# measured, which `sheet` showed taking in the caption line under the drawing,
+# the table rule beside it, or the cell's "bold" label.
+p02-01	90,474,425,513
+p02-02	450,452,598,540
+p02-03	90,642,435,684
+p02-04	450,622,598,696
+p02-05	88,703,145,742
+p03-01	70,142,710,178
+p04-10	436,538,520,585
+p07-04	474,130,516,172
+# Third round: edges only -- a page or table rule caught at the boundary, and
+# one symbol clipped by a window drawn too narrow.
+p02-02	450,452,586,540
+p02-04	450,622,586,696
+p03-01	70,142,740,178
+p04-10	441,538,520,585
+# Fourth round: the map. Its first window took in the running page number
+# above the frame and the two punched-hole marks in the right margin.
+p09-01	40,130,545,700

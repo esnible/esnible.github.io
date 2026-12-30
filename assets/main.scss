@@ -11,3 +11,14 @@
 ul.labelled {
   list-style: none;
 }
+
+// Figures cut out of the scan by tools/extract_figures.py. Each one carries
+// an explicit width in the Markdown -- the size it is printed at -- because
+// the crops are 300 dpi and would otherwise lay out four times too wide. This
+// only keeps them inside a narrow screen and off the text baseline; the
+// catalogue tables set a coin symbol in the middle of a row of them.
+img.figure {
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle;
+}

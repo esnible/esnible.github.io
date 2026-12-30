@@ -21,6 +21,15 @@ checked against text written by hand -- no corpus, no PDF, no master index:
   comparing a first surname, or the strings, reports a disagreement for every
   entry whose author is spelled out.  An earlier cut of this did exactly that
   and raised 31 AUTHOR-DIFFs, all of them spelling.
+* that a title `pdfmd` did not set as a single heading is still found: a
+  display title split into one heading per printed line, and the bold run-in
+  the older newsletters use instead of a heading.  Both rest on the twelve
+  pages read against the scan on 2026-12-30 (#501), where every excluded
+  fragment was a section label or a byline and none was a second article.
+  The traps are in the peeling, not the joining: `Part 3` is a title line on
+  ONS_224 f26 and peeling it publishes `Part 3` as the author, while
+  ONS_239 f9's byline lost its text altogether and the empty heading left
+  behind must not be joined into the title.
 * that nothing written here can crash the Society's build, which asserts
   `'|' not in ''.join(row)`.
 
@@ -163,6 +172,81 @@ def main():
     ck("found", B.byline_near(lines, 0), "S. Goron")
     ck("not found in prose further down",
        B.byline_near(["## Head", "", "", "", "", "*by S. Goron*"], 0), None)
+
+    print("\na title pdfmd did not set as one heading (#501)")
+    # Every fragment below is as the twelve pages read on 2026-12-30 print
+    # them: the title in bold caps, the byline under it in ordinary roman,
+    # and the section label above it at a size of its own.
+    lines = [
+        "", "", "", "", "", "", "", "", "", "", "", "",
+        "## Articles",
+        "",
+        "# A BRIEF NOTE ON THREE SASANIAN",
+        "",
+        "# COPPER AND BRONZE COINS",
+        "",
+        "## By Bahram Badiyi",
+        "",
+        "The three coins published here...",
+    ]
+    hs = [
+        {"text": "Articles", "level": 2, "folio": 5, "ns": "main", "line": 12},
+        {"text": "A BRIEF NOTE ON THREE SASANIAN", "level": 1, "folio": 5,
+         "ns": "main", "line": 14},
+        {"text": "COPPER AND BRONZE COINS", "level": 1, "folio": 5,
+         "ns": "main", "line": 16},
+        {"text": "By Bahram Badiyi", "level": 2, "folio": 5, "ns": "main",
+         "line": 18},
+    ]
+    frags, byline = B.peel_run(B.heading_runs(lines, hs)[0])
+    ck("the section label is peeled", [f["text"] for f in frags],
+       ["A BRIEF NOTE ON THREE SASANIAN", "COPPER AND BRONZE COINS"])
+    ck("the byline is peeled, and kept", byline, "By Bahram Badiyi")
+    joined = B.joined_titles(lines, hs)
+    ck("the two printed lines are offered as one title",
+       [j["text"] for j in joined], ["A BRIEF NOTE ON THREE SASANIAN COPPER AND BRONZE COINS"])
+    ck("and the join says where it came from", joined[0]["src"], "joined")
+
+    # The byline at `##` under a `#` title is the commonest shape there is,
+    # so a run is not required to hold one heading level.
+    ck("a mixed-level run still joins", len(joined), 1)
+
+    # ONS_224 f26 prints `Part 3` as the third line of the display block.
+    # Peeling it as a byline loses it from the title and publishes `Part 3`
+    # as the author.
+    ck("a numbered part of a title is not a byline", B.is_byline("Part 3"), False)
+    ck("a name under the title is", B.is_byline("Heinz Gawlik"), True)
+    ck("so is `By ...`", B.is_byline("By Pankaj Tandon"), True)
+    ck("a title line is not", B.is_byline("COPPER AND BRONZE COINS"), False)
+    # ONS_239 f9's byline lost its text entirely; the empty heading is all
+    # that is left of it, and it must not be joined into the title.
+    ck("an empty heading is the byline's remains", B.is_byline(""), True)
+
+    print("\na title set as a bold run-in, with the byline beside it")
+    lines = ['**The Coinage of "Ibn Malik"** By A S. DeShazo', "", "This coin..."]
+    hs = []
+    cands = B.runin_titles(lines, hs)
+    ck("the run-in is offered as a title", cands[0]["text"],
+       'The Coinage of "Ibn Malik"')
+    ck("at the head of its line it is a title", cands[0]["src"], "runin")
+    ck("the byline beside it is read",
+       B.byline_after(lines, 0, 'The Coinage of "Ibn Malik"'), "A S. DeShazo")
+    ck("a bold run inside a line is a weaker claim",
+       B.runin_titles(["Prose and then **A HOARD OF LEAD COINS** mid-line."], [])[0]["src"],
+       "runin-inline")
+    ck("a heading is not also read as a run-in",
+       B.runin_titles(["# **A HOARD OF LEAD COINS**"], []), [])
+
+    print("\na byline the page itself gets wrong")
+    ck("a source-typo marker names its token",
+       B.source_typo_tokens(
+           "**A Title** By Vincent Price <!-- source-typo Price page=8 "
+           "reason=the newsletter misprinted the surname -->"),
+       {"Price"})
+    ck("a line with no marker names none",
+       B.source_typo_tokens("**A Title** By Vincent Price"), set())
+    ck("another marker is not read as one",
+       B.source_typo_tokens("<!-- glyph-ok Price page=8 reason=x -->"), set())
 
     print("\nwhat a cell may carry")
     ck("the pipe their build asserts on", B.clean("a|b"), "a/b")

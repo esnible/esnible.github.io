@@ -7409,14 +7409,14 @@ ONS_237	wordless	0	0	0		2026-12-25
 ONS_237	words	11	0	0	906/20233	2026-12-27
 ONS_238	allcaps	0	0	0		2026-12-30
 ONS_238	boundaries	4	0	0		2026-12-30
-ONS_238	clusters	115	0	0	4/297	2026-12-30
+ONS_238	clusters	115	0	0	4/300	2026-12-30
 ONS_238	decimals	0	0	0		2026-12-30
 ONS_238	eaten	7	0	0		2026-12-30
 ONS_238	elisions	0	0	0		2026-12-30
-ONS_238	figures	47	0	0		2026-12-30
-ONS_238	glyphs	310	0	0		2026-12-30
+ONS_238	figures	44	0	0		2026-12-30
+ONS_238	glyphs	311	0	0		2026-12-30
 ONS_238	greek	0	0	0		2026-12-30
-ONS_238	headings	64	0	0		2026-12-30
+ONS_238	headings	63	0	0		2026-12-30
 ONS_238	inline	0	0	0		2026-12-30
 ONS_238	italics	43	6	0		2026-12-30
 ONS_238	italics-ambiguous	226	0	0		2026-12-30
@@ -7427,19 +7427,19 @@ ONS_238	marker-pages	0	0	0		2026-12-30
 ONS_238	markers	0	0	0		2026-12-30
 ONS_238	mirrored	0	0	0		2026-12-30
 ONS_238	opaque	0	0	0		2026-12-30
-ONS_238	proposals	0	0	0	4/333	2026-12-30
+ONS_238	proposals	0	0	0	4/336	2026-12-30
 ONS_238	punctuation	1	0	0		2026-12-30
 ONS_238	quotes	0	0	0		2026-12-30
 ONS_238	script	1	0	0		2026-12-30
 ONS_238	sections	1	0	0		2026-12-30
 ONS_238	severed	16	2	0		2026-12-30
 ONS_238	splits	0	0	0		2026-12-30
-ONS_238	tables	14	0	0		2026-12-30
+ONS_238	tables	7	0	0		2026-12-30
 ONS_238	unmasked	0	0	0		2026-12-30
 ONS_238	variants	257	0	0		2026-12-30
 ONS_238	vowels	0	0	0		2026-12-30
 ONS_238	wordless	0	0	0		2026-12-30
-ONS_238	words	14	0	0	475/51915	2026-12-30
+ONS_238	words	13	0	0	468/52036	2026-12-30
 ONS_239	allcaps	0	0	0		2026-12-27
 ONS_239	boundaries	53	0	0		2026-12-25
 ONS_239	clusters	3	0	0	4/78	2026-12-27

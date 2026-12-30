@@ -23,11 +23,18 @@ img.figure {
   vertical-align: middle;
 }
 
-// A figure-and-caption table restores a strip the page set as drawings over
-// captions, rotated so each drawing sits beside its own name. The source
-// prints no column headings, so the header row is empty -- it is there
-// because a table without one is kramdown-only syntax, and the file has to
-// read in an ordinary Markdown previewer too.
-table.figure-table thead {
+// A table whose source prints no column headings: a figure-and-caption strip
+// rebuilt rotated so each drawing sits beside its own name, or a coin's
+// legend set as script, transliteration and translation side by side. The
+// header row is empty and is *there* because a table without one is
+// kramdown-only syntax, and the files have to read in an ordinary Markdown
+// previewer too -- so the row is hidden here rather than left out of the
+// Markdown. Without this the reader gets a grey band over the table.
+//
+// Applied per table rather than to every empty header row in the corpus,
+// because the two are not the same claim: this class says the page prints no
+// headings, while an empty header row can equally be headings the OCR lost,
+// and hiding those would conceal the defect instead of showing it.
+table.no-head thead {
   display: none;
 }

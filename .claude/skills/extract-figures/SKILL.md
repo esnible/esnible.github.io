@@ -132,13 +132,13 @@ Split the composite on its column gaps, merging groups a few points apart —
 a symbol with an internal gap (a balance, a railing) otherwise splits in two
 — and check each sub-rect against its caption on a sheet before writing
 anything. Then write the table with an **empty header row** and the
-`figure-table` class, and run `link`:
+`no-head` class, and run `link`:
 
 ```
 | | |
 |---|---|
 | *[figure]* <!-- figure page=2 rect=107.0,480.7,133.0,511.7 -- sun --> | 1, sun |
-{: .figure-table}
+{: .no-head}
 ```
 
 The header row is empty because the source prints no column headings, and it
@@ -147,7 +147,7 @@ accepts a leading `|---|---|` and gives a table with no `<thead>` at all,
 which is tidier and looks right on the site -- and under GFM or CommonMark
 that block is not a table at all: it falls through as a paragraph of literal
 pipes. The corpus is read in ordinary Markdown previewers as well as built by
-Jekyll, so the portable form wins and `table.figure-table thead` is hidden in
+Jekyll, so the portable form wins and `table.no-head thead` is hidden in
 `assets/main.scss`. A printed row label (`Obverse:`) stays as a line above the
 table; it is on the page and belongs in the text.
 

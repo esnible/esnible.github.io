@@ -104,6 +104,34 @@ them.
 `articles.tsv` keeps `pdf_page` and `folio` in separate columns for this
 reason, and fills `pdf_page` only from an anchor somebody measured.
 
+### Where a folio comes from, which is `source`'s discipline again
+
+`tools/measure_folio_offset.py` relates the two, into `docs/folio-offsets.tsv`,
+and every `page-start` marker says on its face which oracle answered for it:
+
+| `folio-src` | the folio was |
+|---|---|
+| `printed` | read off that page's own text layer |
+| `run` | derived from the measured offset of the run the page falls in |
+| `extent` | never read at all: it is the only offset that puts every folio the Society's index cites on a page the PDF has (#502) |
+
+The third is the Society's index arguing from the document's length, and that
+is weaker evidence than a page -- which is the whole reason it is a third value
+and not folded into `run`. `index-diff.tsv` exists to *doubt* the index, so a
+later reader has to be able to tell a folio somebody read from one the extent
+forced. It answers only where no page in the file prints a folio to read, and
+it writes nothing unless the arithmetic leaves a single offset standing:
+
+    0 <= f - offset <= n - 1   for every cited folio f
+      =>  offset in [ max(f) - (n-1), min(f) ]
+
+Where that interval holds several offsets the file stays unmeasured. Narrowing
+is not measuring, and the midpoint -- or `+1`, because `+1` is usually right --
+would be #484 in a measurement's clothing. Where it holds none, the index and
+the PDF contradict each other, which is a finding of its own: it gets no offset
+and a `folio` row in `docs/exceptions.tsv`, which the tool reads back so the
+next pass does not re-derive the arithmetic.
+
 The published index conflates the last two: `linked_jons_page_markdown` emits
 `ONS_165.pdf#page=14` for folio 14. That is right wherever the offset happens
 to make it right — which, the corpus's measured offsets being what they are, is
@@ -243,6 +271,8 @@ blank or `?` author reads `Unknown`, which is their own loader's substitution.
 Rebuild order after a pass that records new page boundaries, or repairs a
 heading an article was matched on:
 
+    python3 -B tools/measure_folio_offset.py --all --extent --tsv \
+        > docs/folio-offsets.tsv
     python3 -B tools/add_page_anchors.py --write
     python3 -B tools/build_articles.py --write
     python3 -B tools/add_article_anchors.py --write    # new matches only

@@ -202,6 +202,15 @@ COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
 # real words from the only screen that compares them against the scan.
 ATTR_RE = re.compile(r"(?m)^[ \t]*\{:[^{}\n]*\}")
 
+# The other thing this toolchain writes into the Markdown that the page never
+# printed: the empty `<span id="page-7"></span>` anchor of #494, which arrives
+# as the two tokens `<span` and `id="page-7"></span>`.  Those are on no page,
+# so every one of them is a token the alignment against the PDF has to carry
+# with nothing to match it -- and the corpus holds thousands.  Unanchored is
+# safe here where `ATTR_RE` is not: a page prints a brace, and prints `span`,
+# but it does not print `<span id="...."></span>`.
+ANCHOR_RE = re.compile(r'<span id="[^"]*"></span>')
+
 
 def _hidden_spans(text):
     """Sorted, non-overlapping [(start, end)] of the text that is not page text.
@@ -212,7 +221,8 @@ def _hidden_spans(text):
     that touch.
     """
     spans = sorted([(m.start(), m.end()) for m in COMMENT_RE.finditer(text)] +
-                   [(m.start(), m.end()) for m in ATTR_RE.finditer(text)])
+                   [(m.start(), m.end()) for m in ATTR_RE.finditer(text)] +
+                   [(m.start(), m.end()) for m in ANCHOR_RE.finditer(text)])
     merged = []
     for start, end in spans:
         if merged and start <= merged[-1][1]:
@@ -225,9 +235,9 @@ def _hidden_spans(text):
 def md_tokens(text):
     """[(start, end, token, line)] for the words of the prose.
 
-    HTML comments, kramdown block attribute lists and the `[Original PDF]`
-    header are not page text; a token inside one is never a candidate and
-    never aligned.
+    HTML comments, kramdown block attribute lists, the `<span id>` anchors
+    #494 writes and the `[Original PDF]` header are not page text; a token
+    inside one is never a candidate and never aligned.
     """
     hidden = _hidden_spans(text)
     toks, h, line, last = [], 0, 1, 0

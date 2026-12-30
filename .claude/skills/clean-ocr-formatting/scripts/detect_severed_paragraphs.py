@@ -362,7 +362,15 @@ MARGIN_SCOPE = 1.35
 MARGIN_MIN_WORDS = 7
 MARGIN_MAX_NUMBERS = 3
 NUMBER_TOKEN_RE = re.compile(r"\d[\d.,/-]*")
-PLAIN_RE = re.compile(r"<!--.*?-->")
+# What the page printed, with this toolchain's own markup taken back out: a
+# marker comment, and the empty `<span id>` anchor #494 writes beside one. The
+# anchor is 25-40 characters of text the page never printed, and the margin
+# rule reads the *width* of a line -- so an unstripped anchor both inflates the
+# line it sits on and drags the column width the mode estimates, which silently
+# moved findings on every file the anchors reached. `severed` is the fifth
+# screen to need telling that an id is not a word of the page
+# (`tools/test_anchor_not_text.py`, and docs/article-inventory.md).
+PLAIN_RE = re.compile(r'<!--.*?-->|<span id="[^"]*"></span>')
 
 # The one shape `running_prose` cannot throw out, and two thirds of what the
 # margin rule got wrong before this: the newsletter contents list and the

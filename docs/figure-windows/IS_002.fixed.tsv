@@ -1,0 +1,66 @@
+# Hand-set rects for IS_002, in the `extract_figures.py rects --from` format.
+#
+#   extract_figures.py rects IS_002 --from docs/figure-windows/IS_002.fixed.tsv
+#
+# Every rect is the drawing's own ink extent at 300 dpi, threshold 160,
+# measured inside a window bounded by the figure's row so that no heading or
+# caption can enter the measurement. No air is added here: `extract` already
+# lays MARGIN (2 points) of white round every cut.
+#
+# `refit` settles eleven of the thirteen by itself, to within 0.3 points.
+# What it gets wrong, and why, so the next pass over a page like this knows
+# what to look for:
+#
+#  - It keeps the heading. Four of the five coins in the FIG II-V row are
+#    captioned by a rule-underlined heading set three points above them
+#    (`FIG. II`, `FIG. III`, `FIG. IV`, `FIG. V`), and the estimated rect
+#    already contained each heading whole, so the share test counted it as
+#    part of the figure. `--bands` cannot help: the intruder is above the
+#    drawing, not below, and a band wide enough for the one is wide enough
+#    for the other. For FIG. III the heading is also wider than the coin, so
+#    the right edge went out with it -- 269.8 against the drawing's 262.6.
+#    Each heading is already a column header in the Markdown table, so a crop
+#    holding it would say it twice.
+#
+#  - It keeps the punched black disc in FIG. V's right margin, ink from the
+#    page itself: 571.4 against the coin's 552.7. The disc begins at 555.1,
+#    so the 2-point crop margin stops four tenths of a point short of it.
+#
+#  - It cuts the faint outer circle off the two double rupees. Each is drawn
+#    as a dotted ring inside a lightly pencilled circle, and that outer
+#    circle is a separate connected component which the 9-pixel dilation in
+#    `Scan.blob` does not join to the ring -- so the anchor-plus-overlap rule
+#    drops it. Four points off the top of p03-12, 2.3 off the bottom of
+#    p03-13. The masked page and the raw page agree on the extent to a tenth
+#    of a point everywhere on this plate, so `refit`'s mask is not at fault.
+#
+# The ink extent does not settle those two either, and p03-12 and p03-13 are
+# the only rects here not taken from it. The pencilled circle is lighter than
+# the threshold that measures an extent, and raising the threshold does not
+# reach it before it reaches the paper: on p03-13, 200 still misses the
+# circle and 215 has already swallowed 16 points of blank page. There is no
+# cut that separates them, so both rects are read by eye under a 2-point
+# grid -- p03-13's crest at 619, its base at 714.5, p03-12's base at 583.5 --
+# and set a point outside what the eye can follow.
+#
+# The grid was rendered at 900 dpi off this 300 dpi scan (page 3 is one
+# embedded JPEG, 2507x3539 px over a 601.68x849.36 pt page, 300.00 both
+# ways). The upscale is for the ruling, which is vector -- 2.5-point labels
+# are about ten pixels tall at 300 dpi and not readable against a scan -- and
+# it adds no detail to the page. So these readings claim no more than the
+# scan's own pixel, which is a quarter of a point; they are given to half.
+#
+# name	page	line	rect	source
+p03-01	3	59	67.5,104.8,126.8,239.9	ink extent: both sides of the Sanah 24 rupee, the pair taken whole
+p03-02	3	79	67.4,267.4,122.6,323.3	ink extent inside the row, clear of the FIG. II heading
+p03-03	3	79	207.4,265.2,262.6,319.4	ink extent inside the row, clear of the FIG. III heading
+p03-04	3	79	320.6,268.1,373.9,321.1	ink extent inside the row
+p03-05	3	79	410.4,264.7,468.5,322.1	ink extent inside the row, clear of the FIG. IV heading
+p03-06	3	79	500.4,268.1,552.7,321.4	ink extent inside the row, clear of the FIG. V heading and of the margin disc
+p03-07	3	81	66.9,369.1,121.1,424.6	ink extent inside the row
+p03-08	3	81	207.6,372.5,262.8,428.6	ink extent inside the row
+p03-09	3	81	318.6,375.6,372.2,427.4	ink extent inside the row
+p03-10	3	81	411.4,370.6,468.7,427.7	ink extent inside the row
+p03-11	3	81	498.5,374.6,549.8,427.7	ink extent inside the row
+p03-12	3	85	40.5,482.5,137.2,584.5	read by eye: the faint outer circle, which no threshold separates from the paper
+p03-13	3	98	36.0,618.3,130.6,715.3	read by eye: the faint outer circle, which no threshold separates from the paper

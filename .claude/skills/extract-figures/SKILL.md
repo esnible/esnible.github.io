@@ -36,7 +36,7 @@ the image.
 
 A `rect=` in this corpus was recorded to say *a figure is here*, which is a
 weaker claim than *this is where to cut* (`docs/ocr-conventions.md`: "a rect
-is not an oracle"). Expect to spend most of the pass here, and expect three
+is not an oracle"). Expect to spend most of the pass here, and expect five
 shapes of trouble.
 
 **A marker with no rect at all.** `measure` finds the ink. Where it cannot —
@@ -57,6 +57,30 @@ intruder *whole*, so the share test counts it as part of the figure. Supply
 the row boundaries with `--bands` (`docs/figure-windows/<STEM>.bands.tsv`,
 `page<TAB>y0,y1`). The window is then clipped to the band the rect's middle
 falls in, so a figure may be as tall as its row and no taller.
+
+**A heading set directly above the figure.** The mirror of the case above,
+and `--bands` is no help for it: the intruder is above the drawing, not
+below, so a band wide enough for the one is wide enough for the other. A
+plate that heads each column (`FIG. II`, `FIG. III`) puts a rule-underlined
+line two or three points over the drawing, and an estimated rect holds it
+whole, so the share test keeps it. Watch the right edge as well as the top —
+a heading wider than the drawing it names drags the rect out sideways with
+it. Hand-set these in `<STEM>.fixed.tsv`, with the top edge in the blank band
+between the underline and the ink. Note that a heading already written into
+the Markdown — a table's column header, a `##` line — would be said twice if
+the crop held it too.
+
+**A drawing whose outermost element is faint and detached.** `refit` keeps
+the anchor component and whatever overlaps it, and `Scan.blob` joins strokes
+only within about a point. So an element drawn separately and lightly — the
+pencilled circle outside a coin's dotted border, a sketched frame, a shadow
+line — is its own component, does not overlap the anchor, and is dropped.
+The rect comes back a few points inside the drawing, which reads as a flat
+chord across a curve at reading size and is invisible on a contact sheet.
+Suspect it whenever `refit` proposes a *shrink* on a side where you can see
+ink: measure the ink extent yourself and hand-set the rect. Do not blame the
+threshold first — on the plate this was found on, the masked page and the raw
+page agreed on the extent to a tenth of a point.
 
 ### Reading the bands
 

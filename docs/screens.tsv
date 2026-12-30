@@ -33,40 +33,40 @@ IS_001	variants	0	0	0		2026-12-27
 IS_001	vowels	0	0	0		2026-12-27
 IS_001	wordless	0	0	0		2026-12-25
 IS_001	words	16	0	0	180/2789	2026-12-27
-IS_002	allcaps	0	0	0		2026-12-27
-IS_002	boundaries	1	0	0		2026-12-25
-IS_002	clusters	2	0	0	1/4	2026-12-27
-IS_002	decimals	0	0	0		2026-12-27
-IS_002	eaten	1	0	0		2026-12-27
-IS_002	elisions	0	0	0		2026-12-27
-IS_002	figures	0	0	0		2026-12-24
-IS_002	glyphs	0	0	0		2026-12-27
-IS_002	greek	0	0	0		2026-12-24
-IS_002	headings	0	0	0		2026-12-27
-IS_002	inline	0	0	0		2026-12-24
-IS_002	italics	0	0	0		2026-12-25
-IS_002	italics-ambiguous	0	0	0		2026-12-25
-IS_002	legends	0	0	17		2026-12-24
-IS_002	lists	0	0	0		2026-12-27
-IS_002	marker-mismatch	0	0	0		2026-12-24
-IS_002	marker-pages	1	0	0		2026-12-24
-IS_002	markers	0	0	0		2026-12-24
-IS_002	mirrored	0	0	0		2026-12-25
-IS_002	opaque	0	0	0		2026-12-27
-IS_002	proposals	0	0	0	1/4	2026-12-27
-IS_002	punctuation	0	0	0		2026-11-16
-IS_002	quotes	0	0	0		2026-11-16
-IS_002	script	0	0	0		2026-12-24
-IS_002	sections	0	0	0		2026-12-27
-IS_002	severed	0	0	0		2026-12-25
-IS_002	splits	0	0	0		2026-12-22
-IS_002	tables	0	0	0		2026-12-27
-IS_002	tiles	23	0	0	19/42	2026-12-27
-IS_002	unmasked	0	0	0		2026-12-27
-IS_002	variants	0	0	0		2026-12-27
-IS_002	vowels	0	0	0		2026-12-27
-IS_002	wordless	0	0	0		2026-12-25
-IS_002	words	0	0	0	42/1686	2026-12-27
+IS_002	allcaps	0	0	0		2026-12-30
+IS_002	boundaries	1	0	0		2026-12-30
+IS_002	clusters	2	0	0	1/4	2026-12-30
+IS_002	decimals	0	0	0		2026-12-30
+IS_002	eaten	1	0	0		2026-12-30
+IS_002	elisions	0	0	0		2026-12-30
+IS_002	figures	0	0	0		2026-12-30
+IS_002	glyphs	0	0	0		2026-12-30
+IS_002	greek	0	0	0		2026-12-30
+IS_002	headings	0	0	0		2026-12-30
+IS_002	inline	0	0	0		2026-12-30
+IS_002	italics	0	0	0		2026-12-30
+IS_002	italics-ambiguous	0	0	0		2026-12-30
+IS_002	legends	0	0	17		2026-12-30
+IS_002	lists	0	0	0		2026-12-30
+IS_002	marker-mismatch	2	0	0		2026-12-30
+IS_002	marker-pages	1	0	0		2026-12-30
+IS_002	markers	0	0	0		2026-12-30
+IS_002	mirrored	0	0	0		2026-12-30
+IS_002	opaque	0	0	0		2026-12-30
+IS_002	proposals	0	0	0	1/4	2026-12-30
+IS_002	punctuation	0	0	0		2026-12-30
+IS_002	quotes	0	0	0		2026-12-30
+IS_002	script	0	0	0		2026-12-30
+IS_002	sections	0	0	0		2026-12-30
+IS_002	severed	0	0	0		2026-12-30
+IS_002	splits	0	0	0		2026-12-30
+IS_002	tables	0	0	0		2026-12-30
+IS_002	tiles	23	0	0	22/45	2026-12-30
+IS_002	unmasked	0	0	0		2026-12-30
+IS_002	variants	0	0	0		2026-12-30
+IS_002	vowels	0	0	0		2026-12-30
+IS_002	wordless	0	0	0		2026-12-30
+IS_002	words	0	0	0	37/1673	2026-12-30
 IS_003	allcaps	0	0	0		2026-12-27
 IS_003	boundaries	1	0	0		2026-12-25
 IS_003	clusters	0	0	0	1/2	2026-12-27

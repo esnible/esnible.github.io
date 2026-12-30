@@ -35,6 +35,25 @@ taller. Write the bands under `docs/figure-windows/<STEM>.bands.tsv`.
 bordered plate. The rule mask removes exactly that frame, and `refit` would
 then crop the figure down to its contents.
 
+## Why `refit` cuts a faint outer circle
+
+`Scan.blob` dilates by 9 px -- about a point at 300 dpi -- which is enough to
+join the separate strokes of one symbol and deliberately not enough to reach
+the next cell. `cmd_refit` then keeps the anchor component and whatever
+overlaps it. Between them those two rules discard an element that is drawn
+separately, lightly, and more than a point clear of the rest: the pencilled
+circle outside a coin's dotted border, a sketched frame, a shadow line. The
+rect comes back a few points inside the drawing -- measured at 4.0 and 2.3
+points on IS_002's two double rupees -- which is invisible on a contact sheet
+and reads at full size as a flat chord cut across a curve.
+
+The threshold is not the cause and is the wrong thing to reach for: on that
+plate the masked page and the raw `< 160` page agree on every figure's extent
+to a tenth of a point. The remedy is to measure the ink extent inside a
+window bounded by the figure's own row and hand-set the rect in
+`<STEM>.fixed.tsv`. Set it to the extent itself and add no air: `crop` already
+lays MARGIN points of white round every cut.
+
 ## Why JPEG, and why 300 dpi
 
 Every page of a scanned ONS PDF is one embedded JPEG, and in the files

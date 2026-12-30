@@ -303,6 +303,41 @@ def crop(doc, page, rect, margin=0.0):
 # --------------------------------------------------------------------------
 # refit
 
+def load_bands(path):
+    """Per-page row bands: `page<TAB>y0,y1`, one line per table row.
+
+    A catalogue row is the bound a rect must not cross, and the page cannot
+    be asked for it. Projecting the ink and cutting at the blank lines works
+    on a ruled table and not on this one: IS_001's author did not keep to a
+    strict grid, and on page 6 the drawings of coins 16, 17 and 18 touch, so
+    the projection returns the three of them as one band 128 points deep.
+    The row numbers printed down the left would settle it, but the OCR read
+    only eight of the eighteen in the file.
+
+    So the bands are read off the page by eye, once per page, and written
+    here. Ten lines for page 6 bound every figure in it."""
+    out = {}
+    if not path:
+        return out
+    for ln in pathlib.Path(path).read_text().split("\n"):
+        ln = ln.strip()
+        if not ln or ln.startswith("#"):
+            continue
+        page, nums = ln.split("\t")
+        y0, y1 = (float(v) for v in nums.split(","))
+        out.setdefault(int(page), []).append((y0, y1))
+    return out
+
+
+def band_of(bands, page, rect):
+    """The row band holding this rect's middle, if any."""
+    mid = (rect[1] + rect[3]) / 2
+    for y0, y1 in bands.get(page, ()):
+        if y0 <= mid <= y1:
+            return y0, y1
+    return None
+
+
 def cmd_refit(args):
     """Pull every rect back onto its own drawing.
 
@@ -326,17 +361,30 @@ def cmd_refit(args):
     stem = args.stem
     _, marks = read_markers(stem)
     scan = Scan(open_pdf(stem))
+    bands = load_bands(args.bands)
+    skip = set(filter(None, (args.skip or "").split(",")))
     print("# name\tpage\tline\trect\tsource")
     grew = shrank = still = 0
     for mk in marks:
-        if not mk.rect:
+        if not mk.rect or mk.name in skip:
             continue
         x0, y0, x1, y1 = mk.rect
+        band = band_of(bands, mk.page, mk.rect)
         p = args.pad
         a = scan.ink(mk.page)
         wx0, wy0 = max(0, int((x0 - p) * SCALE)), max(0, int((y0 - p) * SCALE))
         wx1 = min(a.shape[1], int((x1 + p) * SCALE))
         wy1 = min(a.shape[0], int((y1 + p) * SCALE))
+        if band:
+            # A figure may be as tall as its row and no taller. Clamping the
+            # window is what stops a rect that is already too deep from
+            # keeping the top of the drawing below it: that intruder sits
+            # wholly inside such a rect, so the share test calls it part of
+            # the figure and the rect never comes back.
+            wy0 = max(wy0, int(band[0] * SCALE))
+            wy1 = min(wy1, int(band[1] * SCALE))
+            if wy1 <= wy0:
+                continue
         sub = a[wy0:wy1, wx0:wx1]
         if not sub.any():
             continue
@@ -536,9 +584,20 @@ def cmd_extract(args):
                  progressive=True)
         total += path.stat().st_size
         kept += 1
+    # Anything left in the directory that no marker names is from an older
+    # run -- a figure split into several, or one whose page gained a marker
+    # before it and so renumbered the rest. Left behind they are served,
+    # linked from nothing, and indistinguishable from current work.
+    want = {mk.stored for mk in marks if mk.rect}
+    stale = sorted(f for f in out.glob("*.jpg") if f.name not in want)
+    for f in stale:
+        f.unlink()
     print(f"{stem}: {kept} figure(s) -> {out.relative_to(REPO_ROOT)}, "
           f"{total / 1024:.0f} KiB, mean {total / kept / 1024:.1f} KiB"
           if kept else f"{stem}: nothing to extract")
+    if stale:
+        print(f"  {len(stale)} stale file(s) removed: "
+              + " ".join(f.name for f in stale))
     if skipped:
         print(f"  {len(skipped)} marker(s) have no rect and were skipped: "
               + " ".join(skipped))
@@ -649,6 +708,11 @@ def main():
                         "fraction of the rect's area (default 0.6)")
     p.add_argument("--tol", type=float, default=1.5,
                    help="points of difference worth reporting (default 1.5)")
+    p.add_argument("--bands", help="TSV of per-page table row bands")
+    p.add_argument("--skip", help="comma-separated figure names to leave "
+                                  "alone -- for a figure whose own drawing "
+                                  "is a long thin frame, which the rule mask "
+                                  "removes and this would then crop away")
     p.set_defaults(fn=cmd_refit)
 
     p = sub.add_parser("rects", help="splice measured rects into the markers")

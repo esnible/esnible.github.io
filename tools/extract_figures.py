@@ -8,14 +8,32 @@ in the corpus survives only as a marker saying one was there. This turns the
 markers back into pictures.
 
     tools/extract_figures.py measure  IS_001 [--windows F] # propose the missing rects
+    tools/extract_figures.py refit    IS_001 [--bands F]   # pull the rects onto the ink
     tools/extract_figures.py rects    IS_001 --from F      # splice them into the markers
     tools/extract_figures.py extract  IS_001               # write the .jpg files
     tools/extract_figures.py sheet    IS_001 --out F.png   # one page to review them on
     tools/extract_figures.py link     IS_001               # put ![](...) in the Markdown
 
-Run them in that order. `measure` and `rects` are needed only while a file
-still has markers with no `rect=`; once every marker carries one, `extract`,
-`sheet` and `link` are the whole job and none of them touches a rect.
+Run them in that order. `measure`, `refit` and `rects` are needed only while
+a file's rects are still being settled; once they are, `extract`, `sheet` and
+`link` are the whole job and none of them touches a rect.
+
+`measure` and `refit` both write the `rects` input format, so either can be
+edited down to the proposals that were reviewed and accepted.
+
+## Why `refit` needs the row bands, in a catalogue
+
+`refit` keeps a connected blob when enough of it already lies inside the
+rect. That cannot pull a rect off the row beneath it: a rect already too deep
+holds the intruder *whole*, so the share test counts it as part of the figure
+and the rect never comes back. `--bands` supplies the one fact the pixels
+cannot -- where each table row ends -- and the window is clipped to the band
+the rect's middle falls in, so a figure may be as tall as its row and no
+taller. Write the bands under `docs/figure-windows/<STEM>.bands.tsv`.
+
+`--skip` is for a figure whose own drawing *is* a long thin frame: a map or a
+bordered plate. The rule mask removes exactly that frame, and `refit` would
+then crop the figure down to its contents.
 
 ## Why JPEG, and why 300 dpi
 

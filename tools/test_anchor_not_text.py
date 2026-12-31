@@ -21,6 +21,26 @@ in, and every one of these was a real finding before the screen was changed:
   and that screen is the worklist for promoting those run-ins to headings --
   the next piece of this work.
 
+Two more were found when #502 gave 27 more files a page anchor, and both had
+been wrong since the anchors went in rather than because of that write:
+
+* `severed` (`detect_severed_paragraphs`) reads the *width* of the line above a
+  break for its `margin-cut` rule, and estimates the column width as the mode
+  of the widths around it.  An unstripped anchor is 25-40 characters the page
+  never printed, so it both inflated the line it sat on and dragged the
+  estimate: over the corpus, 48 findings were hidden and 44 reported that are
+  not there.
+* `tiles` (`garble_tiles`) hid a block attribute list and a comment but not an
+  anchor, which arrives as the two tokens `<span` and `id="page-7"></span>` --
+  on no page, in a stream whose whole job is to align against the PDF's own
+  tokens.  ONS_165 and ONS_202 each carry over a thousand findings keyed to
+  that alignment.
+
+The check both of those really have to pass is **invariance**: the same file,
+with and without the anchors, must give the same findings.  Measured on
+ONS_137 for each of the two screens -- identical, finding for finding, after
+the fix and different before it.
+
 The regexes are deliberately line-anchored, which is `garble_tiles.ATTR_RE`'s
 own reasoning: a block attribute list *is* a whole line, while an unanchored
 `{...}` also matches a brace the page printed, and this corpus prints them --
@@ -35,7 +55,7 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 SKILLS = HERE.parent / ".claude" / "skills"
 for extra in ("shared", "fix-ocr/scripts", "transcribe-foreign-script/scripts",
-              "restore-headings/scripts"):
+              "restore-headings/scripts", "clean-ocr-formatting/scripts"):
     sys.path.insert(0, str(SKILLS / extra))
 
 FAILED = []
@@ -52,6 +72,8 @@ def ck(name, got, want):
 IAL = "{: #art-a-dinar-of-hisam-al-din-aydoghdi-atabek-of-khuzestan}"
 LIST_IAL = '{: start="27"}'
 PRINTED_BRACE = "a legend closing with a brace {Allah} the page really prints"
+ANCHOR = '<span id="page-7"></span>'
+MARKER = "<!-- page-start page=6 folio=7 folio-src=extent -->"
 
 
 def main():
@@ -101,6 +123,34 @@ def main():
        '<span id="art-x">**A Title**</span>')
     ck("a plain run-in is untouched",
        DH.ANCHOR_LEAD_RE.sub("", "**A Title**"), "**A Title**")
+
+    print("\nthe column margin (detect_severed_paragraphs)")
+    import detect_severed_paragraphs as SP
+    prose = "The sentence the page printed and ended at the column margin"
+    ck("an anchor does not widen the line",
+       SP.printed_width(f"{prose} {ANCHOR} {MARKER}"), SP.printed_width(prose))
+    ck("the marker alone did not either",
+       SP.printed_width(f"{prose} {MARKER}"), SP.printed_width(prose))
+    ck("prose is still measured", SP.printed_width(prose), len(prose))
+    # `running_prose` gates the rule on word count, and the anchor's own
+    # `<span` would be one of them.
+    ck("the anchor is not one of the line's words",
+       SP.running_prose(f"two words {ANCHOR}"), False)
+    ck("a full line of prose still is",
+       SP.running_prose(prose), True)
+    ck("an anchor does not make a short line long enough to count",
+       SP.running_prose(f"only four words here {ANCHOR} {ANCHOR} {ANCHOR}"), False)
+
+    print("\nthe tile stream (garble_tiles)")
+    import garble_tiles as GT
+    toks = [t for _s, _e, t, _l in GT.md_tokens(f"the end of it {ANCHOR} {MARKER}\n")]
+    ck("neither token of the anchor reaches the stream",
+       toks, ["the", "end", "of", "it"])
+    ck("a span with content is page text and stays",
+       [t for _s, _e, t, _l in GT.md_tokens('<span id="x">kept</span>\n')],
+       ['<span', 'id="x">kept</span>'])
+    ck("the prose on a line of its own is untouched",
+       [t for _s, _e, t, _l in GT.md_tokens("plain prose\n")], ["plain", "prose"])
 
     print()
     if FAILED:

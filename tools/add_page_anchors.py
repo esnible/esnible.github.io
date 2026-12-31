@@ -46,9 +46,19 @@ of the 166 runs in the corpus, and it is **not** a constant:
 
     printed   the folio was read off that page's own text layer
     run       derived from the measured offset of the run the page falls in
+    extent    the offset was never read off any page: it is the only one that
+              puts every folio the Society's index cites on a page the PDF
+              actually has (#502)
 
 A page lying between two runs of *different* offset gets neither, because
 which document it belongs to is exactly what is unknown there.
+
+The third value is carried from the `src` column of `docs/folio-offsets.tsv`
+rather than derived here, and that column has to be read. An extent-derived run
+spans the whole document, so every page of it is "inside a run" -- and writing
+`printed` there would be a claim that somebody read the page, which is exactly
+the defect #484 is about. These files were chosen *because* no page in them
+prints a folio.
 
 Usage
 -----
@@ -77,9 +87,20 @@ def load_runs(path):
     with open(path, encoding="utf-8") as fh:
         for r in csv.DictReader(fh, delimiter="\t"):
             runs[r["file"]].append(
-                (int(r["first_index"]), int(r["last_index"]), int(r["offset"])))
+                (int(r["first_index"]), int(r["last_index"]), int(r["offset"]),
+                 r.get("src") or "text-layer"))
             pages[r["file"]] = int(r["pdf_pages"])
     return runs, pages
+
+
+def sources(src):
+    """-> (what a page inside the run gets, what one outside it gets).
+
+    `text-layer` is the page-reading oracle: inside its run the folio was read
+    off the page, outside it was derived. `extent` read no page at all, so both
+    are `extent` -- see the header.
+    """
+    return ("printed", "run") if src == "text-layer" else (src, src)
 
 
 def folio_map(stem, runs, pages):
@@ -88,29 +109,34 @@ def folio_map(stem, runs, pages):
     if not rs:
         return {}
     total, first_off = pages[stem], rs[0][2]
-    offsets = {o for _, _, o in rs}
+    offsets = {o for _, _, o, _ in rs}
     out = {}
-    for lo, hi, off in rs:                      # inside a run: read off the page
+    for lo, hi, off, src in rs:                 # inside a run
         seq = "" if off == first_off else "sup"
+        inside, _ = sources(src)
         for i in range(lo, hi + 1):
-            out.setdefault(i, (i + off, seq, "printed"))
+            out.setdefault(i, (i + off, seq, inside))
     if len(offsets) == 1:                       # one sequence governs the whole file
-        off = first_off
+        off, src = first_off, rs[0][3]
+        _, outside = sources(src)
         for i in range(total):
-            out.setdefault(i, (i + off, "", "run"))
+            out.setdefault(i, (i + off, "", outside))
     else:                                       # several: extend outward, never across a boundary
-        lo0, _, off0 = rs[0]
+        lo0, _, off0, src0 = rs[0]
+        _, out0 = sources(src0)
         for i in range(lo0):
-            out.setdefault(i, (i + off0, "", "run"))
-        _, hiL, offL = rs[-1]
+            out.setdefault(i, (i + off0, "", out0))
+        _, hiL, offL, srcL = rs[-1]
         seqL = "" if offL == first_off else "sup"
+        _, outL = sources(srcL)
         for i in range(hiL + 1, total):
-            out.setdefault(i, (i + offL, seqL, "run"))
-        for (_, b, oa), (c, _, ob) in zip(rs, rs[1:]):
+            out.setdefault(i, (i + offL, seqL, outL))
+        for (_, b, oa, sa), (c, _, ob, _sb) in zip(rs, rs[1:]):
             if oa == ob:                        # a gap inside one sequence is safe
                 seq = "" if oa == first_off else "sup"
+                _, oute = sources(sa)
                 for i in range(b + 1, c):
-                    out.setdefault(i, (i + oa, seq, "run"))
+                    out.setdefault(i, (i + oa, seq, oute))
     return out
 
 
@@ -181,11 +207,13 @@ def main():
                 with open(path, "w", encoding="utf-8") as fh:
                     fh.write(new)
 
-    total = sum(tally[k] for k in ("printed", "run", "unkeyed", "already", "indented"))
+    total = sum(tally[k] for k in
+                ("printed", "run", "extent", "unkeyed", "already", "indented"))
     print(f"{'wrote' if args.write else 'would write'} anchors in {touched} file(s)")
     print(f"  markers seen        {total}")
     print(f"    folio-src=printed {tally['printed']}")
     print(f"    folio-src=run     {tally['run']}")
+    print(f"    folio-src=extent  {tally['extent']}   (#502: no page was read)")
     print(f"    no measurement    {tally['unkeyed']}   (left untouched)")
     print(f"    folio but no span {tally['indented']}   (indented: kramdown would make it a code block)")
     print(f"    already keyed     {tally['already']}")

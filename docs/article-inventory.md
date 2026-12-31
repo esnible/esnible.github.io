@@ -9,6 +9,11 @@ cannot drift apart:
 | `docs/articles.tsv` | distinct article |
 | `docs/index-diff.tsv` | entry in the Society's published index |
 
+and a fourth, `docs/no-entry.tsv`, written separately by
+`tools/find_unindexed_articles.py`, one row per article the corpus holds that
+the index has no entry for — the one question the three cannot answer, because
+every row in them descends from an index entry.
+
 and `tools/build_indexes.py` turns the last of those into the site's own two
 index pages, `jons/title-index.md` and `jons/author-index.md`.
 
@@ -95,6 +100,44 @@ A title's emphasis marks are the OCR's rather than the page's — `pdfmd` bolds
 part of a title printed in one uniform face — so `title` is written without
 them.
 
+### Two of those three are a defect in the Markdown, and are repaired
+
+`joined` and `runin` say the corpus holds the title but not as a heading of its
+own, which `docs/ocr-conventions.md` says it should be (`## <article title>` +
+`*by Author*`). Matching around that was #515's job; putting the Markdown right
+is a separate pass, and these two write it:
+
+    python3 -B tools/promote_runin_titles.py      # a bold run-in -> a heading
+    python3 -B tools/join_split_titles.py         # fragments -> one heading
+
+Both read `docs/articles.tsv` and act only where the Society's index
+corroborates the title, because **shape alone cannot say where a title ends**.
+Both refuse far more than they write — a run-in welded into the paragraph above
+it, a line that carries the article's first sentence as well, a tail that is
+more than a byline, a run holding two article ids — and print what they refused
+with `--rows`. Each is idempotent: what they write is a heading, and a heading
+is neither a run-in nor a run.
+
+Three rules they keep, each of which cost a measurement:
+
+* **An id never changes.** A span becomes the block IAL on the line under the
+  heading, carrying the same slug, so no citation breaks.
+* **A page anchor and its marker move as one piece.** `ANCHOR_RE` reads
+  `<span id="page-N"></span> <!-- page-start ... -->` as a single thing;
+  separating them does not mis-key one title, it loses the page boundary for
+  every heading after it. The pair goes on a line of its own above the
+  heading, which leaves the heading free of inline elements and keeps the
+  article on the page the index cites.
+* **A verdict marker follows the token it judges.** `source-typo` and
+  `glyph-ok` name their word, so one naming a word of the title stays with the
+  heading and one naming a word of the byline goes with the byline.
+
+They move block boundaries, so `boundaries` and `severed` are re-measured on
+every file they touch (`docs/skill-list.md`). Expect `severed` to move in both
+directions and for one reason: its `margin-cut` rule estimates the column width
+from the prose lines around a break, and a display title set as a heading stops
+being counted as prose — which is what the rule asks for.
+
 ## Three page numbers, which must not be conflated
 
 1. `page-start page=N` — the 0-based PDF index (`docs/ocr-conventions.md`)
@@ -103,6 +146,34 @@ them.
 
 `articles.tsv` keeps `pdf_page` and `folio` in separate columns for this
 reason, and fills `pdf_page` only from an anchor somebody measured.
+
+### Where a folio comes from, which is `source`'s discipline again
+
+`tools/measure_folio_offset.py` relates the two, into `docs/folio-offsets.tsv`,
+and every `page-start` marker says on its face which oracle answered for it:
+
+| `folio-src` | the folio was |
+|---|---|
+| `printed` | read off that page's own text layer |
+| `run` | derived from the measured offset of the run the page falls in |
+| `extent` | never read at all: it is the only offset that puts every folio the Society's index cites on a page the PDF has (#502) |
+
+The third is the Society's index arguing from the document's length, and that
+is weaker evidence than a page -- which is the whole reason it is a third value
+and not folded into `run`. `index-diff.tsv` exists to *doubt* the index, so a
+later reader has to be able to tell a folio somebody read from one the extent
+forced. It answers only where no page in the file prints a folio to read, and
+it writes nothing unless the arithmetic leaves a single offset standing:
+
+    0 <= f - offset <= n - 1   for every cited folio f
+      =>  offset in [ max(f) - (n-1), min(f) ]
+
+Where that interval holds several offsets the file stays unmeasured. Narrowing
+is not measuring, and the midpoint -- or `+1`, because `+1` is usually right --
+would be #484 in a measurement's clothing. Where it holds none, the index and
+the PDF contradict each other, which is a finding of its own: it gets no offset
+and a `folio` row in `docs/exceptions.tsv`, which the tool reads back so the
+next pass does not re-derive the arithmetic.
 
 The published index conflates the last two: `linked_jons_page_markdown` emits
 `ONS_165.pdf#page=14` for folio 14. That is right wherever the offset happens
@@ -130,7 +201,7 @@ silently the main volume.
 | `PAGE-OFF` | a heading matched, but not on the cited page; `note` says where |
 | `AUTHOR-DIFF` | a title matched and the byline by it names nobody the index names |
 | `NO-ARTICLE` | nothing in the corpus matched; `note` says why |
-| `NO-ENTRY` | **reserved** — see below |
+| `NO-ENTRY` | not a verdict here: it has a table of its own — see below |
 
 `AUTHOR-DIFF` compares *sets of surnames*, not strings and not a first author.
 The master files `Bose, SK & Rhodes, N` where the page prints `SK Bose and NG
@@ -142,11 +213,51 @@ review's title is the *reviewed book's* author, not the reviewer's, so
 comparing them reports a disagreement that is not one. Half of the
 disagreements raised when run-in titles were first admitted were this.
 
-`NO-ENTRY` — an article we hold that the index has no entry for — cannot be
-emitted yet. It needs an inventory of our own saying which heading in the
-corpus is an article title, and heading level does not say: `IS_001` uses `#`
-for the article title, for the author's name and for a section heading alike.
-Writing one would be guessing, so nothing writes it.
+### `NO-ENTRY` has a table of its own: `docs/no-entry.tsv`
+
+An article we hold that the index has no entry for is the other direction, and
+it does not belong in `index-diff.tsv`: one row there is one *published entry*,
+so a `NO-ENTRY` row's `line`, `author`, `year` and `keyword` cells would all be
+empty. It does not reach `articles.tsv` either — every row there derives from a
+master entry, and this would be the first with no master behind it. Both calls
+are Ed's, 2026-12-30.
+
+    python3 -B tools/find_unindexed_articles.py             # counts only
+    python3 -B tools/find_unindexed_articles.py --rows      # the table, to stdout
+    python3 -B tools/find_unindexed_articles.py --write     # docs/no-entry.tsv
+
+What made the question answerable was not a new rule but a repaired file. It
+needs an inventory of our own saying which heading is an article title, and
+heading level does not say: `IS_001` uses `#` for the article title, for the
+author's name and for a section heading alike. #501 set the corpus's own
+article titles as headings, and the byline came with them, so the test is the
+journal's typography rather than a guess — **a title printed with somebody's
+name under it is an article, and a section head is not.**
+
+No row carries an article `id`, for the reason the slug section below gives: a
+slug comes from the master's own descriptive phrase, and there is no master
+phrase here to derive one from. A reader cites the page, which is what
+`page_anchor` holds.
+
+Four things reach that test and are not an article the index missed, so the
+`finding` column says which the screen thinks it has rather than dropping any
+of them silently:
+
+| `finding` | means |
+|---|---|
+| `no-entry` | a title, with a byline, and the index has nothing for it |
+| `unmatched-entry` | the index *does* have an entry, by that author, on that very page or one whose phrase spells the heading out: a missed match, not a missing entry |
+| `entry-elsewhere` | an unmatched entry by the same author elsewhere in the volume; it may be this article mis-cited, and the tables cannot say |
+| `fragment` | it ends on a word no title ends on, or is a single word: a split title #501 could not join, because no entry corroborated the join |
+| `legend` | no Latin letters at all — a coin legend set as a heading, `transcribe-foreign-script`'s business |
+| `prose` | it opens lowercase: a sentence `pdfmd` marked as a heading, `restore-headings`' business |
+
+Only the first is a finding about the index. The next two are findings about
+the *matching*, and belong to #497; the last three are findings about the file,
+and each names the skill that owns it. The cross-check against the index earns
+its keep — a quarter of the first candidate list turned out to be an entry the
+index does carry, and publishing those as missing would have been wrong twice
+over, counting the article as missing and the entry as unmatched.
 
 ## The article anchor
 
@@ -243,11 +354,14 @@ blank or `?` author reads `Unknown`, which is their own loader's substitution.
 Rebuild order after a pass that records new page boundaries, or repairs a
 heading an article was matched on:
 
+    python3 -B tools/measure_folio_offset.py --all --extent --tsv \
+        > docs/folio-offsets.tsv
     python3 -B tools/add_page_anchors.py --write
     python3 -B tools/build_articles.py --write
     python3 -B tools/add_article_anchors.py --write    # new matches only
     python3 -B tools/build_articles.py --write         # read the new ids back
     python3 -B tools/build_indexes.py --write
+    python3 -B tools/find_unindexed_articles.py --write   # the fourth table
 
 The writer is idempotent and never renames, so the middle step is safe on
 every rebuild: it writes an anchor for a match that has none and leaves every

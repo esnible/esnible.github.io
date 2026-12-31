@@ -276,7 +276,19 @@ def is_byline(text):
         # 2026-12-30), and peeling it as a byline both loses it from the
         # title and publishes `Part 3` as the article's author.
         return False
-    return bool(RUNIN_NAME_RE.match(core)) and len(core.split()) <= 8
+    # The word count is tested *before* the pattern, and that order is not
+    # cosmetic.  `RUNIN_NAME_RE` is ambiguous under `IGNORECASE` -- its
+    # initials group and its name group both match a lowercase letter -- so a
+    # long sentence makes it backtrack exponentially: 10 of the corpus's 8,813
+    # headings take over a quarter of a second apiece and one runs for minutes.
+    # None of them is the last fragment of a heading run today, which is the
+    # only place `peel_run` asks, so the build has never hit it -- but #501
+    # moves blocks around headings for a living, and the first run that ends on
+    # ONS_185 f?'s 188-character table row would hang the rebuild with no
+    # output.  Bounding the input to eight words first costs nothing and
+    # changes no verdict: both tests are pure, and the pattern is only ever
+    # asked about text short enough to be a name.
+    return len(core.split()) <= 8 and bool(RUNIN_NAME_RE.match(core))
 
 
 def heading_runs(lines, hs):

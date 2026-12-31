@@ -48,7 +48,7 @@ IS_002	italics	0	0	0		2026-12-30
 IS_002	italics-ambiguous	0	0	0		2026-12-30
 IS_002	legends	0	0	17		2026-12-30
 IS_002	lists	0	0	0		2026-12-30
-IS_002	marker-mismatch	2	0	0		2026-12-30
+IS_002	marker-mismatch	6	0	0		2026-12-30
 IS_002	marker-pages	1	0	0		2026-12-30
 IS_002	markers	0	0	0		2026-12-30
 IS_002	mirrored	0	0	0		2026-12-30
@@ -61,7 +61,7 @@ IS_002	sections	0	0	0		2026-12-30
 IS_002	severed	0	0	0		2026-12-30
 IS_002	splits	0	0	0		2026-12-30
 IS_002	tables	0	0	0		2026-12-30
-IS_002	tiles	23	0	0	22/45	2026-12-30
+IS_002	tiles	23	0	0	21/44	2026-12-30
 IS_002	unmasked	0	0	0		2026-12-30
 IS_002	variants	0	0	0		2026-12-30
 IS_002	vowels	0	0	0		2026-12-30

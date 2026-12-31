@@ -50,17 +50,28 @@
 # it adds no detail to the page. So these readings claim no more than the
 # scan's own pixel, which is a quarter of a point; they are given to half.
 #
+# The two legend blocks (p03-13, p03-15) are not drawings of coins: they are
+# the author's hand-lettered copy of each coin's Persian legend, set in the
+# column between the coin and its transliteration. They are cropped as well
+# as transcribed because the lettering imitates the debased die rather than
+# book hand, which is evidence the Unicode text cannot carry -- see the
+# `script-ok` markers beside the tables. Their windows exclude the coin on
+# one side and the typed English on the other; the measurement is the ink
+# extent, so the foot of p03-15 is the descender of جلوس, not its baseline.
+#
 # name	page	line	rect	source
 p03-01	3	59	67.5,104.8,126.8,239.9	ink extent: both sides of the Sanah 24 rupee, the pair taken whole
-p03-02	3	79	67.4,267.4,122.6,323.3	ink extent inside the row, clear of the FIG. II heading
-p03-03	3	79	207.4,265.2,262.6,319.4	ink extent inside the row, clear of the FIG. III heading
-p03-04	3	79	320.6,268.1,373.9,321.1	ink extent inside the row
-p03-05	3	79	410.4,264.7,468.5,322.1	ink extent inside the row, clear of the FIG. IV heading
-p03-06	3	79	500.4,268.1,552.7,321.4	ink extent inside the row, clear of the FIG. V heading and of the margin disc
-p03-07	3	81	66.9,369.1,121.1,424.6	ink extent inside the row
-p03-08	3	81	207.6,372.5,262.8,428.6	ink extent inside the row
-p03-09	3	81	318.6,375.6,372.2,427.4	ink extent inside the row
-p03-10	3	81	411.4,370.6,468.7,427.7	ink extent inside the row
-p03-11	3	81	498.5,374.6,549.8,427.7	ink extent inside the row
-p03-12	3	85	40.5,482.5,137.2,584.5	read by eye: the faint outer circle, which no threshold separates from the paper
-p03-13	3	98	36.0,618.3,130.6,715.3	read by eye: the faint outer circle, which no threshold separates from the paper
+p03-02	3	81	67.4,267.4,122.6,323.3	ink extent inside the row, clear of the FIG. II heading
+p03-03	3	81	207.4,265.2,262.6,319.4	ink extent inside the row, clear of the FIG. III heading
+p03-04	3	81	320.6,268.1,373.9,321.1	ink extent inside the row
+p03-05	3	81	410.4,264.7,468.5,322.1	ink extent inside the row, clear of the FIG. IV heading
+p03-06	3	81	500.4,268.1,552.7,321.4	ink extent inside the row, clear of the FIG. V heading and of the margin disc
+p03-07	3	83	66.9,369.1,121.1,424.6	ink extent inside the row
+p03-08	3	83	207.6,372.5,262.8,428.6	ink extent inside the row
+p03-09	3	83	318.6,375.6,372.2,427.4	ink extent inside the row
+p03-10	3	83	411.4,370.6,468.7,427.7	ink extent inside the row
+p03-11	3	83	498.5,374.6,549.8,427.7	ink extent inside the row
+p03-12	3	87	40.5,482.5,137.2,584.5	read by eye: the faint outer circle, which no threshold separates from the paper
+p03-13	3	89	174.5,477.1,276.5,569.8	ink extent inside a hand window (docs/figure-windows/IS_002.tsv): the hand-lettered legend of the Victoria side
+p03-14	3	102	36.0,618.3,130.6,715.3	read by eye: the faint outer circle, which no threshold separates from the paper
+p03-15	3	104	159.8,623.8,268.1,750.2	ink extent inside a hand window (docs/figure-windows/IS_002.tsv): the hand-lettered legend of the Maharao side

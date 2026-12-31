@@ -1,0 +1,12 @@
+# Hand-read search windows for IS_002's two hand-lettered legend blocks.
+#
+#   extract_figures.py measure IS_002 --windows docs/figure-windows/IS_002.tsv
+#
+# name<TAB>x0,y0,x1,y1 -- PDF points on the marker's own page. Each window is
+# the gutter between the coin drawing and the typed transliteration column:
+# the coins end at 137.2 and the typed English begins at about 287, so the
+# window's sides are set at 150 and 280 and no neighbour can enter the
+# measurement. The tops and feet are read off a 400 dpi render of the block,
+# a few points clear of the first and last hand-lettered line.
+p03-13	150,458,280,585
+p03-15	150,606,280,762

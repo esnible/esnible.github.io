@@ -95,6 +95,44 @@ A title's emphasis marks are the OCR's rather than the page's — `pdfmd` bolds
 part of a title printed in one uniform face — so `title` is written without
 them.
 
+### Two of those three are a defect in the Markdown, and are repaired
+
+`joined` and `runin` say the corpus holds the title but not as a heading of its
+own, which `docs/ocr-conventions.md` says it should be (`## <article title>` +
+`*by Author*`). Matching around that was #515's job; putting the Markdown right
+is a separate pass, and these two write it:
+
+    python3 -B tools/promote_runin_titles.py      # a bold run-in -> a heading
+    python3 -B tools/join_split_titles.py         # fragments -> one heading
+
+Both read `docs/articles.tsv` and act only where the Society's index
+corroborates the title, because **shape alone cannot say where a title ends**.
+Both refuse far more than they write — a run-in welded into the paragraph above
+it, a line that carries the article's first sentence as well, a tail that is
+more than a byline, a run holding two article ids — and print what they refused
+with `--rows`. Each is idempotent: what they write is a heading, and a heading
+is neither a run-in nor a run.
+
+Three rules they keep, each of which cost a measurement:
+
+* **An id never changes.** A span becomes the block IAL on the line under the
+  heading, carrying the same slug, so no citation breaks.
+* **A page anchor and its marker move as one piece.** `ANCHOR_RE` reads
+  `<span id="page-N"></span> <!-- page-start ... -->` as a single thing;
+  separating them does not mis-key one title, it loses the page boundary for
+  every heading after it. The pair goes on a line of its own above the
+  heading, which leaves the heading free of inline elements and keeps the
+  article on the page the index cites.
+* **A verdict marker follows the token it judges.** `source-typo` and
+  `glyph-ok` name their word, so one naming a word of the title stays with the
+  heading and one naming a word of the byline goes with the byline.
+
+They move block boundaries, so `boundaries` and `severed` are re-measured on
+every file they touch (`docs/skill-list.md`). Expect `severed` to move in both
+directions and for one reason: its `margin-cut` rule estimates the column width
+from the prose lines around a break, and a display title set as a heading stops
+being counted as prose — which is what the rule asks for.
+
 ## Three page numbers, which must not be conflated
 
 1. `page-start page=N` — the 0-based PDF index (`docs/ocr-conventions.md`)

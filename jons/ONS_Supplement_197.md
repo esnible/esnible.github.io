@@ -383,10 +383,8 @@ Sylloge of Islamic Coins in the Ashmolean Volume 9 Iran after the Mongol Invasio
 
 <sup>37</sup> Some coins (10) in our opinion do not constitute official Tiflis issues and hence were disregarded. <span id="page-13"></span> <!-- page-start page=12 line=-2 folio=13 folio-src=printed -->
 
-# VARIATIONS IN THE COMPOSITION AND ARRANGEMENT OF DATES ON SIRMA
+# VARIATIONS IN THE COMPOSITION AND ARRANGEMENT OF DATES ON SIRMA COINS: APPROACH TO DIE ANALYSIS By Irakli Paghava
 {: #art-variations-in-the-composition-and-arrangement-of-dates}
-
-# COINS: APPROACH TO DIE ANALYSIS By Irakli Paghava
 
 Thanks to the invaluable efforts of many generations of prominent scholars, the level of scientific awareness in the field of Georgian numismatics has now reached a remarkably high level. The milestone works of M. Barataev (Baratashvili), V. Langlois, Ye. Pakhomov, D. Lang, D. Kapanadze and many other researchers of recent times set new landmarks in the study of Georgian and related coinage and associated issues. The principal types of Georgian coins as well as their sequence have already been established and systematised, although it does not mean that the major breakthroughs like the discovery of new mints or hitherto unknown coins are not to be expected anymore. But we are now at a time when *extensive* research, i.e. the collection of new numismatic material, can be augmented by *intensive* research, in other words, a thorough study of the already available numismatic and paranumismatic data.
 
@@ -1120,10 +1118,8 @@ Perry J. *Karim Khan Zand* Oxford, 2006. I Sharashenidze Z. *Iran in the Second 
 
 *Chart showing die-links*
 
-# THE YELLOW METAL COINS ASCRIBED TO EREKLE II AND THE FATE OF
+# THE YELLOW METAL COINS ASCRIBED TO EREKLE II AND THE FATE OF GEORGIAN DIES OF THE 17th-18th CENTURY By Irakli Paghava
 {: #art-the-yellow-metal-coins-ascribed-to-erekle-ii-and-the}
-
-# GEORGIAN DIES OF THE 17th-18th CENTURY By Irakli Paghava
 
 The aim of this paper is to review the peculiar coins of yellowish alloy, which are usually considered to be a late golden currency<sup>76</sup> of Erekle (Irakli) II, king of the united East Georgian kingdom of Kartl-Kakheti (1762 1798) We attempt to revise the established opinion on these pieces utilising available historical and, particularly, numismatic data. Another objective of this work is to attempt to discover the fate of the coin-dies produced and employed in Kartli and Kakheti from the end of the 17th century until the end of the 18th century. <!-- head-ok page=31 reason=footnote marker 76 on this line, which pdfmd left as caret and quote debris. Read from the second OCR of this PDF (baidu/Unlimited-OCR), which keeps footnote markers as $^{N}$, and corroborated by position: the number falls where this file's own <sup>N</sup> definition blocks put it. 2026-12-29 -->
 

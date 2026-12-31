@@ -48,6 +48,7 @@ checked against text written by hand -- no corpus, no PDF, no master index:
 import pathlib
 import sys
 import tempfile
+import time
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
@@ -231,6 +232,21 @@ def main():
     # ONS_239 f9's byline lost its text entirely; the empty heading is all
     # that is left of it, and it must not be joined into the title.
     ck("an empty heading is the byline's remains", B.is_byline(""), True)
+    # `RUNIN_NAME_RE` is ambiguous under IGNORECASE -- its initials group and
+    # its name group both match a lowercase letter -- so a long sentence makes
+    # it backtrack exponentially. 10 of the corpus's 8,813 headings took over a
+    # quarter of a second apiece and ONS_160's took minutes. The word count has
+    # to be tested *first*: it bounds the pattern's input and changes no
+    # verdict, both tests being pure. `peel_run` asks only about the last
+    # fragment of a heading run, which is why the build has never hit it -- and
+    # #501 moves blocks around headings for a living.
+    sentence = ("Is the practice of banker's marking linked with fineness and "
+                "with the recorded weight of the coin as struck")
+    t0 = time.monotonic()
+    got = B.is_byline(sentence)
+    spent = time.monotonic() - t0
+    ck("a sentence is not a byline", got, False)
+    ck("and it is answered at once rather than backtracked", spent < 0.25, True)
 
     print("\na title set as a bold run-in, with the byline beside it")
     lines = ['**The Coinage of "Ibn Malik"** By A S. DeShazo', "", "This coin..."]

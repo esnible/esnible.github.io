@@ -9,6 +9,11 @@ cannot drift apart:
 | `docs/articles.tsv` | distinct article |
 | `docs/index-diff.tsv` | entry in the Society's published index |
 
+and a fourth, `docs/no-entry.tsv`, written separately by
+`tools/find_unindexed_articles.py`, one row per article the corpus holds that
+the index has no entry for — the one question the three cannot answer, because
+every row in them descends from an index entry.
+
 and `tools/build_indexes.py` turns the last of those into the site's own two
 index pages, `jons/title-index.md` and `jons/author-index.md`.
 
@@ -196,7 +201,7 @@ silently the main volume.
 | `PAGE-OFF` | a heading matched, but not on the cited page; `note` says where |
 | `AUTHOR-DIFF` | a title matched and the byline by it names nobody the index names |
 | `NO-ARTICLE` | nothing in the corpus matched; `note` says why |
-| `NO-ENTRY` | **reserved** — see below |
+| `NO-ENTRY` | not a verdict here: it has a table of its own — see below |
 
 `AUTHOR-DIFF` compares *sets of surnames*, not strings and not a first author.
 The master files `Bose, SK & Rhodes, N` where the page prints `SK Bose and NG
@@ -208,11 +213,51 @@ review's title is the *reviewed book's* author, not the reviewer's, so
 comparing them reports a disagreement that is not one. Half of the
 disagreements raised when run-in titles were first admitted were this.
 
-`NO-ENTRY` — an article we hold that the index has no entry for — cannot be
-emitted yet. It needs an inventory of our own saying which heading in the
-corpus is an article title, and heading level does not say: `IS_001` uses `#`
-for the article title, for the author's name and for a section heading alike.
-Writing one would be guessing, so nothing writes it.
+### `NO-ENTRY` has a table of its own: `docs/no-entry.tsv`
+
+An article we hold that the index has no entry for is the other direction, and
+it does not belong in `index-diff.tsv`: one row there is one *published entry*,
+so a `NO-ENTRY` row's `line`, `author`, `year` and `keyword` cells would all be
+empty. It does not reach `articles.tsv` either — every row there derives from a
+master entry, and this would be the first with no master behind it. Both calls
+are Ed's, 2026-12-30.
+
+    python3 -B tools/find_unindexed_articles.py             # counts only
+    python3 -B tools/find_unindexed_articles.py --rows      # the table, to stdout
+    python3 -B tools/find_unindexed_articles.py --write     # docs/no-entry.tsv
+
+What made the question answerable was not a new rule but a repaired file. It
+needs an inventory of our own saying which heading is an article title, and
+heading level does not say: `IS_001` uses `#` for the article title, for the
+author's name and for a section heading alike. #501 set the corpus's own
+article titles as headings, and the byline came with them, so the test is the
+journal's typography rather than a guess — **a title printed with somebody's
+name under it is an article, and a section head is not.**
+
+No row carries an article `id`, for the reason the slug section below gives: a
+slug comes from the master's own descriptive phrase, and there is no master
+phrase here to derive one from. A reader cites the page, which is what
+`page_anchor` holds.
+
+Four things reach that test and are not an article the index missed, so the
+`finding` column says which the screen thinks it has rather than dropping any
+of them silently:
+
+| `finding` | means |
+|---|---|
+| `no-entry` | a title, with a byline, and the index has nothing for it |
+| `unmatched-entry` | the index *does* have an entry, by that author, on that very page or one whose phrase spells the heading out: a missed match, not a missing entry |
+| `entry-elsewhere` | an unmatched entry by the same author elsewhere in the volume; it may be this article mis-cited, and the tables cannot say |
+| `fragment` | it ends on a word no title ends on, or is a single word: a split title #501 could not join, because no entry corroborated the join |
+| `legend` | no Latin letters at all — a coin legend set as a heading, `transcribe-foreign-script`'s business |
+| `prose` | it opens lowercase: a sentence `pdfmd` marked as a heading, `restore-headings`' business |
+
+Only the first is a finding about the index. The next two are findings about
+the *matching*, and belong to #497; the last three are findings about the file,
+and each names the skill that owns it. The cross-check against the index earns
+its keep — a quarter of the first candidate list turned out to be an entry the
+index does carry, and publishing those as missing would have been wrong twice
+over, counting the article as missing and the entry as unmatched.
 
 ## The article anchor
 
@@ -316,6 +361,7 @@ heading an article was matched on:
     python3 -B tools/add_article_anchors.py --write    # new matches only
     python3 -B tools/build_articles.py --write         # read the new ids back
     python3 -B tools/build_indexes.py --write
+    python3 -B tools/find_unindexed_articles.py --write   # the fourth table
 
 The writer is idempotent and never renames, so the middle step is safe on
 every rebuild: it writes an anchor for a match that has none and leaves every

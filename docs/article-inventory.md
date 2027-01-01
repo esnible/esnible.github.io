@@ -392,3 +392,12 @@ heading an article was matched on:
 The writer is idempotent and never renames, so the middle step is safe on
 every rebuild: it writes an anchor for a match that has none and leaves every
 id already in a file alone.
+
+The first step reads `docs/index-diff.tsv`, which the fourth step writes, so
+the order is a cycle and not a pipeline: `--extent` needs the folios the index
+cites and `--headings` needs the headings it matched. The table it reads is
+therefore the *previous* build's, which is why the order above is run again
+whenever a pass has changed which entries match. It converges -- neither
+oracle can widen a run, and both refuse rather than guess -- but a pass that
+repairs a batch of titles should expect the second run to settle a file the
+first could not.

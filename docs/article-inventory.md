@@ -368,9 +368,12 @@ the build succeeded.
     python3 -B tools/build_indexes.py            # dry run: counts only
     python3 -B tools/build_indexes.py --write    # rewrite the two pages
 
-`jons/title-index.md` and `jons/author-index.md` are the Society's index,
-repointed. Every entry, subject keyword and author attribution is theirs;
-nothing is dropped and nothing is invented. What changes is the destination:
+`jons/title-index.md` and `jons/author-index.md` carry two sets of entries,
+and the pages say which is which.
+
+Most are the Society's index, repointed: the entry, its subject keyword and
+its author attribution are theirs, and none is dropped. What changes is the
+destination:
 
     theirs    [14](/archive/ONS_164.pdf#page=14)      a PDF, at a guessed page
     ours      [14](/jons/ONS_164.html#page-14)        the text, at a measured one
@@ -383,6 +386,46 @@ even where no boundary was ever measured. Where neither is located, the volume
 is a link and the page number is plain text — writing `#page-14` for a page
 nobody located would be #484 in a link's clothing. Where the volume is not
 held, neither is a link; there is no dead link to `/jons/unavailable/`.
+
+### The entries this repository supplies
+
+An entry marked `*` on the published pages is ours, not the Society's. These
+are the Information Sheets and the Occasional Papers (#520). Their absence
+from the master index is not an oversight in the pass that built these
+tables: the master indexes the newsletter run and nothing else — its
+`Volume no.` column holds newsletter numbers only — so there is no upstream
+entry to repoint and `build_indexes.py` cannot derive one. The pages
+therefore had to stop promising that nothing in them is invented, and say
+instead which entries are whose.
+
+The reading behind each one is `docs/monographs.tsv`, a **curated** table and
+the only hand-written input to this inventory. A monograph is one piece
+starting on page 1, so it needs no per-article parse and no boundary hunt —
+the row comes off the volume's own printed masthead. Its columns:
+
+    title_origin    masthead, where the volume prints the title itself; a
+                    title composed here would say `supplied`, and none does
+    read_src        how the masthead was established — `masthead` from the
+                    Markdown, `text-layer` from the PDF's own text layer,
+                    `read` from a page opened at 300 dpi and read by eye
+    series, part    the multi-part runs, so the title index can group them
+    note            what the page would not yield, per row
+
+`articles.tsv` and `index-diff.tsv` both carry an `origin` column: `society`
+for an entry derived from the master, `corpus` for one of these. The diff
+table's verdict for them is `SUPPLIED`, which is deliberately not one of the
+match verdicts — counting it with `MATCH` would overstate how much of the
+Society's index has been matched.
+
+Two rules hold the supply honest, and both cost coverage:
+
+* **A subject keyword is left empty, never derived.** Most mastheads carry a
+  region (`CHINA —`, `INDIA:`), so one could be inferred; an inferred keyword
+  sitting in a column otherwise filled from the Society's own subject
+  headings would be indistinguishable from theirs.
+* **Nothing absent from the page is guessed.** Where a masthead prints no
+  date or carries no byline, the cell is empty, even where the neighbouring
+  numbers in the run would bracket the year to within months.
 
 Two presentation repairs, and no others: Excel's date coercion is undone in
 the printed cell (`Jan-52` is the range `1-52`), and the trailing `; ` a blank

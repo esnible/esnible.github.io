@@ -101,6 +101,7 @@ HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
 # and links the main volume; we resolve them to the supplement instead.
 SUP_RE = re.compile(r"^(?P<vol>\d+)\s*(sup|supl|suppl)\.?$", re.IGNORECASE)
 DOUBLE_RE = re.compile(r"^(?P<a>\d+)\s*-\s*(?P<b>\d+)$")
+PLAIN_MONO_RE = re.compile(r"^(?P<kind>IS|OP)\s*(?P<num>\d+)$", re.IGNORECASE)
 PLAIN_RE = re.compile(r"^\d+$")
 
 KIND_PATTERNS = [
@@ -514,6 +515,13 @@ def resolve_volume(token, held):
     if PLAIN_RE.match(token):
         stem = f"ONS_{int(token):03d}"
         return (stem, "main", "") if stem in held else (None, "", "not held")
+    m = PLAIN_MONO_RE.match(token)
+    if m:
+        # Not a citation the Society's index can make -- its `Volume no.`
+        # column holds newsletter numbers only (#520).  These tokens come
+        # from `docs/monographs.tsv`, which this repository supplies.
+        stem = f"{m.group('kind').upper()}_{int(m.group('num')):03d}"
+        return (stem, "main", "") if stem in held else (None, "", "not held")
     return None, "", "unparseable"
 
 
@@ -749,6 +757,7 @@ def build(entries, anchors, headings, held):
             "page_anchor": "",
             "title": "",
             "title_src": "index",
+            "origin": "society",
             "head_line": "",
             "anchor": "",
             "score": "",
@@ -1048,6 +1057,99 @@ def assign_anchors(articles, written, tally=None):
     return articles
 
 
+# ------------------------------------------------------- sheets and papers
+
+MONOGRAPHS = DOCS / "monographs.tsv"
+
+
+def load_monographs(anchors, held, stamp, path=MONOGRAPHS):
+    """The Information Sheets and Occasional Papers, as entries of our own.
+
+    The Society's master index covers the newsletter run and nothing else:
+    its `Volume no.` column spans 43 to 249 and has no designation for a
+    sheet or a paper, so all 59 of them are in no index at all (#520).  There
+    is no upstream entry to repoint, which means an entry here cannot be
+    derived -- it has to be supplied, and the pages have to say so.
+
+    `docs/monographs.tsv` is that supply: one row per file, read off the
+    volume's own printed masthead.  A monograph is one piece starting on page
+    1, so no boundary hunt is needed -- but the page number is a link only
+    where `page-1` was actually measured, exactly as for an indexed entry.
+
+    Every title in the table is **printed on the volume**; none is composed
+    here.  `origin` says `corpus` rather than `society` all the same, because
+    the *entry* is ours even where the title is not.  `source` says how the
+    masthead was established: `masthead` from the Markdown, `text-layer` from
+    the PDF's own text, `read` from a page opened at 300 dpi and read (#484).
+    """
+    if not path.exists():
+        return []
+    rows = []
+    with path.open(encoding="utf-8", newline="") as fh:
+        for rec in csv.DictReader(fh, delimiter="\t"):
+            stem = rec["file"].strip()
+            if not stem or stem not in held:
+                continue
+            anchor_id = page = ""
+            folio = ""
+            have = anchors.get(stem, {}).get(("main", 1))
+            if have:
+                anchor_id, page, _src = have
+                folio = "1"
+            rows.append({
+                "file": stem,
+                "anchor": "",
+                "anchor_id": "",
+                "anchor_line": "",
+                "anchor_state": "none",
+                "page_anchor": anchor_id,
+                "pdf_page": page,
+                "folio": folio,
+                "folio_end": "",
+                "title": rec["title"].strip(),
+                "author": rec["author"].strip(),
+                "author_sort": rec["author_sort"].strip(),
+                "kind": rec["kind"].strip(),
+                "year": rec["year"].strip(),
+                "keywords": "",
+                "entries": "0",
+                "source": rec["read_src"].strip(),
+                "origin": "corpus",
+                "measured": stamp,
+                "volume": our_citation(stem),
+                "pages": "1" if folio else "",
+                "note": rec["note"].strip(),
+                "series": rec["series"].strip(),
+                "part": rec["part"].strip(),
+            })
+    return rows
+
+
+def monograph_article_row(m):
+    return [
+        m["file"], m["anchor"], m["anchor_id"], m["anchor_line"],
+        m["anchor_state"], m["page_anchor"], m["pdf_page"], m["folio"],
+        m["folio_end"], m["title"], m["author"], m["author_sort"],
+        m["kind"], m["year"], m["keywords"], m["entries"], m["source"],
+        m["origin"], m["measured"],
+    ]
+
+
+def monograph_diff_row(m):
+    """The same piece as an index entry, so the published pages can carry it.
+
+    `verdict` is `SUPPLIED`: not a reading of a master entry at all, which is
+    what every other verdict in this table is.  Counting it with them would
+    overstate how much of the Society's index we have matched.
+    """
+    return [
+        "", "SUPPLIED", m["file"], m["anchor"], m["page_anchor"],
+        m["pdf_page"], m["volume"], m["pages"], m["folio"], "",
+        "", m["title"], m["author"], m["year"], m["title"], "", m["note"],
+        m["origin"],
+    ]
+
+
 # ---------------------------------------------------------------- the tables
 
 
@@ -1102,18 +1204,31 @@ def cited_as(stem, ns):
     return ""
 
 
+def our_citation(stem):
+    """How *this* repository cites a sheet or a paper.
+
+    Deliberately not `cited_as`, which answers a different question -- how
+    the Society's index cites a run -- and must keep answering `''` for these
+    59 files, because their index does not cite them at all (#520).
+    `docs/page-anchors.tsv` publishes `cited_as`, and a citation of ours in
+    that column would read as one of theirs.
+    """
+    m = re.match(r"^(IS|OP)_(\d+)$", stem)
+    return f"{m.group(1)} {int(m.group(2))}" if m else ""
+
+
 ARTICLE_HEADER = [
     "file", "anchor", "anchor_id", "anchor_line", "anchor_state",
     "page_anchor", "pdf_page", "folio", "folio_end",
     "title", "author", "author_sort", "kind", "year", "keywords",
-    "entries", "source", "measured",
+    "entries", "source", "origin", "measured",
 ]
 
 DIFF_HEADER = [
     "line", "verdict", "file", "anchor", "page_anchor", "pdf_page",
     "volume", "pages",
     "folio", "found_folio", "keyword", "phrase", "author", "year",
-    "corpus_title", "score", "note",
+    "corpus_title", "score", "note", "origin",
 ]
 
 ANCHOR_HEADER = [
@@ -1213,6 +1328,7 @@ def main():
 
     entries, mstats = load_master(path)
     headings = load_headings(md_dir)
+    monographs = load_monographs(anchors, held, stamp)
     joined, tally = build(entries, anchors, headings, held)
     articles = assign_anchors(dedupe(joined), written, tally)
     # One article, one id: every entry filed under it cites the same anchor,
@@ -1229,8 +1345,11 @@ def main():
                 a["anchor_state"], a["page_anchor"], a["pdf_page"], a["folio"],
                 a["folio_end"] or "", a["title"] or a["phrase"], a["author"],
                 author_sort(a["author"]), a["kind"], a["year"],
-                "; ".join(a["keywords"]), a["entries"], a["title_src"], stamp,
-            ]] for a in articles],
+                "; ".join(a["keywords"]), a["entries"], a["title_src"],
+                a["origin"], stamp,
+            ]] for a in articles]
+            + [[clean(c) for c in monograph_article_row(m)]
+               for m in monographs],
         )
         write_tsv(
             DOCS / "index-diff.tsv", DIFF_HEADER,
@@ -1239,8 +1358,10 @@ def main():
                 r["page_anchor"],
                 r["pdf_page"], r["volume"], r["pages"], r["folio"] or "",
                 r["found_folio"], r["keyword"], r["phrase"], r["author"],
-                r["year"], r["title"], r["score"], r["note"],
-            ]] for r in joined],
+                r["year"], r["title"], r["score"], r["note"], r["origin"],
+            ]] for r in joined]
+            + [[clean(c) for c in monograph_diff_row(m)]
+               for m in monographs],
         )
 
     if args.stats:
@@ -1250,6 +1371,13 @@ def main():
         print(f"files with anchors\t{len(anchors)}")
         print(f"headings\t{sum(len(v[1]) for v in headings.values())}")
         print(f"articles (deduplicated)\t{len(articles)}")
+        print(f"sheets and papers supplied here\t{len(monographs)}")
+        linkable = sum(1 for m in monographs if m["folio"])
+        print(f"  page 1 measured, so the page is a link\t{linkable}")
+        print(f"  no year on the masthead"
+              f"\t{sum(1 for m in monographs if not m['year'])}")
+        print(f"  no byline anywhere"
+              f"\t{sum(1 for m in monographs if not m['author'])}")
         for key in sorted(tally):
             print(f"{key}\t{tally[key]}")
         verdicts = {}

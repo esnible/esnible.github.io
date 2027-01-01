@@ -12,7 +12,8 @@ with a `*[figure]*` placeholder in the text. This skill turns those markers
 back into pictures.
 
 The program is `tools/extract_figures.py`; its module docstring holds the
-measured reasoning (why JPEG, why 300 dpi, why a `rect=` is not believed) and
+measured reasoning (what a figure is stored as, why 300 dpi, why a `rect=` is
+not believed) and
 is the reference for the flags. This page is the order to work in and the
 judgement each step needs.
 
@@ -22,7 +23,7 @@ judgement each step needs.
 tools/extract_figures.py measure  <STEM> [--windows F]   # markers with no rect=
 tools/extract_figures.py refit    <STEM> [--bands F]     # rects that do not fit
 tools/extract_figures.py rects    <STEM> --from F        # splice the accepted ones
-tools/extract_figures.py extract  <STEM>                 # write the .jpg files
+tools/extract_figures.py extract  <STEM>                 # write the image files
 tools/extract_figures.py sheet    <STEM> --out F.png     # review them on one page
 tools/extract_figures.py link     <STEM>                 # put ![](...) in the text
 ```
@@ -153,8 +154,52 @@ table; it is on the page and belongs in the text.
 
 **Adding markers renumbers the page.** Names are `p<page>-<nth marker on the
 page>`, so a figure split into five shifts every later name on that page.
-`extract` deletes a `.jpg` no marker names, which is what keeps the old names
-from staying served and linked from nothing.
+`extract` deletes an image no marker names, which is what keeps the old names
+from staying served and linked from nothing. It sweeps every extension the
+program has ever written, not just the one in use, so changing the stored
+format cannot leave a directory half converted.
+
+## The margin round a cut, and what the file is stored as
+
+Two choices `extract` makes that nothing else in the order does.
+
+**The margin is cut from the page, except on a side a rule runs down.** A
+rect is measured to the ink, so cutting on it exactly puts the outermost
+stroke in the boundary pixel; the margin is the room that stops that. Where
+it comes from matters. In a ruled catalogue the nearest thing a few points
+outside a cell is the separator between two cells, and cutting wide puts a
+black bar down the edge of the picture — so a side with a rule in its margin
+gets a painted white band instead, which is what `extract` used to do on all
+four sides at once. Everywhere else the white band hid nothing and erased
+something: a rect is the ink extent *at a threshold*, so an element of the
+drawing fainter than that threshold lies outside it by construction, and the
+band painted it out. The decision is per side, and `rules()` makes it.
+
+Two consequences to expect on a file's first extract under this:
+
+* a rect that **undershoots** its drawing stops being hidden. The white band
+  used to cut the overhang flat and make the rect look right; the page's own
+  pixels show the stroke carrying on. That is the faint-and-detached fault
+  above, it is now visible rather than new, and it is a rect to fix, not a
+  margin to restore.
+* a figure whose neighbour sits within a margin's reach picks up a speck of
+  it — the descender of a caption line, the edge of the next cell's mark.
+  Look on the `sheet`; it is a reason to re-measure that one rect.
+
+**What a figure is stored as is one choice per file, and it is recorded.**
+The default needs no review: the crop as cut, in a better container. The
+flags that quantise — few grey levels, or ink-and-paper — are opt-in, because
+the first thing a threshold erases is the faintest element of a drawing, and
+in this corpus that is sometimes the very element a rect was widened to take
+in. They cannot be chosen from a size table, only on a `sheet`, and only for
+a file whose figures somebody has looked at. `sheet` applies the same choice
+`extract` does, so what is reviewed is what is published. The choice lives in
+`docs/figure-render.tsv`, one row per file, which is not where the rects live
+— a file can have figures and no window table at all.
+
+Everything published so far is pen drawing. A coin **photograph** is
+continuous tone and neither flag would survive it; most of the corpus's
+figure markers are unexamined, so neither flag is a corpus-wide setting.
 
 ## Alt text
 

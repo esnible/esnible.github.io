@@ -8074,40 +8074,40 @@ OP_005	variants	2	0	0		2026-12-27
 OP_005	vowels	0	0	0		2026-12-27
 OP_005	wordless	0	0	0		2026-12-25
 OP_005	words	4	0	0	208/2355	2026-12-27
-OP_006	allcaps	0	0	0		2026-12-27
-OP_006	boundaries	2	0	0		2026-12-25
-OP_006	clusters	0	0	0	1/1	2026-12-27
-OP_006	decimals	0	0	0		2026-12-27
-OP_006	eaten	1	0	0		2026-12-27
-OP_006	elisions	0	0	0		2026-12-27
-OP_006	figures	1	0	0		2026-12-24
-OP_006	glyphs	1	0	0		2026-12-27
-OP_006	greek	0	0	0		2026-12-24
-OP_006	headings	1	0	0		2026-12-27
-OP_006	inline	0	0	0		2026-12-24
-OP_006	italics	0	0	0		2026-12-25
-OP_006	italics-ambiguous	0	0	0		2026-12-25
-OP_006	legends	0	0	0		2026-12-24
-OP_006	lists	0	0	0		2026-12-27
-OP_006	marker-mismatch	0	0	0		2026-12-24
-OP_006	marker-pages	0	0	0		2026-12-24
-OP_006	markers	0	0	0		2026-12-24
-OP_006	mirrored	0	0	0		2026-12-25
-OP_006	opaque	0	0	0		2026-12-27
-OP_006	proposals	0	0	0	1/1	2026-12-27
-OP_006	punctuation	0	0	0		2026-11-16
-OP_006	quotes	1	0	0		2026-11-16
-OP_006	script	0	0	0		2026-12-24
-OP_006	sections	0	0	0		2026-12-27
-OP_006	severed	0	0	0		2026-12-25
-OP_006	splits	0	0	0		2026-12-22
-OP_006	tables	0	0	0		2026-12-27
-OP_006	tiles	102	0	0	6/108	2026-12-27
-OP_006	unmasked	0	0	0		2026-12-27
-OP_006	variants	0	0	0		2026-12-27
-OP_006	vowels	0	0	0		2026-12-27
-OP_006	wordless	0	0	0		2026-12-25
-OP_006	words	1	0	0	1/3200	2026-12-27
+OP_006	allcaps	0	0	0		2027-01-01
+OP_006	boundaries	0	0	1		2027-01-01
+OP_006	clusters	0	0	0	1/1	2027-01-01
+OP_006	decimals	0	0	0		2027-01-01
+OP_006	eaten	0	0	1		2027-01-01
+OP_006	elisions	0	0	0		2027-01-01
+OP_006	figures	1	0	0		2027-01-01
+OP_006	glyphs	0	0	0		2027-01-01
+OP_006	greek	0	0	0		2027-01-01
+OP_006	headings	0	0	1		2027-01-01
+OP_006	inline	0	0	0		2027-01-01
+OP_006	italics	0	0	0		2027-01-01
+OP_006	italics-ambiguous	0	0	0		2027-01-01
+OP_006	legends	0	0	0		2027-01-01
+OP_006	lists	0	0	0		2027-01-01
+OP_006	marker-mismatch	0	0	0		2027-01-01
+OP_006	marker-pages	0	0	0		2027-01-01
+OP_006	markers	0	0	0		2027-01-01
+OP_006	mirrored	0	0	0		2027-01-01
+OP_006	opaque	0	0	0		2027-01-01
+OP_006	proposals	0	0	0	1/1	2027-01-01
+OP_006	punctuation	0	0	0		2027-01-01
+OP_006	quotes	1	0	0		2027-01-01
+OP_006	script	0	0	0		2027-01-01
+OP_006	sections	0	0	0		2027-01-01
+OP_006	severed	0	0	0		2027-01-01
+OP_006	splits	0	0	0		2027-01-01
+OP_006	tables	0	0	0		2027-01-01
+OP_006	tiles	100	0	0	6/106	2027-01-01
+OP_006	unmasked	0	0	0		2027-01-01
+OP_006	variants	0	0	0		2027-01-01
+OP_006	vowels	0	0	0		2027-01-01
+OP_006	wordless	0	0	0		2027-01-01
+OP_006	words	0	0	0	1/3232	2027-01-01
 OP_007	allcaps	0	0	0		2026-12-27
 OP_007	boundaries	12	0	0		2026-12-25
 OP_007	clusters	0	0	0	1/1	2026-12-27

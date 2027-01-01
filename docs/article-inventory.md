@@ -157,13 +157,16 @@ and every `page-start` marker says on its face which oracle answered for it:
 | `printed` | read off that page's own text layer |
 | `run` | derived from the measured offset of the run the page falls in |
 | `extent` | never read at all: it is the only offset that puts every folio the Society's index cites on a page the PDF has (#502) |
+| `heading` | never read at all either: the index's entries were matched to this file's own headings, and the `page-start` marker above each said which PDF page it sat on |
 
-The third is the Society's index arguing from the document's length, and that
-is weaker evidence than a page -- which is the whole reason it is a third value
-and not folded into `run`. `index-diff.tsv` exists to *doubt* the index, so a
-later reader has to be able to tell a folio somebody read from one the extent
-forced. It answers only where no page in the file prints a folio to read, and
-it writes nothing unless the arithmetic leaves a single offset standing:
+The last two are the Society's index arguing from something other than a page,
+and that is weaker evidence than a page -- which is the whole reason each is a
+value of its own and neither is folded into `run`. `index-diff.tsv` exists to
+*doubt* the index, so a later reader has to be able to tell a folio somebody
+read from one an argument forced. Both answer only where no page in the file
+prints a folio to read.
+
+`extent` writes nothing unless the arithmetic leaves a single offset standing:
 
     0 <= f - offset <= n - 1   for every cited folio f
       =>  offset in [ max(f) - (n-1), min(f) ]
@@ -174,6 +177,29 @@ would be #484 in a measurement's clothing. Where it holds none, the index and
 the PDF contradict each other, which is a finding of its own: it gets no offset
 and a `folio` row in `docs/exceptions.tsv`, which the tool reads back so the
 next pass does not re-derive the arithmetic.
+
+`heading` is what reads the interval the extent only narrowed. A file nobody
+has measured still records its boundaries: the printed number of each page is
+the only thing missing. So where the index says an entry is printed on folio
+`f`, and the heading `index-diff.tsv` matched that entry to sits under a marker
+naming PDF page `p`, the entry votes for the offset `f - p`. A heading can be
+matched to the wrong entry and `pdfmd` can set a marker a paragraph late, so a
+vote is believed only under three gates at once: it must fall inside the
+extent's interval, it must be the only voted offset in there, and it must be
+seconded. A vote *outside* the interval is not evidence against the one inside
+-- it is a bad match, and the interval is what says so.
+
+The gates are what make it safe rather than plausible, and they were measured
+against the files the page-reading oracle had already settled: on those, the
+rule refuses about a third and has never yet contradicted a folio read off a
+page. Every file whose raw plurality disagrees with the page is among the
+refusals. `tools/test_folio_headings.py` holds each gate.
+
+One guard belongs to `add_page_anchors.py` rather than to either oracle: a run
+measured over part of a document extrapolates outward to the rest, and off the
+front of a short document that can reach folio 0. There is no page 0, so no
+marker is written below folio 1 -- the extrapolation has run out of document,
+and an anchor there would point at nothing.
 
 The published index conflates the last two: `linked_jons_page_markdown` emits
 `ONS_165.pdf#page=14` for folio 14. That is right wherever the offset happens
@@ -354,7 +380,7 @@ blank or `?` author reads `Unknown`, which is their own loader's substitution.
 Rebuild order after a pass that records new page boundaries, or repairs a
 heading an article was matched on:
 
-    python3 -B tools/measure_folio_offset.py --all --extent --tsv \
+    python3 -B tools/measure_folio_offset.py --all --extent --headings --tsv \
         > docs/folio-offsets.tsv
     python3 -B tools/add_page_anchors.py --write
     python3 -B tools/build_articles.py --write

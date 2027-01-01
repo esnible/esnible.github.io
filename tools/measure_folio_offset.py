@@ -17,6 +17,26 @@ pages agreeing on an offset are grouped into a **run** (a gap of one page is
 tolerated, since a plate or a full-page advertisement carries no folio).  Runs
 under three pages are discarded as coincidence.
 
+Where a page offers no bare integer, the integer at one end of a *composite*
+edge block is taken instead.  The journal's later issues set the folio inside
+the running foot rather than beside it, so the block reads
+
+    Journal of the Oriental Numismatic Society    248 Summer 2022    1
+
+and a rule that only accepts a block which is nothing but a number sees no
+folio on any page of the issue.  Bare integers are still preferred where a page
+has one, because a page can carry both and the bare one is the folio; the
+composite reading is a fallback, never a competitor.  A block numeric at
+*both* ends offers both and so discards the page: `12  ONS Newsletter 116` is
+a folio and an issue number, and nothing on the page says which is which.
+
+It changes no offset already measured in the corpus.  It measures five files
+outright (`ONS_232`, `ONS_238`, `ONS_248`, `ONS_249`, `OP_025`); it moves six
+more off the extent and onto the page (`ONS_228`, `ONS_233`, `ONS_235`,
+`ONS_240`-`ONS_242`), which is the same offset carried by better evidence; and
+it finds four further runs inside files already measured, among them
+`ONS_147` pp23-25 at -17, a supplement repaginating from 1.
+
 Why runs rather than one offset per file
 ----------------------------------------
 Because a file can be two documents.  `ONS_165.pdf` is a 74-page scan holding a
@@ -71,12 +91,47 @@ an 8-page PDF whose index cites folios 4-8 and 31-48, which no offset can
 satisfy.  Those get no offset and a row in `docs/exceptions.tsv`, read back
 here so the contradiction is reported as settled rather than re-derived.
 
+The third oracle: the corpus's own headings against the index's folios
+----------------------------------------------------------------------
+The extent leaves 73 files narrowed to between 2 and 15 offsets and writes
+nothing for them.  Something else in the corpus can choose between those
+offsets without reading a page either.
+
+A file that has never been measured still carries `<!-- page-start page=N -->`
+markers: the boundaries are recorded, and it is only the *printed* number of
+each page that is unknown.  The Society's index says an entry is printed on
+folio `f`; `docs/index-diff.tsv` carries the heading in the corpus that entry's
+phrase matches; and the marker above that heading says which PDF page it sits
+on.  Each matched entry therefore votes for an offset `f - page`, and the votes
+of a file have to agree.
+
+This is weaker than reading a folio -- a heading can match the wrong entry, and
+`pdfmd` sometimes sets a page-start marker a paragraph late -- so it is only
+trusted under the extent's bound and a seconding vote:
+
+* the offset must lie inside the interval `[max(f) - (n-1), min(f)]`;
+* no other offset inside that interval may hold a vote;
+* it must hold at least two.
+
+Measured against the 113 files the page-reading oracle settles and the index
+cites entries in, the rule fires on 79 and **agrees with the measured offset
+on all 79**.  The other 34 it refuses: 18 split inside the interval, 10 have no
+vote inside it, 6 hold a single vote.  Three files there have a raw plurality
+that disagrees with what the page says (`ONS_187`, `ONS_204`, `ONS_207`), and
+the rule refuses all three -- which is what the interval and the seconding
+vote are for.  It settles 15 files the extent alone could not.
+
+`src=heading` is a fourth value, not folded into `extent`: its evidence is the
+corpus's own boundary markers joined to the index, so a later reader can tell
+it from an offset the document's length forced on its own.
+
 Usage
 -----
     ONS_ARCHIVE_DIR=... python3 tools/measure_folio_offset.py ONS_165
     ONS_ARCHIVE_DIR=... python3 tools/measure_folio_offset.py --all
     ONS_ARCHIVE_DIR=... python3 tools/measure_folio_offset.py --all --extent
-    ONS_ARCHIVE_DIR=... python3 tools/measure_folio_offset.py --all --extent --tsv > docs/folio-offsets.tsv
+    ONS_ARCHIVE_DIR=... python3 tools/measure_folio_offset.py --all --extent --headings
+    ONS_ARCHIVE_DIR=... python3 tools/measure_folio_offset.py --all --extent --headings --tsv > docs/folio-offsets.tsv
 
 Exit 2 where the archive is not set or a named PDF is missing, as the screens
 do.
@@ -95,6 +150,10 @@ except ImportError:  # pragma: no cover
     sys.exit("PyMuPDF (fitz) is required: pip install pymupdf")
 
 BARE_INT = re.compile(r"^\s*(\d{1,4})\s*$")
+EDGE_INT = re.compile(r"^\d{1,4}$")      # one end of a composite running head
+PAGE_START = re.compile(r"<!-- page-start page=(\d+)")
+HEADING = re.compile(r"^#{1,6}\s+(.*?)\s*$")
+MIN_VOTES = 2        # a heading vote needs a seconder before it is believed
 EDGE = 0.08          # fraction of page height counted as header/footer
 MIN_RUN = 3          # pages a run needs before it is believed
 MAX_GAP = 2          # unnumbered pages a run may step over
@@ -114,15 +173,33 @@ def quiet():
 
 
 def folio_candidates(page):
-    """Bare integers in the page's top or bottom EDGE band."""
+    """Folios offered by the page's top or bottom EDGE band.
+
+    A block that is nothing but an integer is the folio where there is one.
+    Where no block in the band is, the integer at either end of a composite
+    block is taken instead -- the running foot of the journal's later issues
+    carries the folio inside it.  The two are not pooled: a page that prints a
+    bare folio and also repeats the issue number in its running head would
+    otherwise offer two candidates and be discarded as ambiguous, which is how
+    nine already-measured files lose their run.
+    """
     height = page.rect.height
-    out = []
+    bare, composite = [], []
     for block in page.get_text("blocks"):
         y0, y1, text = block[1], block[3], block[4]
+        if not (y1 < height * EDGE or y0 > height * (1 - EDGE)):
+            continue
         m = BARE_INT.match(text)
-        if m and (y1 < height * EDGE or y0 > height * (1 - EDGE)):
-            out.append(int(m.group(1)))
-    return out
+        if m:
+            bare.append(int(m.group(1)))
+            continue
+        tokens = text.split()
+        ends = [t for t in {tokens[0], tokens[-1]} if EDGE_INT.match(t)] if tokens else []
+        # Both ends numeric is ambiguous -- `12  ONS Newsletter 116` is a folio
+        # and an issue number and nothing here can say which -- so both are
+        # offered and the page is discarded as having more than one candidate.
+        composite.extend(int(t) for t in ends)
+    return bare or composite
 
 
 def scan(path):
@@ -212,6 +289,77 @@ def extent_offset(count, folios, points):
     return "narrow", None, 0, lo, hi
 
 
+def cited_entries(path=None):
+    """stem -> [(folio, phrase), ...], the index's entries with a folio.
+
+    The same rows `cited_folios` reads, keeping the indexer's phrase beside the
+    folio so a heading can be matched to it.
+    """
+    out = collections.defaultdict(list)
+    path = path or INDEX_DIFF
+    if not os.path.exists(path):
+        return out
+    with open(path, encoding="utf-8") as fh:
+        for row in csv.DictReader(fh, delimiter="\t"):
+            stem, folio = row.get("file", ""), (row.get("folio") or "").strip()
+            phrase = (row.get("phrase") or "").strip()
+            if stem and phrase and folio.isdigit():
+                out[stem].append((int(folio), phrase))
+    return out
+
+
+def md_headings(md_path):
+    """[(pdf_page, heading text), ...] for a Markdown file, in file order.
+
+    The page is the one the nearest `page-start` marker above the heading
+    names, and None before the first marker.  Unlike `build_articles`'
+    `load_headings` this does not require the marker to carry a `folio=`: the
+    whole point here is the files that have none.
+    """
+    out, page = [], None
+    with open(md_path, encoding="utf-8") as fh:
+        for line in fh:
+            for m in PAGE_START.finditer(line):
+                page = int(m.group(1))
+            h = HEADING.match(line.rstrip("\n"))
+            if h:
+                out.append((page, h.group(1)))
+    return out
+
+
+def heading_votes(entries, headings):
+    """Counter of `folio - pdf_page` over the index entries a heading matches.
+
+    Imported from `build_articles` so that the match is the same one
+    `docs/index-diff.tsv` was built with, rather than a second opinion.
+    """
+    from build_articles import match_heading
+
+    cands = [{"text": text, "page": page}
+             for page, text in headings if page is not None]
+    votes = collections.Counter()
+    for folio, phrase in entries:
+        hit = match_heading(phrase, cands)
+        if hit:
+            votes[folio - hit[0]["page"]] += 1
+    return votes
+
+
+def heading_offset(lo, hi, votes, min_votes=MIN_VOTES):
+    """-> (offset, votes) where the headings settle the extent's interval.
+
+    Returns `(None, ...)` unless exactly one offset inside `[lo, hi]` holds a
+    vote and it holds at least `min_votes` of them.  A vote outside the
+    interval is not evidence against the one inside: it is a heading matched to
+    the wrong entry, and the interval is what says so.
+    """
+    inside = {off: n for off, n in votes.items() if lo <= off <= hi}
+    if len(inside) != 1:
+        return None, inside
+    off, n = next(iter(inside.items()))
+    return (off if n >= min_votes else None), inside
+
+
 def settled_impossible(path=None):
     """Stems `docs/exceptions.tsv` already carries a `folio` verdict for.
 
@@ -254,7 +402,12 @@ def main():
     ap.add_argument("--extent", action="store_true",
                     help="also settle unmeasured files from the document's "
                          "extent against the folios the index cites (#502)")
+    ap.add_argument("--headings", action="store_true",
+                    help="where the extent only narrows, let the file's own "
+                         "matched headings choose inside the interval")
     args = ap.parse_args()
+    if args.headings and not args.extent:
+        ap.error("--headings needs --extent: it chooses inside its interval")
     if not args.stems and not args.all:
         ap.error("name a stem, or pass --all")
 
@@ -264,10 +417,13 @@ def main():
     quiet()
 
     cited = cited_folios() if args.extent else {}
+    entries = cited_entries() if args.headings else {}
     settled = settled_impossible() if args.extent else {}
+    md_dir = os.path.join(HERE, "jons")
 
     rows, unmeasured = [], []
     extent_rows, narrowed, impossible = [], [], []
+    heading_rows = []
     how = collections.Counter()
     for stem in stems(archive, args.stems):
         path = os.path.join(archive, stem + ".pdf")
@@ -295,13 +451,24 @@ def main():
             extent_rows.append((stem, count, 0, count - 1, offset, agree, "extent"))
             how[status] += 1
         elif status == "narrow":
-            narrowed.append((stem, count, lo, hi))
+            md = os.path.join(md_dir, stem + ".md")
+            chosen, inside = None, {}
+            if args.headings and os.path.exists(md):
+                chosen, inside = heading_offset(
+                    lo, hi, heading_votes(entries.get(stem, []), md_headings(md))
+                )
+            if chosen is None:
+                narrowed.append((stem, count, lo, hi))
+            else:
+                heading_rows.append(
+                    (stem, count, 0, count - 1, chosen, inside[chosen], "heading")
+                )
         else:
             impossible.append((stem, count, min(folios), max(folios)))
 
     if args.tsv:
         print("file\tpdf_pages\tfirst_index\tlast_index\toffset\tpages_agreeing\tsrc")
-        for r in sorted(rows + extent_rows):
+        for r in sorted(rows + extent_rows + heading_rows):
             print("\t".join(str(x) for x in r))
         for stem, count, flo, fhi in impossible:
             verdict = settled.get(stem)
@@ -351,6 +518,13 @@ def main():
         print(f"    {stem:22} {count}pp, index cites folios {flo}-{fhi}  "
               + (f"[{verdict}, docs/exceptions.tsv]" if verdict
                  else "UNSETTLED -- give it an exceptions.tsv row"))
+
+    if args.headings:
+        print("\nheadings (#502 follow-up): the index's entries against the "
+              "file's own page-start markers")
+        print(f"  settled         {len(heading_rows)} file(s) the extent only narrowed")
+        for stem, count, _lo, _hi, off, votes, _src in sorted(heading_rows):
+            print(f"    {stem:22} {off:+d}  ({votes} matched heading(s) agree)")
 
 
 if __name__ == "__main__":

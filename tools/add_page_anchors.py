@@ -46,6 +46,9 @@ of the 166 runs in the corpus, and it is **not** a constant:
 
     printed   the folio was read off that page's own text layer
     run       derived from the measured offset of the run the page falls in
+    heading   the offset was never read off any page either: the index's
+              entries were matched to this file's headings, and the boundary
+              markers above them said which PDF page each sat on
     extent    the offset was never read off any page: it is the only one that
               puts every folio the Society's index cites on a page the PDF
               actually has (#502)
@@ -53,12 +56,12 @@ of the 166 runs in the corpus, and it is **not** a constant:
 A page lying between two runs of *different* offset gets neither, because
 which document it belongs to is exactly what is unknown there.
 
-The third value is carried from the `src` column of `docs/folio-offsets.tsv`
-rather than derived here, and that column has to be read. An extent-derived run
-spans the whole document, so every page of it is "inside a run" -- and writing
-`printed` there would be a claim that somebody read the page, which is exactly
-the defect #484 is about. These files were chosen *because* no page in them
-prints a folio.
+The last two values are carried from the `src` column of
+`docs/folio-offsets.tsv` rather than derived here, and that column has to be
+read. An extent- or heading-derived run spans the whole document, so every page
+of it is "inside a run" -- and writing `printed` there would be a claim that
+somebody read the page, which is exactly the defect #484 is about. These files
+were chosen *because* no page in them prints a folio.
 
 Usage
 -----
@@ -137,7 +140,13 @@ def folio_map(stem, runs, pages):
                 _, oute = sources(sa)
                 for i in range(b + 1, c):
                     out.setdefault(i, (i + oa, seq, oute))
-    return out
+    # Extrapolating backwards off the front of a document can reach a folio no
+    # printed page can have. ONS_248 and ONS_249 measure at -1 from the folio
+    # in their running foot, and the inside front cover, which carries no foot
+    # at all, then derives `folio=0`. There is no page 0: the extrapolation has
+    # simply run out of document, and a marker claiming it would give the
+    # index an anchor that points at nothing.
+    return {i: v for i, v in out.items() if v[0] >= 1}
 
 
 def anchor_id(folio, seq):
@@ -214,6 +223,8 @@ def main():
     print(f"    folio-src=printed {tally['printed']}")
     print(f"    folio-src=run     {tally['run']}")
     print(f"    folio-src=extent  {tally['extent']}   (#502: no page was read)")
+    print(f"    folio-src=heading {tally['heading']}   (the index's entries "
+          "against this file's own boundaries; no page was read)")
     print(f"    no measurement    {tally['unkeyed']}   (left untouched)")
     print(f"    folio but no span {tally['indented']}   (indented: kramdown would make it a code block)")
     print(f"    already keyed     {tally['already']}")

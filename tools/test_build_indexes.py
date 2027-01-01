@@ -49,6 +49,7 @@ def row(**kw):
         "file": "", "anchor": "", "page_anchor": "", "volume": "",
         "pages": "", "folio": "",
         "keyword": "", "phrase": "", "author": "", "year": "",
+        "origin": "society",
     }
     base.update(kw)
     return base
@@ -146,6 +147,21 @@ def main():
        "Mughal \u2013 a rupee of Akbar")
     ck("an entry with no keyword",
        I.article_cell(row(phrase="Correspondence")), "Correspondence")
+
+    print("\nwhose entry it is, marked on the title")
+    ck("the Society's carries no mark",
+       I.article_cell(row(phrase="A rupee of Akbar")), "A rupee of Akbar")
+    ck("one supplied here is asterisked",
+       I.article_cell(row(phrase="The Coinage of Bhutan", origin="corpus")),
+       "The Coinage of Bhutan \\*")
+    ck("the asterisk is literal, not emphasis",
+       I.article_cell(row(phrase="x", origin="corpus")).endswith("\\*"), True)
+    ck("a row predating the column is read as the Society's",
+       I.supplied({"origin": "society"}), False)
+    ck("and a row with no column at all likewise", I.supplied({}), False)
+    ck("a sheet is linked to its file",
+       I.volume_cell(row(volume="IS 24"), HELD | {"IS_024"}),
+       "[IS 24](/jons/IS_024.html)")
 
     print("\nthe page Jekyll is handed")
     text = I.page("Title Index", ["intro."],

@@ -153,9 +153,17 @@ def pages_cell(row):
     return f"[{head}](/jons/{stem}.html#{anchor}){esc(rest)}"
 
 
+def supplied(row):
+    """True where this repository supplies the entry, not the Society."""
+    return row.get("origin", "society") != "society"
+
+
 def article_cell(row):
     keyword, phrase = row["keyword"], row["phrase"]
-    return esc(f"{keyword} \u2013 {phrase}" if keyword else phrase)
+    text = esc(f"{keyword} \u2013 {phrase}" if keyword else phrase)
+    # The asterisk is the provenance mark, and the note under the intro says
+    # what it means.  Appended after `esc`, so it is never escaped away.
+    return f"{text} \\*" if supplied(row) else text
 
 
 def table(rows, columns, held):
@@ -198,12 +206,25 @@ def page(title, intro, rows, columns, keyfn, held):
 
 
 INTRO = [
-    "The Society's own index, repointed at the text on this site. Every entry,",
-    "subject keyword and author attribution is theirs, from",
+    "Two sets of entries, and the table says which is which.",
+    "",
+    "Entries **without** an asterisk are the Society's own, repointed at the",
+    "text on this site: the entry, its subject keyword and its author",
+    "attribution are theirs, from",
     "[the title index](https://www.orientalnumismaticsociety.org/jons/title-index/)",
     "and",
-    "[the author index](https://www.orientalnumismaticsociety.org/jons/author-index/);",
-    "nothing is dropped and nothing is invented here.",
+    "[the author index](https://www.orientalnumismaticsociety.org/jons/author-index/).",
+    "None of them is dropped here.",
+    "",
+    "An entry marked **\\*** is supplied by this repository and appears in no",
+    "index of the Society's. These are the Information Sheets and the",
+    "Occasional Papers, which the Society's master index does not cover --",
+    "its volume numbers are newsletter numbers only, so there was no entry to",
+    "repoint. Each title, author and year is read from the volume's own",
+    "printed masthead, and the subject keyword is left empty rather than",
+    "invented. Where a masthead prints no date or carries no byline, the cell",
+    "is empty and nothing is guessed. See `docs/monographs.tsv` for the",
+    "reading behind each one.",
     "",
     "A **page number is a link** where this site holds that volume and can",
     "reach the piece: to the article itself where the text carries its own",
@@ -268,6 +289,8 @@ def main():
         if args.write:
             path.write_text(text, encoding="utf-8")
     print(f"entries\t{len(rows)}")
+    print(f"  the Society's, repointed\t{sum(1 for r in rows if not supplied(r))}")
+    print(f"  supplied here, marked *\t{sum(1 for r in rows if supplied(r))}")
     print(f"page is a link\t{anchored}")
     print(f"  to the article\t{to_article}")
     print(f"  to the printed page\t{to_page}")

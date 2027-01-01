@@ -287,6 +287,57 @@ def main():
     ck("a double issue", B.cited_as("ONS_062-063", "main"), "62-63")
     ck("an Information Sheet is cited by neither index",
        B.cited_as("IS_024", "main"), "")
+    ck("an Occasional Paper likewise", B.cited_as("OP_007", "main"), "")
+
+    print("\nhow this repository cites what the Society's index cannot")
+    ck("a sheet", B.our_citation("IS_024"), "IS 24")
+    ck("a paper", B.our_citation("OP_007"), "OP 7")
+    ck("a newsletter is not ours to cite", B.our_citation("ONS_164"), "")
+
+    print("\na sheet or paper citation resolves only to a file we hold")
+    held = {"IS_024", "OP_007", "ONS_164"}
+    ck("a sheet", B.resolve_volume("IS 24", held), ("IS_024", "main", ""))
+    ck("a paper", B.resolve_volume("OP 7", held), ("OP_007", "main", ""))
+    ck("unpadded and unspaced alike",
+       B.resolve_volume("OP7", held), ("OP_007", "main", ""))
+    ck("one we do not hold is not held, never a newsletter",
+       B.resolve_volume("IS 3", held), (None, "", "not held"))
+
+    print("\nthe sheets and papers this repository supplies")
+    with tempfile.TemporaryDirectory() as tmp:
+        table = pathlib.Path(tmp) / "monographs.tsv"
+        table.write_text(
+            "file\ttitle\ttitle_origin\tauthor\tauthor_sort\tyear\tkind"
+            "\tseries\tpart\tread_src\tnote\n"
+            "IS_024\tA Sheet\tmasthead\tK. Wiggins\tWiggins, K.W.\t1982"
+            "\tsheet\t\t\ttext-layer\t\n"
+            "OP_007\tA Paper\tmasthead\t\tUnknown\t\tpaper"
+            "\t\t\tread\tno date on the masthead\n"
+            "ONS_999\tNot Held\tmasthead\t\tUnknown\t1999\tpaper"
+            "\t\t\tmasthead\t\n",
+            encoding="utf-8")
+        anchors = {"IS_024": {("main", 1): ("page-1", "0", "run")}}
+        mono = B.load_monographs(anchors, {"IS_024", "OP_007"}, "2027-01-01",
+                                 path=table)
+    ck("a file we do not hold is not supplied", [m["file"] for m in mono],
+       ["IS_024", "OP_007"])
+    ck("a measured page 1 makes the page a link",
+       [mono[0]["page_anchor"], mono[0]["folio"], mono[0]["pages"]],
+       ["page-1", "1", "1"])
+    ck("an unmeasured one gets no folio, so no page link is written",
+       [mono[1]["page_anchor"], mono[1]["folio"], mono[1]["pages"]],
+       ["", "", ""])
+    ck("the entry is ours even though the title is the volume's",
+       {m["origin"] for m in mono}, {"corpus"})
+    ck("and how the masthead was read is kept per row",
+       [m["source"] for m in mono], ["text-layer", "read"])
+    ck("a masthead with no date asserts no year", mono[1]["year"], "")
+    ck("the subject keyword is left empty rather than invented",
+       {m["keywords"] for m in mono}, {""})
+    ck("no master entry is claimed for it",
+       {m["entries"] for m in mono}, {"0"})
+    ck("the verdict says supplied, not matched",
+       B.monograph_diff_row(mono[0])[1], "SUPPLIED")
 
     print("\na citable id, from the index's phrase")
     ck("plain", B.slugify("The accession of Harun al-Rashid"),

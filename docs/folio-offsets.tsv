@@ -3,7 +3,6 @@ IS_024	12	5	11	1	5	text-layer
 IS_026	14	5	12	1	7	text-layer
 IS_029	8	5	7	1	3	text-layer
 ONS_047	4	0	3	1	0	extent
-ONS_048	4	0	3	1	2	heading
 ONS_050	4	0	3	1	0	extent
 ONS_053	4	0	3	2	2	heading
 ONS_056	4	0	3	1	2	heading
@@ -40,10 +39,10 @@ ONS_129	8	0	7	1	0	extent
 ONS_130	10	0	9	1	1	extent
 ONS_131	10	0	9	1	0	extent
 ONS_132	8	0	7	1	0	extent
-ONS_133	12	0	11	1	5	heading
+ONS_133	12	0	11	1	6	heading
 ONS_137	16	0	15	1	0	extent
 ONS_138	10	1	9	1	8	text-layer
-ONS_139	14	0	13	1	10	heading
+ONS_139	14	0	13	1	11	heading
 ONS_140	12	1	11	1	11	text-layer
 ONS_141	18	1	5	1	5	text-layer
 ONS_141	18	8	16	1	9	text-layer

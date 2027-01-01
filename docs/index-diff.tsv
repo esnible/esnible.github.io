@@ -28,8 +28,8 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 29	NO-ARTICLE	ONS_130	art-a-rare-dirham-of-adharbaijan	page-3	2	130	3-4	3		Adharbaijan	a rare Umayyad dirham	Broome, M	1991			no heading matched
 30	NO-ARTICLE	ONS_197				197	11-20	11		Adharbayjan	On the coinage of Daysam ibn Ibrahim in Adharbayjan and Armenia in the 10th century ad	Vardanyan, A.	2008			no anchor for that page
 31	NO-ARTICLE	ONS_118				118	6	6		Adil Shah, Shams-ud-din	Sultan of Madura, gold tanka	Goron, S	1989			no anchor for that page
-32	NO-ARTICLE	ONS_074				74	1	1		Adil Shahs of Bijapur	a gold fanam of Sikandar Shah	Goron, S	1981			no anchor for that page
-33	NO-ARTICLE	ONS_076				76	1	1		Adil Shahs of Bijapur	an unusual coin	Wiggins, K	1982			no anchor for that page
+32	NO-ARTICLE	ONS_074		page-1	0	74	1	1		Adil Shahs of Bijapur	a gold fanam of Sikandar Shah	Goron, S	1981			no heading matched
+33	NO-ARTICLE	ONS_076		page-1	0	76	1	1		Adil Shahs of Bijapur	an unusual coin	Wiggins, K	1982			no heading matched
 34	MATCH	ONS_144	art-anonymous-barakzai-coinage	page-4	3	144	4-6	4	4	Afghanistan	anonymous Barakzai coinage	Hamidi, H	1995	Anonymous Barakzai Coinage by Hakim Hamidi	0.8	
 35	PAGE-OFF	ONS_146	art-anonymous-barakzai-coinage-of-kabul	page-9	8	146	9-10	9	8	Afghanistan	anonymous Barakzai coinage of Kabul	Hamidi, H	1995	Anonymous Barakzai coinage - Part II, Kabul	0.88	heading found at folio 8
 36	PAGE-OFF	ONS_103	art-four-unusual-mediaeval-copper-coins			103	5	5		Afghanistan	four unusual mediaeval copper coins	Webdale, C	1986	Four unusual mediaeval Afghan copper coins	0.909	heading found at a stretch with no recorded page boundary
@@ -248,12 +248,12 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 254	NO-ARTICLE	ONS_109	art-arab-byzantine-coinage	page-6	5	109	6	6		Arab-Byzantine	coinage of Hims	Oddy, A	1987			no heading matched
 255	NO-ARTICLE	ONS_124				124	4-5	4		Arab-Byzantine	early Islamic coinage of Hims	Oddy, WA	1990			no anchor for that page
 256	MATCH	ONS_179	art-egyptian-copper-coinage-in-the-7th-century-ad-some	page-11	10	179	11-15	11	11	Arab-Byzantine	Egyptian copper coinage in the 7th century AD, some critical remarks	Metlich, M and N Schindel	2004	Egyptian Copper Coinage in the 7th Century AD. Some Critical Remarks	1.0	
-257	NO-ARTICLE	ONS_162				162	1	1		Arab-Byzantine	Fifth forum at ANS	Anon	2000			no anchor for that page
+257	MATCH	ONS_162	art-fifth-forum-at-ans	page-1	0	162	1	1	1	Arab-Byzantine	Fifth forum at ANS	Anon	2000	Fifth Arab-Byzantine Forum at ANS	0.706	
 258	MATCH	ONS_181	art-fixed-points-in-the-coinage-of-7th-century-syria	page-2	1	181	2-5	2	2	Arab-Byzantine	Fixed points in the coinage of 7th century Syria	Foss, C	2004	Fixed Points in the Coinage of Seventh Century Syria	0.94	
 259	NO-ARTICLE	ONS_167		page-2	1	167	2-3	2		Arab-Byzantine	in Tabariya (a response)	Ilisch, L	2001			no heading matched
 260	NO-ARTICLE	ONS_157		page-9	8	157	9	9		Arab-Byzantine	new light on an enigmatic coins of Damascus	Goodwin, T	1998			no heading matched
 261	MATCH	ONS_137	art-new-varieties-of-the-arab-byzantine-coinage	page-9	8	137	9	9	9	Arab-Byzantine	new varieties of the coinage of Hims	Oddy, WA	1993	New Varieties of the Arab-Byzantine Coinage of Hims	0.828	
-262	NO-ARTICLE	ONS_Supplement_193				193 supl.	1-3	1		Arab-Byzantine	Numismatic considerations of Byzantium’s maritime border with the Caliphate	Georganteli, E & J Shaw	2007			no anchor for that page
+262	MATCH	ONS_Supplement_193		page-1	0	193 supl.	1-3	1	1	Arab-Byzantine	Numismatic considerations of Byzantium’s maritime border with the Caliphate	Georganteli, E & J Shaw	2007	NUMISMATIC CONSIDERATIONS OF BYZANTIUM'S MARITIME BORDER WITH THE CALIPHATE	1.0	
 263	MATCH	ONS_215	art-postscript-on-the-year-20-mint	page-43	42	215	43-44	43	43	Arab-Byzantine	Postscript on the ‘year 20’ mint	Oddy, A & S. Mansfield	2013	POSTSCRIPT ON THE 'YEAR 20' MINT	1.0	
 264	MATCH	ONS_Supplement_193	art-pseuo-byzantine-coinage-in-syria-under-arab-rule-638	page-44	43	193 supl.	44-45	44	44	Arab-Byzantine	Pseuo-Byzantine coinage in Syria under Arab rule (638-c670): classification and dating, preliminary report – summary	Pottier, H, Schulze, I & W. Schulze	2007	PSEUDO-BYZANTINE COINAGE IN SYRIA UNDER ARAB RULE (638 - c.670)	0.675	
 265	MATCH	ONS_211	art-sinjar-a-new-standing-caliph-mint-in-syria	page-18	17	211	18-19	18	18	Arab-Byzantine	Sinjar – a new standing caliph mint in Syria?	Goodwin, A	2012	SINJĀR - A NEW STANDING CALIPH MINT IN SYRIA?	0.976	
@@ -271,7 +271,7 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 277	MATCH	ONS_217	art-two-more-standing-caliph-fulus-without-mint-name	page-7	6	217	7	7	7	Arab-Byzantine	Two more standing caliph fulus without mint name	Goodwin, A	2013	TWO MORE STANDING CALIPH FULUS WITHOUT MINT NAME	1.0	
 278	MATCH	ONS_Supplement_193		page-3	2	193 supl.	3-7	3	3	Arab-Byzantine	Two recent Heraclian coins hoards	Phillips, M	2007	TWO RECENT HERACLIAN COIN HOARDS	0.985	
 279	NO-ARTICLE	ONS_144		page-10	9	144	10	10			Arab-byzantine forum, New York, 1995	Bates, M	1995			no heading matched
-280	NO-ARTICLE	ONS_132				132	1	1			Arab-Byzantine study day London	Anon	1992			no anchor for that page
+280	NO-ARTICLE	ONS_132		page-1	0	132	1	1			Arab-Byzantine study day London	Anon	1992			no heading matched
 281	PAGE-OFF	ONS_177	art-arab-byzantine-the-two-caliph-bronze-of-abd-al-malik			177	4-5	4			Arab-Byzantine: The two-caliph bronze of ‘Abd al-Malik	Foss, C	2003	The Two-Caliph Bronze of ‘Abd Al-Malik	0.831	heading found at a stretch with no recorded page boundary
 282	MATCH	ONS_132	art-an-important-dated-coin-from-the-arabian-peninsula	page-6	5	132	6	6	6	Arabia	an important dated coin from the Arabian peninsula	Senior, R	1992	An Important Dated Coin from the Arabian Peninsula by Bob Senior.	0.877	
 283	NO-ARTICLE	ONS_090-091				90-91	4-5	4		Arab-Sasanian	a rare and unpublishe drahm of ‘Abdullah ibn  al-Zubair	Warden, W Jr	1984			no anchor for that page
@@ -294,7 +294,7 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 301	NO-ARTICLE	ONS_112				112	4-6	4		Arakan	the Mrohaung dynasty; early coins with Persian legends only	Mitchiner, M	1988			no anchor for that page
 302	NO-ARTICLE	ONS_120				120	6	6		Arakan	the Persian spelling of King Thirithudhamma’s name on trilingual Arakanese coins	Mitchiner, M	1989			no anchor for that page
 303	NO-ARTICLE	ONS_059				59	4	4		Arakan	two new rupees	Mitchiner, M	1979			no anchor for that page
-304	PAGE-OFF	ONS_060	art-white-elephants	page-2	1	60	2	2		Arakan	white elephants	Shah, L	1979	White Elephants	1.0	heading found at a stretch with no recorded page boundary
+304	PAGE-OFF	ONS_060	art-white-elephants	page-2	1	60	2	2	1	Arakan	white elephants	Shah, L	1979	White Elephants	1.0	heading found at folio 1
 305	NO-ARTICLE	ONS_065		page-4	3	65	4	4		Arcot	Nawabs, a mysterious mint	Wiggins, K	1980			no heading matched
 306	NO-ARTICLE	ONS_147		page-10	9	147	10-11	10		Ardashir	sasanian, legend variations	Reider, C	1996			no heading matched
 307	MATCH	ONS_202	art-coinage-of-aresh	page-16	15	202	16-20	16	16	Aresh	Safavid coinage	Akopyan, A & F. Mosanef	2010	SAFAVID COINAGE OF ARESH	0.8	
@@ -468,8 +468,8 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 479	MATCH	ONS_160	art-a-gold-nisar-of-aurangzeb-from-bijapur	page-18	17	160	18-19	18	18	Bijapur	a gold nisar of Aurangzeb, Mughal	Bhandare, S	1999	A Gold Nisar of Aurangzeb	0.877	
 480	NO-ARTICLE	ONS_157	art-aurangzeb-quarter-mohur-of-dar-al-zafar-bijapur	page-14	13	157	14	14		Bijapur	quarter mohur of Aurangzeb, Mughal	Goron, S	1998			no heading matched
 481	NO-ARTICLE	ONS_158				158	22-23	22		Bijapur	rupees dated 1091 of Aurangzeb, Mughal	Lingen, J	1998/1999			no anchor for that page
-482	NO-ARTICLE	ONS_074				74	1	1		Bijapur	Sultans, a gold fanam of Sikandar Adil	Goron, S	1981			no anchor for that page
-483	NO-ARTICLE	ONS_076				76	1	1		Bijapur	Sultans, an unusual coin	Wiggins, K	1982			no anchor for that page
+482	NO-ARTICLE	ONS_074		page-1	0	74	1	1		Bijapur	Sultans, a gold fanam of Sikandar Adil	Goron, S	1981			no heading matched
+483	NO-ARTICLE	ONS_076		page-1	0	76	1	1		Bijapur	Sultans, an unusual coin	Wiggins, K	1982			no heading matched
 484	NO-ARTICLE	ONS_159		page-15	14	159	15	15		Bikanir	an unpublished coin-die for a rupee	Balsekar, D & Bertsch, W	1999			no heading matched
 485	MATCH	ONS_239	art-bilingual-coins-of-sulayman-a-samid-amir-of-medieval	page-15	14	239	15-18	15	15		Bilingual coins of Sulayman: a Samid amir of medieval Multan	Ahmed, B.,  Bhandare S. & P. Tandon	2020	BILINGUAL COINS OF SULAYMAN A SAMID AMIR OF MEDIEVAL MULTAN	1.0	
 486	NO-ARTICLE	ONS_227				227	30-31	30		Bindraban	A copper coin of Tirath Bindraban	Handa, D	2016			no anchor for that page
@@ -567,7 +567,7 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 580	MATCH	ONS_225		page-10	9	225	10-11	10	10	Book review	Kushan, Kushano-Sasanian, and Kidarite Coins: A Catalogue of Coins from the American Numismatic Society (D. Jongeward & J. Cribb, with P. Donovan)	Tandon, P	2015	Kushan, Kushano-Sasanian, and Kidarite Coins: A Catalogue of Coins from the American Numismatic Society	0.851	
 581	NO-ARTICLE	ONS_141		page-3	2	141	3-4	3		Book review	Late Roman Copper Coins from South India: Karur and Madurai (Krishnamurthy)	Bopearachchi, O	1994			no heading matched
 582	NO-ARTICLE	ONS_185		page-5	4	185	5-7	5		Book review	Le Portrait d’Alexandre le Grand by Bopearachchi & Flamand	Pieper, W	2005			no heading matched
-583	NO-ARTICLE	ONS_122				122	3	3		Book review	Les collections monétaire, part V 1. Monnaies de l’Islam et du Proche-Orient (Hennequin)	Broome, M	1990			no anchor for that page
+583	NO-ARTICLE	ONS_122		page-3	0	122	3	3		Book review	Les collections monétaire, part V 1. Monnaies de l’Islam et du Proche-Orient (Hennequin)	Broome, M	1990			no heading matched
 584	MATCH	ONS_213		page-10	9	213	10-11	10	10	Book review	Lost World of the Golden King – In search of ancient Afghanistan (F. Holt)	Jakobsson, J	2012	Lost World of the Golden King – In search of ancient Afghanistan,	0.947	
 585	MATCH	ONS_159	art-magic-coins-of-java-bali-and-the-malay-peninsula-cribb	page-4	3	159	4-5	4	4	Book review	Magic Coins of Java, Bali and the Malay Peninsula (Cribb)	Yih, TD	1999	Magic coins of Java, Bali and the Malay Peninsula	0.941	
 586	NO-ARTICLE	ONS_141		page-4	3	141	4	4		Book review	Mamluk Economics: a study and translation of al-Maqrizi’s Ighathah (Allouche)	Bates, M	1994			no heading matched
@@ -649,7 +649,7 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 672	NO-ARTICLE	ONS_153		page-4	3	153	4-5	4		British Museum	HSBC Gallery of Money	Holmes, A	1997			no heading matched
 673	MATCH	ONS_169	art-british-trade-dollar	page-25	24	169	25-29	25	25		British Trade Dollar	Clancy, K	2001	The British Trade Dollar	0.909	
 674	NO-ARTICLE	ONS_156		page-2	1	156, 157	2; 1	2		Broome, Michael	fund	Anon	1998			no heading matched
-675	NO-ARTICLE	ONS_131				131	1	1		Brussels	International Numismatic Congress 1991, ONS activities	Hennequin, G	1991-1992			no anchor for that page
+675	NO-ARTICLE	ONS_131		page-1	0	131	1	1		Brussels	International Numismatic Congress 1991, ONS activities	Hennequin, G	1991-1992			no heading matched
 676	MATCH	ONS_166	art-a-coin-story	page-16	15	166	16	16	16	Bukhara	a coin story	Kurbanov, G	2001	A Bukharan Coin Story	0.727	
 677	PAGE-OFF	ONS_167	art-a-fals-from-bukhara			167	15	15	13	Bukhara	A Qarakhanid fals	Timmermann, F	2001	A Qarakhanid Fals from Bukhara	0.8	heading found at folio 13
 678	MATCH	ONS_158	art-copper-coins-of-the-last-bukharkhudas	page-7	6	158	7	7	7	Bukhara	copper coins of the last Bukharkhudas	Naymark, a	1998/1999	Copper Coins of the Last Bukharkhudas	1.0	
@@ -686,7 +686,7 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 709	NO-ARTICLE	ONS_157	art-cardboard-money-and-its-use	page-9	8	157	9-12	9		Cardboard money	used in Ottoman Empire	Puin, G-R & Wilski, H	1998			no heading matched
 710	MATCH	ONS_160	art-origin-of-copper-cash-coin-inscribed-ping-an-tong-bao	page-22	21	160	22	22	22	Cash	origin of copper cash coin inscribed “Ping An tong bao”	Yih, TD	1999	Origin of copper cash coin inscribed "Ping An tong bao"	1.0	
 711	MATCH	ONS_156		page-5	4	156	5-6	5	5	CD-ROM	World of Money	Anon	1998	• World of Money CD-ROM	0.8	
-712	PAGE-OFF	ONS_147	art-cd-rom-proposal-for-indian-punch-marked-coins			147	1	1			CD-ROM proposal for Indian punch-marked coins	Murphy, P	1996	CD-Rom Proposal for Indian Punch-marked Coins	1.0	heading found at a stretch with no recorded page boundary
+712	MATCH	ONS_147	art-cd-rom-proposal-for-indian-punch-marked-coins	page-1	0	147	1	1	1		CD-ROM proposal for Indian punch-marked coins	Murphy, P	1996	CD-Rom Proposal for Indian Punch-marked Coins	1.0	
 713	MATCH	ONS_159	art-a-new-type-of-coin-with-threatening-legend	page-8	7	159	8-9	8	8	Central Asia	a new type of coin with threatening legend	Fedorov, M	1999	A new type of coin with the threatening legend	0.955	
 714	MATCH	ONS_179	art-a-unique-fals-of-binkath-shash-province-dated-186-ah	page-15	14	179	15-16	15	15	Central Asia	A unique fals of Binkath (Shash province) dated 186 AH	Kalinin V & L Treadwell	2004	A unique/a/s of Binkath (Shash province) dated 186	0.94	
 715	MATCH	ONS_208	art-an-elusive-stage-in-the-samarqand-archer-coinage	page-39	38	208	39-46	39	39	Central Asia	An elusive stage in the Samarqand archer coinage	Naymark, A	2011	AN ELUSIVE STAGE IN THE SAMARQAND ARCHER COINAGE	1.0	
@@ -720,7 +720,7 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 743	NO-ARTICLE	ONS_200				200	12-14	12		Chaghatayid	Two new central Asian mints of the first half of the 14th c.	Akindinov, S & P. Petrov	2009			no anchor for that page
 744	MATCH	ONS_160		page-17	16	160	17-18	17	17	Chalukya	a gold coin Bhairava-gadyana of the Western Chalukla ruler Jayasimha II Jagadekamalla?	Mahajan, N	1999	of Western Chalukya ruler Jayasimha II Jagadekamalla?	0.745	
 745	MATCH	ONS_206		page-13	12	206	13-19	13	13	Chalukyas of Vengi	Influence of Kannada in the gold coins of the Eluru hoard	Sanoor, G.P.	2011	INFLUENCE OF KANNADA IN THE GOLD COINS OF THE ELURU HOARD	1.0	
-746	NO-ARTICLE	ONS_053				53	2	2		Chamba	an 18th century coin	Wiggins, K	1978			no anchor for that page
+746	NO-ARTICLE	ONS_053		page-2	0	53	2	2		Chamba	an 18th century coin	Wiggins, K	1978			no heading matched
 747	NO-ARTICLE	ONS_137		page-6	5	137	6	6		Characene	two new dates	Dobbins, E	1993			no heading matched
 748	MATCH	ONS_238	art-charles-massons-finds-from-begram-and-identifying-the	page-5	4	238	5-11	5	5		Charles Masson’s finds from Begram and identifying the Islamic mint of Farwan	Cribb, J	2020	CHARLES MASSON'S FINDS FROM BEGRAM AND IDENTIFYING THE ISLAMIC MINT OF FARWĀN	0.987	
 749	MATCH	ONS_141	art-a-rare-sangam-age-silver-coin	page-14	13	141	14	14	14	Chera	a rare Sangam age silver coin	Krishnamurthy, R	1994	2. A RARE SANGAM AGE CHERA SILVER COIN FOUND R Krishnamurthy.	0.659	
@@ -762,7 +762,7 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 789	NO-ARTICLE	ONS_118				118	8	8		China	notes on the Chinese military pisciform tally doubtfully ascribed to the Liao dynasty	Turk, F	1989			no anchor for that page
 790	NO-ARTICLE	ONS_204				204	25-27	25		China	On one method of extracting copper for casting coins during the Yuan dynasty	Sidorovich, S.V.	2010			no anchor for that page
 791	PAGE-OFF	ONS_107	art-pattern-kwangtung-cash-struck-in-birmingham			107	8	8		China	pattern Kwangtung cash struck in Birmingham	Rhodes, N	1987	Pattern Kwangtung Cash struck in Birmingham	1.0	heading found at a stretch with no recorded page boundary
-792	PAGE-OFF	ONS_139	art-preliminary-typology-of-sinkiang-5-fen-silver-pieces			139	1	1		China	preliminary typology of Sinkiang 5 fen silver pieces inscribed Kuang Hsu 4th year	Yih, TD	1994	Preliminary typology of Sinkiang 5 fen (½ miscal) silver pieces inscribed Kuang Hsu 4th year.	0.959	heading found at a stretch with no recorded page boundary
+792	MATCH	ONS_139	art-preliminary-typology-of-sinkiang-5-fen-silver-pieces	page-1	0	139	1	1	1	China	preliminary typology of Sinkiang 5 fen silver pieces inscribed Kuang Hsu 4th year	Yih, TD	1994	Preliminary typology of Sinkiang 5 fen (½ miscal) silver pieces inscribed Kuang Hsu 4th year.	0.959	
 793	MATCH	ONS_155	art-qi-xiang-cash-coins	page-8	7	155	8-9	8	8	China	Qi Xiang cash coins	Jen, D	1998	THE CHINESE QI XIANG CASH COINS David Jen	0.633	
 794	PAGE-OFF	ONS_153	art-qi-xiang-coin-trees			153	19-20	19	18	China	Qi Xiang coin trees	Jen, D	1997	Qi Xiang coin trees by David Jen	0.8	heading found at folio 18
 795	MATCH	ONS_163	art-rarities-of-the-reign-title-tai-he	page-28	27	163	28-32	28	28	China	rarities of the reign title Tai He	Tan, G & Wu Xiankang	2000	Rarities of the Reign Title TAI HE	1.0	
@@ -814,9 +814,9 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 841	NO-ARTICLE	ONS_187		page-5	4	187	5	5			Coinex 2006, Ahmadabad	Anon	2006			no heading matched
 842	MATCH	ONS_210	art-coinex-pune-2011	page-6	5	210	6-7	6	6		Coinex Pune 2011	Tandon, P	2012	COINEX Pune 2011	1.0	
 843	MATCH	ONS_179	art-collections-of-oriental-coins	page-5	4	179	5-9	5	5	Collections	Oriental coins in Germany	Heidemann, S	2004	Articles Collections of Oriental Coins in Germany	0.676	
-844	PAGE-OFF	ONS_143	art-ons-meeting-1994			143	1	1	3	Cologne	ONS meeting 1994	Ganske, N	1995	ONS meetings London	0.686	heading found at folio 3
-845	NO-ARTICLE	ONS_158				158	1	1		Cologne	ONS meeting 1998	Ganske, N	1998/1999			no anchor for that page
-846	NO-ARTICLE	ONS_162				162	1	1		Cologne	ONS meeting 1999	Anon	2000			no anchor for that page
+844	MATCH	ONS_143	art-ons-meeting-1994	page-1	0	143	1	1	1	Cologne	ONS meeting 1994	Ganske, N	1995	ONS meeting Cologne	0.686	
+845	NO-ARTICLE	ONS_158		page-1	0	158	1	1		Cologne	ONS meeting 1998	Ganske, N	1998/1999			no heading matched
+846	NO-ARTICLE	ONS_162	art-fifth-forum-at-ans	page-1	0	162	1	1		Cologne	ONS meeting 1999	Anon	2000			no heading matched
 847	NO-ARTICLE	ONS_165				165	2	2		Cologne	ONS meeting 4 Nov. 2000	Anon	2000			no anchor for that page
 848	NO-ARTICLE	ONS_170		page-2	1	170	2	2		Cologne	ONS meeting November 2001	Ganske, N	2002			no heading matched
 849	MATCH	ONS_215	art-numismatic-evidence-for-dating-its-independence-to-150	page-2	1	215	2-4	2	2	Commagene	Numismatic evidence for dating its independence to 150 BC?	Jakobsson, J	2013	NUMISMATIC EVIDENCE FOR DATING THE INDEPENDENCE OF COMMAGENE TO 150 BC?	0.866	
@@ -835,7 +835,7 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 862	PAGE-OFF	ONS_133	art-an-early-countermark-of-babur-mughal	page-9	8	133	9	9	8	Countermarks	an early countermark of Babur (Mughal)	Grossman, R	1992	An Early Countermark of Babur - - Robert C Grossman	0.771	heading found at folio 8
 863	MATCH	ONS_183	art-countermarking-in-seventh-century-syria	sup-page-23	23	183 suppl.	23-56	23	23	Countermarks	Countermarking in seventh century Syria	Schulze, W & A Goodwin	2005	Countermarking in Seventh Century Syria By Wolfgang Schulze and Tony Goodwin	0.678	
 864	NO-ARTICLE	ONS_158	art-local-use-of-the-al-hejaz-and-the-nejd-countermarks			158	14-17	14		Countermarks	local use in Saudi Arabia	Mitchiner, M	1998/1999			no anchor for that page
-865	MATCH	ONS_048	art-coins-countermarked-g-b	page-4	3	48	4	4	4	Countermarks	Mysore coins with “G.B.”	Wiggins, K	1977	Mysore coins countermarked "G. B."	0.706	
+865	PAGE-OFF	ONS_048	art-coins-countermarked-g-b			48	4	4		Countermarks	Mysore coins with “G.B.”	Wiggins, K	1977	Mysore coins countermarked "G. B."	0.706	heading found at a stretch with no recorded page boundary
 866	MATCH	ONS_193	art-some-coins-of-the-safavid-ruler-tahmasp-i-part-6	page-34	33	193	34-36	34	34	Countermarks	Some coins of the Safavid ruler, Tahmasp I, part 6	Goron, S	2007	SOME COINS OF THE SAFAVID RULER, TAHMASP I: PART 6 By Stan Goron	0.873	
 867	NO-ARTICLE	ONS_161		page-10	9	161	10-11	10		Countermarks	The countermarks of Klapados, Lesbos	Wilski, H	1999			no heading matched
 868	MATCH	ONS_151	art-counterstamps-on-indian-copper-coin	page-15	14	151	15-17	15	15		Counterstamps on Indian copper coin	Wiggins, K	1997	Counterstamps on Indian copper coins	0.986	
@@ -932,8 +932,8 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 960	MATCH	ONS_213	art-copper-coinage-at-dholarah-and-its-circulatory-context-a	page-17	16	213	17-22	17	17	East Indian Company: Bombay Presidency	Copper coinage at Dholarah and its circulatory context: a study in ‘Kachchafication’	Bhandare, S & P. Stevens	2012	THE EAST INDIA COMPANY'S COPPER COINAGE AT DHOLARAH AND ITS CIRCULATORY CONTEXT: A STUDY IN 'KACHCHAFICATION'	0.866	
 961	MATCH	ONS_151	art-mehmet-ii-undated-copper-coin-from-egridir	page-7	6	151	7-8	7	7	Egridir	undated copper coin of Mehmet II	MacKenzie, K	1997	An undated copper coin of Mehmed II from Egridir	0.775	
 962	MATCH	ONS_179	art-egyptian-copper-coinage-in-the-7th-century-ad-some	page-11	10	179	11-15	11	11	Egypt	Copper coinage in the 7th century AD, some critical remarks	Metlich, M and N Schindel	2004	Egyptian Copper Coinage in the 7th Century AD. Some Critical Remarks	0.928	
-963	NO-ARTICLE	ONS_047				47	1-2	1		Egypt	striking of large silver coins in 18th century	Lachman, S	1977			no anchor for that page
-964	NO-ARTICLE	ONS_227				227	1	1			Egyptian National Library, Electronic Catalogue	Kolbas, J	2016			no anchor for that page
+963	NO-ARTICLE	ONS_047		page-1	0	47	1-2	1		Egypt	striking of large silver coins in 18th century	Lachman, S	1977			no heading matched
+964	NO-ARTICLE	ONS_227		page-1	0	227	1	1			Egyptian National Library, Electronic Catalogue	Kolbas, J	2016			no heading matched
 965	MATCH	ONS_188	art-the-mint-of-elegis-alagir-and-its-location	page-6	5	188	6-10	6	6	Elegis	The mint of Elegis (“Alagir”) and its location	Akopyan, A	2006	The Mint of Ełegis ("Alāgīr") and its Location	0.929	
 966	NO-ARTICLE	ONS_157	art-shah-alam-i-mohur-of-ahmadnagar	page-15	14	157	15	15		Elichpur	mohur of Shah Alam I, Mughal	Goron, S	1998			no heading matched
 967	MATCH	ONS_151	art-enigmatic-bean	page-18	17	151	18	18	18		Enigmatic Bean	Schuster, W	1997	An enigmatic bean	0.903	
@@ -962,12 +962,12 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 990	NO-ARTICLE	ONS_155		page-3	2	155	3	3		Fitzwilliam Museum	Cambridge, oriental initiatives	Blackburn, M	1998			no heading matched
 991	PAGE-OFF	ONS_135	art-a-double-brockage-forgery-from-nepal			135	8	8		Forgeries	a double brockage forgery from Nepal	Rhodes, N	1993	A Double Brockage Forgery from Nepal N G Rhodes	0.867	heading found at a stretch with no recorded page boundary
 992	MATCH	ONS_111	art-indian-punchmarked-coins	page-4	3	111	4-5	4	4	Forgeries	Indian punchmarked coins	Hardaker, T	1988	Indian Punchmarked Forgeries - Terry Hardaker	0.657	
-993	NO-ARTICLE	ONS_071				71, 72	1; 1	1		Forgeries	Islamic gold coins	Mitchiner, M	1981			no anchor for that page
-994	PAGE-OFF	ONS_064	art-rare-islamic-dinars			64	1	1		Forgeries	rare Islamic dinars	Mitchiner, M	1980	Forgeries of rare early Islamic Dinars	0.667	heading found at a stretch with no recorded page boundary
+993	NO-ARTICLE	ONS_071		page-1	0	71, 72	1; 1	1		Forgeries	Islamic gold coins	Mitchiner, M	1981			no heading matched
+994	MATCH	ONS_064	art-rare-islamic-dinars	page-1	0	64	1	1	1	Forgeries	rare Islamic dinars	Mitchiner, M	1980	Forgeries of rare early Islamic Dinars	0.667	
 995	NO-ARTICLE	ONS_124				124	5-7	5		Forgeries	recent Indian fabrication of Rajasthani coins	Herrli, H	1990			no anchor for that page
-996	NO-ARTICLE	ONS_050				50	1	1		Forgeries	Sikkim, Tibet, Jaipur	Various	1977			no anchor for that page
+996	NO-ARTICLE	ONS_050		page-1	0	50	1	1		Forgeries	Sikkim, Tibet, Jaipur	Various	1977			no heading matched
 997	NO-ARTICLE	ONS_075				75	1	1		Forgeries	Sino-Tibetan “Lukuan” rupee	Gabrisch, K	1981			no anchor for that page
-998	NO-ARTICLE	ONS_061				61	1	1		Forgeries	some forgeries from Bangkok	Mitchiner, M	1979			no anchor for that page
+998	NO-ARTICLE	ONS_061		page-1	0	61	1	1		Forgeries	some forgeries from Bangkok	Mitchiner, M	1979			no heading matched
 999	NO-ARTICLE	ONS_049				49, 50	4; 1	4		Forgeries	some forgeries of the Sikkim paisa	Rhodes, N; Semans, S	1977			no anchor for that page
 1000	MATCH	ONS_157	art-some-modern-forgeries-of-tibetan-coins	page-18	17	157	18-20	18	18	Forgeries	some modern forgeries of Tibetan coins	Bertsch, W	1998	Some Modern Forgeries of Tibetan Coins By Wolfgang Bertsch	0.8	
 1001	NO-ARTICLE	ONS_125		page-8	7	125	8	8		Forgeries	some modern silver forgeries of Burma coins	Mitchiner, M	1990			no heading matched
@@ -1029,7 +1029,7 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 1058	NO-ARTICLE	ONS_201		page-19	18	201	19-27	19		Georgia	The Diskhashkho hoard of Georgian-Hulagid Christian dirhams	Paghava, I, Spanderashvili R & S. Parkosadze	2009			no heading matched
 1059	MATCH	ONS_225	art-the-earliest-date-for-the-kingdom-of-kakheti-silver	page-25	24	225	25-26	25	25	Georgia	The earliest date for the kingdom of K’akheti silver issues of the 16th century	Paghava, I & K. Bennett	2015	THE EARLIEST DATE FOR THE KINGDOM OF K'AKHETI SILVER ISSUES OF THE 16 TH CENTURY	0.994	
 1060	MATCH	ONS_230	art-the-first-record-on-countermarking-the-silver-coins-in	page-29	28	230	29-31	29	29	Georgia	The first record on countermarking the silver coins in the Kingdom of Kakheti	Gogava, G	2017	THE FIRST RECORD ON COUNTERMARKING THE SILVER COINS IN THE KINGDOM OF KAKHETI	1.0	
-1061	PAGE-OFF	ONS_Supplement_197	art-the-indian-summer-of-georgian-statehood-political-and			197 supl.	1-5	1		Georgia	The Indian summer of Georgian statehood: political and economic outlines of Kartl-Kakheti history, 1744-1801	Paghava, I	2008	THE INDIAN SUMMER OF GEORGIAN STATEHOOD: POLITICAL AND ECONOMIC OUTLINES OF KARTL-KAKHETI HISTORY, 1744-1801	1.0	heading found at a stretch with no recorded page boundary
+1061	MATCH	ONS_Supplement_197	art-the-indian-summer-of-georgian-statehood-political-and	page-1	0	197 supl.	1-5	1	1	Georgia	The Indian summer of Georgian statehood: political and economic outlines of Kartl-Kakheti history, 1744-1801	Paghava, I	2008	THE INDIAN SUMMER OF GEORGIAN STATEHOOD: POLITICAL AND ECONOMIC OUTLINES OF KARTL-KAKHETI HISTORY, 1744-1801	1.0	
 1062	NO-ARTICLE	ONS_204				204	15-17	15		Georgia	The minting of gold shauris in 18th century Georgia: monetary evidence	Paghava, I	2010			no anchor for that page
 1063	MATCH	ONS_Supplement_197	art-the-start-of-sirma-coinage-the-sirma-abazi-of-ah-1166	page-28	27	197 supl.	28-32	28	28	Georgia	The start of sirma coinage: the sirma abazi of ah “1166”  and its dating	Turkia, S & I Paghava	2008	THE START OF SIRMA COINAGE: THE SIRMA ABAZI OF AH "1166" AND ITS DATING	1.0	
 1064	PAGE-OFF	ONS_Supplement_197	art-the-yellow-metal-coins-ascribed-to-erekle-ii-and-the	page-33	32	197 supl.	33-37	33	32	Georgia	The yellow metal coins ascribed to Erekle II and the fate of Georgian dies of the 17th – 18th centuries	Paghava, I	2008	THE YELLOW METAL COINS ASCRIBED TO EREKLE II AND THE FATE OF GEORGIAN DIES OF THE 17th-18th CENTURY By Irakli Paghava	0.908	heading found at folio 32
@@ -1109,7 +1109,7 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 1138	MATCH	ONS_237	art-two-newly-identified-hun-kings-and-a-hoard-from	page-8	7	237	8-12	8	8	Huns	Two newly-identified Hun kings and a hoard from Pushkalavati	Tandon, P	2020	TWO NEWLY-IDENTIFIED HUN KINGS AND A HOARD FROM PUSHKALAVATI	1.0	
 1139	NO-ARTICLE	ONS_066		page-4	3	66	4	4		Husain Shah	Sultan of Bengal, and his victory over Kamata	Rhodes, N	1980			no heading matched
 1140	PAGE-OFF	ONS_107	art-an-unnoticed-mint-of-the-nizams-of-hyderabad			107	6	6		Hyderabad	Amravati - an unnoticed mint of the Nizams	Kulkarni, P	1987	Amravati – an unnoticed mint of the Nizams of Hyderabad	0.86	heading found at a stretch with no recorded page boundary
-1141	PAGE-OFF	ONS_048	art-date-list-of-gold-coins	page-2	1	48	2-3	2		Hyderabad	date list of gold coins	Gupta, P	1977	A Date list of the Gold Coins of Hyderabad	0.708	heading found at a stretch with no recorded page boundary
+1141	PAGE-OFF	ONS_048	art-date-list-of-gold-coins			48	2-3	2		Hyderabad	date list of gold coins	Gupta, P	1977	A Date list of the Gold Coins of Hyderabad	0.708	heading found at a stretch with no recorded page boundary
 1142	MATCH	ONS_153	art-introduction-of-machine-struck-coinage	page-13	12	153	13-19	13	13	Hyderabad	introduction of machine-struck coinage	Lingen, J	1997	The introduction of machine-struck coinage in the state of Hyderabad by Jan Lingen	0.633	
 1143	NO-ARTICLE	ONS_155		page-21	20	155	21	21		Hyderabad	the “92” mystery	Holmes, A	1998			no heading matched
 1144	NO-ARTICLE	ONS_210		page-26	25	210	26-38	26		Hyderabad, Nizams	Coinage of the Nizams of Hyderabad – new discoveries and reattributions (Nanded, Kandhar, Bidar, Zafarabad, Amarchinta, Mushirabad, Kalyan, Tahniyatnagar, Imamnagar, Qamarnagar, Parenda)	Bhandare, S	2012			no heading matched
@@ -1145,7 +1145,7 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 1174	MATCH	ONS_179	art-the-coins-of-the-bombay-presidency-the-bankot-mint	page-28	27	179	28-32	28	28	India	The coins of the Bombay Presidency: the Bankot mint	Stevens, P	2004	The Coins of the Bombay Presidency The Bankot Mint	1.0	
 1175	NO-ARTICLE	ONS_199		page-20	19	199	20-29	20		India	The Pune hoard of gold coins	Bankar, A & S Bhandare	2009			no heading matched
 1176	MATCH	ONS_206	art-undiscovered-indian-coins	page-32	31	206	32-34	32	32	India	Undiscovered Indian coins	Herrli, H.	2011	UNDISCOVERED INDIAN COINS	1.0	
-1177	NO-ARTICLE	ONS_183				183	1-2	1		India	XV South Indian Numismatic Society Conference 2005	Mears, B	2005			no anchor for that page
+1177	NO-ARTICLE	ONS_183		page-1	0	183	1-2	1		India	XV South Indian Numismatic Society Conference 2005	Mears, B	2005			no heading matched
 1178	MATCH	ONS_174	art-two-small-gold-items-from-the-sub-continent	page-27	26	174	27-28	27	27	India and Pakistan	Two small gold items from the sub-continent	Lingen, J	2003	Two Small Gold Items from the Sub-Continent	1.0	
 1179	MATCH	ONS_178	art-chhota-udaipur-paisa-overstruck-on-a-european-copper	page-46	45	178	46	46	46	India states	Chhota Udaipur paisa overstruck on a European copper	Lampinen, P	2004	Chhota Udaipur paisa overstruck on a European copper	1.0	
 1180	MATCH	ONS_189	art-the-intoduction-of-the-1835-quarter-annas-pice-as-part	page-22	21	189	22-29	22	22	India, British	The intoduction of the 1835 quarter annas (pice) as part of the uniform coinage of British India	Stevens, Dr P	2006	The Introduction of the 1835 Quarter Annas (Pice) as Part of the Uniform Coinage of British India	0.995	
@@ -1199,7 +1199,7 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 1228	MATCH	ONS_192		page-20	19	192	20-21	20	20	Indo-Greek	A few more unpublished coins	Senior, R	2007	A FEW MORE UNPUBLISHED INDO-GREEK AND INDO-SCYTHIAN COINS	0.659	
 1229	MATCH	ONS_196	art-a-flood-of-fake-bactrian-coins	page-2	1	196	2-5	2	2	Indo-Greek	A flood of fake Bactrian coins	Bracey, R	2008	A FLOOD OF FAKE BACTRIAN COINS By Robert Bracey	0.8	
 1230	MATCH	ONS_234	art-a-hoard-of-127-drachms-of-later-indo-greek-kings	page-5	4	234	5-14	5	5	Indo-Greek	A hoard of 127 drachms of later Indo-Greek kings	Gawlik, H	2019	A HOARD OF 127 DRACHMS OF LATER INDO-GREEK KINGS	1.0	
-1231	NO-ARTICLE	ONS_235				235	1-17	1		Indo-Greek	A hoard of 216 bronze coins of later Indo-Greek kings	Gawlik, H	2019			no anchor for that page
+1231	MATCH	ONS_235	art-a-hoard-of-216-bronze-coins-of-later-indo-greek-kings	page-1	0	235	1-17	1	1	Indo-Greek	A hoard of 216 bronze coins of later Indo-Greek kings	Gawlik, H	2019	A HOARD OF 216 BRONZE COINS OF LATER INDO-GREEK KINGS	1.0	
 1232	MATCH	ONS_231	art-a-new-coin-of-amyntas-and-some-apollophanes-forgeries	page-5	4	231	5-7	5	5	Indo-Greek	A new coin of Amyntas and some Apollophanes forgeries	Tandon, P	2018	A NEW COIN OF AMYNTAS AND SOME APOLLOPHANES FORGERIES Pankaj Tandon 1	0.869	
 1233	NO-ARTICLE	ONS_128				128	5	5		Indo-Greek	a new mint monogram on a rare Eukratides drachm	Senior, R	1991			no anchor for that page
 1234	MATCH	ONS_205	art-a-note-on-some-interesting-coins	page-19	18	205	19-21	19	19	Indo-Greek	A note on some interesting coins	Bopearachchi, O	2010	A NOTE ON SOME INTERESTING INDO-GREEK COINS	0.853	
@@ -1233,7 +1233,7 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 1262	MATCH	ONS_193		page-8	7	193	8-12	8	8	Indo-Greek	Relations between the Indo-Greek kings after Menander, part 2	Jakobsson, J	2007	RELATIONS BETWEEN THE INDO- GREEK KINGS AFTER MENANDER, PART 2.	1.0	
 1263	MATCH	ONS_224	art-relationships-between-the-indo-greek-kings-after	page-26	25	224	26-29	26	26	Indo-Greek	Relationships between the Indo-Greek kings after Menander: part 3	Jakobsson, J	2015	RELATIONSHIPS BETWEEN THE INDO- GREEK KINGS AFTER MENANDER Part 3	1.0	
 1264	MATCH	ONS_148	art-royal-seal-of-a-monetary-type	page-12	11	148	12-13	12	12	Indo-Greek	royal seal of a monetary type	Bopearachchi & Rahman	1996	A unique Indo-Greek royal seal of a monetary type.	0.8	
-1265	NO-ARTICLE	ONS_237				237	1-8	1		Indo-Greek	Second specimen of a new coin type of Amyntas and the legends on rectangularl Indo-Greek coins	Gawlik, H & A. Zahid	2020			no anchor for that page
+1265	MATCH	ONS_237	art-second-specimen-of-a-new-coin-type-of-amyntas-and-the	page-1	0	237	1-8	1	1	Indo-Greek	Second specimen of a new coin type of Amyntas and the legends on rectangularl Indo-Greek coins	Gawlik, H & A. Zahid	2020	A NEW COIN TYPE OF AMYNTAS, AND THE LEGENDS ON RECTANGULAR	0.8	
 1266	MATCH	ONS_201	art-some-additions-to-indo-greek-chronology	page-9	8	201	9-10	9	9	Indo-Greek	Some additions to ‘Indo-Greek chronology’	Jakobsen, J	2009	SOME ADDITIONS TO 'INDO-GREEK	0.836	
 1267	NO-ARTICLE	ONS_169		page-19	18	169	19-21	19		Indo-Greek	Some interesting coins from the Pandayale hoard	Bopearachchi, O	2001			no heading matched
 1268	PAGE-OFF	ONS_186		page-24	23	186	24-26	24	23	Indo-Greek	Some new coins	Senior, RC	2006	Some new Indo-Scythian Coins	0.667	heading found at folio 23
@@ -1251,7 +1251,7 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 1280	NO-ARTICLE	ONS_172		page-14	13	172	14-15	14		Indo-Greek	To err is human (Lysias)	Bopearachchi, O & K. Grigo	2002			no heading matched
 1281	MATCH	ONS_179	art-two-coinage-types-of-eukratides-ii-and-the-murderer-of	page-26	25	179	26-28	26	26	Indo-Greek	Two coinage types of Eukratides II and the murderer of Eukratides I	Wilson, LM	2004	Two Coinage Types of Eukratides II and the Murderer of Eukratides I	1.0	
 1282	MATCH	ONS_165	art-two-unreported-coins-from-the-second-mir-zakah-deposit	page-15	14	165	15-16	15	15	Indo-Greek	Two unreported coins from the second Mir Zakah deposit	Bopearachchi, O.	2000	Two unreported coins from the second Mir Zakah deposit	1.0	
-1283	PAGE-OFF	ONS_236	art-unpublished-drachms-of-zoilos-ii-and-bhadrayasha			236;	1-4;	1		Indo-Greek	Unpublished drachms of Zoilos II and Bhadrayasha	Gawlik, H & SM Mirza;	2019;	UNPUBLISHED DRACHMS OF ZOILOS II AND BHADRAYASHA	1.0	heading found at a stretch with no recorded page boundary
+1283	MATCH	ONS_236	art-unpublished-drachms-of-zoilos-ii-and-bhadrayasha	page-1	0	236;	1-4;	1	1	Indo-Greek	Unpublished drachms of Zoilos II and Bhadrayasha	Gawlik, H & SM Mirza;	2019;	UNPUBLISHED DRACHMS OF ZOILOS II AND BHADRAYASHA	1.0	
 1285	MATCH	ONS_188	art-various-bactrian-monograms	page-11	10	188	11-12	11	11	Indo-Greek	Various Bactrian monograms	Wilson, LM	2006	Some Curious Bactrian Monograms	0.842	
 1286	NO-ARTICLE	ONS_129		page-6	5	129	6	6		Indo-Greek	Zeionises as Mahachatrapa	Senior, R	1991			no heading matched
 1287	MATCH	ONS_169	art-thundering-zeus-revisited	page-22	21	169	22-24	22	22	Indo-Greek (Graeco-Bactrian)	Thundering Zeus revisited	Bopearachchi, O & K. Grigo	2001	'Thundering Zeus revisited'	1.0	
@@ -1312,10 +1312,10 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 1342	PAGE-OFF	ONS_107	art-indo-scythic-and-indo-parthian-coin-hoards			107; 115	4-5; 3-5	4			Indo-Scythic and Indo-Parthian coin hoards	Senior, R;	1987; 1988	Indo Scythic and Indo Parthian coin hoards	1.0	heading found at a stretch with no recorded page boundary
 1344	MATCH	ONS_213	art-coin-circulation-in-palembang-until-c-1710-including	page-22	21	213	22-38	22	22	Indragiri	Coin circulation in Palembang until c. 1710, including coins made in Banten, Siak, Kampar, Indragiri, Jambi, Palembang and Batavia	Mitchiner, M	2012	COIN CIRCULATION IN PALEMBANG (SUMATRA), UNTIL CIRCA AD 1710 INCLUDING COINS MADE IN BANTEN, SIAK, KAMPAR, INDRAGIRI, JAMBI, PALEMBANG AND BATAVIA	0.943	
 1345	MATCH	ONS_151	art-asian-studies-international-institute-of	page-3	2	151	3-4	3	3		International Institute of Asian Studies	Anon	1997	The International Institute of Asian Studies (HAS)	0.909	
-1346	NO-ARTICLE	ONS_151				151	1	1		International Numismatic Congress, Berlin	ONS presence	Anon	1997			no anchor for that page
-1347	NO-ARTICLE	ONS_154				154	1-4	1		International Numismatic Congress, Berlin	report on ONS workshops	Treadwell, L; Lingen, J; Wang, H	1997			no anchor for that page
+1346	NO-ARTICLE	ONS_151		page-1	0	151	1	1		International Numismatic Congress, Berlin	ONS presence	Anon	1997			no heading matched
+1347	NO-ARTICLE	ONS_154		page-1	0	154	1-4	1		International Numismatic Congress, Berlin	report on ONS workshops	Treadwell, L; Lingen, J; Wang, H	1997			no heading matched
 1348	MATCH	ONS_149	art-international-numismatic-congress-berlin-1997	page-2	1	149	2	2	2		International Numismatic Congress, Berlin 1997	Anon	1996	XII International Numismatic Congress Berlin 1997	0.957	
-1349	NO-ARTICLE	ONS_131				131	1	1		International Numismatic Congress, Brussels 1991	ONS activities	Hennequin, G	1991-1992			no anchor for that page
+1349	NO-ARTICLE	ONS_131		page-1	0	131	1	1		International Numismatic Congress, Brussels 1991	ONS activities	Hennequin, G	1991-1992			no heading matched
 1350	NO-ARTICLE	ONS_103	art-international-numismatic-congress-ons-workshop			103	2-3	2		International Numismatic Congress, London	ONS workshop	Goron, S	1986			no anchor for that page
 1351	MATCH	ONS_139	art-international-numismatic-symposium-istanbul-1993	page-2	1	139	2-3	2	2		International Numismatic Symposium Istanbul 1993	Broome, M	1994	1. International Numismatic Symposium, Istanbul.	0.925	
 1352	MATCH	ONS_153	art-ans-coin-database-on-internet	page-4	3	153	4	4	4	Internet	ANS coin database	Bates, M	1997	ANS Coins Database on Internet	0.723	
@@ -1377,7 +1377,7 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 1411	NO-ARTICLE	ONS_092-093				92-93	7	7		Jahangirnagar	a rare rupee of Muhammad Shah, Mughal	Goron, S	1984			no anchor for that page
 1412	PAGE-OFF	ONS_135	art-an-enigmatic-jaintia-coin			135	7-8	7		Jaintiapur	an enigmatic Jaintia coin	Rhodes, N & Chowdhury, V	1993	An Enigmatic Jaintia Coin Nick Rhodes & Vasant Chowdhury	0.633	heading found at a stretch with no recorded page boundary
 1413	NO-ARTICLE	ONS_141		page-17	16	141	17	17		Jaipur	a five rupee coin	Wiggins, K & Bhatt, R	1994			no heading matched
-1414	NO-ARTICLE	ONS_050				50	1	1		Jaipur	forgery of mohurs	Wiggins, K	1977			no anchor for that page
+1414	NO-ARTICLE	ONS_050		page-1	0	50	1	1		Jaipur	forgery of mohurs	Wiggins, K	1977			no heading matched
 1415	MATCH	ONS_237	art-aghbug-i-the-great-shaykh-uways-jalayir-and-bagrat-v-the	page-14	13	237	14-18	14	14	Jalayrid	Aghbug I The Great, Shaykh Uways Jalayir and Bagrat V: The numismatic triangle	Paghava, I, Chumburidze, P & G. Gabashvili	2020	AGHBUGHA I THE GREAT, SHAYKH UWAYS JALAYIR AND BAGRAT V THE NUMISMATIC TRIANGLE	0.987	
 1416	MATCH	ONS_210	art-anonymous-coins-from-the-time-of-the-jalayrid-rebel	page-17	16	210	17-19	17	17	Jalayrid	Anonymous coins from the time of the Jalayrid rebel, Khwaja Marjan	Akopyan, A & F. Mosanef	2012	ANONYMOUS COINS FROM THE TIME OF THE JALAYRID REBEL, KHWĀJA MARJĀN	0.969	
 1417	MATCH	ONS_097	art-jahangir-a-heavy-rupee-of-jalnapur	page-4	3	97	4	4	4	Jalnapur	a heavy rupee of Jahangir, Mughal	Goron, S	1985	A\HEAVY RUPEE OF JALNAPUR by Stan Goron	0.648	
@@ -1400,16 +1400,16 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 1435	MATCH	ONS_171		page-23	22	171	23-24	23	23	Java	A new series of Javanese imitation cash inscribed Tian Ping	Yih, T D	2002	Series of Javanese Imitation Cash Inscribed Tian Ping	0.946	
 1436	NO-ARTICLE	ONS_101		page-5	4	101	5-7	5		Java	early cash coins	Mitchiner, M	1986			no heading matched
 1437	MATCH	ONS_146	art-typology-of-javanese-cash-from-the-ethnographic-museum	page-14	13	146	14	14	14	Java	typology of Javanese cash from the Ethnographic Museum, Rott.	Yih, TD & Kreek, J de	1995	Typology of Javanese cash from the Ethnographic Museum Rotterdam	0.959	
-1438	PAGE-OFF	ONS_159	art-ons-meeting-1999			159	2	2		Jena	ONS meeting 1999	Heidemann, S	1999	Spring 1999	0.667	heading found at a stretch with no recorded page boundary
-1439	NO-ARTICLE	ONS_191				191	1	1		Jena	ONS meeting May 2007	Anon	2007			no anchor for that page
+1438	PAGE-OFF	ONS_159	art-ons-meeting-1999			159	2	2	1	Jena	ONS meeting 1999	Heidemann, S	1999	Spring 1999	0.667	heading found at folio 1
+1439	NO-ARTICLE	ONS_191		page-1	0	191	1	1		Jena	ONS meeting May 2007	Anon	2007			no heading matched
 1440	MATCH	ONS_157	art-peter-jaeckel-collecion-in-oriental-coin-cabinet	page-2	1	157	2-3	2	2	Jena	Peter Jaeckel collecion in Oriental Coin Cabinet	Heidemann, S	1998	Peter-Jaeckel-Collection bought for the Oriental Coin Cabinet, Jena	0.807	
 1441	MATCH	ONS_147	art-oriental-coin-collection	page-9	8	147	9-10	9	9	Jena, Germany	oriental coin collection	Heidemann, S	1996	Hidden Treasure - The Oriental coin Collection in Jena	0.632	
-1442	NO-ARTICLE	ONS_160				160	1-4	1		Jena, ONS meeting, April 1999	synopses of papers	Anon	1999			no anchor for that page
+1442	NO-ARTICLE	ONS_160		page-1	0	160	1-4	1		Jena, ONS meeting, April 1999	synopses of papers	Anon	1999			no heading matched
 1443	NO-ARTICLE	ONS_156		page-13	12	156	13	13		Jerusalem	small change	Puin, G-R & Wilski, H	1998			no heading matched
 1444	NO-ARTICLE	ONS_156		page-13	12	156	13-14	13		Jewish token	identification	Wasserstein, D; Voigt, J & Wilski, H	1998			no heading matched
 1445	NO-ARTICLE	ONS_049				49	4	4		Jind	commemorative rupee	Lingen, J	1977			no anchor for that page
 1446	MATCH	ONS_156	art-an-umayyad-dirhem-of-ah-82	page-9	8	156	9-10	9	9	Jiroft	an Umayyad dirhem of AH 82	Jazzar, MS	1998	An Umayyad dirhem from Jiroft of AH 82 By Dr. M. S. Jazzar	0.642	
-1447	NO-ARTICLE	ONS_205				205	1-2	1			Joe Cribb Felicitation Volume, 2010	RB	2010			no anchor for that page
+1447	MATCH	ONS_205		page-1	0	205	1-2	1	1		Joe Cribb Felicitation Volume, 2010	RB	2010	Joe Cribb Felicitation Volume	0.921	
 1448	MATCH	ONS_233	art-a-proposed-50-dinar-note-of-king-talal	page-25	24	233	25-26	25	25	Jordan	A proposed 50 dinar note of King Talal	Ramadan, T.A.	2018	A PROPOSED '50 DINAR' NOTE OF KING TALAL OF JORDAN	0.884	
 1449	MATCH	ONS_167	art-a-half-rupee-of-farrukhsiyar-of-junagarh	page-32	31	167	32	32	32	Junagarh	a half rupee of Farrukhsiyar, Mughal	Timmermann, F	2001	A Half Rupee of Farrukhsiyar from Junagarh Mint	0.805	
 1450	NO-ARTICLE	ONS_172	art-two-rare-and-important-coins-of-shah-jahan-i	page-19	18	172	19-21	19		Junnar	Shah Jahan I, rupee, Mughal	Bhandare, S	2002			no heading matched
@@ -1542,7 +1542,7 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 1583	NO-ARTICLE	ONS_161		page-20	19	161	20	20		Kutch	Two copper coins	Wiggins, K	1999			no heading matched
 1584	NO-ARTICLE	ONS_128				128	6	6		Kutch	two novelties	Rajgor, D	1991			no anchor for that page
 1585	NO-ARTICLE	ONS_156		page-3	2	156	3-4	3		Lachman, Samuel	90th birthday	MacKenzie, K	1998			no heading matched
-1586	PAGE-OFF	ONS_060	art-copper-coins			60, 62-63	1; 6	1		Ladakh	copper coins	Gupta, P; Rhodes, N	1979	Copper coins from Ladakh	0.667	heading found at a stretch with no recorded page boundary
+1586	MATCH	ONS_060	art-copper-coins	page-1	0	60, 62-63	1; 6	1	1	Ladakh	copper coins	Gupta, P; Rhodes, N	1979	Copper coins from Ladakh	0.667	
 1587	MATCH	ONS_056	art-copper-coins	page-2	1	56	2	2	2	Ladakh	copper coins	Rhodes, N	1978	The Copper Coins of Ladakh	0.632	
 1588	NO-ARTICLE	ONS_108				108	4-5	4		Lahore	a 1/32 rupee of Aurangzeb, Mughal	Shah, D	1987			no anchor for that page
 1589	NO-ARTICLE	ONS_105	art-aurangzeb-a-1-8-rupee-of-lahore	page-7	6	105	7-8	7		Lahore	a 1/8 rupee of Aurangzeb, Mughal	Goron, S	1987			no heading matched
@@ -1554,27 +1554,27 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 1595	MATCH	ONS_099	art-lead-khmer-coins-of-south-east-asia	page-3	2	99; 101	3-4; 4-5	3	3		Lead “Khmer” coins of South East Asia	Robinson, M; Wicks, R	1985-1986; 1986	THE LEAD "KHMER" COINS OF SOUTH EAST ASIA by M. Robinson	0.8	
 1597	NO-ARTICLE	ONS_150	art-new-type-of-legal-dirhem	page-18	17	150	18-19	18			Legal dirhem of Aurangzeb, new variety	Sahadev, S	1996			no heading matched
 1598	NO-ARTICLE	ONS_127		page-2	1	127	2	2		Leiden	ONS meeting 1990	Anon	1990-1991			no heading matched
-1599	NO-ARTICLE	ONS_139				139	1	1		Leiden	ONS meeting 1993	Lingen, J	1994			no anchor for that page
-1600	PAGE-OFF	ONS_143	art-ons-meeting-1994			143	1	1	3	Leiden	ONS meeting 1994	Lingen, J	1995	ONS meetings London	0.686	heading found at folio 3
-1601	NO-ARTICLE	ONS_158				158	1-2	1		Leiden	ONS meeting 1998	Lingen, J	1998/1999			no anchor for that page
+1599	NO-ARTICLE	ONS_139		page-1	0	139	1	1		Leiden	ONS meeting 1993	Lingen, J	1994			no heading matched
+1600	MATCH	ONS_143	art-ons-meeting-1994	page-1	0	143	1	1	1	Leiden	ONS meeting 1994	Lingen, J	1995	ONS meeting Cologne	0.686	
+1601	NO-ARTICLE	ONS_158		page-1	0	158	1-2	1		Leiden	ONS meeting 1998	Lingen, J	1998/1999			no heading matched
 1602	NO-ARTICLE	ONS_165		page-3	2	165	3	3		Leiden	ONS meeting 21 Oct. 2000	Anon	2000			no heading matched
 1603	NO-ARTICLE	ONS_161				161 supl.	22	22		Licchavi	a new type of coin	Rhodes, N	1999			no anchor for that page
 1604	MATCH	ONS_155	art-a-late-hoard-from-nepal	page-22	21	155	22-23	22	22	Lichhavi	a late hoard from Nepal	Rhodes, N	1998	A Late Lichhavi Hoard from Nepal by N.G.Rhodes	0.667	
 1605	PAGE-OFF	ONS_103	art-international-numismatic-congress-ons-workshop			103	2-3	2		London	International Numismatic Congress, ONS workshop	Goron, S	1986	10th International Numismatic Congress ONS Workshop - South Asia	0.852	heading found at a stretch with no recorded page boundary
-1606	NO-ARTICLE	ONS_143				143	1-3	1		London	Mongol Study Day 1995	Kolbas, J	1995			no anchor for that page
-1607	PAGE-OFF	ONS_131	art-ons-meeting			131	1	1		London	ONS meeting	Anon	1991-1992	ONS Meeting in Leiden.	0.688	heading found at a stretch with no recorded page boundary
+1606	NO-ARTICLE	ONS_143		page-1	0	143	1-3	1		London	Mongol Study Day 1995	Kolbas, J	1995			no heading matched
+1607	MATCH	ONS_131	art-ons-meeting	page-1	0	131	1	1	1	London	ONS meeting	Anon	1991-1992	ONS Meeting in Leiden.	0.688	
 1608	NO-ARTICLE	ONS_165				165	2	2		London	ONS meeting 2 Dec. 2000	Anon	2000			no anchor for that page
-1609	NO-ARTICLE	ONS_191				191	1	1		London	ONS meeting May 2007	Anon	2007			no anchor for that page
+1609	NO-ARTICLE	ONS_191		page-1	0	191	1	1		London	ONS meeting May 2007	Anon	2007			no heading matched
 1610	NO-ARTICLE	ONS_159				159	2	2		London	ONS meeting, March 1999	Anon	1999			no anchor for that page
-1611	NO-ARTICLE	ONS_163				163	1	1		London	ONS meeting, March 2000	Anon	2000			no anchor for that page
-1612	NO-ARTICLE	ONS_163				163	1-2	1		London, March 2000	seventh century round table meeting	Anon	2000			no anchor for that page
+1611	NO-ARTICLE	ONS_163		page-1	0	163	1	1		London	ONS meeting, March 2000	Anon	2000			no heading matched
+1612	NO-ARTICLE	ONS_163		page-1	0	163	1-2	1		London, March 2000	seventh century round table meeting	Anon	2000			no heading matched
 1613	MATCH	ONS_201	art-dinars-and-history-of-badr-al-din-lulu-of-mosul	page-30	29	201	30-41	30	30	Lu’lu’id	Dinars and history of Badr al-Din Lu’lu’ of Mosul	Jafar, Y	2009	DINARS AND HISTORY OF BADR AL-DÏN	0.79	
 1614	NO-ARTICLE	ONS_161		page-15	14	161	15	15		Lysias	bronze coin	Senior, R	1999			no heading matched
 1615	NO-ARTICLE	ONS_047		page-4	3	47	4	4		Macasser	Sultans, note on the early coinage	Mitchiner, M	1977			no heading matched
 1616	NO-ARTICLE	ONS_109		page-4	3	109	4	4		Machhlipatan	a 1/8 and 1/16 rupee of Masulipatnam of Farrukhsiyar	Groenendijk, H	1987			no heading matched
 1617	NO-ARTICLE	ONS_094-095	art-a-sixteenth-rupee-of-masulipatam-of-muhammad-shah	page-6	5	94-95	6-7	6		Machhlipatan	a sixteenth rupee of Muhammad Shah, Mughal	Timmermann, F	1985			no heading matched
 1618	NO-ARTICLE	ONS_157	art-aurangzeb-quarter-mohur-of-dar-al-zafar-bijapur	page-14	13	157	14	14		Machhlipatan	mohur of Aurangzeb, Mughal	Goron, S	1998			no heading matched
-1619	NO-ARTICLE	ONS_150				150	1-3	1		MacKenzie, K	80th birthday tribute	Wilski, H	1996			no anchor for that page
+1619	NO-ARTICLE	ONS_150		page-1	0	150	1-3	1		MacKenzie, K	80th birthday tribute	Wilski, H	1996			no heading matched
 1620	PAGE-OFF	ONS_116	art-dinar-of-year-450-struck-by-the-zirid-in-the-name-of-the			116	4	4		Madinat al-Mahdiyah	dinar of year 450 struck by the Zirid in the name of the Fatimid al-Mustansir	Ibrahim, T	1989	Dinar of Madinat al-Mahdiyah 450H struck by the Zirid ruler al-Mu'izz b. Badis (406/454H) in the name of the Fatimid al-Mustansir (427/487H) - Tawfiq Ibrahim	0.661	heading found at a stretch with no recorded page boundary
 1621	MATCH	ONS_200	art-the-elusive-madras-arkot-rupee-of-muhammad-shah	page-52	51	200	52	52	52	Madras Presidency	The elusive Madras Arkot rupee of Muhammad Shah	Stevens, P	2009	THE ELUSIVE MADRAS ARKOT RUPEE OF MUHAMMAD SHAH	1.0	
 1622	NO-ARTICLE	ONS_154	art-an-unknown-gold-coin-of-ala-ud-din-sikandar-shah	page-19	18	154	19	19		Madura	a gold coin of Ahsan Shah	Godbole, S & Goron, S	1997			no heading matched
@@ -1681,7 +1681,7 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 1724	MATCH	ONS_192	art-the-double-sided-trident-tamgha-on-a-fals-of-mongke-khan	page-4	3	192	4-6	4	4	Mongol	The double-sided trident tamgha on a fals of Möngke Khan	Paghava, I	2007	THE DOUBLE-SIDED TRIDENT TAMGHA ON A TIFLIS FALS OF MÖNGKE QAAN	0.908	
 1725	MATCH	ONS_207	art-the-mongol-conquest-of-balkh-according-to-numismatic	page-15	14	207	15-19	15	15	Mongol	The Mongol conquest of Balkh according to numismatic sources	Grachev, A	2011	THE MONGOL CONQUEST OF BALKH ACCORDING TO NUMISMATIC SOURCES 38	0.976	
 1726	NO-ARTICLE	ONS_148				148 sup.	24-28	24		Mongol Imperial Money	annual study day 1996, report	Kolbas et al.	1996			no anchor for that page
-1727	NO-ARTICLE	ONS_143				143	1-3	1			Mongol Study Day, London 1995	Kolbas, J	1995			no anchor for that page
+1727	NO-ARTICLE	ONS_143		page-1	0	143	1-3	1			Mongol Study Day, London 1995	Kolbas, J	1995			no heading matched
 1728	MATCH	ONS_170	art-an-unusual-cash-like-piece-excated-in-mongolia	page-31	30	170	31-32	31	31	Mongolia	an unusual cash-like piece excated in Mongolia	Rhodes, N & M. Hall	2002	An Unusual Cash-like Piece Excavated in IVIongolia	0.938	
 1729	MATCH	ONS_190		page-7	6	190	7-20	7	7	Mongols	Some additions to the coins with the inscription “Ulugh Mangyl Ulus Bek”	Vardanyan, A	2007	SOME ADDITIONS TO THE COINS WITH THE INSCRIPTION "ULUGH MANGYL ULŪS (ULŪSH) BEK" 1	0.946	
 1730	NO-ARTICLE	ONS_154		page-8	7	154	8-9	8		Morocco	hoard on Devon wreck	Porter, V	1997			no heading matched
@@ -1787,7 +1787,7 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 1835	NO-ARTICLE	ONS_094-095	art-mughal-rupee-of-farrukhnagar	page-4	3	94-95	4-5	4		Mughal	rupee of Farrukhnagar of Farrukhsiyar	Goron, S	1985			no heading matched
 1836	NO-ARTICLE	ONS_128				128	5	5		Mughal	rupee of Murshidabad of Nasir-ud-din Muhammad Shah	Becker, B	1991			no anchor for that page
 1837	NO-ARTICLE	ONS_158				158	22-23	22		Mughal	rupees of Bijapur dated 1091 of Aurangzeb	Lingen, J	1998/1999			no anchor for that page
-1838	PAGE-OFF	ONS_076	art-rupees-of-the-mint-of-qandahar-in-the-deccan-of-shah	page-2	1	76	2-3	2		Mughal	rupees of the mint of Qandahar in the Deccan of Shah Jahan I	Wiggins, K	1982	Rupees of the mint of Qandahar in the Deccan during the reign of Shah Jahan I	0.876	heading found at a stretch with no recorded page boundary
+1838	PAGE-OFF	ONS_076	art-rupees-of-the-mint-of-qandahar-in-the-deccan-of-shah	page-2	1	76	2-3	2	1	Mughal	rupees of the mint of Qandahar in the Deccan of Shah Jahan I	Wiggins, K	1982	Rupees of the mint of Qandahar in the Deccan during the reign of Shah Jahan I	0.876	heading found at folio 1
 1839	NO-ARTICLE	ONS_205		page-26	25	205	26-27	26		Mughal	Shah ‘Alam I: an unusual mohur of Akbarabad; nazarana mohur of Akbarabad; heavy mohur fractions of Karimabad; mohur fractions of Surat	Bhandare, S	2010			no heading matched
 1840	MATCH	ONS_157	art-shah-alam-i-mohur-of-ahmadnagar	page-15	14	157	15	15	15	Mughal	Shah Alam I, mohur of Ahmadnagar	Goron, S	1998	Shah 'Alam I: mohur of Ahmadnagar	1.0	
 1841	MATCH	ONS_157	art-shah-alam-i-mohur-of-ahmadnagar	page-15	14	157	15	15	15	Mughal	Shah Alam I, mohur of Alamgirpur	Goron, S	1998	Shah 'Alam I: mohur of 'Alamgirpur	1.0	
@@ -1873,7 +1873,7 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 1922	PAGE-OFF	ONS_076	art-native-coinage-in-the-late-19th-century	page-4	3	76	4	4	3	Mysore	a 25 cash piece of Krishna Raja Wodeyar	Wiggins, K	1982	A twenty five cash piece of Krishna Raja Wodeyar of Mysore	0.763	heading found at folio 3
 1923	MATCH	ONS_143	art-a-few-peculiarities-in-the-19th-century-coinage	page-15	14	143	15	15	15	Mysore	a few peculiarities in the 19th century coinage	Wiggins, K	1995	Mysore. A few peculiarities in the 19th century coinage.	0.931	
 1924	MATCH	ONS_160	art-a-unique-rupee	page-23	22	160	23-24	23	23	Mysore	a unique rupee	Bhandare, S	1999	A Unique Rupee of Mysore	0.8	
-1925	MATCH	ONS_048	art-coins-countermarked-g-b	page-4	3	48	4	4	4	Mysore	coins countermarked “G.B.”	Wiggins, K	1977	Mysore coins countermarked "G. B."	0.868	
+1925	PAGE-OFF	ONS_048	art-coins-countermarked-g-b			48	4	4		Mysore	coins countermarked “G.B.”	Wiggins, K	1977	Mysore coins countermarked "G. B."	0.868	heading found at a stretch with no recorded page boundary
 1926	PAGE-OFF	ONS_134	art-haidar-alis-malabar-fanams			134	6-7	6		Mysore	Haidar Ali’s Malabar fanams	Wiggins, K	1992	Haidar Ali's Malabar Fanams	1.0	heading found at a stretch with no recorded page boundary
 1927	NO-ARTICLE	ONS_131		page-6	5	131; 134	6-7; 9-10	6		Nabha	rupee	Goron, S; Gupta, P	1991-1992; 1992			no heading matched
 1929	NO-ARTICLE	ONS_148		page-23	22	148	23	23		Nadir Shah	rupee of Benares	Wiggins, K	1996			no heading matched
@@ -1934,208 +1934,208 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 1984	MATCH	ONS_180		page-4	3	180	4-5	4	4		Numaylah b.Malik	DeShazo, A	2004	Numaylah b. IVI3lil(	0.765	
 1985	MATCH	ONS_227		page-31	30	227	31-32	31	31		Numismatic Games	Bracey, R	2016	LAST WORD: NUMISMATIC GAMES	0.8	
 1986	MATCH	ONS_209	art-numismatic-research-at-the-british-museum	page-10	9	209	10-11	10	10		Numismatic research at the British Museum	Bracey, R (ed.)	2011	Numismatic Research at the British Museum	1.0	
-1987	PAGE-OFF	ONS_132	art-numismatic-society-of-hyderabad	page-2	1	132	2	2			Numismatic Society of Hyderabad	Anon	1992	ORIENTAL NUMISMATIC SOCIETY	0.621	heading found at a stretch with no recorded page boundary
-1988	NO-ARTICLE	ONS_221				221	1-2	1		Obituary	Alexander Lissanevitch	Bertsch, W	2014			no anchor for that page
+1987	PAGE-OFF	ONS_132	art-numismatic-society-of-hyderabad	page-2	1	132	2	2	1		Numismatic Society of Hyderabad	Anon	1992	ORIENTAL NUMISMATIC SOCIETY	0.621	heading found at folio 1
+1988	NO-ARTICLE	ONS_221		page-1	0	221	1-2	1		Obituary	Alexander Lissanevitch	Bertsch, W	2014			no heading matched
 1989	MATCH	ONS_148	art-anne-kromann	page-2	1	148	2	2	2	Obituary	Anne Kromann	Anon	1996	Anne Kromann - obituary	0.8	
-1990	NO-ARTICLE	ONS_234				234	1-2	1		Obituary	Anne van’t Haaff	Lingen, J	2019			no anchor for that page
+1990	NO-ARTICLE	ONS_234		page-1	0	234	1-2	1		Obituary	Anne van’t Haaff	Lingen, J	2019			no heading matched
 1991	MATCH	ONS_169	art-anton-fox	page-2	1	169	2	2	2	Obituary	Anton Fox	Scott Semans	2001	Anton Fox	1.0	
 1992	MATCH	ONS_169	art-beatrice-granberg	page-2	1	169	2	2	2	Obituary	Beatrice Granberg	Talvio, T	2001	Beatrice Granberg (1916-2000)	0.8	
-1993	PAGE-OFF	ONS_213	art-bhupendra-narayan-shrestha			213	1-2	1		Obituary	Bhupendra Narayan Shrestha	Bertsch, W	2012	Bhupendra Narayan Shrestha (1943 – 4 September 2012)	0.703	heading found at a stretch with no recorded page boundary
-1994	NO-ARTICLE	ONS_186				186	1-2	1		Obituary	Bill Spengler	Album, S; Sohail Khan	2006			no anchor for that page
-1995	PAGE-OFF	ONS_165	art-bill-warden			165	1-2	1		Obituary	Bill Warden	Anon	2000	Bill Warden	1.0	heading found at a stretch with no recorded page boundary
-1996	NO-ARTICLE	ONS_125				125	1-2	1		Obituary	Cüneyt Ölçer	Wilski, H	1990			no anchor for that page
-1997	NO-ARTICLE	ONS_211				211	1	1		Obituary	David Sellwood	Assar, G	2012			no anchor for that page
+1993	MATCH	ONS_213	art-bhupendra-narayan-shrestha	page-1	0	213	1-2	1	1	Obituary	Bhupendra Narayan Shrestha	Bertsch, W	2012	Bhupendra Narayan Shrestha (1943 – 4 September 2012)	0.703	
+1994	NO-ARTICLE	ONS_186		page-1	0	186	1-2	1		Obituary	Bill Spengler	Album, S; Sohail Khan	2006			no heading matched
+1995	MATCH	ONS_165	art-bill-warden	page-1	0	165	1-2	1	1	Obituary	Bill Warden	Anon	2000	Bill Warden	1.0	
+1996	NO-ARTICLE	ONS_125		page-1	0	125	1-2	1		Obituary	Cüneyt Ölçer	Wilski, H	1990			no heading matched
+1997	MATCH	ONS_211	art-david-sellwood	page-1	0	211	1	1	1	Obituary	David Sellwood	Assar, G	2012	David Sellwood	1.0	
 1998	MATCH	ONS_225		page-9	8	225	9	9	9	Obituary	Dinesh Hegde	Kalra, M	2015	Dinesh N. Hegde	0.923	
-1999	NO-ARTICLE	ONS_171				171	1-2	1		Obituary	Dr Boris Kochnev	Nastich, V	2002			no anchor for that page
-2000	NO-ARTICLE	ONS_142				142	1	1		Obituary	Dr Hendrik Jan van der Wiel	Lingen, J	1994			no anchor for that page
-2001	NO-ARTICLE	ONS_174				174	1	1		Obituary	Dr Marie H. Martin	Bates, M	2003			no anchor for that page
-2002	NO-ARTICLE	ONS_168				168	1-2	1		Obituary	Dr P.L. Gupta	Bhandare, S.	2001			no anchor for that page
-2003	NO-ARTICLE	ONS_169				169	1	1		Obituary	Dr P.L. Gupta	Hardaker, T	2001			no anchor for that page
+1999	NO-ARTICLE	ONS_171		page-1	0	171	1-2	1		Obituary	Dr Boris Kochnev	Nastich, V	2002			no heading matched
+2000	MATCH	ONS_142	art-dr-hendrik-jan-van-der-wiel	page-1	0	142	1	1	1	Obituary	Dr Hendrik Jan van der Wiel	Lingen, J	1994	Dr Hendrik Jan van der Wiel 19.8.1920 - 10.8.1994	0.8	
+2001	NO-ARTICLE	ONS_174		page-1	0	174	1	1		Obituary	Dr Marie H. Martin	Bates, M	2003			no heading matched
+2002	NO-ARTICLE	ONS_168		page-1	0	168	1-2	1		Obituary	Dr P.L. Gupta	Bhandare, S.	2001			no heading matched
+2003	NO-ARTICLE	ONS_169		page-1	0	169	1	1		Obituary	Dr P.L. Gupta	Hardaker, T	2001			no heading matched
 2004	MATCH	ONS_213	art-dr-ruud-schuttenhelm	page-2	1	213	2	2	2	Obituary	Dr Ruud Schüttenhelm	Lingen, J	2012	Dr Ruud Schüttenhelm (1942 – 2012)	0.8	
-2005	PAGE-OFF	ONS_216	art-dr-shobhana-gokhale			216	1-2	1		Obituary	Dr Shobhana Gokhale	Bhandare, S	2013	Remembering a Doyenne – Dr Shobhana Gokhale	0.633	heading found at a stretch with no recorded page boundary
+2005	MATCH	ONS_216	art-dr-shobhana-gokhale	page-1	0	216	1-2	1	1	Obituary	Dr Shobhana Gokhale	Bhandare, S	2013	Remembering a Doyenne – Dr Shobhana Gokhale	0.633	
 2006	NO-ARTICLE	ONS_216		page-2	1	216	2	2		Obituary	Dr Surinder Singh	Singh, J	2013			no heading matched
 2007	NO-ARTICLE	ONS_241		page-25	24	241	25	25		Obituary	Esko Tikkanen	Goron, S	2040			no heading matched
 2008	PAGE-OFF	ONS_067	art-fred-pridmore			67	1	1		Obituary	Fred Pridmore	Wiggins, K	1980	Major Fred Pridmore	0.812	heading found at a stretch with no recorded page boundary
-2009	NO-ARTICLE	ONS_184				184	1-2	1		Obituary	George A Fisher, Jr	Fisher Family/ H. Wang	2005			no anchor for that page
-2010	NO-ARTICLE	ONS_233				233	1	1		Obituary	Gilles Hennequin		2018			no anchor for that page
-2011	NO-ARTICLE	ONS_176				176	1-2	1		Obituary	Hakim Hamidi	Khan, Sohail	2003			no anchor for that page
-2012	NO-ARTICLE	ONS_172				172	1-2	1		Obituary	Jiang Qixiang	Wang, H	2002			no anchor for that page
-2013	NO-ARTICLE	ONS_148				148	1-2	1		Obituary	Karl Gabrisch	Rhodes, N	1996			no anchor for that page
-2014	NO-ARTICLE	ONS_164				164	1-2	1		Obituary	Ken Wiggins	Goron,S	2000			no anchor for that page
+2009	NO-ARTICLE	ONS_184		page-1	0	184	1-2	1		Obituary	George A Fisher, Jr	Fisher Family/ H. Wang	2005			no heading matched
+2010	NO-ARTICLE	ONS_233		page-1	0	233	1	1		Obituary	Gilles Hennequin		2018			no heading matched
+2011	NO-ARTICLE	ONS_176		page-1	0	176	1-2	1		Obituary	Hakim Hamidi	Khan, Sohail	2003			no heading matched
+2012	NO-ARTICLE	ONS_172		page-1	0	172	1-2	1		Obituary	Jiang Qixiang	Wang, H	2002			no heading matched
+2013	NO-ARTICLE	ONS_148		page-1	0	148	1-2	1		Obituary	Karl Gabrisch	Rhodes, N	1996			no heading matched
+2014	MATCH	ONS_164		page-1	0	164	1-2	1	1	Obituary	Ken Wiggins	Goron,S	2000	Ken Wiggins (1924-2000)	0.688	
 2015	NO-ARTICLE	ONS_184		page-2	1	184	2	2		Obituary	Kenneth McKenzie	Wilski, H	2005			no heading matched
 2016	MATCH	ONS_235	art-klaus-bonny	page-28	27	235	28	28	28	Obituary	Klaus Bonny	Pasmans, P.	2019	Obituary: Klaus Bronny	0.688	
-2017	PAGE-OFF	ONS_212	art-lance-dane			212	1-2	1		Obituary	Lance Dane	Bhandare, S	2012	Lance Dane (1922-2011)	0.667	heading found at a stretch with no recorded page boundary
-2018	NO-ARTICLE	ONS_218				218	1	1		Obituary	Lewis Shaw	Robinson, M	2014			no anchor for that page
-2019	PAGE-OFF	ONS_212	art-manzoor-hussain-mirza			212	1	1		Obituary	Manzoor Hussain Mirza	Tareen, H	2012	Manzoor Hussain Mirza (1933-2011)	0.808	heading found at a stretch with no recorded page boundary
-2020	NO-ARTICLE	ONS_209				209	1	1		Obituary	Mark Blackburn	Bhandare, S	2011			no anchor for that page
-2021	NO-ARTICLE	ONS_217				217	1-2	1		Obituary	Mary Antadze	Paghava, I & M Pataridze	2013			no anchor for that page
-2022	PAGE-OFF	ONS_153				153	1-2	1	2	Obituary	Michael Broome	Muriel Broome;Hardaker, T	1997	Michael Broome Memorial Fund	0.667	heading found at folio 2
-2023	PAGE-OFF	ONS_104	art-nicholas-lowick			104	1	1		Obituary	Nicholas Lowick	Kent, J	1987	NICHOLAS M. LOWICK (1940 - 1986)	0.714	heading found at a stretch with no recorded page boundary
-2024	NO-ARTICLE	ONS_208				208	1-4	1		Obituary	Nicholas Rhodes	Various	2011			no anchor for that page
+2017	MATCH	ONS_212	art-lance-dane	page-1	0	212	1-2	1	1	Obituary	Lance Dane	Bhandare, S	2012	Lance Dane (1922-2011)	0.667	
+2018	NO-ARTICLE	ONS_218		page-1	0	218	1	1		Obituary	Lewis Shaw	Robinson, M	2014			no heading matched
+2019	MATCH	ONS_212	art-manzoor-hussain-mirza	page-1	0	212	1	1	1	Obituary	Manzoor Hussain Mirza	Tareen, H	2012	Manzoor Hussain Mirza (1933-2011)	0.808	
+2020	NO-ARTICLE	ONS_209		page-1	0	209	1	1		Obituary	Mark Blackburn	Bhandare, S	2011			no heading matched
+2021	MATCH	ONS_217		page-1	0	217	1-2	1	1	Obituary	Mary Antadze	Paghava, I & M Pataridze	2013	Mary Antadze)	1.0	
+2022	PAGE-OFF	ONS_153		page-1	0	153	1-2	1	2	Obituary	Michael Broome	Muriel Broome;Hardaker, T	1997	Michael Broome Memorial Fund	0.667	heading found at folio 2
+2023	MATCH	ONS_104	art-nicholas-lowick	page-1	0	104	1	1	1	Obituary	Nicholas Lowick	Kent, J	1987	NICHOLAS M. LOWICK (1940 - 1986)	0.714	
+2024	MATCH	ONS_208		page-1	0	208	1-4	1	1	Obituary	Nicholas Rhodes	Various	2011	Nicholas Rhodes (1946-2011)	0.8	
 2025	MATCH	ONS_219		page-2	1	219	2-3	2	2	Obituary	Nicolaas Arkesteijn	Lingen, J	2014	Nicolaas Laurentius Maria Arkesteijn	0.691	
 2026	NO-ARTICLE	ONS_184		page-2	1	184	2-3	2		Obituary	Ömer Diler	Hinrichs, J-C	2005			no heading matched
 2027	NO-ARTICLE	ONS_232				232	1	1		Obituary	Paul Murphy	Lingen, J.	2018			no anchor for that page
-2028	NO-ARTICLE	ONS_152				152	1-2	1		Obituary	Peter Jaeckel	Heidemann, S	1997			no anchor for that page
-2029	NO-ARTICLE	ONS_187				187	1-3	1		Obituary	Philip Grierson	Phillips, M	2006			no anchor for that page
+2028	MATCH	ONS_152	art-peter-jaeckel	page-1	0	152	1-2	1	1	Obituary	Peter Jaeckel	Heidemann, S	1997	Peter Jaeckel (1914-1996)	0.8	
+2029	NO-ARTICLE	ONS_187		page-1	0	187	1-3	1		Obituary	Philip Grierson	Phillips, M	2006			no heading matched
 2030	MATCH	ONS_240	art-prof-dr-michael-n-fedorov	page-26	25	240	26	26	26	Obituary	Prof. Dr. Michael N. Fedorov	Muradov, Ruslan G.	2020	Obituary: Prof. Dr. Michael N. Fedorov (1937-2020)	0.8	
 2031	MATCH	ONS_155		page-6	5	155	6-7	6	6	Obituary	Prof. Robert Göbl	Anon	1998	Prof. Robert Gobi	0.875	
 2032	NO-ARTICLE	ONS_168		page-2	1	168	2	2		Obituary	Prof. Thomas Noonan	Anon	2001			no heading matched
-2033	NO-ARTICLE	ONS_170				170	1	1		Obituary	Professor Ajay Mitra Shastri	Handa, D	2002			no anchor for that page
+2033	NO-ARTICLE	ONS_170		page-1	0	170	1	1		Obituary	Professor Ajay Mitra Shastri	Handa, D	2002			no heading matched
 2034	NO-ARTICLE	ONS_225		page-10	9	225	10	10		Obituary	Ramesh Bajaj	Kalra, M	2015			no heading matched
-2035	PAGE-OFF	ONS_133	art-rene-negleman			133	1	1		Obituary	René Negleman	Rhodes, N	1992	Obituary - - René Negleman	0.8	heading found at a stretch with no recorded page boundary
+2035	MATCH	ONS_133	art-rene-negleman	page-1	0	133	1	1	1	Obituary	René Negleman	Rhodes, N	1992	Obituary - - René Negleman	0.8	
 2036	NO-ARTICLE	ONS_242		page-29	28	242	29-30	29		Obituary	Richard Plant	Robinson, M.	2020			no heading matched
-2037	NO-ARTICLE	ONS_149				149	1	1		Obituary	Robert Grossmann	Warden, W Jr	1996			no anchor for that page
-2038	NO-ARTICLE	ONS_169				169	1-2	1		Obituary	Samir Shamma	Barrage, F	2001			no anchor for that page
-2039	PAGE-OFF	ONS_165	art-samuel-lachman			165	2	2		Obituary	Samuel Lachman	Album, S.	2000	Samuel Lachman	1.0	heading found at a stretch with no recorded page boundary
+2037	NO-ARTICLE	ONS_149		page-1	0	149	1	1		Obituary	Robert Grossmann	Warden, W Jr	1996			no heading matched
+2038	NO-ARTICLE	ONS_169		page-1	0	169	1-2	1		Obituary	Samir Shamma	Barrage, F	2001			no heading matched
+2039	PAGE-OFF	ONS_165	art-samuel-lachman			165	2	2	1	Obituary	Samuel Lachman	Album, S.	2000	Samuel Lachman	1.0	heading found at folio 1
 2040	MATCH	ONS_209	art-shams-eshraq	page-2	1	209	2	2	2	Obituary	Shams Eshraq	Jaffar, Y	2011	Shams Eshraq	1.0	
 2041	MATCH	ONS_140	art-steve-cribb	page-12	11	140	12	12	12	Obituary	Steve Cribb	Anon	1994	Steve Cribb 1944 - 1994	0.688	
 2042	MATCH	ONS_236	art-terry-hardaker	page-25	24	236	25	25	25	Obituary	Terry Hardaker	Bhandare, S	2019	Obituary: Terry Hardaker	0.8	
 2043	NO-ARTICLE	ONS_221		page-2	1	221	2	2		Obituary	Thomas Mallon	Sayles, W	2014			no heading matched
-2044	NO-ARTICLE	ONS_110				110	1	1		Obituary	Tony Webdate	Broome, M	1988			no anchor for that page
+2044	NO-ARTICLE	ONS_110		page-1	0	110	1	1		Obituary	Tony Webdate	Broome, M	1988			no heading matched
 2045	NO-ARTICLE	ONS_171		page-2	1	171	2	2		Obituary	Uno Barner Jensen	Clauson-Kaas, J	2002			no heading matched
 2046	MATCH	ONS_164		page-2	1	164	2-3	2	2	Obituary	Vasant Chowdhury	Rhodes, N	2000	Vasant Chowdhury (1928 - 2000)	0.8	
 2047	MATCH	ONS_225		page-8	7	225	8-9	8	8	Obituary	Vasilijs Mihailovs	Bertsch, W	2015	Vasilijs Mihailovs (15.5.1978 - 11.8.2015)	0.643	
-2048	NO-ARTICLE	ONS_166				166	1	1		Obituary	Yasushi Funakoshi	Wang, H	2001			no anchor for that page
-2049	NO-ARTICLE	ONS_200				200	1-3	1		ONS	A brief history	Rhodes, N	2009			no anchor for that page
-2050	NO-ARTICLE	ONS_155				155	1-2	1		ONS	Annual General Meeting 1998	Anon	1998			no anchor for that page
-2051	NO-ARTICLE	ONS_196				196	1	1		ONS	Annual General Meeting 2008	Anon	2008			no anchor for that page
-2052	NO-ARTICLE	ONS_156				156	1-2	1		ONS	Annual General Meeting 1998	Smith, P	1998			no anchor for that page
-2053	NO-ARTICLE	ONS_158				158	1	1		ONS	Annual General Meeting 1999	Anon	1998/1999			no anchor for that page
-2054	NO-ARTICLE	ONS_159				159	1	1		ONS	Annual General Meeting 1999	Anon	1999			no anchor for that page
-2055	NO-ARTICLE	ONS_175				175	1	1		ONS	Annual General Meeting 2003	Anon	2003			no anchor for that page
-2056	NO-ARTICLE	ONS_180				180	1	1		ONS	Annual General Meeting 2004	Anon	2004			no anchor for that page
-2057	NO-ARTICLE	ONS_184				184	1	1		ONS	Annual General Meeting 2005	Anon	2005			no anchor for that page
-2058	NO-ARTICLE	ONS_187				187, 188	1	1		ONS	Annual General Meeting 2006	Anon	2006			no anchor for that page
-2059	NO-ARTICLE	ONS_193				193, 194	1	1		ONS	Annual General Meeting 2007	Anon	2007, 2008			no anchor for that page
-2060	NO-ARTICLE	ONS_196				196	1	1		ONS	London meeting 2008	Anon	2008			no anchor for that page
+2048	NO-ARTICLE	ONS_166		page-1	0	166	1	1		Obituary	Yasushi Funakoshi	Wang, H	2001			no heading matched
+2049	NO-ARTICLE	ONS_200		page-1	0	200	1-3	1		ONS	A brief history	Rhodes, N	2009			no heading matched
+2050	MATCH	ONS_155	art-annual-general-meeting-1998	page-1	0	155	1-2	1	1	ONS	Annual General Meeting 1998	Anon	1998	ONS - Annual General Meeting	0.83	
+2051	MATCH	ONS_196	art-london-meeting-2008	page-1	0	196	1	1	1	ONS	Annual General Meeting 2008	Anon	2008	Annual General Meeting 2008	1.0	
+2052	MATCH	ONS_156	art-annual-general-meeting-1998	page-1	0	156	1-2	1	1	ONS	Annual General Meeting 1998	Smith, P	1998	ONS - Annual General Meeting	0.83	
+2053	MATCH	ONS_158	art-annual-general-meeting-1999	page-1	0	158	1	1	1	ONS	Annual General Meeting 1999	Anon	1998/1999	Annual General Meeting 5 June 1999	0.885	
+2054	MATCH	ONS_159	art-annual-general-meeting-1999	page-1	0	159	1	1	1	ONS	Annual General Meeting 1999	Anon	1999	Annual General Meeting 5 June 1999.	0.885	
+2055	NO-ARTICLE	ONS_175		page-1	0	175	1	1		ONS	Annual General Meeting 2003	Anon	2003			no heading matched
+2056	NO-ARTICLE	ONS_180		page-1	0	180	1	1		ONS	Annual General Meeting 2004	Anon	2004			no heading matched
+2057	NO-ARTICLE	ONS_184		page-1	0	184	1	1		ONS	Annual General Meeting 2005	Anon	2005			no heading matched
+2058	MATCH	ONS_187	art-annual-general-meeting-2006	page-1	0	187, 188	1	1	1	ONS	Annual General Meeting 2006	Anon	2006	Annual General Meeting of the Society	0.719	
+2059	MATCH	ONS_193		page-1	0	193, 194	1	1	1	ONS	Annual General Meeting 2007	Anon	2007, 2008	Annual General Meeting in London 1 December 2007	0.72	
+2060	MATCH	ONS_196	art-london-meeting-2008	page-1	0	196	1	1	1	ONS	London meeting 2008	Anon	2008	London Meeting	0.848	
 2061	MATCH	ONS_154	art-the-way-forward	page-4	3	154	4-6	4	4	ONS	The way forward	Anon	1997	ONS - The Way Forward	0.882	
 2062	MATCH	ONS_200		page-3	2	200	3	3	3	ONS	Utrecht meeting 2009	Lingen, J	2009	Utrecht Meeting	0.857	
-2063	NO-ARTICLE	ONS_225				225	1-2	1			ONS at International Numismatic Congress 2015	Bracey, R	2015			no anchor for that page
+2063	MATCH	ONS_225		page-1	0	225	1-2	1	1		ONS at International Numismatic Congress 2015	Bracey, R	2015	International Numismatic Congress 2015	0.916	
 2064	NO-ARTICLE	ONS_208		page-5	4	208	5-6	5		ONS conference	Odessa, July 2011	Anon	2011			no heading matched
-2065	PAGE-OFF	ONS_207	art-ukraine-2011			207	1-2	1		ONS conference	Ukraine 2011	Anon	2011	Spring 2011	0.696	heading found at a stretch with no recorded page boundary
-2066	NO-ARTICLE	ONS_127				127; 128	1; 1	1			ONS Congress, India	Mitchiner, M; Kulkarni, P	1990-1991; 1991			no anchor for that page
+2065	MATCH	ONS_207	art-ukraine-2011	page-1	0	207	1-2	1	1	ONS conference	Ukraine 2011	Anon	2011	Spring 2011	0.696	
+2066	NO-ARTICLE	ONS_127		page-1	0	127; 128	1; 1	1			ONS Congress, India	Mitchiner, M; Kulkarni, P	1990-1991; 1991			no heading matched
 2068	NO-ARTICLE	ONS_231		page-3	2	231	3-4	3			ONS lecture at Mumbai September 2017; Jan Lingen 75th birthday felicitation	?	2018			no heading matched
 2069	NO-ARTICLE	ONS_217		page-2	1	217	2	2		ONS meeting	Bremen, November 2013	Anon	2013			no heading matched
 2070	NO-ARTICLE	ONS_237		page-25	24	237	25-26	25		ONS meeting	Leiden 2019	Pasmans, P	2020			no heading matched
 2071	NO-ARTICLE	ONS_134				134	10	10		ONS meeting	Amsterdam, 1992	Lingen, J	1992			no anchor for that page
 2072	NO-ARTICLE	ONS_222		page-3	2	222	3-4, 39	3		ONS meeting	Bangalore Feb. 2015	Lingen, J	2015			no heading matched
 2073	NO-ARTICLE	ONS_226				226	2	2		ONS meeting	Bangalore, February 2016	Karla, M	2016			no anchor for that page
-2074	NO-ARTICLE	ONS_202				202	1	1		ONS meeting	Blaubeuren May 2010	Ilisch, L	2010			no anchor for that page
-2075	NO-ARTICLE	ONS_206				206	1	1		ONS meeting	Blaubeuren, May 2011	Ilitsch, J	2011			no anchor for that page
-2076	NO-ARTICLE	ONS_218				218	1-2	1		ONS meeting	Bremen, November 2013	Ströhmann, H & C. Bruennlein	2104			no anchor for that page
+2074	NO-ARTICLE	ONS_202		page-1	0	202	1	1		ONS meeting	Blaubeuren May 2010	Ilisch, L	2010			no heading matched
+2075	NO-ARTICLE	ONS_206		page-1	0	206	1	1		ONS meeting	Blaubeuren, May 2011	Ilitsch, J	2011			no heading matched
+2076	NO-ARTICLE	ONS_218		page-1	0	218	1-2	1		ONS meeting	Bremen, November 2013	Ströhmann, H & C. Bruennlein	2104			no heading matched
 2077	NO-ARTICLE	ONS_165				165	2	2		ONS meeting	Cologne  4 Nov. 2000	Anon	2000			no anchor for that page
-2078	NO-ARTICLE	ONS_206				206	1	1		ONS meeting	Cologne (Köln), November 2010	Ganske, N	2011			no anchor for that page
-2079	NO-ARTICLE	ONS_210				210	1-2	1		ONS meeting	Cologne 12.11.2011	Anon	2012			no anchor for that page
-2080	NO-ARTICLE	ONS_143	art-ons-meeting-1994			143	1	1		ONS meeting	Cologne 1994	Ganske, N	1995			no anchor for that page
-2081	NO-ARTICLE	ONS_158				158	1	1		ONS meeting	Cologne 1998	Ganske, N	1998/1999			no anchor for that page
-2082	NO-ARTICLE	ONS_174				174	1	1		ONS meeting	Cologne 2002	Ganske, N	2003			no anchor for that page
-2083	NO-ARTICLE	ONS_189				189	1	1		ONS meeting	Cologne 2006	Anon	2006			no anchor for that page
-2084	NO-ARTICLE	ONS_198				198	1-2	1		ONS meeting	Cologne 2008	Anon	2008			no anchor for that page
+2078	NO-ARTICLE	ONS_206		page-1	0	206	1	1		ONS meeting	Cologne (Köln), November 2010	Ganske, N	2011			no heading matched
+2079	NO-ARTICLE	ONS_210		page-1	0	210	1-2	1		ONS meeting	Cologne 12.11.2011	Anon	2012			no heading matched
+2080	NO-ARTICLE	ONS_143	art-ons-meeting-1994	page-1	0	143	1	1		ONS meeting	Cologne 1994	Ganske, N	1995			no heading matched
+2081	NO-ARTICLE	ONS_158		page-1	0	158	1	1		ONS meeting	Cologne 1998	Ganske, N	1998/1999			no heading matched
+2082	NO-ARTICLE	ONS_174		page-1	0	174	1	1		ONS meeting	Cologne 2002	Ganske, N	2003			no heading matched
+2083	NO-ARTICLE	ONS_189		page-1	0	189	1	1		ONS meeting	Cologne 2006	Anon	2006			no heading matched
+2084	NO-ARTICLE	ONS_198		page-1	0	198	1-2	1		ONS meeting	Cologne 2008	Anon	2008			no heading matched
 2085	MATCH	ONS_213	art-cologne-2012	page-6	5	213	6	6	6	ONS meeting	Cologne 2012	Ganske, N	2012	ONS meeting Cologne 2012	0.667	
 2086	NO-ARTICLE	ONS_225		page-4	3	225	4	4		ONS meeting	Cologne 2015	Ganske, N	2015			no heading matched
 2087	NO-ARTICLE	ONS_170		page-2	1	170	2	2		ONS meeting	Cologne, November 2001	Gankse, N	2002			no heading matched
 2088	NO-ARTICLE	ONS_169		page-2	1	169	2-6	2		ONS meeting	Jena 2001: synopses of papers	Heidemaqnn, S	2001			no heading matched
-2089	NO-ARTICLE	ONS_175				175	1-2	1		ONS meeting	Jena 2003	Anon	2003			no anchor for that page
-2090	NO-ARTICLE	ONS_199				199	1	1		ONS meeting	Jena 2009	Anon	2009			no anchor for that page
+2089	NO-ARTICLE	ONS_175		page-1	0	175	1-2	1		ONS meeting	Jena 2003	Anon	2003			no heading matched
+2090	NO-ARTICLE	ONS_199		page-1	0	199	1	1		ONS meeting	Jena 2009	Anon	2009			no heading matched
 2091	NO-ARTICLE	ONS_159	art-ons-meeting-1999			159	2	2		ONS meeting	Jena, 1999	Heidemann, S	1999			no anchor for that page
 2092	NO-ARTICLE	ONS_176		page-2	1	176	2-4	2		ONS meeting	Jena, 3-4 May 2003	Heidemann, Stefan	2003			no heading matched
-2093	NO-ARTICLE	ONS_160				160	1-4	1		ONS meeting	Jena, April 1999 - synopses of papers	Anon	1999			no anchor for that page
-2094	NO-ARTICLE	ONS_185				185	1-5	1		ONS meeting	Jena, April 2005, report	Heidemann, S	2005			no anchor for that page
-2095	NO-ARTICLE	ONS_226				226	1	1		ONS meeting	Kolkata, December 2016	Kalra, M	2016			no anchor for that page
+2093	NO-ARTICLE	ONS_160		page-1	0	160	1-4	1		ONS meeting	Jena, April 1999 - synopses of papers	Anon	1999			no heading matched
+2094	NO-ARTICLE	ONS_185		page-1	0	185	1-5	1		ONS meeting	Jena, April 2005, report	Heidemann, S	2005			no heading matched
+2095	NO-ARTICLE	ONS_226		page-1	0	226	1	1		ONS meeting	Kolkata, December 2016	Kalra, M	2016			no heading matched
 2096	NO-ARTICLE	ONS_127		page-2	1	127	2	2		ONS meeting	Leiden 1990	Anon	1990-1991			no heading matched
-2097	NO-ARTICLE	ONS_139				139	1	1		ONS meeting	Leiden 1993	Lingen, J	1994			no anchor for that page
-2098	NO-ARTICLE	ONS_143	art-ons-meeting-1994			143	1	1		ONS meeting	Leiden 1994	Lingen, J	1995			no anchor for that page
-2099	NO-ARTICLE	ONS_158				158	1-2	1		ONS meeting	Leiden 1998	Lingen, J	1998/1999			no anchor for that page
+2097	NO-ARTICLE	ONS_139		page-1	0	139	1	1		ONS meeting	Leiden 1993	Lingen, J	1994			no heading matched
+2098	NO-ARTICLE	ONS_143	art-ons-meeting-1994	page-1	0	143	1	1		ONS meeting	Leiden 1994	Lingen, J	1995			no heading matched
+2099	NO-ARTICLE	ONS_158		page-1	0	158	1-2	1		ONS meeting	Leiden 1998	Lingen, J	1998/1999			no heading matched
 2100	NO-ARTICLE	ONS_165		page-3	2	165	3	3		ONS meeting	Leiden 2000, 21 Oct.	Anon	2000			no heading matched
 2101	NO-ARTICLE	ONS_169		page-6	5	169	6	6		ONS meeting	Leiden 2001	Anon	2001			no heading matched
-2102	NO-ARTICLE	ONS_174				174	1-2	1		ONS meeting	Leiden 2002	Lingen, J	2003			no anchor for that page
-2103	NO-ARTICLE	ONS_182				182	1-2	1		ONS meeting	Leiden 2004	Lingen, J	2005			no anchor for that page
+2102	NO-ARTICLE	ONS_174		page-1	0	174	1-2	1		ONS meeting	Leiden 2002	Lingen, J	2003			no heading matched
+2103	NO-ARTICLE	ONS_182		page-1	0	182	1-2	1		ONS meeting	Leiden 2004	Lingen, J	2005			no heading matched
 2104	NO-ARTICLE	ONS_186		page-2	1	186	2-5	2		ONS meeting	Leiden 2005	Lingen, J	2006			no heading matched
-2105	NO-ARTICLE	ONS_189				189	1-3	1		ONS meeting	Leiden 2006	Lingen, J	2006			no anchor for that page
+2105	NO-ARTICLE	ONS_189		page-1	0	189	1-3	1		ONS meeting	Leiden 2006	Lingen, J	2006			no heading matched
 2106	NO-ARTICLE	ONS_221		page-3	2	221	3-5	3		ONS meeting	Leiden 2014	Lingen, J	2014			no heading matched
 2107	NO-ARTICLE	ONS_225		page-2	1	225	2-4	2		ONS meeting	Leiden 2015	Lingen, J	2015			no heading matched
 2108	NO-ARTICLE	ONS_234		page-2	1	234	2-3	2		ONS meeting	Leiden, 20.10.2018	Pasmans, P	2019			no heading matched
-2109	NO-ARTICLE	ONS_229				229	1-3	1		ONS meeting	Leiden, October 2016	Lingen, J	2016			no anchor for that page
-2110	NO-ARTICLE	ONS_130				130	1	1		ONS meeting	London	Anon	1991			no anchor for that page
-2111	NO-ARTICLE	ONS_131	art-ons-meeting			131	1	1		ONS meeting	London	Anon	1991-1992			no anchor for that page
+2109	MATCH	ONS_229	art-leiden-october-2016	page-1	0	229	1-3	1	1	ONS meeting	Leiden, October 2016	Lingen, J	2016	ONS meeting Leiden 15 October 2016	0.717	
+2110	NO-ARTICLE	ONS_130		page-1	0	130	1	1		ONS meeting	London	Anon	1991			no heading matched
+2111	NO-ARTICLE	ONS_131	art-ons-meeting	page-1	0	131	1	1		ONS meeting	London	Anon	1991-1992			no heading matched
 2112	NO-ARTICLE	ONS_166		page-2	1	166	2	2		ONS meeting	London  2 December 2000	Anon	2001			no heading matched
 2113	MATCH	ONS_212	art-london-east-asian-study-day-17-3-2012	page-2	1	212	2	2	2	ONS meeting	London - East Asian Study Day, 17/3/2012	Anon	2012	East Asian Study Day	0.702	
 2114	NO-ARTICLE	ONS_197				197	1	1		ONS meeting	London – November 2008	Anon	2008			no anchor for that page
 2115	NO-ARTICLE	ONS_187				187	3	3		ONS meeting	London 2006	Anon	2006			no anchor for that page
 2116	NO-ARTICLE	ONS_171		page-2	1	171	2	2		ONS meeting	London 6 April 2002	Anon	2002			no heading matched
-2117	NO-ARTICLE	ONS_222				222	1	1		ONS meeting	London Feb. 2015	Bracey, R	2015			no anchor for that page
+2117	NO-ARTICLE	ONS_222		page-1	0	222	1	1		ONS meeting	London Feb. 2015	Bracey, R	2015			no heading matched
 2118	MATCH	ONS_201	art-london-november-2009	page-47	46	201	47-48	47	47	ONS meeting	London November 2009	Bracey, R	2009	London Meeting 14 November 2009	0.784	
 2119	PAGE-OFF	ONS_221	art-london-4-october-2014	page-5	4	221	5	5	3	ONS meeting	London, 4 October 2014	Bracey, R	2014	Leiden meeting 18 October 2014	0.667	heading found at folio 3
 2120	NO-ARTICLE	ONS_213		page-2	1	213	2-3	2		ONS meeting	London, 6 November 2012	Bracey, R	2012			no heading matched
 2121	NO-ARTICLE	ONS_226		page-3	2	226	3-4	3		ONS meeting	London, February 2016	Bracey, R	2016			no heading matched
-2122	NO-ARTICLE	ONS_224				224	1	1		ONS Meeting	London, July 2015	Anon	2015			no anchor for that page
+2122	NO-ARTICLE	ONS_224		page-1	0	224	1	1		ONS Meeting	London, July 2015	Anon	2015			no heading matched
 2123	NO-ARTICLE	ONS_159				159	2	2		ONS meeting	London, March 1999	Anon	1999			no anchor for that page
-2124	NO-ARTICLE	ONS_163				163	1	1		ONS meeting	London, March 2000	Anon	2000			no anchor for that page
+2124	NO-ARTICLE	ONS_163		page-1	0	163	1	1		ONS meeting	London, March 2000	Anon	2000			no heading matched
 2125	NO-ARTICLE	ONS_208		page-4	3	208	4-5	4		ONS meeting	London, March 2011	Anon	2011			no heading matched
 2126	NO-ARTICLE	ONS_217		page-2	1	217	2-3	2		ONS meeting	London, November 2013	Anon	2013			no heading matched
 2127	MATCH	ONS_218		page-2	1	218	2-3	2	2	ONS meeting	London, November 2013	Bracey, R	2014	London: ONS Study Day November 2013	0.741	
 2128	NO-ARTICLE	ONS_226				226	2	2		ONS meeting	Mumbai, January 2016	Kalra, M	2016			no anchor for that page
-2129	NO-ARTICLE	ONS_226				226	1-2	1		ONS meeting	Nashik, January 2016	Kalra, M	2016			no anchor for that page
+2129	NO-ARTICLE	ONS_226		page-1	0	226	1-2	1		ONS meeting	Nashik, January 2016	Kalra, M	2016			no heading matched
 2130	MATCH	ONS_209	art-new-york-2012	page-3	2	209	3	3	3	ONS meeting	New York 2012	Anon	2011	New York Meeting	0.621	
-2131	NO-ARTICLE	ONS_202				202	1	1		ONS meeting	New York January 2010	Karaukstis, C	2010			no anchor for that page
+2131	NO-ARTICLE	ONS_202		page-1	0	202	1	1		ONS meeting	New York January 2010	Karaukstis, C	2010			no heading matched
 2132	MATCH	ONS_239	art-new-york-18-january-2020	page-25	24	239	25	25	25	ONS meeting	New York, 18 January 2020	Tandon, P	2020	North America meeting, New York (18 January, 2020)	0.686	
-2133	NO-ARTICLE	ONS_206				206	1-3	1		ONS meeting	New York, January 2011	Kolbas, J	2011			no anchor for that page
+2133	NO-ARTICLE	ONS_206		page-1	0	206	1-3	1		ONS meeting	New York, January 2011	Kolbas, J	2011			no heading matched
 2134	NO-ARTICLE	ONS_217		page-3	2	217	3	3		ONS meeting	New York, January 2014	Anon	2013			no heading matched
 2135	NO-ARTICLE	ONS_226				226	2-3	2		ONS meeting	New York, January 2016	Anon	2016			no anchor for that page
 2136	NO-ARTICLE	ONS_218		page-3	2	218	3	3		ONS meeting	New York, January 2014	Karukstis, C	2014			no heading matched
 2137	MATCH	ONS_243	art-north-america-january-2021	page-24	23	243	24-25	24	24	ONS meeting	North America, January 2021	Tandon, P.	2021	North America meeting (9 January, 2021)	0.839	
 2138	NO-ARTICLE	ONS_197				197	1	1		ONS meeting	Oxford, September 2008	Anon	2008			no anchor for that page
 2139	MATCH	ONS_225		page-4	3	225	4-5	4	4	ONS meeting	Oxford 14 November 2015	Bracey, R	2015	ONS Meeting Oxford 21 November 2015	0.759	
-2140	NO-ARTICLE	ONS_219				219	1-2	1		ONS meeting	Oxford 17 May 2014	Anon	2014			no anchor for that page
-2141	NO-ARTICLE	ONS_175				175	1	1		ONS meeting	Oxford 2003	Anon	2003			no anchor for that page
-2142	NO-ARTICLE	ONS_207				207	1	1		ONS meeting	Oxford 2011	Anon	2011			no anchor for that page
+2140	NO-ARTICLE	ONS_219		page-1	0	219	1-2	1		ONS meeting	Oxford 17 May 2014	Anon	2014			no heading matched
+2141	NO-ARTICLE	ONS_175		page-1	0	175	1	1		ONS meeting	Oxford 2003	Anon	2003			no heading matched
+2142	NO-ARTICLE	ONS_207		page-1	0	207	1	1		ONS meeting	Oxford 2011	Anon	2011			no heading matched
 2143	NO-ARTICLE	ONS_227		page-2	1	227	2-3	2		ONS Meeting	Oxford 21 May 2016	Bracey, R	2016			no heading matched
-2144	NO-ARTICLE	ONS_203				203	1-2	1		ONS meeting	Oxford April 2010	Anon	2010			no anchor for that page
-2145	PAGE-OFF	ONS_215	art-oxford-2-march-2013			215	1-2	1		ONS meeting	Oxford, 2 March 2013	RB	2013	ONS Study Day, Oxford, 2 March 2013	0.8	heading found at a stretch with no recorded page boundary
+2144	NO-ARTICLE	ONS_203		page-1	0	203	1-2	1		ONS meeting	Oxford April 2010	Anon	2010			no heading matched
+2145	MATCH	ONS_215	art-oxford-2-march-2013	page-1	0	215	1-2	1	1	ONS meeting	Oxford, 2 March 2013	RB	2013	ONS Study Day, Oxford, 2 March 2013	0.8	
 2146	NO-ARTICLE	ONS_212		page-3	2	212	3-4	3		ONS meeting	Oxford, 9/6/2012	Bracey, R	2012			no heading matched
-2147	NO-ARTICLE	ONS_173				173	1	1		ONS meeting	Oxford, October 2002	Anon	2002			no anchor for that page
-2148	PAGE-OFF	ONS_205				205	1-2	1	3	ONS meeting	Oxford, October 2010	RB	2010	Saturday 15 October 2011.	0.651	heading found at folio 3
+2147	NO-ARTICLE	ONS_173		page-1	0	173	1	1		ONS meeting	Oxford, October 2002	Anon	2002			no heading matched
+2148	PAGE-OFF	ONS_205		page-1	0	205	1-2	1	3	ONS meeting	Oxford, October 2010	RB	2010	Saturday 15 October 2011.	0.651	heading found at folio 3
 2149	NO-ARTICLE	ONS_186				186	5	5		ONS meeting	Pakistan 2005	Mirza, S	2006			no anchor for that page
-2150	PAGE-OFF	ONS_213	art-pakistan-2012	page-5	4	213	5	5		ONS meeting	Pakistan 2012	Mirza, S M	2012	Autumn 2012	0.667	heading found at a stretch with no recorded page boundary
-2151	NO-ARTICLE	ONS_222				222	1	1		ONS meeting	Pakistan Nov. 2014	Mirza, S	2015			no anchor for that page
+2150	PAGE-OFF	ONS_213	art-pakistan-2012	page-5	4	213	5	5	1	ONS meeting	Pakistan 2012	Mirza, S M	2012	Autumn 2012	0.667	heading found at folio 1
+2151	NO-ARTICLE	ONS_222		page-1	0	222	1	1		ONS meeting	Pakistan Nov. 2014	Mirza, S	2015			no heading matched
 2152	NO-ARTICLE	ONS_234		page-3	2	234	3-4	3		ONS meeting	Pune, 14.12.2018	Kapoor, M	2019			no heading matched
 2153	MATCH	ONS_237	art-pune-november-2019	page-26	25	237	26, 28	26	26	ONS meeting	Pune, November 2019	Kapoor, M	2020	ONS meeting, Pune (15 November, 2019)	0.706	
 2154	NO-ARTICLE	ONS_213		page-5	4	213	5-6	5		ONS meeting	Razmir conference, Odessa, 2012	Anon	2012			no heading matched
-2155	NO-ARTICLE	ONS_066				66	1-2	1		ONS meeting	Rotterdam 1980	Lingen, J	1980			no anchor for that page
+2155	NO-ARTICLE	ONS_066		page-1	0	66	1-2	1		ONS meeting	Rotterdam 1980	Lingen, J	1980			no heading matched
 2156	NO-ARTICLE	ONS_110		page-4	3	110	4	4		ONS meeting	Tübingen 1987	Wilski, H	1988			no heading matched
 2157	NO-ARTICLE	ONS_119				119	4	4		ONS meeting	Tübingen 1988	Wilski, H	1989			no anchor for that page
 2158	NO-ARTICLE	ONS_210		page-2	1	210	2	2		ONS meeting	Tübingen May 2012	Anon	2012			no heading matched
 2159	NO-ARTICLE	ONS_197				197	1-3	1		ONS meeting	Utrecht – October 2008	Lingen, J	2008			no anchor for that page
-2160	NO-ARTICLE	ONS_193				193	1-2	1		ONS Meeting	Utrecht 2007	Anon	2007			no anchor for that page
-2161	PAGE-OFF	ONS_201	art-utrecht-2009			201	1-4	1		ONS meeting	Utrecht 2009	Anon	2009	ONS Meeting Utrecht 2009	0.667	heading found at a stretch with no recorded page boundary
+2160	NO-ARTICLE	ONS_193		page-1	0	193	1-2	1		ONS Meeting	Utrecht 2007	Anon	2007			no heading matched
+2161	MATCH	ONS_201	art-utrecht-2009	page-1	0	201	1-4	1	1	ONS meeting	Utrecht 2009	Anon	2009	ONS Meeting Utrecht 2009	0.667	
 2162	NO-ARTICLE	ONS_205		page-2	1	205	2-3	2		ONS meeting	Utrecht 2010	JL	2010			no heading matched
-2163	NO-ARTICLE	ONS_204				204	1	1		ONS meeting	Utrecht 2010	Lingen, J	2010			no anchor for that page
+2163	NO-ARTICLE	ONS_204		page-1	0	204	1	1		ONS meeting	Utrecht 2010	Lingen, J	2010			no heading matched
 2164	MATCH	ONS_209	art-utrecht-2011	page-2	1	209	2-3	2	2	ONS meeting	Utrecht 2011	Anon	2011	ONS Meeting Utrecht 2011	0.667	
 2165	NO-ARTICLE	ONS_213		page-3	2	213	3-5	3		ONS meeting	Utrecht 2012	Lingen, J	2012			no heading matched
 2166	MATCH	ONS_217		page-3	2	217	3-4	3	3	ONS meeting	Utrecht, October 2013	Lingen, J	2013	Utrecht Meeting 19 October 2013	0.784	
 2167	MATCH	ONS_236		page-26	25	236	26, 28	26	26		ONS meeting Ahmedabad 10 August 2019	Kapoor, M	2019	ONS meeting, Ahmedabad (10 August, 2019)	1.0	
 2168	NO-ARTICLE	ONS_231				231	1	1			ONS meeting Ahmedabad 2 April 2017	Kalra, M	2018			no anchor for that page
-2169	NO-ARTICLE	ONS_210				210	1, 2-3	1		ONS meeting and AGM	London 26.11.2012	Anon	2012			no anchor for that page
-2170	NO-ARTICLE	ONS_198				198	1	1		ONS meeting and AGM	London November 2008	Anon	2008			no anchor for that page
+2169	NO-ARTICLE	ONS_210		page-1	0	210	1, 2-3	1		ONS meeting and AGM	London 26.11.2012	Anon	2012			no heading matched
+2170	NO-ARTICLE	ONS_198		page-1	0	198	1	1		ONS meeting and AGM	London November 2008	Anon	2008			no heading matched
 2171	NO-ARTICLE	ONS_229		page-3	2	229	3	3		ONS meeting and AGM	London, November 2016	Bracey, R	2016			no heading matched
 2172	MATCH	ONS_232	art-ons-meeting-leiden-21-october-2017	page-2	1	232	2-3	2	2		ONS meeting Leiden, 21 October 2017	Lingen, J.	2018	ONS meeting in Leiden (21 October 2017)	0.958	
 2173	NO-ARTICLE	ONS_220		page-2	1	220	2	2			ONS meeting Mumbai, June 2014	Kalra, M	2014			no heading matched
 2174	NO-ARTICLE	ONS_231				231	1-3	1			ONS meeting New York 14 January 2017	Tandon, P	2018			no anchor for that page
 2175	MATCH	ONS_235		page-28	27	235	28-29	28	28		ONS meeting New York, 12 January 2019	Tandon, P.	2019	ONS North America meeting, New York (12 January, 2019)	0.837	
-2176	NO-ARTICLE	ONS_223				223	1-2	1			ONS meeting New York, January 2015	Tandon, P	2015			no anchor for that page
-2177	PAGE-OFF	ONS_220	art-ons-meeting-oxford-may-2014			220	1-2	1	2		ONS meeting Oxford, May 2014	Bracey, R	2014	ONS meeting Bremen	0.622	heading found at folio 2
-2178	NO-ARTICLE	ONS_230				230	1-2	1			ONS meeting Oxford, May 2017	Anon	2017			no anchor for that page
+2176	NO-ARTICLE	ONS_223		page-1	0	223	1-2	1			ONS meeting New York, January 2015	Tandon, P	2015			no heading matched
+2177	PAGE-OFF	ONS_220	art-ons-meeting-oxford-may-2014	page-1	0	220	1-2	1	2		ONS meeting Oxford, May 2014	Bracey, R	2014	ONS meeting Bremen	0.622	heading found at folio 2
+2178	MATCH	ONS_230	art-ons-meeting-oxford-may-2017	page-1	0	230	1-2	1	1		ONS meeting Oxford, May 2017	Anon	2017	ONS Study Day Oxford 6 May 2017	0.724	
 2179	NO-ARTICLE	ONS_223		page-2	1	223	2, 21	2			ONS meeting Tübingen, May 2015	Kalra, M	2015			no heading matched
 2180	NO-ARTICLE	ONS_222		page-2	1	222	2-3	2		ONS meetings	Mumbai Dec. 2014, Feb. 2015	Kalra, M	2015			no heading matched
 2181	NO-ARTICLE	ONS_232				232	3	3			ONS meetings Islamabad Nov. 2017, May 2018	Mirza, S.	2018			no anchor for that page
-2182	NO-ARTICLE	ONS_219				219	1	1		ONS news	Change of Regional Secretaries: North America, South Asia	Cribb, J	2014			no anchor for that page
+2182	NO-ARTICLE	ONS_219		page-1	0	219	1	1		ONS news	Change of Regional Secretaries: North America, South Asia	Cribb, J	2014			no heading matched
 2183	MATCH	ONS_219	art-moving-back-to-leiden	page-2	1	219	2	2	2	ONS news	Moving back to Leiden	Lingen, J	2014	Moving back to Leiden again.	0.875	
 2184	NO-ARTICLE	ONS_232				232	1	1		ONS news	new editor of JONS and new regional secretary for South Asia	Singh, K	2018			no anchor for that page
 2185	NO-ARTICLE	ONS_198		page-2	1	198	2	2		ONS seminar	Kolkata 2008	Rajgor, D	2008			no heading matched
 2186	MATCH	ONS_236		page-25	24	236	25-26	25	25		ONS study day Oxford 22 June 2019	Bracey, R	2019	Study Day, Oxford (22 June, 2019)	0.935	
 2187	MATCH	ONS_234		page-4	3	234	4	4	4		ONS Study Day, BM, London, 29.9.2018	Bracey, R	2019	ONS Study Day, British Museum (29 September, 2018)	0.633	
-2188	NO-ARTICLE	ONS_233				233	1-2	1			ONS Study Day, Oxford, 11.8.2018	Bracey, R	2018			no anchor for that page
-2189	NO-ARTICLE	ONS_203				203; 205 supl.	1; 1	1			ONS/NSI seminar May 2010	Anon;	2010;			no anchor for that page
+2188	MATCH	ONS_233		page-1	0	233	1-2	1	1		ONS Study Day, Oxford, 11.8.2018	Bracey, R	2018	ONS study day in Oxford (11 August, 2018)	0.853	
+2189	NO-ARTICLE	ONS_203		page-1	0	203; 205 supl.	1; 1	1			ONS/NSI seminar May 2010	Anon;	2010;			no heading matched
 2191	MATCH	ONS_213	art-late-mughal-zodiac-rupees-of-orchha-nagar-mint	page-14	13	213	14-17	14	14	Orchha	Late-Mughal zodiac rupees of Orchha Nagar mint	Bhandare, S, Deyell, J & J. Lingen	2012	LATE-MUGHAL ZODIAC RUPEES OF ORCHHA NAGAR MINT	1.0	
 2192	MATCH	ONS_227	art-orchha-zodiac-rupees-revisited	page-29	28	227	29-30	29	29	Orchha	Zodiac rupees revisited	Deyell, J	2016	ORCHHA ZODIAC RUPEES REVISITED	0.868	
 2193	NO-ARTICLE	ONS_158	art-some-remarks-about-the-coinage-of-orkhan	page-10	9	158	10-13	10		Orkhan	Ottoman, some remarks about coinage	MacKenzie, K & Srećković, S	1998/1999			no heading matched
@@ -2168,7 +2168,7 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 2220	MATCH	ONS_208	art-some-contemporary-forgeries-of-akces-of-murad-iv	page-18	17	208	18-19	18	18	Ottoman	Some contemporary forgeries of Akçes of Murad IV	Schindel, N	2011	SOME CONTEMPORARY FORGERIES OF AKÇES OF THE OTTOMAN SULTAN MURAD IV (1623-1640)	0.768	
 2221	MATCH	ONS_158	art-some-remarks-about-the-coinage-of-orkhan	page-10	9	158	10-13	10	10	Ottoman	Some remarks about the coinage of Orkhan	MacKenzie, K & Srećković, S	1998/1999	Some Remarks about the Coinage of Orkhan (Ghazi) AD 1324-1360	0.808	
 2222	NO-ARTICLE	ONS_097		page-3	2	97	3-4	3		Ottoman	Square akces - from the Tunis mint	MacKenzie, K	1985			no heading matched
-2223	NO-ARTICLE	ONS_047				47	1-2	1		Ottoman	Striking of large silver coins in 18th century Egypt	Lachman, S	1977			no anchor for that page
+2223	NO-ARTICLE	ONS_047		page-1	0	47	1-2	1		Ottoman	Striking of large silver coins in 18th century Egypt	Lachman, S	1977			no heading matched
 2224	MATCH	ONS_141	art-sultan-ahmed-iiis-handstruck-akce	page-9	8	141	9	9	9	Ottoman	Sultan Ahmed III’s handstruck akce	MacKenzie, K	1994	SULTAN AHMED IH's HANDSTRUCK AKCHE Kenneth M.Mackenzie	0.727	
 2225	PAGE-OFF	ONS_133	art-three-new-akces	page-8	7	133	8	8	2	Ottoman	Three new akces	Diler, Ö	1992	Other News	0.64	heading found at folio 2
 2226	NO-ARTICLE	ONS_135				135	3	3		Ottoman	Two mints (Bakshahr, Sa’da)	Diler, Ö	1993			no anchor for that page
@@ -2258,7 +2258,7 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 2311	NO-ARTICLE	ONS_176		page-16	15	176	16	16		Punchmarked coins	update to the Mauryan Official Coinage	Murphy, Paul	2003			no heading matched
 2312	MATCH	ONS_185	art-punchmarked-coins-andhra-janapada-coins-from-singavaram	page-8	7	185	8-18	8	8		Punchmarked coins –Andhra Janapada coins from Singavaram	Puljal, A & DR Reddy	2005	Andhra Janapada Coins from Singavaram	0.804	
 2313	MATCH	ONS_154	art-punchmarked-coins-from-kosala	page-16	15	154	16-17	16	16		Punchmarked coins from Kosala	Murphy, P	1997	Some new punchmarked coins from Kosala Paul Murphy	0.8	
-2314	NO-ARTICLE	ONS_147	art-cd-rom-proposal-for-indian-punch-marked-coins			147	1	1			Punchmarked coins, CD-ROM proposal	Murphy, P	1996			no anchor for that page
+2314	NO-ARTICLE	ONS_147	art-cd-rom-proposal-for-indian-punch-marked-coins	page-1	0	147	1	1			Punchmarked coins, CD-ROM proposal	Murphy, P	1996			no heading matched
 2315	NO-ARTICLE	ONS_148		page-4	3	148	4-7	4			Punchmarked coins, correspondence on	Page, J & Cribb, J	1996			no heading matched
 2316	NO-ARTICLE	ONS_087				87; 88	4; 3	4		Punchmarked conis	single punchmarked copper of ancient northern India	Tye, R;	1983; 1984			no anchor for that page
 2318	MATCH	ONS_114	art-headhunting-in-mediaeval-punjab	page-6	5	114	6-7	6	6	Punjab	headhunting in mediaeval Punjab	Tye, R	1988	Headhunting in Medieval Punjab?	0.984	
@@ -2334,7 +2334,7 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 2389	MATCH	ONS_236	art-a-new-mint-in-copper-afzalabad	page-18	17	236	18-19	18	18	Rohillas	A new mint in copper, Afzalabad	Chatterjee, A.	2019	A NEW ROHILLA MINT IN COPPER AFZALABAD	0.882	
 2390	NO-ARTICLE	ONS_156		page-18	17	156	18-19	18		Roman	a die of Hadrian found at Karur	Mitchiner, M	1998			no heading matched
 2391	NO-ARTICLE	ONS_120				120	6	6		Roman	two terracotta lockets based on coins of the Roman emperor Tiberius	Godbole, S	1989			no anchor for that page
-2392	NO-ARTICLE	ONS_066				66	1-2	1		Rotterdam	ONS meeting	Lingen, J	1980			no anchor for that page
+2392	NO-ARTICLE	ONS_066		page-1	0	66	1-2	1		Rotterdam	ONS meeting	Lingen, J	1980			no heading matched
 2393	MATCH	ONS_146	art-typology-of-javanese-cash-from-the-ethnographic-museum	page-14	13	146	14	14	14	Rotterdam	typology of Javanese cash in Ethnographic Museum	Yih, TD & Kreek, J de	1995	Typology of Javanese cash from the Ethnographic Museum Rotterdam	0.821	
 2394	PAGE-OFF	ONS_108	art-royal-asiatic-society			108	3	3			Royal Asiatic Society	Goron, S	1987	ORIENTAL NUMISMATIC SOCIETY	0.708	heading found at a stretch with no recorded page boundary
 2395	NO-ARTICLE	ONS_187		page-5	4	187	5	5		Royal Numismatic Society	Shamma prize 2005	Anon	2006			no heading matched
@@ -2463,7 +2463,7 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 2532	NO-ARTICLE	ONS_076	art-rupees-of-the-mint-of-qandahar-in-the-deccan-of-shah	page-2	1	76	2-3	2		Shah Jahan I	Mughal, rupees of Qandahar, Deccan	Wiggins, K	1982			no heading matched
 2533	NO-ARTICLE	ONS_136	art-square-rupee-of-shah-jahan-i-mughal			136	8	8		Shah Jahan I	Mughal, square rupee of Lahore	Becker, B	1993			no anchor for that page
 2534	MATCH	ONS_169	art-mughal-a-nisar-of-shah-jahan-i-of-half-rupee-weight	page-25	24	169	25	25	25	Shah Jahan I	Mughal: a nisar of half rupee weight	Sahadev, S & S. Goron	2001	A nisar of Shah Jahan I of half rupee weight	0.709	
-2535	NO-ARTICLE	ONS_174				174	1-10	1		Shah Jahan I	Mughal: the regnal years on Tatta coins	DeShazo, A.S.	2003			no anchor for that page
+2535	NO-ARTICLE	ONS_174		page-1	0	174	1-10	1		Shah Jahan I	Mughal: the regnal years on Tatta coins	DeShazo, A.S.	2003			no heading matched
 2536	NO-ARTICLE	ONS_172	art-two-rare-and-important-coins-of-shah-jahan-i	page-19	18	172	19-21	19		Shah Jahan I	Mughal: two rare and important coins	Bhandare, S	2002			no heading matched
 2537	MATCH	ONS_205	art-shah-jahan-i-nazarana-rupee-of-akbarabad	page-26	25	205	26	26	26	Shah Jahan I	Nazarana rupee of Akbarabad	Bhandare, S	2010	7. A 'Nazarana' rupee of Shahjahan, struck at Akbarabad	0.692	
 2538	NO-ARTICLE	ONS_135				135	6	6			Shah Jahan I -Mughal, rupee of Sironj	Senior, R	1993			no anchor for that page
@@ -2488,7 +2488,7 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 2557	NO-ARTICLE	ONS_114		page-3	2	114	3-4	3		Sijistan	a fractional gold coin of Khalaf bin Ahmad	Treadwell, WL	1988			no heading matched
 2558	MATCH	ONS_164	art-a-fals-of-sijistan-struck-on-chinese-style-planchet	page-14	13	164	14-15	14	14	Sijistan	an ‘Abbasid fals struck on Chinese-style planchet	Akin, A	2000	An 'Abbasid Fals of Sijistan Struck on Chinese-style Planchet	0.889	
 2559	NO-ARTICLE	ONS_112				112	7-8	7		Sijistan	Sasanian-style drahms from the Muslim conquest	Sears, S	1988			no anchor for that page
-2560	NO-ARTICLE	ONS_074				74	1	1		Sikandar Adil Shah	Sultan of Bijapur, gold fanam	Goron, S	1981			no anchor for that page
+2560	NO-ARTICLE	ONS_074		page-1	0	74	1	1		Sikandar Adil Shah	Sultan of Bijapur, gold fanam	Goron, S	1981			no heading matched
 2561	NO-ARTICLE	ONS_141		page-15	14	141	15	15		Sikandar b. Ilyas	Sultan of Bengal, two quarter tankas	Senior, R & Goron, S	1994			no heading matched
 2562	NO-ARTICLE	ONS_154	art-an-unknown-gold-coin-of-ala-ud-din-sikandar-shah	page-19	18	154	19	19		Sikandar Shah, Ala-ud-din	Madura, undknown gold coin	Godbole, S & Goron, S	1997			no heading matched
 2563	PAGE-OFF	ONS_089	art-a-coin-with-a-jhar			89	4	4		Sikh	a coin with a jhar	Wiggins, K	1984	A Sikh coin with a Jhar	0.878	heading found at a stretch with no recorded page boundary
@@ -2533,7 +2533,7 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 2602	MATCH	ONS_239	art-sino-kharoshthi-coins-of-kucha-a-new-discovery	page-9	8	239	9-14	9	9		Sino-Kharoshthi coins of Kucha: a new discovery	Cribb, J. with Zhou Ti, Mitsuda Norifumi & Chris Liu	2020	SINO-KHAROSHTHI COINS OF KUCHA A NEW DISCOVERY	1.0	
 2603	PAGE-OFF	ONS_197	art-a-new-denomination-from-the-nepalese-mint-of-nahan-in			197	30-31	30		Sirmur	A new denomination from the Nepalese mint of Nahan in Sirmur	Rhodes, N	2008	A NEW DENOMINATION FROM THE NEPALESE MINT OF NAHAN IN SIRMUR by Nicholas Rhodes	0.863	heading found at a stretch with no recorded page boundary
 2604	NO-ARTICLE	ONS_135				135	6	6		Sironj	rupee of Shah Jahan I, Mughal	Senior, R	1993			no anchor for that page
-2605	PAGE-OFF	ONS_106	art-coins-of-the-anatolian-seljuq-sultan			106	3-5	3		Siyavus	coins of the Anatolian Seljuq Sultan	Aykut, N	1987	The Coins of the Anatolian Seljuq Sultan Siyavus (Jimri) †	0.8	heading found at a stretch with no recorded page boundary
+2605	MATCH	ONS_106	art-coins-of-the-anatolian-seljuq-sultan	page-3	0	106	3-5	3	3	Siyavus	coins of the Anatolian Seljuq Sultan	Aykut, N	1987	The Coins of the Anatolian Seljuq Sultan Siyavus (Jimri) †	0.8	
 2606	NO-ARTICLE	ONS_153		page-4	3	153	4	4		Slocum, John	obituary	Anon	1997			no heading matched
 2607	MATCH	ONS_175	art-money-circulation-in-early-mediaeval-sogd-6th-early-8th	sup-page-1	32	175 supl.	1-26	1	1	Sogd	Money circulation in early-mediaeval Sogd (6th-early 8th century)	Fedorov, M.	2003	Money circulation in early-mediaeval	0.8	
 2608	NO-ARTICLE	ONS_175		page-5	4	175;	5-8;	5		Sogd	Sogdian gold bracteates – documents of the cultural exchange along the ancient silk-road	Pieper, W.;	2003;			no heading matched
@@ -2543,7 +2543,7 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 2613	NO-ARTICLE	ONS_158				158	26-27	26		Soghdia	Kai yuans	Yih, TD	1998/1999			no anchor for that page
 2614	PAGE-OFF	ONS_238	art-some-coins-of-a-special-provenance-the-former-collection	page-65	64	238	65-66	65	64		Some coins of a special provenance, the former collection of Stan Goron	Lingen, J	2020	SOME COINS OF A SPECIAL PROVENANCE, THE FORMER COLLECTION OF STAN GORON	1.0	heading found at folio 64
 2615	MATCH	ONS_233	art-the-interaction-of-aksumite-and-roman-gold-coins-in	page-5	4	233	5-20	5	5	South Arabia	The interation of Aksumite and Roman gold coins in the 6th century CE	Dowler, A.	2018	THE INTERACTION OF AKSUMITE AND ROMAN GOLD COINS IN SOUTH ARABIA IN THE 6 TH CENTURY CE	0.885	
-2616	NO-ARTICLE	ONS_227				227	1-2	1			South Asian Report	Kalra, M	2016			no anchor for that page
+2616	NO-ARTICLE	ONS_227		page-1	0	227	1-2	1			South Asian Report	Kalra, M	2016			no heading matched
 2617	NO-ARTICLE	ONS_116				116	6-7	6		South East Asia	further evidence on the lead/tin “Khmer” coins	Robinson, M	1989			no anchor for that page
 2618	NO-ARTICLE	ONS_099	art-lead-khmer-coins-of-south-east-asia	page-3	2	99; 101	3-4; 4-5	3		South East Asia	lead “Khmer” coins	Robinson, M; Wicks, R	1985-1986; 1986			no heading matched
 2620	MATCH	ONS_160	art-ananthasayanam-coins	page-27	26	160	27	27	27	South India	Ananthasayanam coins	Lekshmanan, K	1999	Ananthasayanam Coins - A Study	0.833	
@@ -2627,8 +2627,8 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 2701	MATCH	ONS_181	art-fixed-points-in-the-coinage-of-7th-century-syria	page-2	1	181	2-5	2	2	Syria	Fixed points in the 7th century coinage	Foss, C	2004	Fixed Points in the Coinage of Seventh Century Syria	0.725	
 2702	MATCH	ONS_162	art-seventh-century-islamic-countermarks	page-13	12	162	13-16	13	13	Syria	Seventh century Islamic  countermarks	Goodwin, A	2000	Seventh Century Islamic Countermarks from Syria	0.867	
 2703	MATCH	ONS_156	art-seventh-century-numismatic-round-table	page-2	1	156	2	2	2	Syria	Seventh century numismatic round table	Phillips, M	1998	Seventh Century Syria Numismatic Round Table	0.927	
-2704	NO-ARTICLE	ONS_162				162	1-2	1		Syria	Seventh Century Round Table – London March 2000	Anon	2000			no anchor for that page
-2705	NO-ARTICLE	ONS_163				163	1-2	1		Syria	seventh century round table meeting, London, March 2000	Anon	2000			no anchor for that page
+2704	NO-ARTICLE	ONS_162		page-1	0	162	1-2	1		Syria	Seventh Century Round Table – London March 2000	Anon	2000			no heading matched
+2705	NO-ARTICLE	ONS_163		page-1	0	163	1-2	1		Syria	seventh century round table meeting, London, March 2000	Anon	2000			no heading matched
 2706	MATCH	ONS_198		page-2	1	198	2-3	2	2	Syria	seventh century round table, 2009	Phillips, M	2008	The 12 th Seventh Century Syrian Numismatic Round Table	0.621	
 2707	MATCH	ONS_160	art-new-and-good-in-tabaristan	page-10	9	160	10	10	10	Tabaristan	“New” and “good” in Tabaristan	DeShazo, S	1999	"New" and "Good" in Tabaristan	1.0	
 2708	NO-ARTICLE	ONS_134	art-a-fractional-dirham-from-tabaristan			134	4	4		Tabaristan	a fractional Buwaihid dirham	Hattori, N	1992			no anchor for that page
@@ -2648,7 +2648,7 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 2727	MATCH	ONS_188		page-24	23	188	24	24	24	Tatta	An unpublished Shara’i dirhem of Aurangzeb	Ziad, W	2006	An Unpublished Shara'i Dirhem of Aurangzeb from the Tatta Mint	0.808	
 2728	NO-ARTICLE	ONS_152	art-shah-alam-i-pre-accession-half-rupee-of-tatta	page-9	8	152	9	9		Tatta	pre-accession half rupee of Shah Alam I, Mughal	Timmermann, F	1997			no heading matched
 2729	NO-ARTICLE	ONS_151	art-humayun-last-shahrukhi-of-reign	page-14	13	151	14	14		Tatta	rupee of Aurangzeb	Falcke, G	1997			no heading matched
-2730	NO-ARTICLE	ONS_174				174	1-10	1		Tatta	The regnal years of Jahangir and Shah Jahan on its coins	DeShazo, A.S.	2003			no anchor for that page
+2730	NO-ARTICLE	ONS_174		page-1	0	174	1-10	1		Tatta	The regnal years of Jahangir and Shah Jahan on its coins	DeShazo, A.S.	2003			no heading matched
 2731	NO-ARTICLE	ONS_052				52	3	3		Taxila	two interesting overstruck coins	Tye, R	1977			no anchor for that page
 2732	PAGE-OFF	ONS_193	art-more-finds-of-eastern-india-tea-tokens	page-33	32	193	33-34	33	32	Tea Tokens	More finds of eastern India tea tokens	Bose, S K	2007	MORE FINDS OF EASTERN INDIA TEA TOKENS	1.0	heading found at folio 32
 2733	MATCH	ONS_237	art-two-garden-tokens-from-sylhet	page-24	23	237	24	24	24	Tea tokens	Two garden tokens from Sylhet	Bose, S.K. & Md. Nuruzzaman Sarkar	2020	TWO TEA GARDEN TOKENS FROM SYLHET	0.935	
@@ -2679,7 +2679,7 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 2759	PAGE-OFF	ONS_138	art-coins-used-in-tibetan-medicine	page-10	9	138	10	10	9	Tibet	coins used in Tibetan medicine	Rhodes, N	1993	Coins used in Tibetan Medicine	1.0	heading found at folio 9
 2760	MATCH	ONS_224	art-fantasies-and-forgeries-of-quarter-and-half-sichuan	page-38	37	224	38-40	38	38	Tibet	Fantasies and forgeries of quarter and half Sichuan rupees, struck in gold	Bertsch, W	2015	FANTASIES AND FORGERIES OF QUARTER AND HALF SICHUAN RUPEES, STRUCK IN GOLD	1.0	
 2761	PAGE-OFF	ONS_202	art-first-gold-coin	page-44	43	202	44-45	44	43	Tibet	First gold coin	Rhodes, N & A. Lissanevitch	2010	THE FIRST GOLD COIN OF TIBET	0.698	heading found at folio 43
-2762	NO-ARTICLE	ONS_050				50, 51	1; 1	1		Tibet	forgeries	Semans, S; Rhodes, N	1977			no anchor for that page
+2762	NO-ARTICLE	ONS_050		page-1	0	50, 51	1; 1	1		Tibet	forgeries	Semans, S; Rhodes, N	1977			no heading matched
 2763	NO-ARTICLE	ONS_126		page-6	6	126	6-7	6		Tibet	forgeries of copper coins from northern India	Bertsch, W	1990			no heading matched
 2764	NO-ARTICLE	ONS_075				75	1	1		Tibet	forgery of “Lukuan” rupee	Gabrisch, K	1981			no anchor for that page
 2765	NO-ARTICLE	ONS_155		page-23	22	155	23-24	23		Tibet	grain tokens	Bertsch, W	1998			no heading matched
@@ -2750,14 +2750,14 @@ line	verdict	file	anchor	page_anchor	pdf_page	volume	pages	folio	found_folio	key
 2830	NO-ARTICLE	ONS_110		page-4	3	110	4	4		Tübingen	ONS meeting 1987	Wilski, H	1988			no heading matched
 2831	NO-ARTICLE	ONS_119				119, 120, 121;	1; 3-4; 2-3	1		Tübingen	ONS meeting 1988	Hennequin, G etc.;	1989;			no anchor for that page
 2833	MATCH	ONS_133	art-tubingen-conference-1992	page-2	1	133	2	2	2		Tubingen conference 1992	Hennequin, G	1992	1. Tübingen Conference	0.8	
-2834	NO-ARTICLE	ONS_137				137	1	1			Tübingen conference 1993	Hennequin, G	1993			no anchor for that page
-2835	NO-ARTICLE	ONS_141				141	1	1			Tübingen Islamic Coinage Conference 1994	Hennequin, G	1994			no anchor for that page
-2836	NO-ARTICLE	ONS_129				129	1	1			Tübingen research centre for Islamic numimatics	Broome, M	1991			no anchor for that page
+2834	NO-ARTICLE	ONS_137		page-1	0	137	1	1			Tübingen conference 1993	Hennequin, G	1993			no heading matched
+2835	NO-ARTICLE	ONS_141		page-1	0	141	1	1			Tübingen Islamic Coinage Conference 1994	Hennequin, G	1994			no heading matched
+2836	NO-ARTICLE	ONS_129		page-1	0	129	1	1			Tübingen research centre for Islamic numimatics	Broome, M	1991			no heading matched
 2837	NO-ARTICLE	ONS_141		page-14	13	141	14	14		Tughluq	Sultan of Delhi, copper coin of Deogir Fort	Godbole, S & Goron, S	1994			no heading matched
 2838	NO-ARTICLE	ONS_120				120	4-5	4		Tulunid	a dinar of Khumarawayh b. Ahmad .b Tulun (Hims)	Ibrahim, T	1989			no anchor for that page
 2839	NO-ARTICLE	ONS_097		page-3	2	97	3-4	3		Tunis	Ottoman square akces	MacKenzie, K	1985			no heading matched
 2840	NO-ARTICLE	ONS_129		page-7	6	129, 130	7; 6-7	7		Turkestan	a silver coin of the Republic of Easter Turkestan	Rhodes, N; Thierry, F	1991			no heading matched
-2841	PAGE-OFF	ONS_098	art-coinage-of-eastern-turkestan	page-2	1	98	2	2		Turkestan	coinage of Eastern Turkestan	Yih, T D	1985	Coinage of Eastern Turkestan	1.0	heading found at a stretch with no recorded page boundary
+2841	PAGE-OFF	ONS_098	art-coinage-of-eastern-turkestan	page-2	1	98	2	2	1	Turkestan	coinage of Eastern Turkestan	Yih, T D	1985	Coinage of Eastern Turkestan	1.0	heading found at folio 1
 2842	NO-ARTICLE	ONS_163		page-10	9	163	10-12	10		Turkestan	on monetary systems and money circulation (Valikhanov)	Fedorov, M	2000			no heading matched
 2843	MATCH	ONS_130	art-classification-and-characteristics-of-turkish-republican	page-4	3	130	4-6	4	4	Turkey	classification and characteristics of Turkish Republican coinage	Arda TS	1991	Classification and Characteristics of Turkish Republican Coinage by Tevfik Seno Arda	0.865	
 2844	PAGE-OFF	ONS_187		page-32	31	187	32-33	32	33	Turko-Hephthalite	A Ae depicting a Senmurv, from Kashmir Smast	Ziad, W	2006	A Turko-Hephthalite AE depicting a Senmurv (Simurgh) from Kashmir Smast	0.768	heading found at folio 33

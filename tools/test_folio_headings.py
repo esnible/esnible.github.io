@@ -171,6 +171,51 @@ def main():
     ck("it is tallied as heading, not printed",
        (tally["heading"], tally["printed"]), (1, 0))
 
+    print("\npage 0, whose boundary the marker scheme records nowhere")
+    opener = "[Original PDF](https://example.org/archive/ONS_000.pdf)"
+    tally = collections.Counter()
+    out = A.process(opener + "\n\nprose <!-- page-start page=1 -->\n",
+                    fmap, tally)
+    first = out.split("\n")[0]
+    ck("the marker goes on the opening link line",
+       "<!-- page-start page=0 " in first, True)
+    ck("page 0 begins *after* the link, so the link text is untouched",
+       first.startswith(opener + " "), True)
+    ck("and it is anchored", '<span id="page-1"></span>' in first, True)
+    ck("it is counted as written, not found", tally["page-zero"], 1)
+    ck("no line is added", len(out.split("\n")), 4)
+    again = A.process(out, fmap, collections.Counter())
+    ck("a second run writes nothing more", again, out)
+    # ONS_231 and ONS_232 carry their page 1 marker on that same line.
+    taken = opener + " <!-- page-start page=1 -->"
+    tally = collections.Counter()
+    out = A.process(taken + "\n", fmap, tally)
+    ck("an occupied opening line is left to its occupant",
+       "page-start page=0" in out, False)
+    ck("and it is reported rather than passed over",
+       tally["opener-occupied"], 1)
+
+    print("\nre-keying, for when a re-measurement moves an offset")
+    # ONS_147's last two markers were extrapolated from its main run as folios
+    # 24 and 25; the supplement run it gained prints them as 6 and 7.
+    stale = ('done <span id="page-24"></span> '
+             "<!-- page-start page=3 folio=24 folio-src=run -->\n")
+    ck("without --rekey a keyed marker is left alone",
+       A.process(stale, fmap, collections.Counter()), stale)
+    fresh = A.process(stale, fmap, collections.Counter(), rekey=True)
+    ck("with it the folio is rebuilt from the table",
+       "folio=4 folio-src=heading" in fresh, True)
+    ck("the stale span goes with it", "page-24" in fresh, False)
+    ck("exactly one span is left", fresh.count("<span"), 1)
+    ck("re-keying twice changes nothing",
+       A.process(fresh, fmap, collections.Counter(), rekey=True), fresh)
+    orphan = ("done <span id=\"page-99\"></span> "
+              "<!-- page-start page=40 folio=99 folio-src=run -->\n")
+    out = A.process(orphan, fmap, collections.Counter(), rekey=True)
+    ck("a page no offset supports loses its folio", "folio=" in out, False)
+    ck("and loses its span too", "<span" in out, False)
+    ck("but keeps its boundary", "<!-- page-start page=40 -->" in out, True)
+
     print()
     if FAILED:
         print(f"{len(FAILED)} check(s) failed: " + ", ".join(FAILED))

@@ -195,11 +195,23 @@ rule refuses about a third and has never yet contradicted a folio read off a
 page. Every file whose raw plurality disagrees with the page is among the
 refusals. `tools/test_folio_headings.py` holds each gate.
 
-One guard belongs to `add_page_anchors.py` rather than to either oracle: a run
+Two guards belong to `add_page_anchors.py` rather than to either oracle. A run
 measured over part of a document extrapolates outward to the rest, and off the
 front of a short document that can reach folio 0. There is no page 0, so no
 marker is written below folio 1 -- the extrapolation has run out of document,
 and an anchor there would point at nothing.
+
+The other is **PDF page 0's own boundary**, which `page_markers.py` records
+nowhere. "Page 0 starts at the top" is an identity of a start-only scheme
+rather than a boundary anybody has to find, which is right for slicing a file
+into pages and wrong for addressing one: the index cites folios that resolve
+to page 0 in dozens of files, and there was no marker to key them to. So that
+one marker is *written* rather than found, appended to the `[Original PDF]`
+line -- page 0 begins after that link and before everything else, which is why
+it is the host, and `ONS_231` and `ONS_232` had already had their page 1
+marker put there the same way. Where that line carries a marker already,
+nothing is written: a second boundary at one point would be a claim, and on
+those two files page 0 holds no Markdown text to address.
 
 The published index conflates the last two: `linked_jons_page_markdown` emits
 `ONS_165.pdf#page=14` for folio 14. That is right wherever the offset happens
@@ -396,8 +408,19 @@ id already in a file alone.
 The first step reads `docs/index-diff.tsv`, which the fourth step writes, so
 the order is a cycle and not a pipeline: `--extent` needs the folios the index
 cites and `--headings` needs the headings it matched. The table it reads is
-therefore the *previous* build's, which is why the order above is run again
-whenever a pass has changed which entries match. It converges -- neither
-oracle can widen a run, and both refuse rather than guess -- but a pass that
-repairs a batch of titles should expect the second run to settle a file the
-first could not.
+therefore the *previous* build's, and **the cycle is run until the offsets
+table stops changing**, not once. Recording page 0's boundary is what showed
+that this matters: it gave the headings above the first old marker a page to
+vote from, which settled two more files and un-settled `ONS_048`, whose
+interval then held two voted offsets. A pass that repairs titles or records
+boundaries should expect the second turn to move something.
+
+A turn of the cycle that moves an offset leaves the markers behind it, because
+the writer is idempotent and a marker that already carries a folio is left
+alone. `add_page_anchors.py --rekey` rebuilds every marker from the table
+instead -- correcting a folio, correcting the `folio-src` it claims, and
+taking the folio and anchor off a page no offset supports any more.
+`tools/test_marker_folio_agreement.py` is the gate: no `folio=` in `jons/` may
+disagree with `docs/folio-offsets.tsv`, and no anchor id may disagree with its
+own marker. A wrong folio looks exactly like a right one, so nothing else
+would show it.

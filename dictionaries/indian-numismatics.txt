@@ -825,6 +825,7 @@ Kamuia
 KHARAOSTA
 Khalamasa
 Kusanas
+Kusānas
 KUSULAKA
 lebes
 LIAKA
@@ -894,6 +895,7 @@ Krishan
 Kshatrapas
 Kulottunga
 Kushana
+Kushāna
 Lallanji
 Ludhlana
 Maity
@@ -1079,8 +1081,9 @@ KHOREZM
 Khotanese
 knowledges
 Kusana
+Kusāna
 Kusano
-Kusapa
+Kusāno
 L'ESTREMO
 Lozovan
 Mahasena
@@ -1170,7 +1173,6 @@ ZEGOMONOKO
 Zelik
 ZEYLANICA
 Zurcher
-Zusaria
 
 # IS_011 — Dogra silver coinage of Jammu and Kashmir: terms, scholars, places
 Chilas

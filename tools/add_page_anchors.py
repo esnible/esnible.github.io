@@ -46,6 +46,9 @@ of the 166 runs in the corpus, and it is **not** a constant:
 
     printed   the folio was read off that page's own text layer
     run       derived from the measured offset of the run the page falls in
+    heading   the offset was never read off any page either: the index's
+              entries were matched to this file's headings, and the boundary
+              markers above them said which PDF page each sat on
     extent    the offset was never read off any page: it is the only one that
               puts every folio the Society's index cites on a page the PDF
               actually has (#502)
@@ -53,12 +56,12 @@ of the 166 runs in the corpus, and it is **not** a constant:
 A page lying between two runs of *different* offset gets neither, because
 which document it belongs to is exactly what is unknown there.
 
-The third value is carried from the `src` column of `docs/folio-offsets.tsv`
-rather than derived here, and that column has to be read. An extent-derived run
-spans the whole document, so every page of it is "inside a run" -- and writing
-`printed` there would be a claim that somebody read the page, which is exactly
-the defect #484 is about. These files were chosen *because* no page in them
-prints a folio.
+The last two values are carried from the `src` column of
+`docs/folio-offsets.tsv` rather than derived here, and that column has to be
+read. An extent- or heading-derived run spans the whole document, so every page
+of it is "inside a run" -- and writing `printed` there would be a claim that
+somebody read the page, which is exactly the defect #484 is about. These files
+were chosen *because* no page in them prints a folio.
 
 Usage
 -----
@@ -80,6 +83,9 @@ import sys
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OFFSETS = os.path.join(HERE, "docs", "folio-offsets.tsv")
 MARKER = re.compile(r"<!--\s*page-start\s+page=(\d+)([^>]*?)-->")
+KEYED = re.compile(r"\s*folio=(\d+)\s+folio-src=(\w+)")
+SPAN_BEFORE = re.compile(
+    r'<span id="(?:sup-)?page-\d+"></span>\s*(?=<!--\s*page-start\s)')
 
 
 def load_runs(path):
@@ -137,7 +143,13 @@ def folio_map(stem, runs, pages):
                 _, oute = sources(sa)
                 for i in range(b + 1, c):
                     out.setdefault(i, (i + oa, seq, oute))
-    return out
+    # Extrapolating backwards off the front of a document can reach a folio no
+    # printed page can have. ONS_248 and ONS_249 measure at -1 from the folio
+    # in their running foot, and the inside front cover, which carries no foot
+    # at all, then derives `folio=0`. There is no page 0: the extrapolation has
+    # simply run out of document, and a marker claiming it would give the
+    # index an anchor that points at nothing.
+    return {i: v for i, v in out.items() if v[0] >= 1}
 
 
 def anchor_id(folio, seq):
@@ -145,9 +157,47 @@ def anchor_id(folio, seq):
 
 
 INDENTED = re.compile(r"^[ \t]{4,}\S")
+OPENER = re.compile(r"^\[Original PDF\]\(\S+\)\s*$")
 
 
-def process(text, fmap, tally):
+def open_page_zero(lines, fmap, tally):
+    """Record page 0's boundary on the file's opening line, where it can be.
+
+    `page_markers.py` writes a marker for pages 1..n-1 and none for page 0 --
+    "page 0 starts at the top" is an identity of a start-only scheme, not a
+    boundary anybody has to find. That is right for slicing a file into pages
+    and wrong for addressing one: 76 of the Society's index entries cite a
+    folio that resolves to PDF page 0, in 50 files, and not one file in the
+    corpus carries a marker they could be keyed to. The anchor has nowhere to
+    go, so the entry links to the volume.
+
+    So the marker is written here rather than found: page 0 begins after the
+    `[Original PDF]` link and before everything else, which is why that line is
+    the host. ONS_231 and ONS_232 already carry their *page 1* marker there,
+    appended the same way by an earlier pass, so the precedent is the file's
+    own. Where the opening line is anything but a bare link -- those two
+    included -- nothing is written: a second marker on it would put two page
+    boundaries at one point, and on those two files page 0 holds no Markdown
+    text to address in the first place.
+    """
+    entry = fmap.get(0)
+    if not lines or entry is None or not OPENER.match(lines[0]):
+        # A page-0 marker this tool wrote on an earlier run is on that line
+        # too, and is not an occupant to report: the ordinary path below
+        # re-keys it like any other marker.
+        if (entry is not None and lines and not OPENER.match(lines[0])
+                and "page-start page=0" not in lines[0]):
+            tally["opener-occupied"] += 1
+        return lines
+    folio, seq, src = entry
+    tally[src] += 1
+    tally["page-zero"] += 1
+    marker = f"<!-- page-start page=0 folio={folio} folio-src={src} -->"
+    return [f'{lines[0].rstrip()} <span id="{anchor_id(folio, seq)}"></span> '
+            f"{marker}"] + lines[1:]
+
+
+def process(text, fmap, tally, rekey=False):
     """-> new text. Rewrites each keyable marker and puts a span before it.
 
     A marker on a line indented four spaces or more gets its folio but **no
@@ -157,20 +207,26 @@ def process(text, fmap, tally):
     the indented paragraphs around them render as monospace on the live site
     today -- a pre-existing defect this tool must not make louder.
     """
-    lines = text.split("\n")
+    lines = open_page_zero(text.split("\n"), fmap, tally)
     out = []
     for line in lines:
         blocked = bool(INDENTED.match(line))
+        if rekey:
+            # Every marker is rebuilt from the table, so the span that belongs
+            # to the old key comes off first; the substitution below puts back
+            # the one the table now supports, or none.
+            line = SPAN_BEFORE.sub("", line)
 
         def repl(m):
             index, rest = int(m.group(1)), m.group(2)
-            if "folio=" in rest:
+            if "folio=" in rest and not rekey:
                 tally["already"] += 1
                 return m.group(0)
+            rest = KEYED.sub("", rest)
             entry = fmap.get(index)
             if entry is None:
                 tally["unkeyed"] += 1
-                return m.group(0)
+                return f"<!-- page-start page={index}{rest.rstrip()} -->"
             folio, seq, src = entry
             marker = f"<!-- page-start page={index}{rest.rstrip()} folio={folio} folio-src={src} -->"
             if blocked:
@@ -187,6 +243,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--only", action="append", default=[], metavar="STEM")
     ap.add_argument("--write", action="store_true", help="apply; otherwise dry run")
+    ap.add_argument("--rekey", action="store_true",
+                    help="rebuild every marker's folio from the table instead "
+                         "of leaving a keyed one alone: for after a "
+                         "re-measurement moved an offset or its provenance")
     args = ap.parse_args()
 
     if not os.path.exists(OFFSETS):
@@ -200,7 +260,7 @@ def main():
         stem = os.path.basename(path)[:-3]
         with open(path, encoding="utf-8") as fh:
             text = fh.read()
-        new = process(text, folio_map(stem, runs, pages), tally)
+        new = process(text, folio_map(stem, runs, pages), tally, args.rekey)
         if new != text:
             touched += 1
             if args.write:
@@ -214,9 +274,15 @@ def main():
     print(f"    folio-src=printed {tally['printed']}")
     print(f"    folio-src=run     {tally['run']}")
     print(f"    folio-src=extent  {tally['extent']}   (#502: no page was read)")
+    print(f"    folio-src=heading {tally['heading']}   (the index's entries "
+          "against this file's own boundaries; no page was read)")
     print(f"    no measurement    {tally['unkeyed']}   (left untouched)")
     print(f"    folio but no span {tally['indented']}   (indented: kramdown would make it a code block)")
     print(f"    already keyed     {tally['already']}")
+    print(f"  page 0 written     {tally['page-zero']}   (its boundary is the "
+          "top of the file, which the marker scheme records nowhere)")
+    print(f"    opening line taken {tally['opener-occupied']}   "
+          "(a marker is already there; page 0 holds no text to address)")
     if not args.write:
         print("  dry run: pass --write to apply")
 

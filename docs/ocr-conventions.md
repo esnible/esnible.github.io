@@ -320,6 +320,7 @@ narrower or wider than the thing you settled.
 | marker | claims | scope | required | honoured by |
 |---|---|---|---|---|
 | `page-start` | this is where a PDF page begins in the Markdown. **Not a verdict** — it is structure, and the thing every `page=` is counted against | a page boundary | `page=` | `shared/page_markers.py`, and through it the screens that place a finding on a page |
+| | page 0's marker is the exception, written rather than found: its boundary is the top of the file, which a start-only scheme records nowhere, and an index entry citing that page has nothing else to be keyed to (`tools/add_page_anchors.py`) | | | |
 | `script-ok` | a foreign-script legend, transcribed and corroborated | the span, or the page where no `rect=` is given | `page=`; `rect=` where a screen needs the place | `detect_script_garble.py`; also read by `detect_figures.py`, `detect_headings.py`, `detect_rare_clusters.py` |
 | `script-guess` | a plausible reading nobody has corroborated | as `script-ok` | as `script-ok` | as `script-ok` |
 | `script-deferred` | real foreign script, transcription declined | as `script-ok` | as `script-ok` | as `script-ok` |

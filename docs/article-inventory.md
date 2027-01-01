@@ -157,13 +157,16 @@ and every `page-start` marker says on its face which oracle answered for it:
 | `printed` | read off that page's own text layer |
 | `run` | derived from the measured offset of the run the page falls in |
 | `extent` | never read at all: it is the only offset that puts every folio the Society's index cites on a page the PDF has (#502) |
+| `heading` | never read at all either: the index's entries were matched to this file's own headings, and the `page-start` marker above each said which PDF page it sat on |
 
-The third is the Society's index arguing from the document's length, and that
-is weaker evidence than a page -- which is the whole reason it is a third value
-and not folded into `run`. `index-diff.tsv` exists to *doubt* the index, so a
-later reader has to be able to tell a folio somebody read from one the extent
-forced. It answers only where no page in the file prints a folio to read, and
-it writes nothing unless the arithmetic leaves a single offset standing:
+The last two are the Society's index arguing from something other than a page,
+and that is weaker evidence than a page -- which is the whole reason each is a
+value of its own and neither is folded into `run`. `index-diff.tsv` exists to
+*doubt* the index, so a later reader has to be able to tell a folio somebody
+read from one an argument forced. Both answer only where no page in the file
+prints a folio to read.
+
+`extent` writes nothing unless the arithmetic leaves a single offset standing:
 
     0 <= f - offset <= n - 1   for every cited folio f
       =>  offset in [ max(f) - (n-1), min(f) ]
@@ -174,6 +177,41 @@ would be #484 in a measurement's clothing. Where it holds none, the index and
 the PDF contradict each other, which is a finding of its own: it gets no offset
 and a `folio` row in `docs/exceptions.tsv`, which the tool reads back so the
 next pass does not re-derive the arithmetic.
+
+`heading` is what reads the interval the extent only narrowed. A file nobody
+has measured still records its boundaries: the printed number of each page is
+the only thing missing. So where the index says an entry is printed on folio
+`f`, and the heading `index-diff.tsv` matched that entry to sits under a marker
+naming PDF page `p`, the entry votes for the offset `f - p`. A heading can be
+matched to the wrong entry and `pdfmd` can set a marker a paragraph late, so a
+vote is believed only under three gates at once: it must fall inside the
+extent's interval, it must be the only voted offset in there, and it must be
+seconded. A vote *outside* the interval is not evidence against the one inside
+-- it is a bad match, and the interval is what says so.
+
+The gates are what make it safe rather than plausible, and they were measured
+against the files the page-reading oracle had already settled: on those, the
+rule refuses about a third and has never yet contradicted a folio read off a
+page. Every file whose raw plurality disagrees with the page is among the
+refusals. `tools/test_folio_headings.py` holds each gate.
+
+Two guards belong to `add_page_anchors.py` rather than to either oracle. A run
+measured over part of a document extrapolates outward to the rest, and off the
+front of a short document that can reach folio 0. There is no page 0, so no
+marker is written below folio 1 -- the extrapolation has run out of document,
+and an anchor there would point at nothing.
+
+The other is **PDF page 0's own boundary**, which `page_markers.py` records
+nowhere. "Page 0 starts at the top" is an identity of a start-only scheme
+rather than a boundary anybody has to find, which is right for slicing a file
+into pages and wrong for addressing one: the index cites folios that resolve
+to page 0 in dozens of files, and there was no marker to key them to. So that
+one marker is *written* rather than found, appended to the `[Original PDF]`
+line -- page 0 begins after that link and before everything else, which is why
+it is the host, and `ONS_231` and `ONS_232` had already had their page 1
+marker put there the same way. Where that line carries a marker already,
+nothing is written: a second boundary at one point would be a claim, and on
+those two files page 0 holds no Markdown text to address.
 
 The published index conflates the last two: `linked_jons_page_markdown` emits
 `ONS_165.pdf#page=14` for folio 14. That is right wherever the offset happens
@@ -354,7 +392,7 @@ blank or `?` author reads `Unknown`, which is their own loader's substitution.
 Rebuild order after a pass that records new page boundaries, or repairs a
 heading an article was matched on:
 
-    python3 -B tools/measure_folio_offset.py --all --extent --tsv \
+    python3 -B tools/measure_folio_offset.py --all --extent --headings --tsv \
         > docs/folio-offsets.tsv
     python3 -B tools/add_page_anchors.py --write
     python3 -B tools/build_articles.py --write
@@ -366,3 +404,23 @@ heading an article was matched on:
 The writer is idempotent and never renames, so the middle step is safe on
 every rebuild: it writes an anchor for a match that has none and leaves every
 id already in a file alone.
+
+The first step reads `docs/index-diff.tsv`, which the fourth step writes, so
+the order is a cycle and not a pipeline: `--extent` needs the folios the index
+cites and `--headings` needs the headings it matched. The table it reads is
+therefore the *previous* build's, and **the cycle is run until the offsets
+table stops changing**, not once. Recording page 0's boundary is what showed
+that this matters: it gave the headings above the first old marker a page to
+vote from, which settled two more files and un-settled `ONS_048`, whose
+interval then held two voted offsets. A pass that repairs titles or records
+boundaries should expect the second turn to move something.
+
+A turn of the cycle that moves an offset leaves the markers behind it, because
+the writer is idempotent and a marker that already carries a folio is left
+alone. `add_page_anchors.py --rekey` rebuilds every marker from the table
+instead -- correcting a folio, correcting the `folio-src` it claims, and
+taking the folio and anchor off a page no offset supports any more.
+`tools/test_marker_folio_agreement.py` is the gate: no `folio=` in `jons/` may
+disagree with `docs/folio-offsets.tsv`, and no anchor id may disagree with its
+own marker. A wrong folio looks exactly like a right one, so nothing else
+would show it.

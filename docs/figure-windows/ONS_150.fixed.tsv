@@ -23,3 +23,5 @@ p00-01	0	19	323.5,246.8,543.1,416.0	hand-set: the photograph's own block. `refit
 p10-01	10	502	109.9,469.4,243.4,522.5	refit: the old rect ran through the caption "Fig. 1: Heliokles II Overstrike", which the Markdown prints as text on the next line
 p14-01	14	620	333.6,348.0,513.4,494.2	hand-set: bottom to the foot of the 346.80 pair, which is this figure's own lowest ink. See ONS_150.declined.tsv: no rect keeps the 2pt margin off 347.1, which begins 0.9pt lower
 p23-01	23	909	88.6,444.5,526.6,510.7	hand-set: bottom on the table rule under the icon row. Below it are the counts, which the Markdown prints as a table, and the first of them was showing in the crop
+p05-01	5	292	314.6,300.0,526.6,444.5	measure stopped at 440.9, midway through the italic 1 2 3 numbering the three mohurs; the numbers are a detached component and the ink profile puts them at 436.7-443.9, with nothing below to 460
+p11-03	11	560	350.4,236.9,508.8,309.6	measure stopped at 301.9, leaving the printed "ill. 3" out; the caption is a detached component at y 303.1-309.6 and the other two plates on the page keep theirs, so it is added back

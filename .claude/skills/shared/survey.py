@@ -787,7 +787,21 @@ READS = {
     # because `classify_source.py` reads it to decide whether to tile the file
     # at all -- reclassify a file and this row goes from a count to a decline
     # or back. The first screen here to depend on that table.
-    "tiles":    CSPELL + ("docs/pdf-sources.tsv",),
+    "tiles":    CSPELL + ("docs/pdf-sources.tsv", "docs/exceptions.tsv"),
+    # #521 gave the last of the screens that could not record a verdict one.
+    # Each reads `docs/exceptions.tsv` now, so a row added there moves these
+    # counts with the Markdown untouched -- which is the whole of what this
+    # map exists to catch. `italics` and `italics-ambiguous` are one script
+    # and two namespaces; both read the table, so both are declared.
+    "severed":  ("docs/exceptions.tsv",),
+    "italics":  ("docs/exceptions.tsv",),
+    "italics-ambiguous": ("docs/exceptions.tsv",),
+    "figures":  ("docs/exceptions.tsv",),
+    "quotes":   ("docs/exceptions.tsv",),
+    "mirrored": ("docs/exceptions.tsv",),
+    # No cspell here either: the shape of a capital butted against a lowercase
+    # word is the whole oracle, as it is for `elisions`.
+    "punctuation": ("docs/exceptions.tsv",),
 }
 _INPUTS = {}
 
@@ -1000,8 +1014,23 @@ def measure(stem, screens):
             continue
         batch = 0
         if "batch" in spec:
-            got, _, _, _ = run_screen(spec["batch"], stem)
+            # The batch run's own `# excepted n` is added to the same column,
+            # not dropped (#521). Until that issue no screen's batch half had
+            # exceptions to report, so discarding it lost nothing; now three
+            # do, and a finding excepted there would fall out of `batch` and
+            # out of `excepted` both -- a count lowered silently, which is the
+            # one thing this column exists to prevent.
+            #
+            # It cannot double count. Where a screen drives both columns it
+            # reports each half's exceptions against that half alone and the
+            # halves are disjoint by construction: `severed` splits on its fix
+            # rules, `italics` on WORKLIST against FIXABLE, `quotes` on the
+            # worklist findings against the ordinals. A screen that printed
+            # one total in both modes would be the bug, and is worth checking
+            # for in any screen wired after this.
+            got, batch_excepted, _, _ = run_screen(spec["batch"], stem)
             batch = len(got) if got else 0
+            excepted += batch_excepted
         yield {"file": stem, "screen": name, "rows": len(rows),
                "batch": batch, "excepted": excepted,
                # Empty, not 0, from a screen that does not report coverage:

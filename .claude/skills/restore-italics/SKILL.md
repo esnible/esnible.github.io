@@ -288,10 +288,20 @@ and `SKIP_MD` takes `#` lines off our side of the comparison -- so the span
 survives on the PDF side with nothing to match, and reports `LOST`.
 Restoring the emphasis would be a regression.
 
-**Neither can be retired.** This screen reads no `docs/exceptions.tsv` and
-honours no marker, so a finding read against the page and rejected comes back
-on every run, and a file in that state can never reach zero. Record the
-verdict wherever the next reader will find it and expect the count to stand.
+**Both retire through `docs/exceptions.tsv`** (#521), which this screen reads
+under two names: `italics` for the worklist verdicts and `italics-ambiguous`
+for the backlog. They are deliberately not one namespace -- a verdict about a
+span the matcher could not place is not a verdict about one a reader settled
+against the page. A row's `pattern` is matched against the italic run's own
+text, which is what the reports print, and `scope` may be `page:N` for a
+verdict that holds on one page only, the run carrying the page it was found
+on. No in-file marker is honoured: `italic-ok` was considered with #521's
+option 2 and declined, so the table is the route.
+
+The table is read in **every** mode, `fix` included, and that is the point of
+it rather than a side effect: a `LOST` run a reader has rejected -- the page
+sets it in italic and the convention writes it plain -- is one `fix` would
+otherwise wrap.
 
 ## What NOT to do
 

@@ -66,6 +66,15 @@ import sys
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[4]
 MD_DIR = REPO_ROOT / "jons"
 
+# `survey.py` runs a screen with `python -I`, which drops the script's own
+# directory from `sys.path`, so the import has to name `shared/` even from a
+# sibling skill.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "shared"))
+try:
+    import exceptions as exceptions_tsv    # noqa: E402 -- after the path insert
+except ImportError:  # pragma: no cover -- keep the screen usable if shared/ moves
+    exceptions_tsv = None
+
 # Capitalised words that open a sentence far more often than they open
 # anything else. Kept deliberately short: every addition widens the net on
 # 200 clean files as much as on the 41 damaged ones.
@@ -202,15 +211,64 @@ def anchor_at(text, end):
     return " ".join(text[max(0, end - 170):end].split())
 
 
+# How much of that tail an `docs/exceptions.tsv` pattern is matched against.
+# See `settle`: the whole anchor reaches back past a paragraph break and into
+# another candidate's lead-in, so one literal would settle a finding nobody
+# read.
+SUBJECT_TAIL = 40
+
+
+def settle(found, text, stem):
+    """`(outstanding, excepted, stale)` -- `docs/exceptions.tsv` applied.
+
+    The subject is the **tail of the anchor**: the candidate's own shape and
+    the words immediately before it, which is where the verdicts in the table
+    were written from. The class that reaches a verdict here is the romanised
+    Russian preposition `s` ("with", "from") ending a line of a transliterated
+    bibliography -- a word, not an English genitive whose apostrophe was
+    dropped -- and a row for it names `<preceding word> s`: the shape, which
+    sits at the anchor's end because `anchor_at` stops at the candidate, with
+    up to a few words of lead-in.
+
+    `SUBJECT_TAIL` is why it is the tail and not the whole anchor. The anchor
+    is 170 characters of lead-in, for `crop_sheets.py` to find the words on
+    the page with; a literal matched against all of it reaches backwards past
+    a paragraph break into some *other* candidate's anchor and settles a
+    finding nobody read. 40 characters is the window every report in this
+    toolchain quotes, and it holds every literal the table carries today.
+
+    This screen reads the Markdown alone and so has no page to offer; a
+    `page:N` row therefore cannot match here, and says so as STALE. That is
+    the honest answer rather than a silent widening: a verdict scoped to a
+    page is a claim this screen cannot check.
+    """
+    if exceptions_tsv is None:
+        return list(found), [], []
+    return exceptions_tsv.settle(
+        found, lambda f: anchor_at(text, f[1])[-SUBJECT_TAIL:],
+        "punctuation", stem)
+
+
 def cmd_scan(path, quiet_clean=False):
     text = readable(path)
     tag, found, rate = verdict(text)
-    if tag == "CLEAN":
+    found, excepted, stale = settle(found, text, path.stem)
+    if stale:
+        exceptions_tsv.report_stale(stale)
+    if tag == "CLEAN" or not found:
         if not quiet_clean:
-            print(f"{path.stem}: no dropped-period candidates")
-        return 0
-    print(f"{path.stem}: {tag}  {len(found)} candidate(s), "
-          f"{rate:.2f} per 1000 words")
+            print(f"{path.stem}: no dropped-period candidates"
+                  + (exceptions_tsv.summary(excepted)
+                     if excepted and exceptions_tsv else ""))
+        return 1 if stale else 0
+    # The verdict and the rate stay as measured, over every candidate the
+    # shape fired on: both thresholds were calibrated on that population, and
+    # an exceptions table that moved the rate would change what WHOLESALE
+    # means file by file. What the table removes is the worklist below it.
+    print(f"{path.stem}: {tag}  {len(found) + len(excepted)} candidate(s), "
+          f"{rate:.2f} per 1000 words"
+          + (exceptions_tsv.summary(excepted)
+             if excepted and exceptions_tsv else ""))
     if tag == "WHOLESALE":
         print("  -> run punct_candidates.py --apply; crop sheets settle "
               "its residue")
@@ -233,6 +291,7 @@ def cmd_rows(path):
     """
     text = readable(path)
     tag, found, _rate = verdict(text)
+    found, excepted, stale = settle(found, text, path.stem)
     if tag == "WHOLESALE":
         print(f"# {path.stem}: lost its punctuation wholesale -- "
               f"run punct_candidates.py --apply first; these rows are the "
@@ -240,7 +299,14 @@ def cmd_rows(path):
     for off, end, kind in found:
         label = f"{tag} {kind} line {line_of(text, off)}"
         print(f"{path.stem}\t{label}\t{anchor_at(text, end)}")
-    return 1 if found else 0
+    if excepted:
+        # A `#` line: `survey.py` reads it into the `excepted` column of
+        # `docs/screens.tsv` and `crop_sheets.py` drops it, so the worklist
+        # stays a worklist and the count keeps its exceptions on the record.
+        print(f"# excepted {len(excepted)} {path.stem}")
+    if stale:
+        exceptions_tsv.report_stale(stale)
+    return 1 if (found or stale) else 0
 
 
 def main(argv):

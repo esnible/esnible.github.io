@@ -164,6 +164,14 @@ import re
 import sys
 from pathlib import Path
 
+# `survey.py` runs a screen with `python -I`, which drops the script's own
+# directory from `sys.path`, so the import has to name `shared/`.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shared"))
+try:
+    import exceptions as exceptions_tsv    # noqa: E402 -- after the path insert
+except ImportError:  # pragma: no cover -- keep the screen usable if shared/ moves
+    exceptions_tsv = None
+
 QUOTE_CHARS = "\"'‘’“”"
 QRUN = re.compile(f"[{QUOTE_CHARS}]+")
 WORDCH = re.compile(r"[A-Za-z0-9]")
@@ -651,6 +659,81 @@ def scan(path, include_single=False, include_wrecks=False, quiet_clean=False):
     return 1
 
 
+# How much of an anchor's tail a `docs/exceptions.tsv` pattern is matched
+# against. See `settle`: the whole anchor reaches back past a block boundary
+# and into another finding's lead-in, so one literal would settle a finding
+# nobody read.
+SUBJECT_TAIL = 40
+
+
+def settle(path, include_single=False, include_wrecks=False):
+    """Every finding of this screen, settled once. `(rows, ordinals, exc, stale)`.
+
+    **One call for both halves, which is the whole reason this is a function.**
+    This screen drives two columns of one `screens.tsv` row: `rows` reports
+    the findings a render has to settle, `ordinals` the batch that writes.
+    They are disjoint populations under one screen name, so settling each
+    where it is printed made every mode report the other mode's rows `STALE`
+    -- a row live in one half and orphaned in the other, which is not a thing
+    a verdict can be. `settle()` is given the union and splits it afterwards.
+
+    The subject is the **tail of the anchor**: the mark itself and the words
+    immediately before it. The anchor the rows mode prints in its third field
+    is 160 characters, for `crop_sheets.py` to find the words on the page
+    with, and a literal matched against all of it reaches back past a block
+    boundary into some *other* finding's lead-in and settles a finding nobody
+    read -- on a file where a quote run and an ordinal sit in one paragraph,
+    a verdict about the first retires the second. `SUBJECT_TAIL` is how much,
+    and 40 characters is the window every report in this toolchain quotes.
+
+    This screen reads the Markdown alone and so has no page to offer, so a row
+    scoped `page:N` matches nothing here and says so as STALE rather than
+    quietly widening to the file.
+
+    A finding is `(kind, off, length, payload)`: `kind` is `"row"` or
+    `"ordinal"`, `off` and `length` locate the anchor, and `payload` is
+    whatever the printing half needs.
+    """
+    text = readable(path)
+    raw = path.read_text(encoding="utf-8")
+    found = []
+
+    def add(kind, off, length, payload):
+        found.append((kind, off, length, payload))
+
+    def row(off, verdict, length):
+        add("row", off, length, f"{verdict} line {line_of(text, off)}")
+
+    for off, _opener, _closer, span, wreck in quote_findings(text, include_single):
+        if wreck and not include_wrecks:
+            continue
+        row(off, "QUOTES", min(len(span), 40))
+    for off, run, reading, _ctx in superscript_findings(text):
+        if reading:
+            add("ordinal", off, len(run), reading)
+        else:
+            row(off, "SUPERSCRIPT", len(run))
+    for off, _word, _ctx in question_findings(text):
+        row(off, "QUESTION", 2)
+    for off, run, _ctx in marker_findings(text):
+        row(off, "MARKER", len(run))
+    for off, quoted, _ctx in qmark_findings(text):
+        row(off, "QMARK", len(quoted))
+
+    def anchor_of(f):
+        """The 160-character anchor `rows` prints, for `crop_sheets.py`."""
+        _kind, off, length, _payload = f
+        return " ".join(raw[max(0, off - 160):off + length].split())
+
+    excepted, stale = [], []
+    if exceptions_tsv is not None:
+        found, excepted, stale = exceptions_tsv.settle(
+            found, lambda f: anchor_of(f)[-SUBJECT_TAIL:], "quotes", path.stem)
+    rows = [(f[3], anchor_of(f)) for f in found if f[0] == "row"]
+    ordinals = [f for f in found if f[0] == "ordinal"]
+    return rows, ordinals, excepted, stale
+
+
 def emit_rows(path, include_single=False, include_wrecks=False):
     """`file<TAB>label<TAB>anchor` for the findings a render has to settle.
 
@@ -662,40 +745,53 @@ def emit_rows(path, include_single=False, include_wrecks=False):
 
     This screen reads the Markdown alone and so has no page to offer; the
     words before the mark are the anchor, as they are for the sheets.
+
+    A finding read against the page and **rejected** goes in
+    `docs/exceptions.tsv` under the `quotes` screen (#521), read by `settle()`
+    above for both halves of the screen at once. The shape that reaches that
+    verdict is a transliterated legend whose outer marks are a typewriter's
+    straight double quote and whose inner mark is its apostrophe key struck
+    high on the line -- the page prints exactly what the screen objects to. A
+    pass that hit this wall wrote a `quote-ok` on the line, which nothing in
+    the repository matches: this screen honours no marker, and a new one was
+    declined with #521's option 2.
     """
-    text = readable(path)
-    raw = path.read_text(encoding="utf-8")
-    rows = []
-
-    def add(off, verdict, length):
-        anchor = " ".join(raw[max(0, off - 160):off + length].split())
-        rows.append(f"{path.stem}\t{verdict} line {line_of(text, off)}\t{anchor}")
-
-    for off, opener, closer, span, wreck in quote_findings(text, include_single):
-        if wreck and not include_wrecks:
-            continue
-        add(off, "QUOTES", min(len(span), 40))
-    for off, run, reading, _ctx in superscript_findings(text):
-        if not reading:
-            add(off, "SUPERSCRIPT", len(run))
-    for off, _word, _ctx in question_findings(text):
-        add(off, "QUESTION", 2)
-    for off, run, _ctx in marker_findings(text):
-        add(off, "MARKER", len(run))
-    for off, quoted, _ctx in qmark_findings(text):
-        add(off, "QMARK", len(quoted))
-    rows.sort(key=lambda r: int(r.split("line ")[1].split("\t")[0]))
-    print("\n".join(rows))
-    return 1 if rows else 0
+    rows, _ordinals, excepted, stale = settle(
+        path, include_single, include_wrecks)
+    excepted = [e for e in excepted if e[0][0] == "row"]
+    rows.sort(key=lambda r: int(r[0].split("line ")[1]))
+    for label, anchor in rows:                  # not `"\n".join`, which prints
+        print(f"{path.stem}\t{label}\t{anchor}")   # a blank line for no rows
+    if excepted:
+        # A `#` line: `survey.py` reads it into the `excepted` column and
+        # `crop_sheets.py` drops it, so the worklist stays a worklist and the
+        # count keeps its exceptions on the record.
+        print(f"# excepted {len(excepted)} {path.stem}")
+    if stale:
+        exceptions_tsv.report_stale(stale)
+    return 1 if (rows or stale) else 0
 
 
 def emit_ordinals(path):
-    """Print an `apply_edits.py` batch for the runs that read as ordinals."""
+    """Print an `apply_edits.py` batch for the runs that read as ordinals.
+
+    `docs/exceptions.tsv` reaches this mode too, through `settle()` above, and
+    that is not symmetry for its own sake. This is the screen's *other half*:
+    the `batch` column of the same `screens.tsv` row, and the one that writes.
+    A verdict honoured in `rows` alone would clear the worklist while this
+    went on proposing the very edit the reader rejected -- which is the shape
+    of defect #521 is about, one mode further in.
+    """
     text = readable(path)
+    _rows, found, excepted, stale = settle(path)
+    if stale:
+        exceptions_tsv.report_stale(stale)
+    excepted = [e for e in excepted if e[0][0] == "ordinal"]
+    if excepted:
+        print(f"# {path}: {len(excepted)} ordinal(s) already settled in "
+              f"docs/exceptions.tsv{exceptions_tsv.summary(excepted)}")
     edits = {}
-    for off, run, reading, ctx in superscript_findings(text):
-        if not reading:
-            continue
+    for _kind, _off, _length, reading in found:
         _, _, old, new = reading
         edits.setdefault(old, new)
     if not edits:

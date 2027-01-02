@@ -65,6 +65,14 @@ import re
 import sys
 from pathlib import Path
 
+# `survey.py` runs a screen with `python -I`, which drops the script's own
+# directory from `sys.path`, so the import has to name `shared/`.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shared"))
+try:
+    import exceptions as exceptions_tsv    # noqa: E402 -- after the path insert
+except ImportError:  # pragma: no cover -- keep the screen usable if shared/ moves
+    exceptions_tsv = None
+
 # Common English words whose reversal is not itself a word. Mirrored prose
 # always carries several; clean prose carries none reversed. Short entries
 # matter most -- `eht`, `dna`, `fo`, `saw` are the giveaways -- but the long
@@ -147,6 +155,27 @@ def resolve(arg):
     return p
 
 
+def settle(findings, stem):
+    """`(outstanding, excepted, stale)` -- `docs/exceptions.tsv` applied.
+
+    The subject is the reversed tokens, comma-separated, as the report prints
+    them: the line itself is a whole printed paragraph that `pdfmd` flattened
+    onto one line, and a pattern written round the whole of that would be a
+    pattern nobody can write. What a reader rejects here is *these words are not
+    mirrored English* -- an Italian passage saying `neve`, which reverses to
+    `even` -- so the words are the verdict's subject.
+
+    This screen reports nothing anywhere in the corpus today, so this route is
+    theoretical; it is here because the screen is the one member of #521's
+    population that costs nothing to wire, and a screen with no findings today
+    is not a screen with none tomorrow.
+    """
+    if exceptions_tsv is None:
+        return list(findings), [], []
+    return exceptions_tsv.settle(
+        findings, lambda f: ", ".join(f[1]), "mirrored", stem)
+
+
 def main(argv):
     args = [a for a in argv[1:] if not a.startswith("-")]
     if len(args) < 2 or args[0] not in ("scan", "rows"):
@@ -162,7 +191,11 @@ def main(argv):
             print(f"no such file: {path}", file=sys.stderr)
             rc = max(rc, 2)
             continue
-        findings = scan(path)
+        findings, excepted, stale = settle(scan(path), path.stem)
+        # Every run, on stderr: `rows` stdout is a worklist a machine reads.
+        if stale:
+            exceptions_tsv.report_stale(stale)
+            rc = 1
         if args[0] == "rows":
             # `survey.py`'s shape (#476): one line a finding, nothing else on
             # stdout -- not the `clean` line, and not `scan`'s two evidence
@@ -171,10 +204,17 @@ def main(argv):
                 print(f"{path}:{n}: MIRRORED  {len(ev)} reversed token(s): "
                       f"{', '.join(ev[:6])}")
                 rc = 1
+            if excepted:
+                # A `#` line: `survey.py` reads it into the `excepted` column
+                # and `crop_sheets.py` drops it, so the worklist stays a
+                # worklist and the count keeps its exceptions on the record.
+                print(f"# excepted {len(excepted)} {path.stem}")
             continue
         if not findings:
             if len(args) == 2:
-                print(f"{path}: clean")
+                print(f"{path}: clean"
+                      + (exceptions_tsv.summary(excepted)
+                         if excepted and exceptions_tsv else ""))
             continue
         rc = 1
         for n, ev, raw, dec in findings:

@@ -30,6 +30,16 @@ Verdicts per page with figure-like ink:
 The `rect=` is in PDF points, ready for `detect_script_garble.py render
 --clip`. Exit status 1 when anything is MISSING.
 
+A region read against a render and **rejected** -- typed text, display
+numerals, an inked correction blob -- goes in `docs/exceptions.tsv` under the
+`figures` screen, which `rows` reads (#521). The markers above all answer *is
+there artwork on this page* and none of them retires a rejected MISSING, which
+is what the `screens.tsv` row counts -- typed text the layer lost, display
+numerals, an inked correction blob. `screen` deliberately does not read the
+table: it reports region by region where `rows` reports page by page, so the
+two have different subjects and a row written for one would not match the
+other. Read `rows`, or `survey.py show --file <STEM>`, for what is settled.
+
 Blind spots: a figure on a page that already has a marker with no `rect=`
 counts as covered (a second, unmarked figure there is not detected); pale
 photos can fall under the ink threshold; a page whose text layer is missing
@@ -58,6 +68,14 @@ except ImportError:  # older PyMuPDF only exposes the legacy `fitz` name
         import fitz
     except ImportError as exc:  # pragma: no cover
         sys.exit(f"missing dependency: {exc}. Needs PyMuPDF.")
+
+# `survey.py` runs a screen with `python -I`, which drops the script's own
+# directory from `sys.path`, so the import has to name `shared/`.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "shared"))
+try:
+    import exceptions as exceptions_tsv    # noqa: E402 -- after the path insert
+except ImportError:  # pragma: no cover -- keep the screen usable if shared/ moves
+    exceptions_tsv = None
 try:
     import numpy as np
 except ImportError as exc:  # pragma: no cover
@@ -308,6 +326,19 @@ def rows(stem, md_override=None):
     UNCOVERED is a region on a marked page that no marker rect covers.
     RULED and COVERED are left out: the first is a table's business, the
     second is already accounted for.
+
+    `docs/exceptions.tsv` is read here, under the `figures` screen, and it is
+    the one route this screen did not already have (#521). The `script-*`,
+    `table-ok` and `figure-unchecked` markers it honours all answer *is there
+    artwork on this page*; none of them retires a **rejected** MISSING or
+    UNCOVERED region, which is what this row counts. The shapes that reach
+    that verdict and are not artwork are ordinary type the layer lost, a
+    masthead's display numerals, and an inked correction blob -- each read off
+    a render, and none of them recordable until now. The subject is the row's
+    own label (`MISSING 2 regions`, `UNCOVERED 5 cells`) and the page is its
+    page, so a row can be scoped to the page it was read on.
+
+    Returns `(rows, excepted, stale)`.
     """
     pdf_path = PDF_DIR / f"{stem}.pdf"
     md_path = pathlib.Path(md_override) if md_override else MD_DIR / f"{stem}.md"
@@ -318,7 +349,7 @@ def rows(stem, md_override=None):
         missing = f"no PDF at {pdf_path}" if not pdf_path.exists() \
             else f"no Markdown at {md_path}"
         print(f"{stem}: {missing}", file=sys.stderr)
-        return None
+        return None, [], []
     marked = marked_pages(md_path.read_text(encoding="utf-8"))
     doc = fitz.open(pdf_path)
     out = []
@@ -330,8 +361,8 @@ def rows(stem, md_override=None):
             # The page is marked, so the question is which region the markers
             # miss -- one row each, because the answer is region by region.
             for (x0, y0, x1, y1), _kind, cells in uncovered(figs, marked[pno]):
-                out.append(f"{stem}\tUNCOVERED {cells} cells\t{pno}\t"
-                           f"@{x0:.0f},{y0:.0f},{x1:.0f},{y1:.0f}")
+                out.append((f"UNCOVERED {cells} cells", pno,
+                            f"@{x0:.0f},{y0:.0f},{x1:.0f},{y1:.0f}"))
             continue
         # Nothing on the page is marked, and the unit of work is the page:
         # a plate of seven coin photographs is seven regions and one job.
@@ -342,9 +373,14 @@ def rows(stem, md_override=None):
         x1 = max(r[0][2] for r in figs)
         y1 = max(r[0][3] for r in figs)
         n = len(figs)
-        out.append(f"{stem}\tMISSING {n} region{'s' if n > 1 else ''}\t{pno}\t"
-                   f"@{x0:.0f},{y0:.0f},{x1:.0f},{y1:.0f}")
-    return out
+        out.append((f"MISSING {n} region{'s' if n > 1 else ''}", pno,
+                    f"@{x0:.0f},{y0:.0f},{x1:.0f},{y1:.0f}"))
+    excepted, stale = [], []
+    if exceptions_tsv is not None:
+        out, excepted, stale = exceptions_tsv.settle(
+            out, lambda r: r[0], "figures", stem, page=lambda r: r[1])
+    return ([f"{stem}\t{label}\t{pno}\t{rect}" for label, pno, rect in out],
+            excepted, stale)
 
 
 def main():
@@ -372,15 +408,26 @@ def main():
     # 2 before 1 in both modes: a run that could not reach one of its files
     # has not measured what it was asked about, whatever it found in the rest.
     if args.cmd == "rows":
-        found, unreachable = [], 0
+        found, unreachable, orphaned = [], 0, False
         for stem in stems:
-            got = rows(stem, args.md)
+            got, excepted, stale = rows(stem, args.md)
             if got is None:
                 unreachable += 1
                 continue
             found.extend(got)
+            if excepted:
+                # A `#` line: `survey.py` reads it into the `excepted` column
+                # and `crop_sheets.py` drops it, so the worklist stays a
+                # worklist and the count keeps its exceptions on the record.
+                print(f"# excepted {len(excepted)} {stem}")
+            if stale:
+                exceptions_tsv.report_stale(stale)
+                orphaned = True
         print("\n".join(found))
-        sys.exit(2 if unreachable else (1 if found else 0))
+        # A STALE row counts like a finding -- it is work: re-read the page
+        # and either rewrite the row or take it out -- and a file that
+        # screened clean with one standing would be the table silently rotting.
+        sys.exit(2 if unreachable else (1 if found or orphaned else 0))
     missing, unreachable = False, 0
     for stem in stems:
         got = screen(stem, args.verbose, args.md)

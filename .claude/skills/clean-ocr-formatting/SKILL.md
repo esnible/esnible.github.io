@@ -111,6 +111,20 @@ a finding calls for it.
    split, measured rather than estimated. The row matters most **after** a
    `detect_lost_boundaries.py` pass, not only before one -- see below.
 
+   **A break you read and rejected goes in `docs/exceptions.tsv`** under the
+   screen name `severed` (#521). No in-file marker is honoured -- `severed-ok`
+   was considered with that issue's option 2 and declined -- and the table is
+   read in every mode, `fix` included, which is the point rather than a side
+   effect: a break a reader has called a real block boundary is one `fix`
+   would otherwise collapse, pulling the next section's run-in sub-label into
+   the last item of the list above it. A row's `pattern` is matched against
+   **both sides of the break**, the line above and the line below joined by
+   ` + ` exactly as the reports print them, because a finding here is about
+   the break and not about a line -- and the rows already written name
+   whichever side the reader was looking at. This screen reads the Markdown
+   alone and has no page, so a row scoped `page:N` matches nothing and reports
+   `STALE` rather than widening to the file.
+
    **The rule reads the line before the break, not the continuation.** It
    stops mid-clause, with no terminal punctuation. The regex this step used to
    run tested how the continuation happened to be capitalised instead, and

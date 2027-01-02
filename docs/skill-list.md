@@ -265,6 +265,41 @@ keys on" but **"is anyone already reporting this, to the wrong skill?"** Where
 two screens disagree about what a finding *is*, the one that sees more of it
 at once is usually right about the owner.
 
+### Its third sibling: a screen that ran, was right, and had nowhere to be told so
+
+The fourth way a file's row lies, and the only one where the screen is not at
+fault. #521: a screen holds no state, so a finding read against the page and
+**rejected** comes back on every later run looking exactly like work, and the
+next pass re-renders the page to re-derive a verdict somebody already reached.
+Most screens have somewhere to put that verdict — an in-file marker, a row in
+`docs/exceptions.tsv`, for `clusters` a dictionary entry. Seven did not:
+`tiles`, `italics`, `italics-ambiguous`, `punctuation`, `severed`, `figures`
+and `quotes`, a third of the whole table's findings and its largest screen
+among them, and the dormant `mirrored` with them. `figures` is the partial
+case that shows the shape of it: it honours `script-*`, `table-ok` and
+`figure-unchecked`, every one of which answers *is there artwork on this
+page*, and none of which retires a rejected `MISSING` — which is what its row
+counts.
+
+So a finished file could not reach zero however many times its pages were
+opened, and the evidence of that work was written into `exceptions.tsv`
+anyway, by passes that knew the screens could not read it. `garble_tiles.py`
+is the sharp end: it compares our corrected reading against the garble it was
+corrected from, so a file's repairs come back as its defects, and on a
+typewritten file whose text layer has no spaces to give the row can never be
+honest at all. They read the table now, and `garble_tiles.py` also honours a
+`glyph-ok`, `glyph-deferred` or `source-typo` naming the token on its line —
+that check existed but sat inside `if foreign(tok):`, so on a Latin-script
+file every finding it produced reached no route.
+
+The generalisation, beside the two above: ask not only whether a screen can
+see the damage and whether it can say it never looked, but **whether a reader
+who has answered it can write the answer down where it will be read.** The
+second half of that sentence is the load-bearing one. Two screens had a
+verdict written on the line in a spelling (`quote-ok`, and a `page:N` scope on
+a screen that reads no page) that nothing in the repository matches, which is
+the same silence wearing the face of an answer.
+
 ### Its other sibling: a screen that never ran, counted as a screen that found nothing
 
 The third way a file reads clean when it is not. `#300`: the four screens that

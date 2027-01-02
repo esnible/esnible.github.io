@@ -991,29 +991,29 @@ ONS_042	clusters	0	0	0	1/2	2027-01-01
 ONS_042	decimals	0	0	0		2027-01-01
 ONS_042	eaten	0	0	0		2027-01-01
 ONS_042	elisions	0	0	0		2027-01-01
-ONS_042	figures	0	0	0		2026-12-31
+ONS_042	figures	0	0	0		2027-01-01
 ONS_042	glyphs	0	0	6		2027-01-01
 ONS_042	greek	0	0	0		2026-12-31
 ONS_042	headings	0	0	6		2027-01-01
 ONS_042	inline	0	0	0		2026-12-31
-ONS_042	italics	3	1	0		2026-12-31
-ONS_042	italics-ambiguous	0	0	0		2026-12-31
+ONS_042	italics	0	0	4		2027-01-01
+ONS_042	italics-ambiguous	0	0	0		2027-01-01
 ONS_042	legends	0	0	0		2026-12-31
 ONS_042	lists	0	0	0		2026-12-31
 ONS_042	marker-mismatch	0	0	0		2026-12-31
 ONS_042	marker-pages	0	0	0		2026-12-31
 ONS_042	markers	0	0	0		2026-12-31
-ONS_042	mirrored	0	0	0		2026-12-31
+ONS_042	mirrored	0	0	0		2027-01-01
 ONS_042	opaque	0	0	0		2027-01-01
 ONS_042	proposals	0	0	0	1/4	2027-01-01
-ONS_042	punctuation	0	0	0		2026-12-31
-ONS_042	quotes	0	0	0		2026-12-31
+ONS_042	punctuation	0	0	0		2027-01-01
+ONS_042	quotes	0	0	0		2027-01-01
 ONS_042	script	0	0	0		2026-12-31
 ONS_042	sections	0	0	0		2027-01-01
-ONS_042	severed	1	0	0		2026-12-31
+ONS_042	severed	0	0	1		2027-01-01
 ONS_042	splits	0	0	0		2026-12-31
 ONS_042	tables	0	0	0		2026-12-31
-ONS_042	tiles	6	0	0	1/7	2027-01-01
+ONS_042	tiles	0	0	6	1/7	2027-01-01
 ONS_042	unmasked	0	0	0		2027-01-01
 ONS_042	variants	0	0	0		2027-01-01
 ONS_042	vowels	0	0	0		2027-01-01
@@ -4277,7 +4277,7 @@ ONS_144	sections	1	1	0		2027-01-01
 ONS_144	severed	1	0	0		2027-01-01
 ONS_144	splits	0	0	0		2027-01-01
 ONS_144	tables	0	0	0		2027-01-01
-ONS_144	tiles	42	0	0	3/45	2027-01-01
+ONS_144	tiles	42	0	0	2/44	2027-01-01
 ONS_144	unmasked	0	0	0		2027-01-01
 ONS_144	variants	0	0	0		2027-01-01
 ONS_144	vowels	0	0	0		2027-01-01
@@ -4787,7 +4787,7 @@ ONS_159	sections	1	1	0		2027-01-01
 ONS_159	severed	7	18	0		2027-01-01
 ONS_159	splits	0	0	2		2027-01-01
 ONS_159	tables	0	0	0		2027-01-01
-ONS_159	tiles	953	0	0	640/1593	2027-01-01
+ONS_159	tiles	952	0	0	630/1582	2027-01-01
 ONS_159	unmasked	0	0	0		2027-01-01
 ONS_159	variants	192	0	0		2027-01-01
 ONS_159	vowels	0	0	0		2027-01-01
@@ -4821,7 +4821,7 @@ ONS_160	sections	2	1	0		2027-01-01
 ONS_160	severed	11	3	0		2027-01-01
 ONS_160	splits	0	0	0		2027-01-01
 ONS_160	tables	0	0	0		2027-01-01
-ONS_160	tiles	38	0	0	552/590	2027-01-01
+ONS_160	tiles	38	0	0	550/588	2027-01-01
 ONS_160	unmasked	0	0	0		2027-01-01
 ONS_160	variants	12	0	0		2027-01-01
 ONS_160	vowels	1	0	0		2027-01-01
@@ -4923,7 +4923,7 @@ ONS_163	sections	0	1	0		2027-01-01
 ONS_163	severed	4	1	0		2027-01-01
 ONS_163	splits	0	0	0		2027-01-01
 ONS_163	tables	0	0	0		2027-01-01
-ONS_163	tiles	167	0	0	233/400	2027-01-01
+ONS_163	tiles	161	0	0	86/247	2027-01-01
 ONS_163	unmasked	0	0	0		2027-01-01
 ONS_163	variants	45	0	0		2027-01-01
 ONS_163	vowels	1	0	0		2027-01-01
@@ -4969,13 +4969,13 @@ ONS_165	clusters	1	0	1	24/1532	2027-01-01
 ONS_165	decimals	0	0	0		2027-01-01
 ONS_165	eaten	0	0	5		2027-01-01
 ONS_165	elisions	0	0	0		2027-01-01
-ONS_165	figures	2	0	0		2027-01-01
+ONS_165	figures	0	0	2		2027-01-01
 ONS_165	glyphs	0	0	1		2027-01-01
 ONS_165	greek	0	0	0		2027-01-01
 ONS_165	headings	1	0	25		2027-01-01
 ONS_165	inline	0	0	0		2027-01-01
-ONS_165	italics	8	0	0		2027-01-01
-ONS_165	italics-ambiguous	158	0	0		2027-01-01
+ONS_165	italics	0	0	8		2027-01-01
+ONS_165	italics-ambiguous	0	0	158		2027-01-01
 ONS_165	legends	0	0	28		2027-01-01
 ONS_165	lists	0	0	1		2027-01-01
 ONS_165	marker-mismatch	8	0	0		2027-01-01
@@ -4984,14 +4984,14 @@ ONS_165	markers	0	0	0		2027-01-01
 ONS_165	mirrored	0	0	0		2027-01-01
 ONS_165	opaque	0	0	0		2027-01-01
 ONS_165	proposals	0	0	0	2/1582	2027-01-01
-ONS_165	punctuation	4	0	0		2027-01-01
-ONS_165	quotes	1	0	0		2027-01-01
+ONS_165	punctuation	0	0	4		2027-01-01
+ONS_165	quotes	0	0	1		2027-01-01
 ONS_165	script	0	0	0		2027-01-01
 ONS_165	sections	0	0	0		2027-01-01
 ONS_165	severed	1	0	0		2027-01-01
 ONS_165	splits	0	0	3		2027-01-01
 ONS_165	tables	0	0	0		2027-01-01
-ONS_165	tiles	1405	0	0	1328/2733	2027-01-01
+ONS_165	tiles	0	0	1405	1319/2724	2027-01-01
 ONS_165	unmasked	0	0	0		2027-01-01
 ONS_165	variants	0	0	344		2027-01-01
 ONS_165	vowels	0	0	0		2027-01-01
@@ -5093,7 +5093,7 @@ ONS_168	sections	0	0	0		2027-01-01
 ONS_168	severed	5	0	0		2027-01-01
 ONS_168	splits	0	0	0		2027-01-01
 ONS_168	tables	0	0	0		2027-01-01
-ONS_168	tiles	743	0	0	1752/2495	2027-01-01
+ONS_168	tiles	743	0	0	1751/2494	2027-01-01
 ONS_168	unmasked	0	0	0		2027-01-01
 ONS_168	variants	224	0	0		2027-01-01
 ONS_168	vowels	137	0	0		2027-01-01
@@ -5127,7 +5127,7 @@ ONS_169	sections	0	1	2		2027-01-01
 ONS_169	severed	3	0	0		2027-01-01
 ONS_169	splits	0	0	0		2027-01-01
 ONS_169	tables	0	0	0		2027-01-01
-ONS_169	tiles	513	0	0	179/692	2027-01-01
+ONS_169	tiles	512	0	0	157/669	2027-01-01
 ONS_169	unmasked	0	0	0		2027-01-01
 ONS_169	variants	166	0	0		2027-01-01
 ONS_169	vowels	0	0	0		2027-01-01
@@ -5195,7 +5195,7 @@ ONS_171	sections	0	0	0		2027-01-01
 ONS_171	severed	3	3	0		2027-01-01
 ONS_171	splits	0	0	1		2027-01-01
 ONS_171	tables	0	0	0		2027-01-01
-ONS_171	tiles	1067	0	0	526/1593	2027-01-01
+ONS_171	tiles	1062	0	0	492/1554	2027-01-01
 ONS_171	unmasked	0	0	0		2027-01-01
 ONS_171	variants	174	0	0		2027-01-01
 ONS_171	vowels	2	0	0		2027-01-01
@@ -5567,7 +5567,7 @@ ONS_182	sections	3	0	0		2027-01-01
 ONS_182	severed	4	0	0		2027-01-01
 ONS_182	splits	1	0	0		2027-01-01
 ONS_182	tables	1	0	0		2027-01-01
-ONS_182	tiles	89	0	0	331/420	2027-01-01
+ONS_182	tiles	89	0	0	330/419	2027-01-01
 ONS_182	unmasked	0	0	0		2027-01-01
 ONS_182	variants	31	0	0		2027-01-01
 ONS_182	vowels	0	0	0		2027-01-01
@@ -5601,7 +5601,7 @@ ONS_183	sections	3	11	0		2027-01-01
 ONS_183	severed	7	4	0		2027-01-01
 ONS_183	splits	0	0	0		2027-01-01
 ONS_183	tables	18	0	0		2027-01-01
-ONS_183	tiles	36	0	0	725/761	2027-01-01
+ONS_183	tiles	36	0	0	724/760	2027-01-01
 ONS_183	unmasked	0	0	0		2027-01-01
 ONS_183	variants	15	0	0		2027-01-01
 ONS_183	vowels	6	0	0		2027-01-01
@@ -6198,7 +6198,7 @@ ONS_201	sections	0	0	0		2027-01-01
 ONS_201	severed	3	0	0		2027-01-01
 ONS_201	splits	0	0	0		2027-01-01
 ONS_201	tables	0	0	0		2027-01-01
-ONS_201	tiles	188	0	0	672/860	2027-01-01
+ONS_201	tiles	187	0	0	672/859	2027-01-01
 ONS_201	unmasked	0	0	0		2027-01-01
 ONS_201	variants	92	0	0		2027-01-01
 ONS_201	vowels	17	0	0		2027-01-01
@@ -6232,7 +6232,7 @@ ONS_202	sections	0	0	0		2027-01-01
 ONS_202	severed	7	0	0		2027-01-01
 ONS_202	splits	0	0	0		2027-01-01
 ONS_202	tables	0	0	0		2027-01-01
-ONS_202	tiles	1330	0	0	582/1912	2027-01-01
+ONS_202	tiles	1329	0	0	579/1908	2027-01-01
 ONS_202	unmasked	0	0	0		2027-01-01
 ONS_202	variants	264	0	0		2027-01-01
 ONS_202	vowels	0	0	0		2027-01-01
@@ -7432,7 +7432,7 @@ ONS_238	punctuation	1	0	0		2027-01-01
 ONS_238	quotes	0	0	0		2027-01-01
 ONS_238	script	1	0	0		2027-01-01
 ONS_238	sections	1	0	0		2027-01-01
-ONS_238	severed	16	2	0		2027-01-01
+ONS_238	severed	14	1	3		2027-01-01
 ONS_238	splits	0	0	0		2027-01-01
 ONS_238	tables	7	0	0		2027-01-01
 ONS_238	unmasked	0	0	0		2027-01-01
@@ -7862,7 +7862,7 @@ ONS_Supplement_197	punctuation	31	0	0		2027-01-01
 ONS_Supplement_197	quotes	1	0	0		2027-01-01
 ONS_Supplement_197	script	12	0	0		2027-01-01
 ONS_Supplement_197	sections	0	0	0		2027-01-01
-ONS_Supplement_197	severed	16	0	0		2027-01-01
+ONS_Supplement_197	severed	11	0	5		2027-01-01
 ONS_Supplement_197	splits	0	0	0		2027-01-01
 ONS_Supplement_197	tables	4	0	0		2027-01-01
 ONS_Supplement_197	tiles	434	0	0	85/519	2027-01-01
@@ -8080,7 +8080,7 @@ OP_006	clusters	0	0	0	1/1	2027-01-01
 OP_006	decimals	0	0	0		2027-01-01
 OP_006	eaten	0	0	1		2027-01-01
 OP_006	elisions	0	0	0		2027-01-01
-OP_006	figures	1	0	0		2027-01-01
+OP_006	figures	0	0	1		2027-01-01
 OP_006	glyphs	0	0	0		2027-01-01
 OP_006	greek	0	0	0		2027-01-01
 OP_006	headings	0	0	1		2027-01-01
@@ -8096,13 +8096,13 @@ OP_006	mirrored	0	0	0		2027-01-01
 OP_006	opaque	0	0	0		2027-01-01
 OP_006	proposals	0	0	0	1/1	2027-01-01
 OP_006	punctuation	0	0	0		2027-01-01
-OP_006	quotes	1	0	0		2027-01-01
+OP_006	quotes	0	0	1		2027-01-01
 OP_006	script	0	0	0		2027-01-01
 OP_006	sections	0	0	0		2027-01-01
 OP_006	severed	0	0	0		2027-01-01
 OP_006	splits	0	0	0		2027-01-01
 OP_006	tables	0	0	0		2027-01-01
-OP_006	tiles	100	0	0	6/106	2027-01-01
+OP_006	tiles	0	0	100	6/106	2027-01-01
 OP_006	unmasked	0	0	0		2027-01-01
 OP_006	variants	0	0	0		2027-01-01
 OP_006	vowels	0	0	0		2027-01-01

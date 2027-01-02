@@ -136,6 +136,10 @@ from mdpath import resolve                 # noqa: E402 -- after the path insert
 # Where a Markdown emphasis run is open. See its docstring: the same predicate
 # keeps `restore-headings`' `fix` from splitting a line through one (#324).
 import emphasis as emph                   # noqa: E402 -- after the path insert
+try:
+    import exceptions as exceptions_tsv    # noqa: E402 -- after the path insert
+except ImportError:  # pragma: no cover -- keep the screen usable if shared/ moves
+    exceptions_tsv = None
 
 # --- tuned defaults -------------------------------------------------------
 # RATIO: how much of an italic run has to be found in a Markdown line before
@@ -741,6 +745,61 @@ WORKLIST = ("PARTIAL", "UNSAFE", "OVERLONG", "LOST")
 BACKLOG = ("AMBIGUOUS",)
 POPULATIONS = {"WORKLIST": WORKLIST, "AMBIGUOUS": BACKLOG}
 
+# One script, two rows of `docs/screens.tsv`, and therefore **two exceptions
+# namespaces** (#521). They must not share one: AMBIGUOUS means the matcher
+# declined to choose between candidate lines, and a verdict about a span
+# nobody could place is not a verdict about an unambiguous one that a reader
+# settled against the page. `detect_confused_glyphs.py` makes the same
+# argument at its own screen map. Keyed by verdict, so a finding carries its
+# own namespace and no caller has to remember which mode it is in.
+# FIXABLE is in it beside WORKLIST, and has to be: `MISSING` is this screen's
+# other half -- the `batch` column of the same `italics` row, and what `fix`
+# writes. Leaving it out honoured a verdict halfway, clearing the row while
+# `fix` went on wrapping the very spans a reader had rejected.
+SCREEN = {v: "italics" for v in WORKLIST + FIXABLE}
+SCREEN.update({v: "italics-ambiguous" for v in BACKLOG})
+
+
+def settle(found, stem):
+    """`(kept, excepted, stale)` -- `docs/exceptions.tsv` applied to `found`.
+
+    The subject is the italic run's own text, which is what the scan prints
+    and what a reader is shown; the page is the PDF page the run was found on,
+    so a row can be scoped to one masthead rather than to every occurrence in
+    the file -- a masthead's run-in labels, say, which the page sets in italic
+    and which a rebuilt masthead writes plain.
+
+    Only findings are offered to the table. PRESENT and NOISE are not
+    findings -- the first is emphasis that is already there and the second is
+    not text -- so a row matching one would count an exception against a
+    finding nobody ever had to read, and would keep a row that matches nothing
+    else from reporting STALE. Everything else is, `MISSING` included: see
+    `SCREEN`.
+
+    Every mode goes through this, `fix` included, and that is the point of
+    doing it here rather than in `rows`: a LOST run a reader has rejected is
+    one `fix` would otherwise italicise -- a masthead's run-in labels being
+    the worked case, since the page sets them in italic and the convention for
+    a rebuilt masthead is to write them plain.
+    """
+    if exceptions_tsv is None:
+        return list(found), [], []
+    kept, excepted, stale = [], [], []
+    for screen in ("italics", "italics-ambiguous"):
+        mine = [f for f in found if SCREEN.get(f["verdict"]) == screen]
+        out, exc, st = exceptions_tsv.settle(
+            mine, lambda f: f["text"], screen, stem,
+            page=lambda f: f["run"]["page"])
+        kept.extend(out)
+        excepted.extend(exc)
+        stale.extend(st)
+    # Neither population's verdict -- PRESENT, NOISE -- passes the table at
+    # all, and the original order is restored so a report still reads down the
+    # page rather than by namespace.
+    keep = {id(f) for f in kept} | {
+        id(f) for f in found if f["verdict"] not in SCREEN}
+    return [f for f in found if id(f) in keep], excepted, stale
+
 
 def trim_span(line, start, end):
     """Pull the span in to the words it covers, or None if nothing is left.
@@ -948,15 +1007,20 @@ def layer_notes(found, counts, source):
     return notes
 
 
-def report(stem, md_lines, found, verbose, artifacts, source):
+def report(stem, md_lines, found, verbose, artifacts, source, excepted=()):
     counts = {}
     for f in found:
         counts[f["verdict"]] = counts.get(f["verdict"], 0) + 1
     open_n = sum(n for v, n in counts.items() if v in FIXABLE)
     review_n = sum(n for v, n in counts.items() if v in REVIEW)
     tail = "  ".join(f"{v} {counts[v]}" for v in ORDER if v in counts)
+    # The exceptions ride on the end of the headline rather than being
+    # subtracted from it: a table that lowered the number would buy a clean
+    # exit by hiding the evidence (`shared/exceptions.py`, property 4).
     print(f"{stem}: {len(found)} italic run(s) | {tail or 'none'}"
-          f"  -- {open_n} to fix" + (f", {review_n} to review" if review_n else ""))
+          f"  -- {open_n} to fix" + (f", {review_n} to review" if review_n else "")
+          + (exceptions_tsv.summary(excepted)
+             if excepted and exceptions_tsv else ""))
     for note in layer_notes(found, counts, source):
         print(note)
     if artifacts > ASTERISK_NOISE:
@@ -1039,7 +1103,9 @@ def run_file(stem, md, args):
     pairing = pair_repeats(runs, index, md_lines, args.min_ratio) \
         if args.pair_repeats else {}
     found = analyse(runs, index, md_lines, args.min_ratio, args.margin, pairing)
-    return (md, md_lines, found, artifact_count(md_text), dropped, source), None
+    found, excepted, stale = settle(found, stem)
+    return (md, md_lines, found, artifact_count(md_text), dropped, source,
+            excepted, stale), None
 
 
 def main():
@@ -1111,7 +1177,12 @@ def main():
             failed += 1
             continue
         measured += 1
-        md, md_lines, found, artifacts, dropped, source = data
+        md, md_lines, found, artifacts, dropped, source, excepted, stale = data
+        # Every run, every mode, and on **stderr** -- a row that matches no
+        # finding is protecting nothing, and `rows` stdout is a worklist
+        # `crop_sheets.py` would try to crop (`shared/exceptions.py`).
+        if stale:
+            exceptions_tsv.report_stale(stale)
         if args.cmd in ("rows", "batch"):
             # One line a finding and nothing else: `survey.py` counts stdout
             # lines, so the header, the layer notes and the Markdown context
@@ -1128,11 +1199,19 @@ def main():
                 total += 1
                 print(f"{stem}: {f['verdict']:10s} p{f['run']['page']:<3d} "
                       f"ratio={f.get('ratio', 0.0):4.2f} {f['text'][:56]!r}")
+            # A `#` line, which `survey.py` reads into the `excepted` column
+            # and `crop_sheets.py` drops. Counted over the population this
+            # mode reports and no other: `--only WORKLIST` must not book an
+            # AMBIGUOUS exception against the `italics` row.
+            n_excepted = sum(1 for f, _r in excepted if f["verdict"] in want)
+            if n_excepted:
+                print(f"# excepted {n_excepted} {stem}")
             continue
         if dropped:
             print(f"{stem}: {dropped} page(s) dropped -- italic end to end, "
                   "the text layer's own mistake")
-        open_n = report(stem, md_lines, found, args.verbose, artifacts, source)
+        open_n = report(stem, md_lines, found, args.verbose, artifacts, source,
+                        excepted)
         if args.cmd == "fix" and open_n:
             if artifacts > ASTERISK_NOISE and not args.force:
                 print("  refused: clean this file's per-word asterisks first "

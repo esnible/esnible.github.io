@@ -208,6 +208,14 @@ import re
 import sys
 from pathlib import Path
 
+# `survey.py` runs a screen with `python -I`, which drops the script's own
+# directory from `sys.path`, so the import has to name `shared/`.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shared"))
+try:
+    import exceptions as exceptions_tsv    # noqa: E402 -- after the path insert
+except ImportError:  # pragma: no cover -- keep the screen usable if shared/ moves
+    exceptions_tsv = None
+
 # A sentence cannot end on these, so a line that does was cut mid-clause.
 # Words that *can* close a sentence are deliberately absent: `that`, `this`,
 # `all`, `such`, `more`, `no`, `not`, `her`, `there`, `then`, `so` and friends
@@ -1022,6 +1030,49 @@ def scan(path, loose=False):
     return findings
 
 
+def subject(lines, n):
+    """`'<line above> + <line below>'` -- the break a finding at `n` reports.
+
+    Every finding here is keyed on `gap_line`, the 1-based number of the blank
+    line in the gap, so the line above is `lines[n - 2]` and the line below is
+    the next non-blank one, in every rule -- `fake_ol` included, which is
+    handed the same number. Nothing is carried in the finding tuple for this,
+    deliberately: the number is already there, and a fifth field would have to
+    be threaded through `fix`, `rows`, `batch` and `scan` alike.
+
+    **Both sides, because a finding is about the break and not about a line.**
+    The rows already in `docs/exceptions.tsv` name whichever side the reader
+    was looking at: a bibliography entry whose trailing comma is the source's
+    own is named by the line above, and a coin legend the article sets as its
+    own centred display line is named by the continuation below. A subject
+    that held one side would report the other half of the table stale (#521).
+
+    The separator is the ` + ` every one of the reports above prints between
+    them, and each side is its whole line rather than the 32-40 characters the
+    report quotes -- so a `re:^` anchors to where the line above starts, and a
+    `$` to where the line below ends.
+    """
+    if not 2 <= n <= len(lines) + 1:
+        return ""
+    below = next((l.strip() for l in lines[n - 1:] if l.strip()), "")
+    return f"{lines[n - 2].strip()} + {below}"
+
+
+def settle(findings, lines, stem):
+    """`(outstanding, excepted, stale)` -- `docs/exceptions.tsv` applied.
+
+    This screen reads the Markdown alone and has no page to offer, so a
+    `page:N` row cannot match here and reports STALE rather than being
+    honoured file-wide. A verdict scoped to a page is a claim this screen
+    cannot check, and widening it quietly is the failure the scope exists to
+    prevent.
+    """
+    if exceptions_tsv is None:
+        return list(findings), [], []
+    return exceptions_tsv.settle(
+        findings, lambda f: subject(lines, f[0]), "severed", stem)
+
+
 def sub_rule(label, msg):
     """Which of the three `severed` tests fired, by the reason it reports.
 
@@ -1044,8 +1095,20 @@ DEFAULT_FIX_RULES = ("tail", "hyphen-split", "paren-split")
 
 
 def fix(path, rules=DEFAULT_FIX_RULES):
-    """Collapse the blank line for the mechanically-safe findings."""
-    findings = scan(path, loose=False)
+    """Collapse the blank line for the mechanically-safe findings.
+
+    The exceptions table is read here too, and that is not bookkeeping: a
+    break somebody has read against the page and called a real boundary is one
+    this would otherwise collapse, pulling the next section's run-in sub-label
+    into the last item of the list above it.
+    """
+    lines_now = path.read_text(encoding="utf-8").split("\n")
+    findings, excepted, stale = settle(
+        scan(path, loose=False), lines_now, path.stem)
+    if stale:
+        exceptions_tsv.report_stale(stale)
+    if excepted:
+        print(f"{path}:{exceptions_tsv.summary(excepted)}")
     safe = {n: sub_rule(lab, msg) for n, _, lab, msg in findings
             if sub_rule(lab, msg) in rules}
     refused = [(n, sub_rule(lab, msg)) for n, _, lab, msg in findings
@@ -1130,26 +1193,48 @@ def main(argv):
             rc = max(rc, fix(path, rules))
             continue
 
+        lines = path.read_text(encoding="utf-8").split("\n")
+        findings, excepted, stale = settle(
+            scan(path, loose=loose), lines, path.stem)
+        # Every mode, on stderr: a row matching no finding excuses text that
+        # is no longer there (`shared/exceptions.py`, property 3).
+        if stale:
+            exceptions_tsv.report_stale(stale)
+            rc = max(rc, 1)
+
         if mode in ("rows", "batch"):
             # One line a finding and nothing else: no `clean` line, no header,
             # no total. `survey.py` counts stdout lines.
             want_batch = mode == "batch"
-            for n, sev, label, msg in sorted(scan(path, loose=loose)):
+            n_excepted = 0
+            for n, sev, label, msg in sorted(findings):
                 if (sub_rule(label, msg) in rules) != want_batch:
                     continue
                 print(f"{path}:{n}: {sev}  [{label}] {msg}")
                 rc = max(rc, 1)
+            for f, _row in excepted:
+                if (sub_rule(f[2], f[3]) in rules) == want_batch:
+                    n_excepted += 1
+            if n_excepted:
+                # A `#` line: `survey.py` reads it into the `excepted` column
+                # and `crop_sheets.py` drops it. Counted over the same rule
+                # split the rows above are, so the `batch` half cannot book an
+                # exception against the `rows` half.
+                print(f"# excepted {n_excepted} {path.stem}")
             continue
 
-        findings = scan(path, loose=loose)
         if not findings:
             if len(targets) == 1:
-                print(f"{path}: clean")
+                print(f"{path}: clean"
+                      + (exceptions_tsv.summary(excepted)
+                         if excepted and exceptions_tsv else ""))
             continue
         rc = max(rc, 1)
         findings.sort()
         for n, sev, label, msg in findings:
             print(f"{path}:{n}: {sev}  [{label}] {msg}")
+        if excepted:
+            print(f"{path}:{exceptions_tsv.summary(excepted)}")
 
     return rc
 

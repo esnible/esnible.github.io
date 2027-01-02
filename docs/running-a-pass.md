@@ -342,6 +342,18 @@ pass is finished, each rejection has somewhere to go:
   `head-ok`, `source-typo`);
 - a whole class -> a row in `docs/exceptions.tsv`.
 
+Since #521 **every** screen in the table can be told. Seven could not --
+`tiles`, `italics`, `italics-ambiguous`, `punctuation`, `severed`, `figures`
+and `quotes`, a third of the table's findings -- so on those rows a rejection
+had nowhere to go at all, and the verdicts passes wrote into `exceptions.tsv`
+for them sat there unread. Two consequences for a pass. **A row in one of
+those screens is worth re-measuring before trusting it**, because it may be
+carrying rejections somebody already made: `survey.py run --stale` is the
+command, and it names the input that moved. And **write the pattern from what
+the screen prints**, which differs screen by screen -- `docs/exceptions.tsv`'s
+own header lists what each of the seven matches a pattern against, and which
+of them have no page and so cannot honour a `page:N` scope.
+
 `docs/ocr-conventions.md`, "Recording a finding you have read and rejected",
 has the table of which marker answers which screen. Two habits that go with it:
 

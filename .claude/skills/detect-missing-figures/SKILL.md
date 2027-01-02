@@ -134,7 +134,18 @@ and the breadcrumb is the only record that anything is there at all.
    Follow it with the printed caption as its own paragraph, if there is one.
 3. Remove any garbage text pdfmd made from the figure — axis ticks, map labels, `#` lines built from them. `fix-ocr`'s 12-character deletion limit does not apply to this, but read what you delete: real prose is sometimes glued to it (OP_015 line 99).
 4. If it is a table, hand it to `detect-missing-tables` or `restructure-flattened-md`; if a legend in a foreign script, `transcribe-foreign-script`.
-5. Re-run the screen; the page should now read `COVERED`.
+5. If it is **not a figure at all** -- typed text the layer lost, a masthead's
+   display numerals, an inked correction blob -- the verdict goes in
+   `docs/exceptions.tsv` under the screen name `figures` (#521). None of the
+   markers above retires a rejected `MISSING`: they all answer *is there
+   artwork on this page*, which is a different question, and before #521 a
+   page read this way left the row standing forever. The `rows` mode reads the
+   table, matching a row's `pattern` against the row label (`MISSING 2
+   regions`, `UNCOVERED 5 cells`) and its `scope` against the page, so
+   `page:N` is the scope to write. `screen` deliberately does not read it, so
+   it still reports every region: it works region by region where `rows` works
+   page by page, and a row written for one would not match the other.
+6. Re-run the screen; the page should now read `COVERED`.
 
 A marker whose page shows no figure at all (ONS_136 `page=3`, whose photograph is elsewhere) is `check-markers`' business (`detect_script_garble.py check-markers <STEM>`), not this screen's.
 

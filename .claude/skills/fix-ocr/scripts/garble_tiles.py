@@ -27,6 +27,23 @@ Foreign-script words are tiled too, unless their line already carries a
 `script-ok`/`script-guess`/`script-deferred` marker: the reader writes the
 reading in, flagged, rather than leaving it for a later pass to look again.
 
+**A tile read and rejected has somewhere to go** (#521). Three routes, and
+this screen honours all three before it cuts anything:
+
+  - a `script-*` marker, for a foreign-script token, as above;
+  - a `glyph-ok`/`glyph-deferred`/`source-typo` marker naming the token, for
+    any token -- see `MARKER_NAMES`. Until #521 that check sat inside the
+    foreign-script branch, so a Latin token reached no route at all, which on
+    a Latin file is every finding this screen produces;
+  - a row in `docs/exceptions.tsv` under the `tiles` screen, for the verdict
+    that is about a class -- a text layer that garbles every overtyped
+    heading underline on a typewritten file, or loses the space after every
+    full stop, is a fact about the file and not about a word.
+
+None of the three lowers the count quietly: the marker skips are a bucket in
+the stats line (`marked n`) and the table's are a `# excepted n <stem>` line
+`survey.py` reads into the `excepted` column of `docs/screens.tsv`.
+
 **The text layer is a locator and a second opinion, never an authority.**
 Its boxes say where to cut; its reading is shown beside the Markdown's in
 the manifest. The tile decides. On some scans the layer is not registered to
@@ -132,6 +149,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shared"))
 from mupdf_quiet import quiet           # noqa: E402 -- after the path insert
 
 quiet()
+
+# This screen's own directory, for the same reason: `survey.py` runs a screen
+# with `python -I`, which drops it from `sys.path`.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+try:
+    import exceptions as exceptions_tsv   # noqa: E402 -- after the path insert
+except ImportError:                       # pragma: no cover -- shared/ moved
+    exceptions_tsv = None
+try:
+    import marker_vocab                   # noqa: E402 -- after the path insert
+except ImportError:                       # pragma: no cover -- fix-ocr moved
+    marker_vocab = None
 
 PDF_DIR = Path(os.environ.get(
     "ONS_ARCHIVE_DIR", "~/personal/src/ons-website/static/archive")).expanduser()
@@ -995,6 +1024,44 @@ EXIT_MISPLACED = 4
 # past it. `weak` and `tokens` are not buckets at all.
 WARN_BUCKETS = ("agreed", "pdf garble", "unplaced")
 
+# The in-file markers that settle a **Latin-script** token for this screen,
+# and the reason the `script-*` check above is not the whole story (#521,
+# option 3). That check sits inside `if foreign(tok):`, so until now a Latin
+# token reached no route at all -- and on a Latin file that is every finding
+# the screen produces. These three are token-scoped, which is what makes them
+# safe to honour here: `marker_vocab.arguments` returns the token a marker
+# names, and only a candidate equal to one of them is skipped. A line-scoped
+# marker would silence a whole paragraph, `pdfmd` having flattened one onto
+# each line.
+#
+# * `glyph-ok`       -- the token is what the page prints.
+# * `glyph-deferred` -- the token is wrong and the repair has been declined.
+# * `source-typo`    -- the page is wrong and our file is faithful to it.
+#
+# The last two are verdicts about a reading that will not change, so a tile
+# comparing it against the layer disagrees forever; the first is the reading
+# itself. None of them is this screen's to write, which is the other half of
+# why honouring them cannot let it except itself quiet: every one was written
+# by a reader with the page in front of them.
+MARKER_NAMES = ("glyph-ok", "glyph-deferred", "source-typo")
+
+
+def edgeless(word):
+    """`word` without the quote marks at either end -- #404's rule, reused.
+
+    `md_tokens` cuts on whitespace, so the token here is `'Farshi'` where the
+    marker was written `glyph-ok Farshi` from a span that had none. Only the
+    edges are touched, so `al-Mada'in` keeps its own apostrophe.
+
+    Nothing else is stripped. A tile's span is the whole whitespace run --
+    `illus.).` is one token -- and `glyph-ok illus` is a verdict about a word,
+    not about the marks beside it, which is the same argument that keeps a
+    word marker from retiring a `GLUE` finding (`docs/ocr-conventions.md`,
+    "Token edges"). A reader who means the punctuation writes the token the
+    file holds.
+    """
+    return word.strip("'\u2019\u2018\"\u201c\u201d")
+
 # Of those, the ones that set the exit status. `pdf garble` warns but does not
 # gate: it is the largest bucket on most scanned files, so gating on it would
 # make a non-zero status the ordinary outcome and teach a pass to ignore it.
@@ -1084,6 +1151,19 @@ def stats_line(stem, stats, n_tiles, layer_garble=False):
     else:
         skipped.append(f"text layer garbled {stats['pdf garble']}")
     skipped.append(f"unplaced {stats['unplaced']}")
+    # Last, and with `.get`: every sweep under `~/personal/ons-sweeps/` was
+    # taken before this bucket existed, and `tools/tally_tiles_skip.py` reads
+    # those files. Its pattern is unanchored and ends at `unplaced`, so a
+    # bucket appended here leaves them parseable (#521).
+    #
+    # It counts **words skipped**, exactly as `foreign script n (already
+    # marked)` beside it does, and not tiles withheld -- the skip is taken
+    # before the gates that decide whether a word was going to be tiled at
+    # all. So it is not the amount by which this row fell when the route was
+    # added, and is much larger than it: most marked tokens are words no
+    # round would have tiled. Every bucket in the skip list reads this way;
+    # the one number that is tiles is the headline.
+    skipped.append(f"marked {stats.get('marked', 0)}")
     suspects = sum(n for _, n in buckets)
     line = (f"{stem}: {stats['tokens']} words; tiles {n_tiles} from "
             f"{suspects} suspect words "
@@ -1156,7 +1236,26 @@ def candidates(stem, agreed=False, tesseract=True, layer_garble=False):
             spell.add(k)
 
     stats = {"weak": sorted(weak), "tokens": len(toks), "foreign": 0, "agreed": 0,
-             "cspell": 0, "disagree": 0, "pdf garble": 0, "unplaced": 0}
+             "cspell": 0, "disagree": 0, "pdf garble": 0, "unplaced": 0,
+             "marked": 0}
+    # The token-scoped verdicts already written on each line, read once per
+    # line rather than once per token: a line carrying no comment cannot carry
+    # a marker, and most lines do not.
+    md_lines = text.split("\n")
+    classes = marker_vocab.class_names() if marker_vocab is not None else set()
+    settled_on = {}
+    for n, raw in enumerate(md_lines, 1):
+        if "<!--" not in raw or marker_vocab is None:
+            continue
+        # `class_names()` holds back the arguments that name a *class* rather
+        # than a token -- `glyph-ok WELD`, `glyph-ok quote-star` -- which
+        # settle a kind of finding on their line and not a word. A tile is a
+        # word, so a class label is not an answer about one. The same filter
+        # `detect_confused_glyphs.stale_markers` applies, for the same reason.
+        args = {edgeless(a) for a in marker_vocab.arguments(raw, MARKER_NAMES)
+                if a not in classes}
+        if args:
+            settled_on[n] = args
     pending = []
     for k, (s, e, tok, line) in enumerate(toks):
         if foreign(tok):
@@ -1170,6 +1269,13 @@ def candidates(stem, agreed=False, tesseract=True, layer_garble=False):
                 continue
             if k not in spell:
                 spell.add(k)
+        elif edgeless(tok) in settled_on.get(line, ()):
+            # MARKER_NAMES: a Latin token a reader has already settled on this
+            # line. Counted rather than dropped, for the reason every bucket
+            # here is counted -- a skip nobody can see is a screen excepting
+            # itself quiet.
+            stats["marked"] += 1
+            continue
         pdf = (" ".join(w[5] for w in scan.words[slice(*where[k])])
                if k in where else None)
         if k in exact:
@@ -1534,9 +1640,29 @@ def main(argv=None):
             sys.exit("--only-spell discards every --layer-garble word: ours is a "
                      "word cspell knows, which is what --only-spell filters out")
         cands = [c for c in cands if c["spell"]]
+    # The class verdict, after the per-token markers above and in every mode
+    # (#521). `sheets` wants it as much as `rows` does: a reader handed a tile
+    # somebody has already read against the page is the cost this table exists
+    # to stop paying twice. The subject is our own reading -- `c["md"]` -- so a
+    # row is written round the word the file holds, which is how the rows in
+    # the table were written; `page` is the PDF page the tile was cut from.
+    excepted, stale = [], []
+    if exceptions_tsv is not None:
+        cands, excepted, stale = exceptions_tsv.settle(
+            cands, lambda c: c["md"], "tiles", stem, page=lambda c: c["page"])
+    # The round's arithmetic counts an excepted tile, and the worklist does
+    # not. An exception is a word this screen had an opinion about and reached
+    # a verdict on, so it belongs with the tiles in every ratio here -- the
+    # skip warnings compare a bucket against what the round looked at, and the
+    # blind share's denominator is what the screen screens (#362). Taking them
+    # out would shrink that denominator and print a louder blind share on a
+    # file somebody has finished reading, which is the opposite of the truth.
+    # The split is on the `# excepted n <stem>` line, where `survey.py` reads
+    # it into a column of its own.
+    n_round = len(cands) + len(excepted)
     print(("# " if rows else "")
-          + stats_line(stem, stats, len(cands), args.layer_garble))
-    warn, code = skip_verdict(stats, len(cands))
+          + stats_line(stem, stats, n_round, args.layer_garble))
+    warn, code = skip_verdict(stats, n_round)
     for w in warn:
         print(f"{'# ' if rows else ''}{stem}: WARNING: {w}")
     if rows:
@@ -1554,8 +1680,19 @@ def main(argv=None):
         # file. `pdf garble` is deliberately outside both: there the screen
         # reached a verdict (the garble is the text layer's), it did not go
         # blind. #345's third point is whether that verdict holds.
-        print("# blind {} of {} {}".format(*blind_counts(stats, len(cands)), stem))
-        return 1 if cands else 0
+        print("# blind {} of {} {}".format(*blind_counts(stats, n_round), stem))
+        if excepted:
+            # A `#` line: `survey.py` reads it into the `excepted` column and
+            # `crop_sheets.py` drops it, so the worklist stays a worklist and
+            # the count keeps its exceptions on the record.
+            print(f"# excepted {len(excepted)} {stem}")
+        if stale:
+            exceptions_tsv.report_stale(stale)
+        return 1 if (cands or stale) else 0
+    if stale:
+        exceptions_tsv.report_stale(stale)
+    if excepted:
+        print(f"{stem}:{exceptions_tsv.summary(excepted)}")
     if args.cmd == "candidates":
         return code
     verify = not args.no_verify

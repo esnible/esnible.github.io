@@ -71,8 +71,23 @@ CONTEXT_CHARS = 150     # Markdown shown either side of the run
 # --- findings ------------------------------------------------------------
 
 def collect(path, include_single=False, include_wrecks=False):
-    """[(offset, verdict, note, run)] for every finding, in file order."""
+    """[(offset, verdict, note, run)] for every finding, in file order.
+
+    Findings already settled in `docs/exceptions.tsv` are left out (#521). This
+    sheet is the render, and the render is the budget: a reader handed a band
+    for a finding somebody has already read against the page is the one cost
+    that table exists to stop paying twice. The filter is
+    `detect_quote_pairs.settle`'s, matched on the same subject and so retiring
+    the same findings its screen does -- this tool assembles its own rows (it
+    wants HTML notes, not crop-sheet labels), so a second matcher here would be
+    a second chance to disagree with the screen.
+    """
     text = dqp.readable(path)
+    settled = set()
+    if dqp.exceptions_tsv is not None:
+        _rows, _ords, excepted, _stale = dqp.settle(
+            path, include_single, include_wrecks)
+        settled = {f[1] for f, _row in excepted}     # the finding's offset
     out = []
     for off, opener, closer, span, wreck in dqp.quote_findings(text, include_single):
         if wreck and not include_wrecks:
@@ -104,6 +119,7 @@ def collect(path, include_single=False, include_wrecks=False):
         out.append((off, "QUESTION",
                     f"<code>''</code> closing nothing after "
                     f"<code>{html.escape(word)}</code>", "''"))
+    out = [row for row in out if row[0] not in settled]
     out.sort(key=lambda row: row[0])
     return text, out
 

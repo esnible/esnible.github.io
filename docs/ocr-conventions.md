@@ -326,8 +326,8 @@ narrower or wider than the thing you settled.
 | `script-deferred` | real foreign script, transcription declined | as `script-ok` | as `script-ok` | as `script-ok` |
 | `script-unchecked` | legible in a `fix-ocr` tile, but the page was never rendered. **The one marker that keeps a file off a clean screen** until somebody confirms it | the span | `page=` | `detect_script_garble.py`, `detect_figures.py` |
 | `script-removed` | a run the PDF's text layer has and our Markdown lost | the span | `page=`, `rect=` | `detect_script_garble.py` counts it `REMOVED`; `detect_eaten_damage.py` and `detect_figures.py` read it |
-| `glyph-ok` | the token is what the page prints | the named token, wherever it occurs **on this line** | the token | `detect_confused_glyphs.py`, `detect_word_disagreements.py`, `detect_rare_clusters.py`, `detect_marker_noise.py`, `propose_confusions.py` |
-| `glyph-deferred` | the token is wrong, the repair is declined | as `glyph-ok` | the token | `detect_confused_glyphs.py`, `detect_marker_noise.py`, `detect_rare_clusters.py`, `detect_word_disagreements.py` |
+| `glyph-ok` | the token is what the page prints | the named token, wherever it occurs **on this line** | the token | `detect_confused_glyphs.py`, `detect_word_disagreements.py`, `detect_rare_clusters.py`, `detect_marker_noise.py`, `propose_confusions.py`, `garble_tiles.py` (#521) |
+| `glyph-deferred` | the token is wrong, the repair is declined | as `glyph-ok` | the token | `detect_confused_glyphs.py`, `detect_marker_noise.py`, `detect_rare_clusters.py`, `detect_word_disagreements.py`, `garble_tiles.py` |
 | `source-typo` | the **page** is wrong and the file is faithful to it | as `glyph-ok`, or the line when it carries no token | the token, or nothing | as `glyph-ok` |
 | `table-ok` | the grid on this page was reviewed and there is nothing to do | the page | `page=`, `reason=` | `detect_tables.py` |
 | `table-deferred` | a real table, transcription declined | the page | `page=`, `reason=` | `detect_tables.py` |
@@ -622,6 +622,32 @@ rewrites, so the pattern cannot drift the way a Markdown-keyed one could; and
 the other half of that screen's vocabulary still writes to the file, because
 `script-removed` records a deletion that really happened and a repair belongs
 in the file it repairs.
+
+**Every screen in `screens.tsv` can now be told.** Until #521 seven could not:
+`tiles`, `italics`, `italics-ambiguous`, `punctuation`, `severed`, `figures`
+and `quotes` read neither this table nor any marker, so a third of the table's
+findings had nowhere to send a rejection and those rows could never reach zero
+— whatever the verdict beside them in this file said. Each reads the table
+now, and `garble_tiles.py` also honours a `glyph-ok`, `glyph-deferred` or
+`source-typo` naming the token on its line, which it previously did only
+inside `if foreign(tok):` — so on a Latin-script file every finding it
+produced reached no route at all. What each screen matches a row's `pattern`
+against differs, because a finding differs: our own reading for `tiles`, the
+italic run's text for the two `italics` rows, both sides of the break for
+`severed`, the anchor's tail for `punctuation` and `quotes`, the row label
+for `figures`. Each screen's `settle` docstring says which, and says
+whether it has a page to check a `page:N` scope against — `punctuation`,
+`severed`, `quotes` and `mirrored` read the Markdown alone and have none, so a
+page-scoped row reports `STALE` there rather than quietly widening to the file.
+
+New markers for these — `severed-ok`, `italic-ok`, `punct-ok` — were
+considered and **declined**, not missed. They would be more faithful to how
+this corpus records a reading, since the verdict would sit beside the text, and
+they are a bigger change: a row each in *The marker vocabulary* above, and the
+trap `restore-headings/SKILL.md` records, that a screen must blank
+`<!-- ... -->` before classifying or the marker changes the text it is a
+verdict about. The route they would open is open; whoever wants the verdict
+beside the text can still add them.
 
 Prefer a marker every time one will do — it cannot drift from the text it
 judges. And note what neither mechanism does: **the count is not reduced

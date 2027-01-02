@@ -164,9 +164,31 @@ text at a quarter of the tokens.
 
    **Write in everything you read; never leave a legible tile for another skill to look at again.** A foreign-script legend (Arabic, Persian, Greek, Pahlavi) goes in as its real codepoints, a superscript or footnote marker as `<sup>…</sup>` (never a Unicode superscript digit in new work), and **a symbol the page draws rather than sets** — a tamgha, a mint device, a punch-mark, a trident beside a coin type — as `*[symbol]*` followed by `<!-- figure-unchecked page=N -- what it shows -->`, the breadcrumb `detect-missing-figures` defines for a figure another skill's pass saw but was not there to work. Inline artwork is the third thing a junk run commonly turns out to be, and the one most easily left as garble, because it is the one that is not text — so this rule reads as though it does not apply to it. It does. `glyph-ok` and `glyph-deferred` are both wrong for a drawing: the first says the page really prints those characters, and the second says you could not resolve it, when in fact you did. Unmarked foreign-script tokens are tiled for this reason, and a tile of a few glyphs is the cue to crop the whole legend at native pixels and read it. A reading nothing on the page corroborates still goes in, followed on the same line by an inline marker, so `transcribe-foreign-script`'s screen lists it for checking. Which marker depends on what you actually did, and from a tile it is almost always the third:
 
-- `script-ok` when the article's own gloss or transliteration confirms the reading;
-- `script-guess page=N spellcheck=… reason=…` when you rendered the page, read the strokes and ran `detect_script_garble.py spellcheck` on the result, and nothing corroborated it;
+- `script-ok` when the article's own gloss or transliteration confirms the
+  reading;
+- `script-guess page=N spellcheck=… reason=…` when you rendered the page, read
+  the strokes and ran `detect_script_garble.py spellcheck` on the result, and
+  nothing corroborated it;
 - **`script-unchecked page=N reason=…` when all you had was the tile** — no page render, no cspell, no corroboration search. That is the normal case here, and it is the right answer rather than a lesser one: a tile that plainly shows خاقان where the Markdown has `field:,jtil\>-.` has told you something, and leaving the garble in place throws it away. Name the tile and the span it replaced in the reason. `UNCHECKED` counts towards that screen's exit status, so the line stays on a worklist until somebody runs Tier 2 on it. Only a glyph the scan genuinely cannot resolve stays as OCR'd: reply `?`, or write `script-deferred` saying what was tried. The marker goes inline because an edit may not add a line, and the screen counts an inline marker against its own line.
+
+   **A tile you read and rejected has somewhere to go** (#521). Three routes,
+   and `garble_tiles.py` honours all three before it cuts anything, so a tile
+   is never offered to a reader twice: a `script-*` marker for a foreign-script
+   token; a `glyph-ok`, `glyph-deferred` or `source-typo` naming the token on
+   its line, for any token -- that check used to sit inside the foreign-script
+   branch, so a Latin token reached no route at all; and a row in
+   `docs/exceptions.tsv` under the screen name `tiles` for a verdict about a
+   class, matched against our own reading of the tile and scopeable to one
+   page. The class route is the one to reach for where the *text layer* is the
+   problem rather than a word: a layer that garbles every overtyped heading
+   underline, or has no spaces to give after a full stop, disagrees with a
+   correct reading forever. Note what the screen compares -- our reading
+   against the layer's -- and what follows from it: **a repair this skill
+   writes comes back as a tile**, because the layer still holds the garble it
+   was corrected from. The `marked` bucket of the stats line counts the marker
+   skips and a `# excepted n` line counts the table's, so neither lowers the
+   count silently.
+
 
 5. **Apply edits with the `Edit` tool**, one logical fix at a time. For each edit:
    - Quote enough surrounding context that `old_string` is unique.
@@ -241,6 +263,25 @@ confusion repeats, and a repeat convicts itself on its own line. For the rest,
 each reference says what its screen's findings mean and what evidence can
 settle them; the Hard constraints above still decide what you are allowed to
 write.
+
+**And every one of them can be told a finding is wrong.** `punctuation`,
+`quotes` and `mirrored` honour no in-file marker — `punct-ok` and a
+`quote-ok` were both considered with #521's option 2 and declined — so their
+route is a row in `docs/exceptions.tsv` under the screen's own name, matched
+against **the tail** of the anchor for `punctuation` and `quotes`, where the
+candidate's own shape sits, and against the reversed tokens for `mirrored`.
+The tail and not the whole anchor, because the anchor is a hundred-odd
+characters of lead-in for `crop_sheets.py` to place the words with, and a
+literal matched against all of it reaches back past a block boundary into
+another finding's lead-in and settles a finding nobody read. All three read
+the Markdown alone and have no page, so a row scoped `page:N` matches nothing
+there and reports `STALE` rather than quietly widening to the file. `quotes`
+settles its two halves -- the `rows` worklist and the `ordinals` batch -- in
+one call, so neither can report the other's rows stale.
+The verdict and the rate a `punctuation` scan prints stay as measured over
+every candidate, WHOLESALE included: both of its thresholds were calibrated on
+that population, and a table that moved the rate would change what WHOLESALE
+means file by file.
 
 ### Numbers that look like words
 - Long runs of digits in the middle of a sentence (e.g., `511868515 that the first two`) are OCR'd images or stamps. Replace with `[illegible]` only if the user has asked for that style; otherwise leave a HTML comment `<!-- OCR: 511868515 -->` near the spot and remove the noise from the prose.

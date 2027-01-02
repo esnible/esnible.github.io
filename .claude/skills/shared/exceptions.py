@@ -168,19 +168,24 @@ def _rows(table):
     return out
 
 
-def load(screen, stem=None, table=TABLE):
+def load(screen, stem=None, table=None):
     """Rows for one screen, narrowed to one file. Absent table => no rows.
 
     A `*` row is returned for every file. Rows are validated as they are read,
     because a typo in `verdict` would otherwise silently become an exception
     nobody can grep for.
+
+    `table` is resolved here and not in the signature, so that a test can
+    point `TABLE` at a fixture and have every caller follow -- including the
+    screens that call `settle` without naming a table, which is all of them.
+    A default bound at `def` time could not be redirected at all.
     """
-    return [r for r in _rows(table)
+    return [r for r in _rows(TABLE if table is None else table)
             if r.screen == screen
             and (stem is None or r.file in ("*", stem))]
 
 
-def settle(findings, subject, screen, stem, page=None, table=TABLE):
+def settle(findings, subject, screen, stem, page=None, table=None):
     """Split `findings` into (outstanding, excepted, stale).
 
     `subject(f)` is the text the row's pattern is matched against -- the

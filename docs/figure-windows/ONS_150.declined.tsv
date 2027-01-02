@@ -1,0 +1,4 @@
+# See the header of `IS_001.declined.tsv`.
+#
+# name	kind	read
+p14-01	intrusion	217 px along the bottom: the top arc of coin 347.1, which is p14-02's figure. Looked at full size 2027-01-01. This one is not a rect that can be fixed. The figure's own lowest ink is the foot of the 346.80 pair at y 494.2 and 347.1 begins at y 495.1, so the 2pt margin reaches 0.9pt into it whatever the rect says; pulling the rect up to clear it would cut the right-hand 346.80 coin, trading an intrusion for an undershoot. `crop` decides per side whether the margin is cut from the page or painted white, but it asks only whether a ruled line is there, not whether a neighbouring figure is.

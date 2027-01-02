@@ -1,0 +1,27 @@
+# Hand-set rects for ONS_150, in `rects --from` format.
+#
+# Each of these is `measure`'s own rect with the printed catalogue number
+# under the coin added back. The number is the page's caption for the
+# picture -- and on p14-01, where one figure holds three coins, it is the
+# only thing that says which coin is which -- but it is a detached component
+# a few points below the drawing, so the ink extent inside the window stops
+# short of it. `measure` kept it on four of the eleven coin figures and
+# dropped it on seven, which would have published the same kind of figure two
+# different ways in one file.
+#
+# Only y1 moves: every label is centred under its coin and none is wider.
+#
+# name	page	line	rect	source
+p14-02	14	630	385.2,495.1,468.7,595.6	hand-set: measure's rect plus the printed "347.1"
+p14-03	14	641	380.4,601.9,470.6,701.2	hand-set: measure's rect plus the printed "348.1"
+p14-04	14	655	383.3,717.1,462.7,807.3	hand-set: measure's rect plus the printed "349.3"
+p15-02	15	691	389.5,154.6,477.1,252.2	hand-set: measure's rect plus the printed "351.62"
+p15-05	15	730	385.2,548.6,465.4,645.1	hand-set: measure's rect plus the printed "354"
+p15-06	15	748	388.3,689.0,465.6,786.2	hand-set: measure's rect plus the printed "355.19"
+p16-01	16	764	339.6,147.1,508.6,209.3	hand-set: measure's rect plus the printed "356.20"
+p00-01	0	19	323.5,246.8,543.1,416.0	hand-set: the photograph's own block. `refit` has three sides of this right and cuts 7.8pt off the top, where the sky is the palest part of the print and lies above the ink threshold; the old rect ran 16pt low and took in the caption, which the Markdown prints as text
+p10-01	10	502	109.9,469.4,243.4,522.5	refit: the old rect ran through the caption "Fig. 1: Heliokles II Overstrike", which the Markdown prints as text on the next line
+p14-01	14	620	333.6,348.0,513.4,494.2	hand-set: bottom to the foot of the 346.80 pair, which is this figure's own lowest ink. See ONS_150.declined.tsv: no rect keeps the 2pt margin off 347.1, which begins 0.9pt lower
+p23-01	23	909	88.6,444.5,526.6,510.7	hand-set: bottom on the table rule under the icon row. Below it are the counts, which the Markdown prints as a table, and the first of them was showing in the crop
+p05-01	5	292	314.6,300.0,526.6,444.5	measure stopped at 440.9, midway through the italic 1 2 3 numbering the three mohurs; the numbers are a detached component and the ink profile puts them at 436.7-443.9, with nothing below to 460
+p11-03	11	560	350.4,236.9,508.8,309.6	measure stopped at 301.9, leaving the printed "ill. 3" out; the caption is a detached component at y 303.1-309.6 and the other two plates on the page keep theirs, so it is added back

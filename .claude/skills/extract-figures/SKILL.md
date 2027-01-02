@@ -225,3 +225,12 @@ unchanged — that is the cheapest proof the pass is reproducible.
 For a figure that is only *suspected* missing — on the page but with no marker
 at all — that is `detect-missing-figures`, which works from the render; this
 skill starts once the marker exists.
+
+**Run that screen first, before this skill, not after.** A pass here leaves
+every count agreeing — placeholders zero, markers, images and files all equal
+— on a file that is still missing most of its artwork, because every count is
+taken over the markers and says nothing about the ones that are absent. The
+pages this skill opens are the pages that already have markers, so what it
+notices about the rest is a by-product of where it happened to look. On
+ONS_150 that came to sixteen figures cut and twenty-four left on the page,
+with a clean set of counts over the sixteen.

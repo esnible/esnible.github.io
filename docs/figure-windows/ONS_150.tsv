@@ -1,0 +1,63 @@
+# Hand-read search windows for ONS_150's figures.
+#
+# name<TAB>x0,y0,x1,y1  -- PDF points on the marker's own page. The ink inside
+# still sets the rect; a window only says where to look.
+#
+# Every marker on this file but the cover portrait and Fig. 1 arrived without
+# a rect, and `measure` could not place one: each figure sits in a column
+# beside running text, so the ink it would find on its own is the text.
+#
+# The y bounds were read off the page's own ink profile -- coins and their
+# printed catalogue numbers come out as bands 78-101 pt tall with a 7 pt band
+# under each -- and then checked against a render. Two things the windows are
+# deliberately doing:
+#
+# * the printed catalogue number under a coin (`346.10`, `353`) is inside the
+#   window. The page prints it as the picture's own caption and the Markdown
+#   does not carry it as text, so cropping it out would lose it. A `Fig. 1:`
+#   or `Fig. 2:` caption is the opposite case -- those are in the Markdown
+#   already and the windows stop above them.
+# * p14-01 names three coins printed across two rows (`346.10`, `346.57`,
+#   then the `346.80` pair), so its window spans both and stops at 498, above
+#   347.1. p14-02's window is narrowed in x instead, to 384-470, because the
+#   346.80 pair sits to either side of 347.1 rather than above it.
+#
+# name	x0,y0,x1,y1
+p10-02	80,603,282,672
+p14-01	330,344,515,498
+p14-02	384,491,470,600
+p14-03	330,598,515,706
+p14-04	330,713,515,812
+p15-01	330,42,515,141
+p15-02	330,150,515,257
+p15-03	330,258,515,370
+p15-04	330,396,515,497
+p15-05	330,544,515,650
+p15-06	330,684,515,791
+p16-01	320,142,520,214
+p17-04	318,738,565,812
+p23-01	85,442,532,514
+p05-01	295,280,545,442
+p07-01	72,461,274,585
+p07-02	322,80,542,173
+p07-03	336,194,535,291
+p07-04	310,608,560,726
+p16-02	331,307,516,385
+p17-01	63,288,257,395
+p17-02	63,625,248,723
+p17-03	345,512,540,591
+p18-01	72,37,205,118
+p18-02	29,599,291,784
+p18-03	288,29,559,205
+p18-04	296,435,559,628
+p19-01	331,37,524,231
+p19-02	331,236,533,429
+p20-01	318,209,510,426
+p22-01	50,88,535,560
+p22-02	46,651,550,775
+p11-01	330,50,535,134
+p11-02	330,141,535,223
+p11-03	330,234,535,312
+p11-04	295,645,560,740
+p12-01	313,322,543,508
+p12-02	313,609,543,800

@@ -1,0 +1,6 @@
+# See the header of `IS_001.declined.tsv`.
+#
+# name	kind	read
+p14-01	intrusion	217 px along the bottom: the top arc of coin 347.1, which is p14-02's figure. Looked at full size 2027-01-01. This one is not a rect that can be fixed. The figure's own lowest ink is the foot of the 346.80 pair at y 494.2 and 347.1 begins at y 495.1, so the 2pt margin reaches 0.9pt into it whatever the rect says; pulling the rect up to clear it would cut the right-hand 346.80 coin, trading an intrusion for an undershoot. `crop` decides per side whether the margin is cut from the page or painted white, but it asks only whether a ruled line is there, not whether a neighbouring figure is.
+p17-03	intrusion	65px of the text line above, whose last characters "ts." end at x 360.8; the left coin's own ink begins at 361.3, so the 2pt margin reaches 0.5pt into the neighbour whatever the rect says. Narrowing the rect to clear it would cut 2.2pt off the coin's edge.
+p20-01	intrusion	21px at the top: the portrait oval's own faint upper edge begins at y 209.6 and the "in bronze." line above ends at 208.0, so the 2pt margin cannot clear the text without the oval going outside the rect. Pulling the rect down to 210.1 and 211.2 made the reading worse, not better (24px, then 70px), because each cut put more of the oval outside; opening it up to 206.4 brought the words themselves into the crop.

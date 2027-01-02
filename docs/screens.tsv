@@ -4454,26 +4454,26 @@ ONS_149	vowels	0	0	0		2027-01-01
 ONS_149	wordless	0	0	0		2027-01-01
 ONS_149	words	22	0	0	104/21317	2027-01-01
 ONS_150	allcaps	1	0	0		2027-01-01
-ONS_150	boundaries	110	0	0		2027-01-01
-ONS_150	clusters	9	0	0	3/53	2027-01-01
+ONS_150	boundaries	107	0	0		2027-01-01
+ONS_150	clusters	9	0	0	3/52	2027-01-01
 ONS_150	decimals	10	0	0		2027-01-01
-ONS_150	eaten	10	0	0		2027-01-01
+ONS_150	eaten	11	0	0		2027-01-01
 ONS_150	elisions	0	0	0		2027-01-01
-ONS_150	figures	8	0	0		2027-01-01
+ONS_150	figures	7	0	0		2027-01-01
 ONS_150	glyphs	33	0	0		2027-01-01
 ONS_150	greek	2	0	0		2027-01-01
 ONS_150	headings	15	0	0		2027-01-01
 ONS_150	inline	1	0	0		2027-01-01
 ONS_150	italics	7	4	0		2027-01-01
-ONS_150	italics-ambiguous	17	0	0		2027-01-01
+ONS_150	italics-ambiguous	22	0	0		2027-01-01
 ONS_150	legends	1	0	0		2027-01-01
 ONS_150	lists	5	0	0		2027-01-01
-ONS_150	marker-mismatch	0	0	0		2027-01-01
-ONS_150	marker-pages	0	0	0		2027-01-01
+ONS_150	marker-mismatch	5	0	0		2027-01-01
+ONS_150	marker-pages	1	0	0		2027-01-01
 ONS_150	markers	11	0	0		2027-01-01
 ONS_150	mirrored	0	0	0		2027-01-01
 ONS_150	opaque	2	0	0		2027-01-01
-ONS_150	proposals	0	0	0	1/77	2027-01-01
+ONS_150	proposals	0	0	0	1/76	2027-01-01
 ONS_150	punctuation	0	0	0		2027-01-01
 ONS_150	quotes	0	0	0		2027-01-01
 ONS_150	script	10	0	0		2027-01-01
@@ -4481,12 +4481,12 @@ ONS_150	sections	3	3	0		2027-01-01
 ONS_150	severed	2	0	0		2027-01-01
 ONS_150	splits	0	0	0		2027-01-01
 ONS_150	tables	0	0	0		2027-01-01
-ONS_150	tiles	82	0	0	53/135	2027-01-01
+ONS_150	tiles	94	0	0	61/155	2027-01-01
 ONS_150	unmasked	0	0	0		2027-01-01
 ONS_150	variants	9	0	0		2027-01-01
 ONS_150	vowels	0	0	0		2027-01-01
 ONS_150	wordless	0	0	0		2027-01-01
-ONS_150	words	110	0	0	529/24424	2027-01-01
+ONS_150	words	108	0	0	539/24426	2027-01-01
 ONS_151	allcaps	0	0	0		2027-01-01
 ONS_151	boundaries	70	0	0		2027-01-01
 ONS_151	clusters	1	0	0	6/38	2027-01-01

@@ -23,6 +23,19 @@ img.figure {
   vertical-align: middle;
 }
 
+// Inside a table that cap has to be measured against the window instead. A
+// percentage max-width is resolved against the cell, which also tells the
+// table algorithm the image will shrink to nothing -- and an automatic layout
+// takes its shortfall from the columns that cannot object, so the squeeze
+// lands in inverse proportion to how much *text* a column has, which is
+// backwards from what the figures need. A column carrying a drawing and no
+// caption gave up two thirds of it. `100vw` is the same protection against a
+// narrow screen without the cell in the loop; `tools/measure_figure_render.py`
+// is how the rendered widths are checked against the declared ones.
+table img.figure {
+  max-width: 100vw;
+}
+
 // A table whose source prints no column headings: a figure-and-caption strip
 // rebuilt rotated so each drawing sits beside its own name, or a coin's
 // legend set as script, transliteration and translation side by side. The

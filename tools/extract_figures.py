@@ -10,7 +10,7 @@ markers back into pictures.
     tools/extract_figures.py measure  IS_001 [--windows F] # propose the missing rects
     tools/extract_figures.py refit    IS_001 [--bands F]   # pull the rects onto the ink
     tools/extract_figures.py rects    IS_001 --from F      # splice them into the markers
-    tools/extract_figures.py extract  IS_001               # write the .jpg files
+    tools/extract_figures.py extract  IS_001               # write the image files
     tools/extract_figures.py sheet    IS_001 --out F.png   # one page to review them on
     tools/extract_figures.py link     IS_001               # put ![](...) in the Markdown
 
@@ -51,10 +51,10 @@ The threshold is not the cause and is the wrong thing to reach for: on that
 plate the masked page and the raw `< 160` page agree on every figure's extent
 to a tenth of a point. The remedy is to measure the ink extent inside a
 window bounded by the figure's own row and hand-set the rect in
-`<STEM>.fixed.tsv`. Set it to the extent itself and add no air: `crop` already
-lays MARGIN points of white round every cut.
+`<STEM>.fixed.tsv`. Set it to the extent itself and add no air: `crop`
+already leaves MARGIN points of room round every cut.
 
-## Why JPEG, and why 300 dpi
+## Why WebP, and why 300 dpi
 
 Every page of a scanned ONS PDF is one embedded JPEG, and in the files
 measured so far it is at exactly 300 dpi -- `IS_001` page 0 is 2492 px across
@@ -62,13 +62,45 @@ a 598.08 pt page, which is 300.0 to the tenth. So `get_pixmap(dpi=300)` is a
 pixel-exact cut, not a resample, and asking for more than 300 invents detail
 the scan never had.
 
-The output is greyscale JPEG because **the source is already lossy JPEG**.
+The output is greyscale **WebP, lossy q80**. The pages are stored as
+DeviceRGB even though the content is grey, so the conversion to grey is free
+size as well.
+
 PNG is the right format for synthetic line art -- flat white, hard edges, few
-levels -- and these are not that: they are scans, carrying scanner noise and
-the original encoder's ringing in every pixel. Measured on five figures from
-`IS_001`, PNG came to about three times the size of JPEG q85 and preserved
-nothing but those artifacts. The pages are stored as DeviceRGB even though
-the content is grey, so the conversion is free size as well.
+levels -- and a crop of a scan is not that: it carries scanner noise and the
+source JPEG's ringing in every pixel, and a lossless coder stores all of it.
+That finding is about **unquantised** grey and nothing else, and it is the
+reason nobody tried quantising for years. Measured over all 164 figures
+published today, against a like-for-like JPEG q85 re-encode of the same
+crops at 1,342 KiB:
+
+    PNG, grey untouched                   3,450 KiB   +157%
+    WebP lossless, grey untouched         3,147 KiB   +134%
+    WebP lossy q90                        1,089 KiB    -19%
+    WebP lossy q80  <-- what is stored      717 KiB    -47%
+    WebP lossless, 8 grey levels            641 KiB    -52%
+    PNG, 4 grey levels                      465 KiB    -65%
+    WebP lossless, 4 grey levels            337 KiB    -75%
+    PNG, 1-bit at 190                       246 KiB    -82%
+    WebP lossless, bilevel at 190           188 KiB    -86%
+
+Clamping *inside* JPEG goes the wrong way -- a clamp at 48/224 measured +3%
+and a harder one +25%, because flattening puts a step edge where there was a
+gradient and a step edge is what a DCT spends its bits on. Denoising first
+buys 3-5%, and the variants that save more do it by blurring the strokes.
+G4 TIFF (132 KiB) and JBIG2 (105 KiB) are the floor worth knowing and no
+browser displays either.
+
+So q80 is taken unconditionally: same greyscale picture, no threshold, no
+level reduction, nothing to review per figure. The rest of the table is
+reachable through `--levels` and `--bilevel`, which are opt-in and per file
+(`Store`), because what a threshold erases first is the faintest element of
+a drawing -- and in this corpus that is sometimes the element a rect was
+widened to take in. It cannot be chosen from a size table: the threshold
+barely moves the bytes, so it is decided on `sheet` and on nothing else.
+Every figure measured here is a pen drawing; the corpus has thousands of
+figure markers nobody has looked at yet, and a coin photograph is continuous
+tone and would not survive either flag.
 
 ## Why a rect is not simply believed
 
@@ -105,8 +137,16 @@ PDF_DIR = pathlib.Path(
 DPI = 300
 SCALE = DPI / 72.0
 MAX_PX = 1600          # longest side of a stored figure
-QUALITY = 85
-MARGIN = 2.0           # points of white added around a cut figure
+QUALITY = 80           # WebP lossy, for a figure stored as the scan's grey
+MARGIN = 2.0           # points of room left around a cut figure
+STORED_EXT = ".webp"
+# Everything `extract` has ever written, so the stale sweep can find a file
+# left by a run that stored a different format.
+OLD_EXTS = (".jpg", ".jpeg", ".png", ".webp")
+# Where a per-file storage choice is written down. Not in
+# `docs/figure-windows/<STEM>.*.tsv` with the rects, because a file can have
+# figures and no window table at all -- ONS_042 does.
+RENDER_TSV = REPO_ROOT / "docs" / "figure-render.tsv"
 
 # The marker, and the placeholder that stands in the rendered page for it.
 # Only `figure` is handled: `script-*` and `table-*` mark text and tables,
@@ -158,7 +198,7 @@ class Marker:
 
     @property
     def stored(self):
-        return f"{self.name}.jpg"
+        return f"{self.name}{STORED_EXT}"
 
 
 def read_markers(stem):
@@ -248,6 +288,7 @@ class Scan:
     def __init__(self, doc):
         self.doc = doc
         self._cache = {}
+        self._rules = {}
 
     def ink(self, page):
         if page in self._cache:
@@ -263,9 +304,17 @@ class Scan:
                    slice(max(0, int(x0 * SCALE)), int(x1 * SCALE) + 1))
             if a[box].size and a[box].mean() < INK_TEXT_MAX:
                 a[box] = False
-        a &= ~rules(a)
-        self._cache[page] = a
+        r = rules(a)
+        a &= ~r
+        self._cache[page], self._rules[page] = a, r
         return a
+
+    def rule(self, page):
+        """Just the ruled lines of a page, which `ink` removes and `crop`
+        needs: they are the one thing a widened cut must not bring in."""
+        if page not in self._rules:
+            self.ink(page)
+        return self._rules[page]
 
     def blob(self, page, window, whole=False, min_px=40):
         """The drawing inside `window` (PDF points), as a tight rect.
@@ -316,24 +365,138 @@ class Scan:
                 (px0 + c1) / SCALE, (py0 + r1) / SCALE)
 
 
-def crop(doc, page, rect, margin=0.0):
-    """The rect's pixels at 300 dpi, inside a white border of `margin` points.
+def pixmap(doc, page, rect):
+    """A rect of one page at 300 dpi: the image, and where it starts.
 
-    The border is **added**, not cut from the page. Taking it off the scan
-    instead looks like the same thing and is not: a rect is measured to the
-    ink, and in a catalogue table the nearest thing a few points outside it
-    is the ruled line between two cells. Cutting wide puts that rule in the
-    picture -- a black bar down the edge of a coin symbol, in dozens of
-    cells at once. Padding gives the figure the same room and can bring in
-    nothing that was not already in the rect.
-
-    `extract` and `sheet` pass the same margin, so what is reviewed is what
-    is stored."""
+    MuPDF rounds a clip out to whole pixels, so the image can be a pixel or
+    two bigger than the rect asked for and does not begin exactly where the
+    rect does. `crop` has to line two of these up, so the offset comes back
+    with the pixels rather than being guessed from the rect."""
     pix = doc[page].get_pixmap(dpi=DPI, clip=fitz.Rect(*rect),
                                colorspace=fitz.csGRAY)
     img = Image.open(io.BytesIO(pix.tobytes("png"))).convert("L")
-    if margin:
-        img = ImageOps.expand(img, border=round(margin * SCALE), fill=255)
+    return img, (pix.irect[0], pix.irect[1])
+
+
+def pixels(doc, page, rect):
+    """A rect of one page at 300 dpi, as a greyscale image."""
+    return pixmap(doc, page, rect)[0]
+
+
+def ruled_sides(scan, page, rect, margin):
+    """Which sides of the `margin`-point ring round `rect` hold a ruled line.
+
+    The ring is the band between the rect and the edge of the stored image:
+    exactly the pixels `crop` has to choose about. A side is named when
+    `rules()` -- the same mask `Scan.ink` subtracts -- finds any rule pixel
+    in its strip.
+
+    A strip runs the length of its own side of the rect and stops there: the
+    four corners belong to no side. Counting a corner for both the sides
+    that meet in it sounds safer and is not -- a single column separator
+    clips the corners at both its ends, so it would name three sides of four
+    and paint out the very page this exists to keep.
+
+    The sides are reported separately on purpose. A cell with a column
+    separator down its left has clear page above, below and to the right,
+    and there is no reason for those three to be painted out as well."""
+    if not scan or not margin:
+        return set()
+    r = scan.rule(page)
+    h, w = r.shape
+    x0, y0, x1, y1 = rect
+    m = margin
+
+    def hit(a, b, c, d):
+        c0, r0 = max(0, int(a * SCALE)), max(0, int(b * SCALE))
+        c1, r1 = min(w, int(round(c * SCALE))), min(h, int(round(d * SCALE)))
+        return r1 > r0 and c1 > c0 and bool(r[r0:r1, c0:c1].any())
+
+    out = set()
+    if hit(x0 - m, y0, x0, y1):
+        out.add("left")
+    if hit(x1, y0, x1 + m, y1):
+        out.add("right")
+    if hit(x0, y0 - m, x1, y0):
+        out.add("top")
+    if hit(x0, y1, x1, y1 + m):
+        out.add("bottom")
+    return out
+
+
+def crop(doc, page, rect, margin=0.0, scan=None):
+    """The rect's pixels at 300 dpi, with `margin` points of room round them.
+
+    A rect is measured to the ink, so cutting on it exactly puts the
+    outermost stroke in the boundary pixel and the figure reads as cropped
+    even when it is whole. The margin is the room that stops that.
+
+    **Where the margin comes from depends on what is beside the figure.**
+    Cutting it from the page is not the same thing as painting it white: in
+    a catalogue table the nearest thing a few points outside a cell is the
+    ruled line between two cells, and cutting wide puts that rule in the
+    picture -- a black bar down the edge of a coin symbol, in dozens of
+    cells at once. That is what the painted border was for and it is still
+    what a ruled side gets.
+
+    But a rule is near enough to matter on only a minority of sides, and on
+    the rest the white border hides nothing and erases something: the rect
+    is the ink extent *at its threshold*, so an element of the drawing
+    fainter than that threshold lies outside the rect by construction and
+    the border paints it out. `IS_002`'s two double rupees are the worked
+    case -- a dotted ring inside a lightly pencilled circle on a soft scan --
+    and what comes back on them is faint: tens of pixels between 209 and 230,
+    the outside of the pencil line. What comes back elsewhere is not faint at
+    all. On five of the 164 figures published today the widened cut shows a
+    stroke the painted band had been cutting flat: those are **rects that
+    undershoot**, which the white border had been hiding, and they are to be
+    re-measured rather than padded over again.
+
+    The other direction costs something too, on three figures: a cut that
+    reaches real page picks up whatever of a neighbour is within two points
+    -- the descenders of the caption above a plate, a dot from the next cell.
+    A `sheet` shows it, and the answer is that figure's rect, not the margin.
+
+    So, with a `scan` to ask, the choice is made per side: the page's own
+    pixels where `ruled_sides` finds no rule, a painted white band where it
+    does. Without one the border is painted on all four sides, which is what
+    this did before and what the tests hold it to.
+
+    `extract` and `sheet` pass the same margin and the same scan, so what is
+    reviewed is what is stored."""
+    pg = doc[page]
+    if not margin:
+        return pixels(doc, page, rect)
+    pad = round(margin * SCALE)
+    ruled = ruled_sides(scan, page, rect, margin)
+    if scan is None or len(ruled) == 4:
+        return ImageOps.expand(pixels(doc, page, rect), border=pad, fill=255)
+    x0, y0, x1, y1 = rect
+    inner, (ix, iy) = pixmap(doc, page, rect)
+    # The stored size is the painted border's, whatever this run decides: the
+    # Markdown records a width per figure and the two must not drift apart.
+    img = Image.new("L", (inner.width + 2 * pad, inner.height + 2 * pad), 255)
+    want = fitz.Rect(x0 - margin, y0 - margin, x1 + margin, y1 + margin)
+    got = want & pg.rect
+    # Where the ring runs off the paper there is no page to cut, so that part
+    # stays the white the painted border was made of.
+    if not got.is_empty:
+        wide, (wx, wy) = pixmap(doc, page, got)
+        img.paste(wide, (wx - ix + pad, wy - iy + pad))
+    if ruled:
+        # The band is measured in from the edge, which is the ring: the
+        # canvas above was sized from the rect's own cut. Painting it is
+        # what this did to all four sides at once before.
+        d = ImageDraw.Draw(img)
+        w, h = img.size
+        if "left" in ruled:
+            d.rectangle([0, 0, pad - 1, h - 1], fill=255)
+        if "right" in ruled:
+            d.rectangle([w - pad, 0, w - 1, h - 1], fill=255)
+        if "top" in ruled:
+            d.rectangle([0, 0, w - 1, pad - 1], fill=255)
+        if "bottom" in ruled:
+            d.rectangle([0, h - pad, w - 1, h - 1], fill=255)
     return img
 
 
@@ -595,15 +758,115 @@ def cmd_rects(args):
 
 
 # --------------------------------------------------------------------------
+# how a file's figures are stored
+
+class Store:
+    """What one file's figures are written as.
+
+    Three modes, and only the first is on by anything but a flag:
+
+    * `grey` -- the crop as cut, WebP lossy at `QUALITY`. No threshold, no
+      level reduction, nothing to review per figure: the same greyscale
+      picture in a better container.
+    * `levels N` -- the grey quantised to N levels, lossless WebP.
+    * `bilevel T` -- ink below T, paper above, lossless WebP.
+
+    The last two throw information away, and what they throw away first is
+    the faintest element of a drawing -- sometimes the very element a rect
+    was widened to take in. So they are opt-in, they are chosen per file and
+    never corpus-wide, and the choice is reviewed on `sheet` before it is
+    kept. `sheet` applies the same Store `extract` does, so what is reviewed
+    is what is stored."""
+
+    __slots__ = ("mode", "value")
+
+    def __init__(self, mode="grey", value=QUALITY):
+        self.mode, self.value = mode, value
+
+    def __eq__(self, other):
+        return (isinstance(other, Store)
+                and (self.mode, self.value) == (other.mode, other.value))
+
+    def __str__(self):
+        return {"grey": f"WebP lossy q{self.value}",
+                "levels": f"WebP lossless, {self.value} grey levels",
+                "bilevel": f"WebP lossless, bilevel at {self.value}",
+                }[self.mode]
+
+    def render(self, img):
+        """The image as it will be stored, before it is encoded."""
+        if self.mode == "grey":
+            return img
+        a = np.asarray(img)
+        if self.mode == "bilevel":
+            return Image.fromarray(
+                np.where(a < self.value, 0, 255).astype(np.uint8))
+        step = 255 / (self.value - 1)
+        return Image.fromarray(
+            (np.round(a.astype(np.float32) / step) * step)
+            .clip(0, 255).astype(np.uint8))
+
+    def save(self, img, path):
+        if self.mode == "grey":
+            img.save(path, "WEBP", quality=self.value, method=6)
+        else:
+            img.save(path, "WEBP", lossless=True, method=6)
+
+
+def read_stores(path=None):
+    """`stem<TAB>mode<TAB>value`, the per-file storage choices."""
+    path = pathlib.Path(path or RENDER_TSV)
+    out = {}
+    if not path.exists():
+        return out
+    for ln in path.read_text().split("\n"):
+        ln = ln.strip()
+        if not ln or ln.startswith("#"):
+            continue
+        stem, mode, value = ln.split("\t")
+        out[stem] = Store(mode, int(value))
+    return out
+
+
+def write_store(stem, store, path=None):
+    """Record one file's choice, so a re-run reproduces what is published."""
+    path = pathlib.Path(path or RENDER_TSV)
+    head = ("# How each file's figures are stored: tools/extract_figures.py\n"
+            "# extract --record. stem<TAB>mode<TAB>value; mode is grey (WebP\n"
+            "# lossy, value = quality), levels or bilevel (lossless WebP,\n"
+            "# value = the level count or the ink threshold). A stem with no\n"
+            "# row here is stored as grey at the default quality.\n")
+    rows = read_stores(path)
+    rows[stem] = store
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(head + "".join(
+        f"{k}\t{v.mode}\t{v.value}\n" for k, v in sorted(rows.items())))
+
+
+# --------------------------------------------------------------------------
 # extract
+
+def store_for(args):
+    """The Store this run uses: a flag if one was given, else the file's
+    recorded choice, else the default."""
+    if args.bilevel is not None:
+        return Store("bilevel", args.bilevel), True
+    if args.levels is not None:
+        return Store("levels", args.levels), True
+    if args.quality is not None:
+        return Store("grey", args.quality), True
+    return read_stores().get(args.stem, Store()), False
+
 
 def cmd_extract(args):
     stem = args.stem
+    store, from_flag = store_for(args)
     _, marks = read_markers(stem)
     doc = open_pdf(stem)
+    scan = Scan(doc)
     out = FIG_DIR / stem
     out.mkdir(parents=True, exist_ok=True)
-    kept, total, skipped = 0, 0, []
+    kept, total, skipped, painted = 0, 0, [], 0
     for mk in marks:
         if not mk.rect:
             skipped.append(mk.name)
@@ -613,28 +876,45 @@ def cmd_extract(args):
         # cropped even when it is whole. The margin is taken here rather
         # than added to the rect: the rect is the shared record of where
         # the figure is, and the screens read it.
-        img = crop(doc, mk.page, mk.rect, args.margin)
+        painted += len(ruled_sides(scan, mk.page, mk.rect, args.margin))
+        img = crop(doc, mk.page, mk.rect, args.margin, scan)
         if max(img.size) > args.max_px:
             img.thumbnail((args.max_px, args.max_px), Image.LANCZOS)
         path = out / mk.stored
-        img.save(path, "JPEG", quality=args.quality, optimize=True,
-                 progressive=True)
+        store.save(store.render(img), path)
         total += path.stat().st_size
         kept += 1
     # Anything left in the directory that no marker names is from an older
-    # run -- a figure split into several, or one whose page gained a marker
-    # before it and so renumbered the rest. Left behind they are served,
-    # linked from nothing, and indistinguishable from current work.
+    # run -- a figure split into several, one whose page gained a marker
+    # before it and so renumbered the rest, or one a run stored in a
+    # different format. Left behind they are served, linked from nothing,
+    # and indistinguishable from current work, so every extension `extract`
+    # has ever written is swept and not just the one in use.
     want = {mk.stored for mk in marks if mk.rect}
-    stale = sorted(f for f in out.glob("*.jpg") if f.name not in want)
+    stale = sorted(f for f in out.iterdir()
+                   if f.is_file() and f.suffix.lower() in OLD_EXTS
+                   and f.name not in want)
     for f in stale:
         f.unlink()
     print(f"{stem}: {kept} figure(s) -> {out.relative_to(REPO_ROOT)}, "
-          f"{total / 1024:.0f} KiB, mean {total / kept / 1024:.1f} KiB"
+          f"{store}, {total / 1024:.0f} KiB, "
+          f"mean {total / kept / 1024:.1f} KiB"
           if kept else f"{stem}: nothing to extract")
+    if kept:
+        print(f"  {painted} side(s) of {kept * 4} kept a painted white "
+              f"border: a rule runs through the margin there")
+    if args.record:
+        write_store(stem, store)
+        print(f"  recorded in {RENDER_TSV.relative_to(REPO_ROOT)}: {store}")
+    elif from_flag and store != read_stores().get(stem, Store()):
+        print(f"  not recorded: re-run with --record to publish from "
+              f"{RENDER_TSV.relative_to(REPO_ROOT)}")
     if stale:
-        print(f"  {len(stale)} stale file(s) removed: "
-              + " ".join(f.name for f in stale))
+        # A format change makes every file stale at once, and a list of 146
+        # names tells nobody anything the count did not.
+        show = " ".join(f.name for f in stale[:6])
+        print(f"  {len(stale)} stale file(s) removed: {show}"
+              + (f" ... and {len(stale) - 6} more" if len(stale) > 6 else ""))
     if skipped:
         print(f"  {len(skipped)} marker(s) have no rect and were skipped: "
               + " ".join(skipped))
@@ -645,8 +925,10 @@ def cmd_extract(args):
 
 def cmd_sheet(args):
     stem = args.stem
+    store, _ = store_for(args)
     _, marks = read_markers(stem)
     doc = open_pdf(stem)
+    scan = Scan(doc)
     have = [mk for mk in marks if mk.rect]
     if not have:
         sys.exit(f"{stem}: no marker carries a rect")
@@ -655,15 +937,16 @@ def cmd_sheet(args):
     sheet = Image.new("L", (cols * cell, rows * cell), 255)
     draw = ImageDraw.Draw(sheet)
     for i, mk in enumerate(have):
-        img = crop(doc, mk.page, mk.rect, args.margin)
+        img = crop(doc, mk.page, mk.rect, args.margin, scan)
         img.thumbnail((cell - 8, cell - 22), Image.LANCZOS)
+        img = store.render(img)
         ox, oy = (i % cols) * cell, (i // cols) * cell
         sheet.paste(img, (ox + (cell - img.width) // 2,
                           oy + 18 + (cell - 22 - img.height) // 2))
         draw.text((ox + 5, oy + 4), mk.name, fill=0)
         draw.rectangle([ox, oy, ox + cell - 1, oy + cell - 1], outline=205)
     sheet.save(args.out)
-    print(f"{stem}: {len(have)} crop(s) -> {args.out}")
+    print(f"{stem}: {len(have)} crop(s) -> {args.out}, {store}")
 
 
 # --------------------------------------------------------------------------
@@ -757,12 +1040,27 @@ def main():
     p.add_argument("--from", required=True, dest="from", help="output of `measure`")
     p.set_defaults(fn=cmd_rects)
 
-    p = sub.add_parser("extract", help="write the .jpg files")
+    p = sub.add_parser("extract", help="write the image files")
     p.add_argument("stem")
     p.add_argument("--max-px", type=int, default=MAX_PX, dest="max_px")
     p.add_argument("--margin", type=float, default=MARGIN,
-                   help="points of white to leave around the rect (default 2)")
-    p.add_argument("--quality", type=int, default=QUALITY)
+                   help="points of room to leave around the rect (default 2)")
+    p.add_argument("--quality", type=int, default=None,
+                   help=f"WebP lossy quality for a figure stored as grey "
+                        f"(default {QUALITY})")
+    p.add_argument("--bilevel", type=int, metavar="THRESHOLD", default=None,
+                   help="store ink below THRESHOLD and paper above it, as "
+                        "lossless WebP. Opt-in, per file, and only for a "
+                        "file whose figures somebody has looked at: the "
+                        "first thing a threshold erases is the faintest "
+                        "element of a drawing")
+    p.add_argument("--levels", type=int, metavar="N", default=None,
+                   help="store the grey quantised to N levels, as lossless "
+                        "WebP. Keeps a faint element as a grey rather than "
+                        "deleting it")
+    p.add_argument("--record", action="store_true",
+                   help=f"write this run's storage choice to "
+                        f"{RENDER_TSV.name}, so a re-run reproduces it")
     p.set_defaults(fn=cmd_extract)
 
     p = sub.add_parser("sheet", help="one page showing every crop")
@@ -771,7 +1069,20 @@ def main():
     p.add_argument("--cols", type=int, default=10)
     p.add_argument("--cell", type=int, default=160)
     p.add_argument("--margin", type=float, default=MARGIN)
-    p.set_defaults(fn=cmd_sheet)
+    p.add_argument("--quality", type=int, default=None,
+                   help=f"WebP lossy quality for a figure stored as grey "
+                        f"(default {QUALITY})")
+    p.add_argument("--bilevel", type=int, metavar="THRESHOLD", default=None,
+                   help="store ink below THRESHOLD and paper above it, as "
+                        "lossless WebP. Opt-in, per file, and only for a "
+                        "file whose figures somebody has looked at: the "
+                        "first thing a threshold erases is the faintest "
+                        "element of a drawing")
+    p.add_argument("--levels", type=int, metavar="N", default=None,
+                   help="store the grey quantised to N levels, as lossless "
+                        "WebP. Keeps a faint element as a grey rather than "
+                        "deleting it")
+    p.set_defaults(fn=cmd_sheet, record=False)
 
     p = sub.add_parser("link", help="replace the placeholders with images")
     p.add_argument("stem")

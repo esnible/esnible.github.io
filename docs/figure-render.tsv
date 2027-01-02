@@ -1,0 +1,8 @@
+# How each file's figures are stored: tools/extract_figures.py
+# extract --record. stem<TAB>mode<TAB>value; mode is grey (WebP
+# lossy, value = quality), levels or bilevel (lossless WebP,
+# value = the level count or the ink threshold). A stem with no
+# row here is stored as grey at the default quality.
+IS_001	grey	80
+IS_002	grey	80
+ONS_042	grey	80

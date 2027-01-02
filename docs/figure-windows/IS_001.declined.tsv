@@ -1,0 +1,12 @@
+# Overhang findings read against the scan and rejected, for
+# `tools/measure_rect_overhang.py`. The measurement holds no state, so a
+# finding looked at and left comes back on every run and the file can never
+# reach zero -- and the next pass re-renders the page to re-derive a verdict
+# somebody already reached. A row here does not lower the count: the tool
+# prints it as "(n looked at and left)" beside the flags.
+#
+# Only a finding that is *not worth a rect* belongs here. A rect that is
+# actually wrong goes in `<STEM>.fixed.tsv` and is repaired.
+#
+# name	kind	read
+p05-02	intrusion	30 px in one pixel column at the right edge: a sliver of the ruled line between two catalogue cells, one pixel wide. Looked at full size 2027-01-01; the symbol sits clear of the rect on all four sides and there is nothing to move.
